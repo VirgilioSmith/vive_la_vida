@@ -1,4 +1,4 @@
-/* VIVE Time Machine · exploración sobre los cortes y las reglas contables existentes. */
+/* viver Time Machine · exploración sobre los cortes y las reglas contables existentes. */
 (()=>{
  'use strict';
  const E=window.ViveWrappedEngine,host=()=>window.ViveTimeHost;
@@ -164,7 +164,7 @@
    +(ref?deltaHTML(point.net,ref.net,'net',currency,true)+'<small class="vt-hero-reference">Frente al '+esc(dateText(ref.date))+'</small>':'')+'</div>'
    +(ref?comparisonGraph(ref,point,currency):'<div class="vt-hero-orbit" aria-hidden="true"></div>')+'</section>'
    +evolution(state,series)
-   +'<section class="vt-reflection" '+(!ref&&!relatedEvents.length&&!limitations.length?'hidden':'')+'><h2>'+svg('spark')+'VIVE Intelligence</h2>'
+   +'<section class="vt-reflection" '+(!ref&&!relatedEvents.length&&!limitations.length?'hidden':'')+'><h2>'+svg('spark')+'viver Intelligence</h2>'
    +(ref?'<h3>Aportes al cambio patrimonial</h3><div class="vt-contributions">'+(contributions||'<p>El patrimonio reconstruido permaneció estable.</p>')+'</div>':'')
    +(relatedEvents.length?'<h3>Acontecimientos de este corte</h3><ul>'+relatedEvents.map(title=>'<li>'+esc(title)+'</li>').join('')+'</ul>':'')
    +limitations.map(note=>'<p class="vt-quality">'+esc(note)+'</p>').join('')+'<div data-vt-insights></div></section>'
@@ -207,7 +207,7 @@
   const dialog=document.createElement('dialog');
   dialog.className='vt-dialog';
   dialog.setAttribute('aria-labelledby','vt-title');
-  dialog.innerHTML='<header class="vt-top"><div class="vt-brand"><span>'+svg('clock')+'</span><h1 id="vt-title">VIVE Time Machine</h1></div><button type="button" data-vt-close aria-label="Cerrar Time Machine">×</button></header><div class="vt-nav"></div><main class="vt-body"><p class="vt-empty">Tu primer corte estará disponible al registrar una apertura o un movimiento.</p></main><p class="vt-announcement" role="status"></p>';
+  dialog.innerHTML='<header class="vt-top"><div class="vt-brand"><span>'+svg('clock')+'</span><h1 id="vt-title">viver Time Machine</h1></div><button type="button" data-vt-close aria-label="Cerrar Time Machine">×</button></header><div class="vt-nav"></div><main class="vt-body"><p class="vt-empty">Tu primer corte estará disponible al registrar una apertura o un movimiento.</p></main><p class="vt-announcement" role="status"></p>';
   const selected=first&&E.validDate(date)&&date>=first&&date<=now?date:now;
   const previous=E.period('month',now).end;
   const dates=history.events||[],eventTitles=new Map();

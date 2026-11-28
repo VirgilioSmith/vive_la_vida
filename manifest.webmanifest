@@ -1,6 +1,6 @@
 {
-  "name": "vive el hoy",
-  "short_name": "vive el hoy",
+  "name": "viver",
+  "short_name": "viver",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

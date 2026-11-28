@@ -1,10 +1,10 @@
 'use strict';
-/* VIVE SCORE CRÉDITO · cuestionario inteligente de calibración.
+/* viver SCORE CRÉDITO · cuestionario inteligente de calibración.
    - Todas las fechas históricas se piden SOLO en mes y año.
    - No hay preguntas sobre consultas de TransUnion, Equifax ni otros burós.
    - Lo que respondes se guarda como DECLARACIÓN PERSONAL (no como evidencia bancaria verificada). */
 const Q_STEPS=[
- ['late','Atrasos anteriores','Antes de usar vive el hoy, ¿te atrasaste alguna vez en el pago de una tarjeta de crédito o préstamo?'],
+ ['late','Atrasos anteriores','Antes de usar viver, ¿te atrasaste alguna vez en el pago de una tarjeta de crédito o préstamo?'],
  ['limit','Aumentos de límite','¿Te han aumentado el límite de alguna tarjeta de crédito?'],
  ['newCards','Tarjetas nuevas','¿Has adquirido alguna tarjeta de crédito recientemente?'],
  ['newLoans','Préstamos recientes','¿Has solicitado o recibido algún préstamo recientemente?'],
@@ -72,15 +72,15 @@ function stepBody(id){
  }
  if(id==='newCards'){
   const recent=uniqueProducts().filter(p=>p.kind==='card'&&validPeriod(p.opened)&&monthsFrom(p.opened,todayPeriod())<=12);
-  return `${recent.length?`<div class="callout"><b>Ya registrado en vive el hoy:</b> ${recent.map(p=>`${safe(p.name)} (${myLabel(p.opened)})`).join(' · ')}. Estas tarjetas ya se cuentan; no las repitas aquí.</div>`:''}${chips('newCards',A.newCards.answer,yn.slice(0,2))}${A.newCards.answer==='yes'?listBlock('newCards',(it,p)=>`${qInput(p+'.inst',it.inst,'Institución o tarjeta',{ph:'Ej. Banco, producto'})}${myPicker(p,it,'Mes y año de apertura')}${qInput(p+'.limit',it.limit,'Límite original',{num:true})}${qSelect(p+'.currency',it.currency,'Moneda',[['DOP','RD$'],['USD','US$']])}${qSelect(p+'.kind',it.kind,'Tipo',[['new','Línea nueva'],['additional','Tarjeta adicional']])}`,'Agregar otra tarjeta'):''}`;
+  return `${recent.length?`<div class="callout"><b>Ya registrado en viver:</b> ${recent.map(p=>`${safe(p.name)} (${myLabel(p.opened)})`).join(' · ')}. Estas tarjetas ya se cuentan; no las repitas aquí.</div>`:''}${chips('newCards',A.newCards.answer,yn.slice(0,2))}${A.newCards.answer==='yes'?listBlock('newCards',(it,p)=>`${qInput(p+'.inst',it.inst,'Institución o tarjeta',{ph:'Ej. Banco, producto'})}${myPicker(p,it,'Mes y año de apertura')}${qInput(p+'.limit',it.limit,'Límite original',{num:true})}${qSelect(p+'.currency',it.currency,'Moneda',[['DOP','RD$'],['USD','US$']])}${qSelect(p+'.kind',it.kind,'Tipo',[['new','Línea nueva'],['additional','Tarjeta adicional']])}`,'Agregar otra tarjeta'):''}`;
  }
  if(id==='newLoans'){
   const recent=uniqueProducts().filter(p=>p.kind==='loan'&&validPeriod(p.opened)&&monthsFrom(p.opened,todayPeriod())<=12);
-  return `${recent.length?`<div class="callout"><b>Ya registrado en vive el hoy:</b> ${recent.map(p=>`${safe(p.name)} (${myLabel(p.opened)})`).join(' · ')}.</div>`:''}${chips('newLoans',A.newLoans.answer,yn.slice(0,2))}${A.newLoans.answer==='yes'?listBlock('newLoans',(it,p)=>`${qInput(p+'.inst',it.inst,'Institución')}${qSelect(p+'.loanType',it.loanType,'Tipo de préstamo',[['personal','Personal'],['hipotecario','Hipotecario'],['vehiculo','Vehículo'],['nomina','De nómina'],['otro','Otro']])}${myPicker(p,it,'Mes y año')}${qInput(p+'.amount',it.amount,'Monto original',{num:true})}${qInput(p+'.term',it.term,'Plazo (meses)',{num:true})}${qInput(p+'.quota',it.quota,'Cuota',{num:true})}${qSelect(p+'.state',it.state,'Estado actual',[['vigente','Vigente'],['saldado','Saldado'],['refinanciado','Refinanciado']])}`,'Agregar otro préstamo'):''}`;
+  return `${recent.length?`<div class="callout"><b>Ya registrado en viver:</b> ${recent.map(p=>`${safe(p.name)} (${myLabel(p.opened)})`).join(' · ')}.</div>`:''}${chips('newLoans',A.newLoans.answer,yn.slice(0,2))}${A.newLoans.answer==='yes'?listBlock('newLoans',(it,p)=>`${qInput(p+'.inst',it.inst,'Institución')}${qSelect(p+'.loanType',it.loanType,'Tipo de préstamo',[['personal','Personal'],['hipotecario','Hipotecario'],['vehiculo','Vehículo'],['nomina','De nómina'],['otro','Otro']])}${myPicker(p,it,'Mes y año')}${qInput(p+'.amount',it.amount,'Monto original',{num:true})}${qInput(p+'.term',it.term,'Plazo (meses)',{num:true})}${qInput(p+'.quota',it.quota,'Cuota',{num:true})}${qSelect(p+'.state',it.state,'Estado actual',[['vigente','Vigente'],['saldado','Saldado'],['refinanciado','Refinanciado']])}`,'Agregar otro préstamo'):''}`;
  }
  if(id==='first'){
   const known=uniqueProducts().filter(p=>validPeriod(p.opened)).sort((a,b)=>a.opened.localeCompare(b.opened));
-  return `${known.length?`<div class="callout"><b>En vive el hoy:</b> ${known.map(p=>`${safe(p.name)} · apertura ${myLabel(p.opened)}`).join(' · ')}. La fecha de <b>apertura bancaria</b> es distinta de la fecha en que registraste el producto en la app; aquí usamos la apertura.</div>`:'<div class="callout warn">Ningún producto tiene fecha de apertura en la app. Indícala aquí; se guardará como declarada.</div>'}
+  return `${known.length?`<div class="callout"><b>En viver:</b> ${known.map(p=>`${safe(p.name)} · apertura ${myLabel(p.opened)}`).join(' · ')}. La fecha de <b>apertura bancaria</b> es distinta de la fecha en que registraste el producto en la app; aquí usamos la apertura.</div>`:'<div class="callout warn">Ningún producto tiene fecha de apertura en la app. Indícala aquí; se guardará como declarada.</div>'}
   <div class="qgrid">${myPicker('first',A.first,'Mes y año de tu primer crédito')}${qCheck('first.confirmed',A.first.confirmed,A.first.fromApp?'Confirmo la fecha tomada de mis datos':'Confirmo esta fecha como correcta')}</div>`;
  }
  if(id==='closed'){
@@ -98,10 +98,10 @@ function summaryBody(){
  if(!validPeriod(A.first.period)&&!prods.some(p=>validPeriod(p.opened)))miss.push('Antigüedad: falta el mes y año de tu primer crédito.');
  const noOpen=prods.filter(p=>!validPeriod(p.opened));if(noOpen.length)miss.push(`${noOpen.length} producto(s) sin fecha de apertura: ${noOpen.map(p=>safe(p.name)).join(', ')}.`);
  for(const [k,l] of [['limit','aumentos de límite'],['newCards','tarjetas nuevas'],['newLoans','préstamos recientes'],['closed','créditos cerrados'],['other','otros acontecimientos']])if(A[k].answer==null)miss.push(`Sin responder: ${l}.`);
- const rows=[['Productos identificados en vive el hoy',`${prods.filter(p=>p.kind==='card').length} tarjeta(s) · ${prods.filter(p=>p.kind==='loan').length} préstamo(s)`],['Atrasos declarados',A.late.answer==='no'?'Ninguno (declaración personal)':A.late.answer==='yes'?String(late):'—'],['Antigüedad conocida',validPeriod(A.first.period)?myLabel(A.first.period)+' (declarada)':'—'],['Aumentos de límite históricos',A.limit.answer==null?'—':String(lim)+(A.limit.autoFilled?' · cargados automáticamente':'')],['Nuevos créditos',A.newCards.answer==null&&A.newLoans.answer==null?'—':`${nc} tarjeta(s) · ${nl} préstamo(s)`],['Productos cerrados',A.closed.answer==null?'—':String(cl)],['Acontecimientos extraordinarios',A.other.answer==null?'—':String(ot)]];
+ const rows=[['Productos identificados en viver',`${prods.filter(p=>p.kind==='card').length} tarjeta(s) · ${prods.filter(p=>p.kind==='loan').length} préstamo(s)`],['Atrasos declarados',A.late.answer==='no'?'Ninguno (declaración personal)':A.late.answer==='yes'?String(late):'—'],['Antigüedad conocida',validPeriod(A.first.period)?myLabel(A.first.period)+' (declarada)':'—'],['Aumentos de límite históricos',A.limit.answer==null?'—':String(lim)+(A.limit.autoFilled?' · cargados automáticamente':'')],['Nuevos créditos',A.newCards.answer==null&&A.newLoans.answer==null?'—':`${nc} tarjeta(s) · ${nl} préstamo(s)`],['Productos cerrados',A.closed.answer==null?'—':String(cl)],['Acontecimientos extraordinarios',A.other.answer==null?'—':String(ot)]];
  return `<div class="metricList">${rows.map(([a,b])=>`<div class="metricLine"><span>${a}</span><b>${safe(b)}</b></div>`).join('')}</div><h3 style="margin:16px 0 6px">Información faltante</h3>${miss.length?`<div class="warnings">${miss.map(m=>`<div class="witem warning"><span>!</span><div>${m}</div></div>`).join('')}</div>`:'<div class="okMessage">✓ No falta información esencial.</div>'}<p class="xs muted">Todo lo anterior son declaraciones personales y datos de la app, no evidencia bancaria verificada. Puedes cambiarlo después en Configuración y antecedentes; cada cambio queda registrado.</p>`;
 }
-/* Solo se pregunta lo que vive el hoy no puede saber: atrasos anteriores a la app (y, al editar, aumentos de límite o el primer crédito anteriores).
+/* Solo se pregunta lo que viver no puede saber: atrasos anteriores a la app (y, al editar, aumentos de límite o el primer crédito anteriores).
    Todo lo actual (aperturas, aumentos de límite, productos cancelados en la app, otros acontecimientos) se lee o se detecta solo. Los cancelados de antes se agregan en Configuración. */
 const skipStep=id=>{const A=ST.answers;
  if(['newCards','newLoans','other','closed'].includes(id))return true;
@@ -114,7 +114,7 @@ function questionnaire(){
  return `<div class="card qcard"><div class="qhead"><div><div class="caps">${qEditing?'EDITAR ANTECEDENTES':'CALIBRACIÓN INICIAL'} · PASO ${pos} DE ${shown.length}</div><h2>${safe(title)}</h2><p class="qquestion">${safe(question)}</p></div>${qEditing?`<button class="smallbtn" data-q-act="cancel">Cancelar</button>`:''}</div>
  <div class="qprogress" role="progressbar" aria-valuemin="1" aria-valuemax="${shown.length}" aria-valuenow="${pos}"><span style="width:${100*pos/shown.length}%"></span></div>
  <div class="qbody">${stepBody(id)}</div>
- <div class="qnav"><button class="smallbtn" data-q-act="prev" ${step===0?'disabled':''}>← Anterior</button>${last?`<button class="btn green" data-q-act="finish">${qEditing?'Guardar cambios':'Comenzar mi VIVE SCORE'}</button>`:`<button class="btn green" data-q-act="next">Siguiente →</button>`}</div></div>
+ <div class="qnav"><button class="smallbtn" data-q-act="prev" ${step===0?'disabled':''}>← Anterior</button>${last?`<button class="btn green" data-q-act="finish">${qEditing?'Guardar cambios':'Comenzar mi viver SCORE'}</button>`:`<button class="btn green" data-q-act="next">Siguiente →</button>`}</div></div>
  <p class="xs muted qnote">Las preguntas históricas usan solo mes y año. No se pregunta por consultas a burós de crédito.</p>`;
 }
 function gateView(){

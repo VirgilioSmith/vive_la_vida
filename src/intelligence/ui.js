@@ -1,4 +1,4 @@
-/* VIVE · INTELLIGENCE — presencia en la interfaz (carga bajo demanda).
+/* viver · INTELLIGENCE — presencia en la interfaz (carga bajo demanda).
    · Una franja delgada contextual por módulo (no añade opciones de navegación) y una hoja con todos los hallazgos.
    · Todo el cálculo es local (window.__viveIntel.run con caché invalidada por eventos). Sin polling ni suscripciones. */
 (function(){
@@ -35,7 +35,7 @@
  }
  function show(el,i,swap){
   const it=el.__items[i],s=el.querySelector('strong');if(!it||!s)return;
-  const apply=()=>{s.textContent=it.title;el.className='vi-strip vi-p-'+it.priority;el.title=it.title;el.setAttribute('aria-label','VIVE Intelligence: '+it.title+(el.__extra>0?'. '+el.__extra+(el.__extra===1?' hallazgo más.':' hallazgos más.'):''));el.__i=i};
+  const apply=()=>{s.textContent=it.title;el.className='vi-strip vi-p-'+it.priority;el.title=it.title;el.setAttribute('aria-label','viver Intelligence: '+it.title+(el.__extra>0?'. '+el.__extra+(el.__extra===1?' hallazgo más.':' hallazgos más.'):''));el.__i=i};
   if(!swap){apply();return}
   s.classList.add('is-swap');setTimeout(()=>{if(!el.isConnected)return;apply();s.classList.remove('is-swap')},240);
  }
@@ -89,7 +89,7 @@
   return out}
  const LENS={personal:'personal',advanced:'analytics',analytics:'analytics',annual:'analytics',flow:'analytics',projection:'patrimony',vision:'patrimony',score:'score',transactions:'register',budget:'budget',wallet:'cards',cards:'cards',benefits:'cards',loans:'loans',recurring:'recurring',payments:'recurring',banks:'banks',accounts:'banks',register:'register',expenses:'register',categories:'register',income:'income',patrimony:'patrimony',certificates:'patrimony'};
  const lensScore=h=>2.3+(h.valence==='risk'?.7:h.valence==='positive'?.3:.1)+(h.urgency||0)*2+(h.confidence?h.confidence.score*.4:0);
- /* De lo macro a lo micro: Inicio (todo Vive) → módulo (su escenario) → producto o persona abierta (su detalle) */
+ /* De lo macro a lo micro: Inicio (todo viver) → módulo (su escenario) → producto o persona abierta (su detalle) */
  const lensFor=(page,d)=>{if(STRATEGIC.has(page))return d&&d.digest?[...d.digest]:[];const dom=LENS[page];const list=dom&&d&&d.lens&&d.lens[dom]?d.lens[dom]:[];if(!list.length)return [];
   let ent=null;try{ent=B().entity&&B().entity()}catch(_){}
   const sorted=l=>[...l].sort((a,b)=>lensScore(b)-lensScore(a));
@@ -187,7 +187,7 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
   const s=disc.strategy;if(!s)return '';const lm=s.lifeModel,cu=s.curiosity;
   return `<h5>Revisión estratégica</h5>
    <p>${esc(lm.note)}</p><ul class="vi-kl">${lm.items.map(i=>`<li><span>${esc(i.label)}<small> · ${esc(i.basis)}</small></span><b>${money(i.amount)}</b></li>`).join('')}</ul><small>${esc(lm.assumptions.join(' · '))}</small>
-   <h5>Qué sabe y qué no sabe Vive</h5><ul class="vi-kl">${cu.known.map(k=>`<li><span>${esc(k)}</span><b>Sabe</b></li>`).join('')}${cu.unknown.slice(0,5).map(k=>`<li><span>${esc(k)}</span><b>Aún no</b></li>`).join('')}</ul>
+   <h5>Qué sabe y qué no sabe viver</h5><ul class="vi-kl">${cu.known.map(k=>`<li><span>${esc(k)}</span><b>Sabe</b></li>`).join('')}${cu.unknown.slice(0,5).map(k=>`<li><span>${esc(k)}</span><b>Aún no</b></li>`).join('')}</ul>
    <h5>Futuros alternativos y decisiones (bajo demanda)</h5><div class="vi-chips"><button type="button" class="vi-chip" data-vi="sfut">Cinco futuros posibles</button><button type="button" class="vi-chip" data-vi="slab">Laboratorio de decisiones</button><button type="button" class="vi-chip" data-vi="schain">¿Y si tomo una cuota de RD$8,000/mes?</button></div><div class="vi-strat" aria-live="polite"></div>`;
  }
  function knowHTML(disc){
@@ -196,7 +196,7 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
   const del=k=>`<button type="button" class="vi-del" data-vi="dforget" data-key="${esc(k)}" aria-label="Eliminar este conocimiento">Eliminar</button>`;
   const sim=(l,sc)=>`<button type="button" class="vi-chip" data-vi="dsim" data-sc='${esc(JSON.stringify(sc))}'>${esc(l)}</button>`;
   const fbCount=m.fb.length;
-  return `<details class="vi-know"><summary>Lo que Vive sabe de ti</summary><div class="vi-know-body">
+  return `<details class="vi-know"><summary>Lo que viver sabe de ti</summary><div class="vi-know-body">
    <h5>Madurez del aprendizaje</h5><p><b>${esc(prof.maturity)}</b> — ${esc(prof.maturityBasis)}</p>
    <h5>Fuentes autorizadas</h5><ul class="vi-kl"><li><span>Finanzas (movimientos, cuentas, tarjetas, préstamos, suscripciones)</span><b>Activa · solo en tu dispositivo</b></li><li><span>Frases</span><b>Sin relación con tus datos financieros</b></li><li><span>Servicios externos de IA</span><b>No se usan</b></li></ul>
    <h5>Patrones confirmados</h5>${li(L.patterns,x=>`<li><span>${esc(x.title)}</span>${del(x.key)}</li>`)}
@@ -216,12 +216,12 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
   const by=p=>ordered.filter(f=>f.priority===p);
   const lensList=lensFor(B().page(),disc),global=STRATEGIC.has(B().page()),ent=activeEntity();const gl=(disc?disc.discoveries:[]).filter(h=>!h.repeat&&!lensList.some(l=>l.key===h.key)&&(global||((h.modules||[]).some(m=>activeMods.includes(m))&&(!ent||belongs(h,ent)))));const dlist=global?[...gl,...lensList]:[...lensList,...gl];
   const dsec=dlist.length?`<section class="vi-group"><h3>Descubrimientos<span>${dlist.length}</span></h3>${dlist.map(discCard).join('')}</section>`:'';
-  const body=GROUPS.map(([p,l])=>{const a=by(p);const g=a.length?`<section class="vi-group"><h3>${l}<span>${a.length}</span></h3>${a.map(card).join('')}</section>`:'';return (p==='attention'&&(!lensList.length||STRATEGIC.has(B().page()))?g+dsec:g)}).join('').replace(/^$/,'')||(dsec||'<p class="vi-empty">Por ahora no hay nada que destacar. VIVE Intelligence sigue aprendiendo en silencio y vuelve a evaluar cuando registres o cambies información.</p>');
+  const body=GROUPS.map(([p,l])=>{const a=by(p);const g=a.length?`<section class="vi-group"><h3>${l}<span>${a.length}</span></h3>${a.map(card).join('')}</section>`:'';return (p==='attention'&&(!lensList.length||STRATEGIC.has(B().page()))?g+dsec:g)}).join('').replace(/^$/,'')||(dsec||'<p class="vi-empty">Por ahora no hay nada que destacar. viver Intelligence sigue aprendiendo en silencio y vuelve a evaluar cuando registres o cambies información.</p>');
   const bodyFinal=((lensList.length&&!STRATEGIC.has(B().page()))||!/Descubrimientos<span>/.test(body))&&dsec?dsec+body:body;   /* en Inicio lo urgente va primero; en cada módulo, lo propio del módulo */
   const q=res.meta.quality||{};
   const life=B().prefs().life;
   return `<div class="vi-layer" data-vi="backdrop"><section class="vi-sheet" role="dialog" aria-modal="true" aria-labelledby="vi-title">
-   <header class="vi-head"><button type="button" class="vi-back" data-vi="close" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><h2 id="vi-title">${spark}VIVE Intelligence</h2><p>Observa, relaciona, anticipa y recomienda. No ejecuta pagos ni cambios.</p></div></header>
+   <header class="vi-head"><button type="button" class="vi-back" data-vi="close" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><h2 id="vi-title">${spark}viver Intelligence</h2><p>Observa, relaciona, anticipa y recomienda. No ejecuta pagos ni cambios.</p></div></header>
    <div class="vi-body">${bodyFinal}</div>
   </section></div>`;
  }
@@ -248,7 +248,7 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
    if(h){B().discFeedback(h,t.dataset.a);B().toast(({correct:'Patrón confirmado y recordado.',incorrect:'Anotado: lo descartamos y ajustamos.',exception:'Excepción anotada: no altera tu línea base.',intentional:'Decisión intencional registrada.',known:'Entendido: lo silenciamos por un tiempo.',not_interested:'Listo: no lo mostraremos por un tiempo.',follow:'Lo seguiremos observando.',improve:'Meta de mejora creada.',helped:'Gracias: priorizaremos este tipo de hallazgo.',never:'No volverás a ver este tipo de hallazgo.'})[t.dataset.a]);}
    const mods=MAP[B().page()]||null;openSheet(mods);mount();return}
   if(k==='dforget'){B().memOp('forget',t.dataset.key);openSheet(MAP[B().page()]||null);mount();return}
-  if(k==='dforgetall'){if(window.confirm('¿Borrar todo lo que VIVE Intelligence ha aprendido? Tus movimientos no se tocan.')){B().memOp('forgetAll');B().toast('Conocimiento eliminado.');openSheet(MAP[B().page()]||null);mount()}return}
+  if(k==='dforgetall'){if(window.confirm('¿Borrar todo lo que viver Intelligence ha aprendido? Tus movimientos no se tocan.')){B().memOp('forgetAll');B().toast('Conocimiento eliminado.');openSheet(MAP[B().page()]||null);mount()}return}
   if(k==='dexport'){const blob=new Blob([B().memOp('export')],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vive-conocimiento-personal.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return}
   if(k==='sfut'||k==='slab'||k==='schain'){const box=open.querySelector('.vi-strat');const A=B().strategic();let h='';
    if(k==='sfut'){const r=A.horizon();h=!r.ok?`<p><small>${esc(r.reason)}</small></p>`:`${Object.values(r.futures).map(f=>`<div class="vi-fut"><b>${esc(f.label)}</b><small>${esc(f.assumptions)}</small><div class="vi-fut-g">${[30,90,365].map(x=>{const v=f.horizons[x];return `<span><i>${x} d</i><b>${money(v.p50)}</b><small>${money(v.p10)} – ${money(v.p90)}</small></span>`}).join('')}</div></div>`).join('')}<p><small>Disponibilidad = liquidez − deuda de tarjetas. Central y rango (p10–p90). ${esc(r.note)} ${esc(r.limits||'')}</small></p>`}

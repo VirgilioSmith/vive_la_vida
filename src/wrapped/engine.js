@@ -1,7 +1,7 @@
-/* VIVE Wrapped · períodos cerrados, estrenos a las 08:00 de Santo Domingo, sin red. */
+/* viver Wrapped · períodos cerrados, estrenos a las 08:00 de Santo Domingo, sin red. */
 (function(root){'use strict';const api=(function engine(){
  const kinds=['day','week','month','quarter','year'];
- const titles={day:'Tu día en VIVE',week:'Así viviste tu semana',month:'Tu mes en números',quarter:'Tu trimestre en perspectiva',year:'Un año de decisiones'};
+ const titles={day:'Tu día en viver',week:'Así viviste tu semana',month:'Tu mes en números',quarter:'Tu trimestre en perspectiva',year:'Un año de decisiones'};
  const iso=d=>d.toISOString().slice(0,10);
  const dt=s=>new Date(s+'T12:00:00Z');
  const shift=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
@@ -105,7 +105,7 @@
     :comparison&&a.net>b.net
      ?'El flujo subió frente al período anterior. Compara ambos cierres antes de tomar ese cambio como una tendencia.'
      :'El próximo cierre te dará un nuevo punto de comparación.';
-  return [...chapters,whatIf,director,s('Tu siguiente capítulo','vive el hoy',next,'hero','final'),credits].filter(Boolean).map(scene=>{
+  return [...chapters,whatIf,director,s('Tu siguiente capítulo','viver',next,'hero','final'),credits].filter(Boolean).map(scene=>{
    const estimated=a.estimatedFx||['comparison','plot'].includes(scene.scene)&&b?.estimatedFx;
    return estimated&&['income','expense','balance','category','comparison','plot','arc'].includes(scene.scene)
     ?{...scene,detail:scene.detail+' Parte del equivalente en RD$ se estimó con la tasa configurada.'}:scene;

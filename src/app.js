@@ -4,9 +4,9 @@ const KEY='finanzas360.v1'; // Mismo almacenamiento para conservar los registros
 /* Las implementaciones iniciales de estas funciones fueron sustituidas por reasignación posterior; solo se conserva el enlace. */
 var v40IncomeConfirmForm,v43RowsToData,v261OpenBill,v10ResolveConflict,v10PullRemote,v10LiveStart,f33LoadUser,f33FirstStart,f33Flush,v216BellItems;
 const MAX_MONEY=9999999999; // tope por importe (el servidor rechaza |valor| > 1e13): evita datos que luego no sincronicen
-const APP_BRAND='vive el hoy'; // Identidad única en componentes JavaScript; los metadatos PWA son estáticos.
+const APP_BRAND='viver'; // Identidad única en componentes JavaScript; los metadatos PWA son estáticos.
 /* Marca: «vive el» en tinta y «hoy» en el color de acento; sin ornamentos. */
-const brandMark=()=>`<span class="v908-wm" aria-hidden="true"><span class="v908-a">vive el</span> <span class="v908-b">hoy</span></span>`;
+const brandMark=()=>`<span class="v908-wm" aria-hidden="true"><span class="v908-a">viver</span></span>`;
 const EXP=['Alimentación','Vivienda','Servicios básicos','Transporte','Salud','Educación','Familia e hijos','Entretenimiento','Viajes','Compras personales','Tecnología','Seguros','Mascotas','Regalos y donaciones','Suscripciones','Deudas e intereses','Impuestos y comisiones','Negocio','Otros gastos'];
 const INC=['Salario y nómina','Joseo e ingresos adicionales','Negocios y ventas','Servicios profesionales','Inversiones','Ingresos pasivos','Reembolsos','Otros ingresos'];
 const CATALOG={
@@ -618,9 +618,9 @@ const recentTx=()=>db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.da
 function transactionTitle(t){if(t.type==='card_advance')return 'Avance de efectivo · '+(card(t.cardId)?.name||'Tarjeta');if(t.payee&&!t.note)return 'Transferencia o pago a '+t.payee;if(['personal_issue','personal_settlement'].includes(t.type)){let l=personalLoan(t.personalLoanId);return t.note||((t.type==='personal_issue'?'Alta de préstamo':'Abono')+' · '+(l?.person||'Persona'))}let entity=t.accountId?account(t.accountId)?.name:'',c=t.cardId?card(t.cardId)?.name:'',l=t.loanId?loan(t.loanId)?.name:'';return t.note||({income:t.category,expense:t.category,card_charge:c,card_refund:c,card_payment:`Pago a ${c}`,transfer:`${entity} → ${account(t.toAccountId)?.name||''}`,loan_payment:`Cuota de ${l}`,adjustment:`Ajuste de ${entity}`})[t.type]||TRANSL[t.type]||'Movimiento'}
 
 function txDisplay(t){if(['personal_issue','personal_settlement'].includes(t.type)){let l=personalLoan(t.personalLoanId),incoming=(l?.direction==='lent')===(t.type==='personal_settlement');return `${incoming?'+':'-'}${money(t.amount,t.currency,2)}`}let sign=['income','card_refund','card_reward','bank_reward','certificate_redemption'].includes(t.type)?'+':['expense','card_charge','card_payment','loan_payment','personal_issue','personal_settlement','certificate_funding','card_advance'].includes(t.type)?'-':'';return `${sign}${money(t.amount,t.currency,2)}`}
-/* vive el hoy · Menú por mundos: seis destinos principales, no diecisiete accesos simultáneos. */
+/* viver · Menú por mundos: seis destinos principales, no diecisiete accesos simultáneos. */
 const NAV_FAMILIES=[
- {label:'vive el hoy',items:[
+ {label:'viver',items:[
   {id:'overview',name:'Resumen',ico:'home',children:[['overview','Inicio','home'],['recurring','Suscripciones','cycle'],['personal','Entre personas','wallet']]}
  ]},
  {label:'GESTIÓN FINANCIERA',items:[
@@ -667,7 +667,7 @@ const v153DockIcon=(name)=>`<svg viewBox="0 0 24 24" fill="none" stroke="current
 function nav(){
  const one=([id,label,ic,description])=>{let active=id==='overview'?navFamilyForPage(ui.page)==='overview':navFamilyForPage(ui.page)===id;return `<button type="button" class="rail-action ${active?'active':''}" data-wallet-label="${label}" data-act="navigate" data-id="${id}" title="${label}" aria-label="${label}: ${description}" ${active?'aria-current="page"':''}><span class="rail-symbol">${v153RailIcon(ic)}${id==='score'?`<b class="vive-score-badge">${sanitize(String(window.ViveScoreHost?.badge?.()??'—'))}</b>`:''}</span><span class="rail-tooltip" role="presentation"><strong>${label}</strong><small>${description}</small></span></button>`};
  return `<aside class="sidebar rail-sidebar ${ui.mobile?'open':''}" aria-label="Navegación principal">
-   <div class="rail-top"><button type="button" class="vive-p-brand" data-v119-open="1" aria-label="vive el hoy · Abrir El costo de mañana" title="El costo de mañana"><span class="v908-wm is-compact" aria-hidden="true"><span class="v908-b">V</span></span></button></div>
+   <div class="rail-top"><button type="button" class="vive-p-brand" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="El costo de mañana"><span class="v908-wm is-compact" aria-hidden="true"><span class="v908-b">V</span></span></button></div>
    <div class="rail-main" role="navigation" aria-label="Módulos financieros">${RAIL_DESTINATIONS.filter(d=>!['wallet','score'].includes(d[0])||!isMobileViewport()).map(one).join('')}</div>
    <div class="rail-bottom">
      <div class="rail-hairline"></div>
@@ -824,7 +824,7 @@ document.addEventListener('click',e=>{
 function mobileHeader(){
  if(ui.page!=='overview')return '';
  const pageName={pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',mobilesearch:'Buscar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
- return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="vive el hoy · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir Vive" title="Vive"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
+ return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
 }
 /* Momentos · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
 function vMomentosSnapshot(){
@@ -841,7 +841,7 @@ function vMomentosSnapshot(){
   if(num(cur.income)>0&&num(cur.expense)>num(cur.income))s.pressure={income:money(cur.income),expense:money(cur.expense)};
   if((num(prev.income)||num(prev.expense))&&net>0&&net>pnet)s.improving={net:money(net),prev:money(pnet)};
   try{if(window.__viveIntel&&window.__viveIntel.forMomentos)s.discoveries=window.__viveIntel.forMomentos()}catch(_){}
-  /* Metas: VIVE aún no registra metas; se mostrarán aquí cuando existan datos reales. */
+  /* Metas: viver aún no registra metas; se mostrarán aquí cuando existan datos reales. */
  }catch(err){}
  return s;
 }
@@ -1251,7 +1251,7 @@ function mobileHub(){
  ];
  const link=([id,name,description,ic])=>`<button type="button" class="v205-explore-link" data-act="navigate" data-id="${id}" aria-label="Abrir ${name}"><span class="v205-explore-link-icon">${icon(ic)}</span><span class="v205-explore-link-copy"><strong>${name}</strong><small>${description}</small></span><span class="v205-explore-arrow" aria-hidden="true">${icon('arrow')}</span></button>`;
  return `<div class="vive-mobile-hub v205-explore v243-explore">
-   <header class="v205-explore-header"><span class="v205-explore-kicker">vive el hoy · TU ESPACIO</span><h1>Explorar<span class="v205-explore-period">${dateObj(period+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'})}</span></h1><p>Tu espacio financiero, organizado por lo que quieres hacer.</p></header>
+   <header class="v205-explore-header"><span class="v205-explore-kicker">viver · TU ESPACIO</span><h1>Explorar<span class="v205-explore-period">${dateObj(period+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'})}</span></h1><p>Tu espacio financiero, organizado por lo que quieres hacer.</p></header>
    ${groups.map(g=>`<section class="v205-explore-group" aria-label="${g.title}"><div class="v205-explore-group-header"><span>${g.eyebrow}</span><h2>${g.title}</h2><p>${g.subtitle}</p></div><div class="v205-explore-links">${g.entries.filter(e=>!(typeof window!=='undefined'&&window.matchMedia('(max-width:790px)').matches&&e[0]==='advanced')).map(link).join('')}</div></section>`).join('')}
    
    <div class="v205-explore-end"><span>Tu información está organizada por decisiones, no por menús.</span></div>
@@ -1916,7 +1916,7 @@ function v164HeaderDock(){
  return '';
 }
 function v165SearchAction(){
- return `<button type="button" class="btn ghost v165-search-icon" data-v71-search-open="1" aria-label="Abrir búsqueda global" title="Buscar en vive el hoy · Ctrl/⌘ K" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button>`;
+ return `<button type="button" class="btn ghost v165-search-icon" data-v71-search-open="1" aria-label="Abrir búsqueda global" title="Buscar en viver · Ctrl/⌘ K" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button>`;
 }
 
 
@@ -1932,12 +1932,12 @@ function main(){
  }
  if(isMobileViewport()&&ui.page==='kpis')ui.page='overview';
  if(ui.page==='personalize' && !isMobileViewport()){ui.page='settings';v242SettingsPane='home';}
- const heads={flow:['Flujo','Ingresos, egresos y resultado neto'],score:['Vive Score','Tu comportamiento crediticio, explicado.'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],mobilesearch:['Buscar','Busca tus registros y explora tus finanzas'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
+ const heads={flow:['Flujo','Ingresos, egresos y resultado neto'],score:['viver Score','Tu comportamiento crediticio, explicado.'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],mobilesearch:['Buscar','Busca tus registros y explora tus finanzas'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
  let h=heads[ui.page]||heads.overview;
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
- h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'vive el hoy'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de Vive Intelligence */
+ h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobileHeader()}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
-  <header class="topbar"><div class="topbar-intro">${db.settings.visualDesign==='vision'&&ui.page==='overview'?`<div class="v363-vision-identity"><span class="v363-vision-brand">vive el hoy</span><label class="vision-global-search"><svg class="vision-search-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.5 15.5 4.9 4.9"/></svg><input id="visionQuickSearch" type="search" placeholder="Buscar movimientos o categorías" aria-label="Buscar movimientos o categorías"></label></div>`:`<h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1><p class="top-sub">${h[1]}</p>`}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><span class="date-chip v146-header-date">${prettyDate(today())}</span>${v402SyncButton()}${(desktopWallet||desktopBanks)?`<button type="button" class="btn ghost v165-search-icon ${desktopWallet?'vWalletPc-search':'vBanksPc-search'}" data-v71-search-open="1" aria-label="${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados':'Buscar movimientos, tarjetas o comercios'}">${icon('search')}<span>${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados...':'Buscar movimientos, tarjetas o comercios...'}</span></button>`:v165SearchAction()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir Vive" title="Vive"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button type="button" class="v936-web-settings" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button><button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
+  <header class="topbar"><div class="topbar-intro">${db.settings.visualDesign==='vision'&&ui.page==='overview'?`<div class="v363-vision-identity"><span class="v363-vision-brand">viver</span><label class="vision-global-search"><svg class="vision-search-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.5 15.5 4.9 4.9"/></svg><input id="visionQuickSearch" type="search" placeholder="Buscar movimientos o categorías" aria-label="Buscar movimientos o categorías"></label></div>`:`<h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1><p class="top-sub">${h[1]}</p>`}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><span class="date-chip v146-header-date">${prettyDate(today())}</span>${v402SyncButton()}${(desktopWallet||desktopBanks)?`<button type="button" class="btn ghost v165-search-icon ${desktopWallet?'vWalletPc-search':'vBanksPc-search'}" data-v71-search-open="1" aria-label="${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados':'Buscar movimientos, tarjetas o comercios'}">${icon('search')}<span>${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados...':'Buscar movimientos, tarjetas o comercios...'}</span></button>`:v165SearchAction()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button type="button" class="v936-web-settings" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button><button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
  
  ${bankView||ui.page==='wallet'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='mobilesearch'?v154MobileSearchPage():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobileBottomNavigation()}`;
@@ -2694,7 +2694,7 @@ document.addEventListener('change',e=>{if(e.target.id==='customParent')v900CatSy
 
 function smallTxTable(tx){return tx.length?`<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="right">Importe</th><th class="right">Acción</th></tr></thead><tbody>${tx.map(t=>`<tr><td>${prettyDate(t.date)}</td><td>${sanitize(transactionTitle(t))}</td><td>${sanitize(TRANSL[t.type]||t.type)}</td><td class="right money">${txDisplay(t)}</td><td class="right"><button class="btn sm ghost" data-act="editTransaction" data-id="${t.id}" title="Editar sin duplicar el registro">Editar</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sin movimientos en esta selección.</div>'}
 
-/* ═══════════════ vive el hoy · BENEFICIOS POR TARJETA ═══════════════
+/* ═══════════════ viver · BENEFICIOS POR TARJETA ═══════════════
    Regla: ningún cashback estimado se registra automáticamente como ingreso.
    Tarjetas, anualidades y beneficios permanecen vinculados a la entidad original.
    Cuando una promoción y el cashback general coinciden, se usa solo la regla más específica.
@@ -3036,7 +3036,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   vive el hoy · HISTÓRICO DE TARJETAS
+   viver · HISTÓRICO DE TARJETAS
    Vista informativa derivada de saldos iniciales, compras, pagos, beneficios y
    cortes automáticos. No crea, cambia ni elimina movimientos contables.
    DOP y USD se visualizan por separado. Las fechas posteriores a hoy no se
@@ -3126,7 +3126,7 @@ function cardHistoricalView(c){
 
 function cardDetail(c){if(ui.cardDetailTab==='history')return cardHistoricalView(c);let a=cardStatus(c,'DOP'),b=cardStatus(c,'USD');let box=(s,ccy)=>`<div class="outline-box"><div class="split"><strong>Cuenta en ${ccy==='DOP'?'pesos dominicanos':'dólares'}</strong><span class="pill blue">${ccy}</span></div><div class="stats-inline" style="margin-top:14px;grid-template-columns:1fr 1fr"><div class="stat-box"><div class="small-label">DEUDA TOTAL</div><div class="val" style="font-size:19px">${money(s.debt,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">PENDIENTE FACTURADO</div><div class="val" style="font-size:19px">${money(s.billed,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">CONSUMO SIN CORTE</div><div class="val" style="font-size:19px">${money(s.unbilled,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">IMPORTE AL ÚLTIMO CORTE (CALCULADO)</div><div class="val" style="font-size:19px">${money(s.statementAtCut,ccy,ccy==='USD'?2:0)}</div></div></div><div class="statement-detail"><div class="mini-row"><span>Deuda inicial importada</span><strong>${money(ccy==='DOP'?c.openingDOP:c.openingUSD,ccy,2)}</strong></div><div class="mini-row"><span>Facturado al iniciar</span><strong>${(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD)==null?'Sin clasificar (versión anterior)':money(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro autorizado</span><strong>${money(s.overdraft,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro utilizado</span><strong>${money(s.overdraftUsed,ccy,2)}</strong></div><div class="mini-row"><span>Exceso no autorizado</span><strong class="${s.excess>0?'negative':''}">${money(s.excess,ccy,2)}</strong></div><div class="mini-row"><span>Disponible con sobregiro</span><strong>${money(s.availableWithOverdraft,ccy,2)}</strong></div><div class="mini-row"><span>Último corte calculado</span><strong>${prettyDate(s.cut)}</strong></div><div class="mini-row"><span>Próximo corte automático</span><strong>${prettyDate(s.nextCut)} · ${whenTxt(s.nextCut)}</strong></div><div class="mini-row"><span>Fecha límite del próximo ciclo</span><strong>${prettyDate(s.cycleLedger.next.dueDate)}</strong></div><div class="mini-row"><span>Próxima fecha exigible</span><strong>${s.nextDue?prettyDate(s.nextDue):'Sin deuda facturada'}</strong></div><div class="mini-row"><span>Saldo vencido</span><strong class="${s.overdue?'negative':''}">${money(s.overdue,ccy,2)}</strong></div><div class="mini-row"><span>Interés mensual orientativo (tasa anual / 12)</span><strong>${money(window.FinanzasReglas.interesTarjetaMensual(s.billed,ccy==='DOP'?c.aprDOP:c.aprUSD),ccy,2)}</strong></div><div class="mini-row"><span>Último estado automático · ${prettyDate(s.cut)}</span><strong>${money(s.cycleLedger.latest?.amount||0,ccy,2)}</strong></div><div class="mini-row"><span>Pago mínimo estimado (${num(c.minPct||5)}%)</span><strong>${money(s.minimum,ccy,2)}</strong></div><div class="mini-row"><span>Próximo ciclo · ${prettyDate(s.nextCut)}</span><strong>${money(s.unbilled,ccy,2)} pendiente de corte</strong></div>${s.official?`<div class="mini-row"><span>Registro bancario histórico conservado · ${prettyDate(s.official.cutDate)}</span><strong>${money(s.officialAmount,ccy,2)}</strong></div>`:''}</div><div class="split"><span class="tiny muted">Utilización: ${s.util.toFixed(1)}% · Disponible ordinario: ${money(s.available,ccy)}</span><div class="hstack"><button class="btn sm ghost" data-act="rewardCard" data-id="${c.id}" data-ccy="${ccy}">Cashback</button><button class="btn sm soft" data-act="payCard" data-id="${c.id}" data-ccy="${ccy}">Pagar ${ccy}</button></div></div><p class="footnote">Las estimaciones de interés y pago mínimo no son montos contractuales. Intereses, comisiones e impuestos bancarios deben registrarse como cargos para reflejar la deuda exacta.</p></div>${cardChangeHistoryPanel(c)}`;
 let tx=recentTx().filter(t=>t.cardId===c.id).slice(0,15);return `<div class="panel section card-detail"><div class="panel-head"><h3>Estado de cuenta · ${sanitize(c.name)}</h3><div class="hstack">${productControls('card',c.id,c.archived)}<button class="btn sm soft" data-act="cardHistory" data-id="${c.id}">${icon('chart')} Ver histórico</button><button class="btn sm soft" data-act="editCard" data-id="${c.id}">Editar tarjeta</button><button class="btn sm ghost" data-act="closeCardDetails">Cerrar</button></div></div><div class="grid columns equal">${box(a,'DOP')}${box(b,'USD')}</div>${v900CardDetailPanel(c)}${cardBenefitsBlock(c)}<div class="section-title section"><h2>Últimos movimientos de la tarjeta</h2><button class="btn sm ghost" data-act="newTransaction" data-type="card_charge" data-id="${c.id}">${icon('plus')} Nuevo consumo</button></div>${v149CardLifecycle(c)}${smallTxTable(tx)}</div>`}
-/* vive el hoy — CENTRO DE PRÉSTAMOS
+/* viver — CENTRO DE PRÉSTAMOS
  * Contrato original inmutable en presencia de pagos, libro real separado,
  * escenario futuro sin abonos, escenario hipotético de abonos y conciliación.
  */
@@ -4062,20 +4062,20 @@ function v30ReviewContent(embedded=false){
  const a=v30Audit();
   const buttons=a.issues.map(it=>`<article class="v30-issue"><span class="v30-dot ${it.level}"></span><div class="v30-issue-body"><strong>${sanitize(it.title)}</strong><p>${sanitize(it.description)}</p></div><span class="v30-issue-count">${it.count}</span><button class="v30-go" type="button" data-act="v30Go" data-page="${it.page}" data-tab="${it.tab}" data-issue="${it.id}">Revisar ${icon('arrow')}</button></article>`).join('');
  const summary=`<div class="v30-overview"><div><small>ALERTAS IMPORTANTES</small><strong class="${a.alerts?'v30-warn':''}">${a.alerts}</strong><span>Posibles inconsistencias</span></div><div><small>SIN CONCILIAR</small><strong>${a.unreconciled}</strong><span>Movimientos por verificar</span></div><div><small>OPERACIONES PENDIENTES</small><strong>${a.pending}</strong><span>No modifican los saldos</span></div></div>`;
- return `<section class="v30-control ${embedded?'v30-embedded':''}"><div class="v30-control-head"><div><span class="summary-tag">CONTROL DE CALIDAD · vive el hoy</span><h3>Todo claro, antes de avanzar.</h3><p>Una revisión automática de tus datos locales. Las alertas son indicios para comprobar, no errores confirmados.</p></div>${embedded?`<button type="button" class="btn sm soft" data-act="v30Go" data-page="register" data-tab="review">Abrir revisión ${icon('arrow')}</button>`:''}</div>${summary}<div class="v30-issues">${buttons||'<div class="v30-good">✓ No se detectaron observaciones con las reglas de control actuales.</div>'}</div>${v339IntegritySection()}</section>`;
+ return `<section class="v30-control ${embedded?'v30-embedded':''}"><div class="v30-control-head"><div><span class="summary-tag">CONTROL DE CALIDAD · viver</span><h3>Todo claro, antes de avanzar.</h3><p>Una revisión automática de tus datos locales. Las alertas son indicios para comprobar, no errores confirmados.</p></div>${embedded?`<button type="button" class="btn sm soft" data-act="v30Go" data-page="register" data-tab="review">Abrir revisión ${icon('arrow')}</button>`:''}</div>${summary}<div class="v30-issues">${buttons||'<div class="v30-good">✓ No se detectaron observaciones con las reglas de control actuales.</div>'}</div>${v339IntegritySection()}</section>`;
 }
 
 
 function settings(){let s=db.settings;return `<div class="settings-layout">
-<section class="settings-hero"><div class="summary-tag">vive el hoy / PREFERENCIAS</div><h2>vive el hoy, a tu manera.</h2><p>Una navegación clara, tres temas y todas tus reglas financieras en un solo lugar. Tus datos se sincronizan con tu cuenta privada de Supabase.</p></section><nav class="v176-settings-jump" aria-label="Secciones de configuración"><a href="#v176-setting-00">Cuenta</a><a href="#v176-setting-01">Apariencia</a><a href="#v176-setting-02">Color</a><a href="#v176-setting-03">Fondo</a><a href="#v176-setting-04">Finanzas</a><a href="#v176-setting-05">Revisión</a><a href="#v176-setting-06">Privacidad</a></nav>
+<section class="settings-hero"><div class="summary-tag">viver / PREFERENCIAS</div><h2>viver</h2><p>Una navegación clara, tres temas y todas tus reglas financieras en un solo lugar. Tus datos se sincronizan con tu cuenta privada de Supabase.</p></section><nav class="v176-settings-jump" aria-label="Secciones de configuración"><a href="#v176-setting-00">Cuenta</a><a href="#v176-setting-01">Apariencia</a><a href="#v176-setting-02">Color</a><a href="#v176-setting-03">Fondo</a><a href="#v176-setting-04">Finanzas</a><a href="#v176-setting-05">Revisión</a><a href="#v176-setting-06">Privacidad</a></nav>
 <div class="settings-group-title" id="v176-setting-00"><div><span class="summary-tag">00 / CONEXIÓN PRIVADA</span><h3>Cuenta y sincronización</h3></div></div>${f34CloudPanel()}${v212SettingsPanel()}
 <div class="settings-group-title" id="v176-setting-01"><div><span class="summary-tag">01 / APARIENCIA</span><h3>Tema de la aplicación</h3></div></div>
-<div class="theme-settings panel"><div><strong>Aspecto de vive el hoy</strong><p>Elige Claro o Black oscuro. El modo Black utiliza fondo negro y tarjetas carbón de alto contraste; tus registros no cambian.</p></div><div class="theme-choice-row" role="group" aria-label="Elegir apariencia"><button class="theme-choice ${s.theme==='light'?'selected':''}" data-act="setTheme" data-id="light" aria-pressed="${s.theme==='light'}"><span class="theme-sun">☀</span> Claro</button><button class="theme-choice v200-black-choice ${s.theme==='black'?'selected':''}" data-act="setTheme" data-id="black" aria-pressed="${s.theme==='black'}"><span class="v200-black-mark">●</span> Black oscuro</button></div></div>
+<div class="theme-settings panel"><div><strong>Aspecto de viver</strong><p>Elige Claro o Black oscuro. El modo Black utiliza fondo negro y tarjetas carbón de alto contraste; tus registros no cambian.</p></div><div class="theme-choice-row" role="group" aria-label="Elegir apariencia"><button class="theme-choice ${s.theme==='light'?'selected':''}" data-act="setTheme" data-id="light" aria-pressed="${s.theme==='light'}"><span class="theme-sun">☀</span> Claro</button><button class="theme-choice v200-black-choice ${s.theme==='black'?'selected':''}" data-act="setTheme" data-id="black" aria-pressed="${s.theme==='black'}"><span class="v200-black-mark">●</span> Black oscuro</button></div></div>
 
 <div class="settings-group-title" id="v176-setting-02"><div><span class="summary-tag">02 / COLOR DE ACENTO</span><h3>Personaliza el color de tarjetas y botones</h3></div></div>
 <div class="panel vive-palettes-panel v15-color-settings"><div class="vive-palette-intro"><strong>Tres colores estrella</strong><p>El color predeterminado se mantiene intacto. El color de acento y el fondo se configuran por separado, sin alterar cifras ni movimientos.</p></div>
 <div class="vive-palettes-grid v15-three-choices">${[
- ['original','Original','#6d69f1','#96abef','El violeta de vive el hoy'],['emerald','Esmeralda','#087f75','#63cfb3','Verde petróleo sofisticado'],['coral','Coral','#bd4f70','#f56c83','Coral cálido y elegante']
+ ['original','Original','#6d69f1','#96abef','El violeta de viver'],['emerald','Esmeralda','#087f75','#63cfb3','Verde petróleo sofisticado'],['coral','Coral','#bd4f70','#f56c83','Coral cálido y elegante']
 ].map(([key,name,a,b,desc])=>`<button type="button" class="vive-palette-choice ${((s.paletteChoice||'original')===key)?'selected':''}" data-act="paletteTheme" data-id="${key}" aria-pressed="${(s.paletteChoice||'original')===key}"><span class="vive-palette-art" style="background:linear-gradient(135deg,${a},${b})"><i></i><i></i><i></i></span><strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>
 <div class="vive-custom-palette"><div><strong>Color de acento personalizado</strong><small>Elige cualquier tono; los elementos destacados utilizarán un degradado armonizado.</small></div><label for="viveCustomColor">Color</label><input type="color" id="viveCustomColor" value="${/^#[0-9a-f]{6}$/i.test(s.paletteHex||'')?s.paletteHex:'#6866f3'}" aria-label="Color de acento personalizado"><button class="btn sm soft" type="button" data-act="paletteCustom">Aplicar acento</button></div></div>
 <div class="settings-group-title" id="v176-setting-03"><div><span class="summary-tag">03 / FONDO DE LA APLICACIÓN</span><h3>Elige el ambiente visual por separado</h3></div></div>
@@ -4088,7 +4088,7 @@ function settings(){let s=db.settings;return `<div class="settings-layout">
 <div class="settings-group-title" id="v176-setting-04"><div><span class="summary-tag">04 / REGLAS FINANCIERAS</span><h3>Tasas, transferencias y cargos</h3></div></div>
 ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div class="form-grid">${formItem('fx','RD$ por cada US$1 · tasa de referencia',s.fx,'number','required min="0.001" step="0.0001"')}${formItem('transferTaxPct','Impuesto de transferencias y pagos bancarios (%)',num(s.transferTaxPct),'number','required min="0" max="100" step="0.001"')}</div><div class="settings-explain">El impuesto general a determinadas transferencias es <b>0.20% desde el 3 de julio de 2026</b> (era 0.15%); no todas las operaciones están gravadas. Las transferencias entre cuentas propias y los consumos con tarjeta pueden estar exentos. Para pagos de tarjeta desde cuenta bancaria, Internet Banking utiliza la tasa manual de este ajuste y Presencial no genera este impuesto en la aplicación; verifica posibles excepciones según el banco. No existe una comisión fija general. <b>Pago al instante</b> es una modalidad que puedes elegir en cada transferencia y agrega RD$100 solamente cuando la seleccionas. Ejemplo: una transferencia gravada de RD$10,000 con Pago al instante suma RD$20 de impuesto y RD$100 por esa modalidad, totalizando RD$10,120. La tasa USD/DOP se consulta automáticamente y solo se usa para valoración y nuevas conversiones. Los movimientos históricos conservan la tasa registrada en cada operación.</div><div class="form-foot"><button class="btn" type="submit">Guardar configuración financiera</button></div></form></div>
 <div class="grid columns equal"><div class="panel"><div class="panel-head"><h3>Protección y respaldo</h3></div><p class="form-note">Respalda tus datos JSON antes de modificar contratos o importar versiones nuevas. El respaldo local no está cifrado.</p><div class="hstack"><button class="btn soft" data-act="export" title="Descargar una copia de seguridad de todos tus registros en JSON">${icon('download')} Descargar respaldo JSON</button><button class="btn ghost" data-act="import">${icon('upload')} Importar JSON</button></div><div class="mini-divider"></div><div class="hstack"><button class="btn ghost" data-act="demo">Demostración</button><button class="btn danger" data-act="clear">Eliminar todos los datos</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" /></div></div>
-<div class="panel section"><div class="panel-head"><h3>Información guardada</h3></div><div class="settings-counts">${[['Instituciones',db.banks.length],['Cuentas',db.accounts.length],['Tarjetas',db.cards.length],['Préstamos',db.loans.length],['Certificados',db.certificates.length],['Movimientos',db.transactions.length],['Suscripciones',db.recurring.length]].map(([l,n])=>`<div><span>${l}</span><strong>${n}</strong></div>`).join('')}</div><div class="notification warning">vive el hoy es local: no consulta bancos en tiempo real, no ejecuta pagos ni comprueba automáticamente impuestos. No guardes CVV, PIN, contraseñas ni números completos.</div></div></div>`}
+<div class="panel section"><div class="panel-head"><h3>Información guardada</h3></div><div class="settings-counts">${[['Instituciones',db.banks.length],['Cuentas',db.accounts.length],['Tarjetas',db.cards.length],['Préstamos',db.loans.length],['Certificados',db.certificates.length],['Movimientos',db.transactions.length],['Suscripciones',db.recurring.length]].map(([l,n])=>`<div><span>${l}</span><strong>${n}</strong></div>`).join('')}</div><div class="notification warning">viver es local: no consulta bancos en tiempo real, no ejecuta pagos ni comprueba automáticamente impuestos. No guardes CVV, PIN, contraseñas ni números completos.</div></div></div>`}
 /* V235: Registrar es un asistente flotante, separado del libro de Movimientos. */
 function openRegisterAssistant(){
  const root=document.getElementById('modal-root');if(!root)return;
@@ -4115,7 +4115,7 @@ document.addEventListener('keydown',e=>{
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 },true);
 
-/* ─── vive el hoy · ANÁLISIS DE EGRESOS ─────────────────────────────────
+/* ─── viver · ANÁLISIS DE EGRESOS ─────────────────────────────────
    Reconoce gastos, no movimiento bruto de efectivo. Es consistente con
    monthlyTotals(): cargos de tarjetas una sola vez, intereses/seguros de
    préstamos, intereses personales y comisiones de transferencias.
@@ -4153,7 +4153,7 @@ function expenseTransactionItems(t){
 
 
 
-/* ─────────────── vive el hoy · CENTRO PERSONALIZABLE DE INDICADORES ─────────────── */
+/* ─────────────── viver · CENTRO PERSONALIZABLE DE INDICADORES ─────────────── */
 const KPI_GROUPS=[
  {id:'cash',title:'Efectivo y liquidez',subtitle:'Tus fondos antes que cualquier otro producto',icon:'wallet',route:'accounts'},
  {id:'banks',title:'Mis bancos',subtitle:'Concentración financiera por institución',icon:'building',route:'banks'},
@@ -4410,7 +4410,7 @@ function moneyRegister(mode="page"){
  const artOf={spend:['bag','left'],income:['tray','right'],own:['arrows','right']};
  const actionTile=(mode)=>{const c=FLOW_CATALOG[mode];const ar=isMobileViewport()?artOf[mode]:null;return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon${ar?' v1160-art v1160-'+ar[1]:''}">${ar?v1160Art(ar[0]):icon(operationIcon[mode])}</span><span class="vr-operation-copy"><strong>${c.name}</strong><small>${c.subtitle}</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
  const formTiles=`<div class="vr-register">
-  <section class="vr-hero"><div class="vr-hero-content"><div class="vr-eyebrow"><span class="vr-star">✦</span> vive el hoy <span class="vr-hero-divider"></span> CENTRO DE REGISTRO</div><h2>Un movimiento.<br><em>Todo bajo control.</em></h2><p>Registra lo importante en pocos pasos. Sin formularios interminables, sin cargos escondidos y con cada saldo en su moneda.</p><div class="vr-hero-actions"><button type="button" class="vr-hero-primary" data-act="newTransaction">${icon('plus')} Nueva operación</button><span>Registro inteligente · RD$ y US$</span></div></div><div class="vr-hero-art"><span class="vr-orbit vr-orbit-1"></span><span class="vr-orbit vr-orbit-2"></span><div class="vr-art-card"><span>DISPONIBLE EN EFECTIVO</span><strong>${money(amountCashD,'DOP',2)}</strong><div class="vr-art-bottom"><span>También en US$</span><b>${money(amountCashU,'USD',2)}</b></div></div><div class="vr-art-chip">✓&nbsp; Registro organizado</div></div></section>
+  <section class="vr-hero"><div class="vr-hero-content"><div class="vr-eyebrow"><span class="vr-star">✦</span> viver <span class="vr-hero-divider"></span> CENTRO DE REGISTRO</div><h2>Un movimiento.<br><em>Todo bajo control.</em></h2><p>Registra lo importante en pocos pasos. Sin formularios interminables, sin cargos escondidos y con cada saldo en su moneda.</p><div class="vr-hero-actions"><button type="button" class="vr-hero-primary" data-act="newTransaction">${icon('plus')} Nueva operación</button><span>Registro inteligente · RD$ y US$</span></div></div><div class="vr-hero-art"><span class="vr-orbit vr-orbit-1"></span><span class="vr-orbit vr-orbit-2"></span><div class="vr-art-card"><span>DISPONIBLE EN EFECTIVO</span><strong>${money(amountCashD,'DOP',2)}</strong><div class="vr-art-bottom"><span>También en US$</span><b>${money(amountCashU,'USD',2)}</b></div></div><div class="vr-art-chip">✓&nbsp; Registro organizado</div></div></section>
   <section class="vr-workspace"><header class="vr-workspace-head"><div><span class="vr-small-kicker">EMPEZAR</span><h3>${rg==='other'?'Gestiones avanzadas':'¿Qué necesitas hacer?'}</h3><p>${rg==='other'?'Operaciones especiales, ajustes y correcciones.':'Selecciona una categoría y elige tu operación.'}</p></div><span class="vr-timehint">ELIGE UNA OPERACIÓN</span></header>
    <nav class="vr-switcher" aria-label="Tipo de movimiento">${Object.entries(registerGroups).map(([key,g])=>`<button type="button" class="vr-switch ${rg===key?'selected':''}" data-group="${key}" data-act="registrationGroup" data-id="${key}" aria-pressed="${rg===key}" ${rg===key?'aria-current="true"':''}><span class="vr-switch-symbol">${icon(({receive:'down',pay:'up',move:'cycle',other:'sparkles'})[key])}</span><span><strong>${g.label}</strong><small>${g.sub}</small></span></button>`).join('')}</nav>
    <div class="vr-content"><div class="vr-action-stack"><span class="vr-group-heading">${group.label.toUpperCase()} <span>${rg==='other'?4:group.modes.length} ${rg==='other'||group.modes.length!==1?'OPCIONES':'OPCIÓN'}</span></span>${rg==='other'?`<div class="vr-other-operations" role="group" aria-label="Otras gestiones">
@@ -4423,7 +4423,7 @@ function moneyRegister(mode="page"){
  </div>`;
  if(mode==='assistant')return formTiles;
  let content=active==='review'?v30ReviewContent(false):active==='all'?`${summary}${transactions(true)}`:active==='pending'?pendingOperationsView():`${formTiles}<section class="movement-recent panel"><div class="panel-head"><div><h3>Actividad reciente</h3><p class="subtle">Últimos movimientos confirmados</p></div><button class="btn sm soft v51-manage-movements" data-act="movementTab" data-id="all">Gestionar · Editar / Eliminar ${icon('arrow')}</button></div>${recentList(6)}</section>`;
- return `${active==='register'||active==='all'?'':`<div class="world-intro"><span class="summary-tag">vive el hoy</span><h2>Control total. Cada peso en su lugar.</h2><p>Centro financiero contextual para cuentas, efectivo, tarjetas y transferencias; mantiene separados el principal, los impuestos y los cargos.</p></div>`}${selector}${content}${duplicateAlerts()}<p class="footnote">Una operación pendiente no afecta saldos ni ingresos. Una operación confirmada puede quedar «por revisar» hasta que concilies el comprobante. Los pagos de tarjetas, préstamos y transferencias no duplican gastos.</p>`;
+ return `${active==='register'||active==='all'?'':`<div class="world-intro"><span class="summary-tag">viver</span><h2>Control total. Cada peso en su lugar.</h2><p>Centro financiero contextual para cuentas, efectivo, tarjetas y transferencias; mantiene separados el principal, los impuestos y los cargos.</p></div>`}${selector}${content}${duplicateAlerts()}<p class="footnote">Una operación pendiente no afecta saldos ni ingresos. Una operación confirmada puede quedar «por revisar» hasta que concilies el comprobante. Los pagos de tarjetas, préstamos y transferencias no duplican gastos.</p>`;
 }
 function recentList(limit=7){let t=recentTx().slice(0,limit);return t.length?t.map(x=>`<div class="listitem"><span class="activity-icon">${x.type==='income'?'↗':x.type==='transfer'?'⇄':x.type==='card_payment'?'▣':x.type==='loan_payment'?'⌂':'↘'}</span><div class="listitem-content"><div class="listitem-title">${sanitize(transactionTitle(x))} ${v213ApplePayBadge(x)}</div><div class="listitem-sub">${prettyDate(x.date)} · ${TRANSL[x.type]||x.type}</div></div><div class="money ${x.type==='income'?'positive':''}" style="font-size:12px">${txDisplay(x)} <button type="button" class="v54-permadelete" data-act="deleteTransaction" data-id="${x.id}" aria-label="Eliminar movimiento definitivamente">${icon('trash')}</button></div></div>`).join(''):`<div class="empty"><span class="empty-icon">◇</span>Aún no hay movimientos.<br/>Registra tu primer ingreso o gasto.</div>`}
 function pendingOperationsView(){let items=db.pendingOperations||[];
@@ -4736,7 +4736,7 @@ function widgetHeight(id){const n=Number((db.settings.widgetHeights||{})[id]);re
 
 
 
-/* ━━━━━━━━━━━━━ vive el hoy · VALOR REAL / V12 ━━━━━━━━━━━━━ */
+/* ━━━━━━━━━━━━━ viver · VALOR REAL / V12 ━━━━━━━━━━━━━ */
 function v12Percent(now,previous,risk=false){
  const delta=now-previous,valid=Number.isFinite(previous)&&Math.abs(previous)>.005;
  if(!valid)return '<span class="v12-quiet">Sin base histórica</span>';
@@ -4852,7 +4852,7 @@ function patrimonyWorld(){
  const listed=(arr,heading)=>`<section class="panel v12-wealth-list"><div class="panel-head"><h3>${heading}</h3><span class="pill">${arr.length} componentes</span></div>${arr.map(item=>`<button class="v12-wealth-row" data-act="navigate" data-id="${item.link}"><span class="v12-row-icon">${icon(item.icon)}</span><span>${item.name}</span><b>${money(item.value)}</b>${icon('arrow')}</button>`).join('')}</section>`;
  const totalAll=Math.max(assets,liabilities,1),scenarioNote=`${scenarioLabel} · 12 meses`;
  return `<div class="v12-patrimony v14-patrimony v22-wealth">
-  <header class="v12-wealth-hero v22-wealth-hero"><div><span class="summary-tag">vive el hoy / PATRIMONIO</span><h2>Lo que tienes. Lo que debes.<br><em>Lo que realmente es tuyo.</em></h2><p>Tu posición financiera y su evolución frente a ${lastYear}.</p></div></header>
+  <header class="v12-wealth-hero v22-wealth-hero"><div><span class="summary-tag">viver / PATRIMONIO</span><h2>Lo que tienes. Lo que debes.<br><em>Lo que realmente es tuyo.</em></h2><p>Tu posición financiera y su evolución frente a ${lastYear}.</p></div></header>
   <div class="v12-wealth-metrics v22-wealth-metrics">
     <article class="v12-wealth-metric hero"><span>Patrimonio neto</span><strong${tooltip('Patrimonio neto',net,'Activos menos pasivos')}>${money(net)}</strong>${yoy.valid?v12Percent(net,old.net):`<small>Sin referencia de ${lastYear}</small>`}</article>
     <article class="v12-wealth-metric v22-forecast-kpi"><span>Patrimonio proyectado</span><strong tabindex="0" data-chart-tip="Estimación a 12 meses|${canProject?'Escenario: '+scenarioLabel:'Sin datos suficientes'}|${canProject?'Importe estimado: '+money(projected,'DOP',2):'Se requieren ingresos o gastos registrados en los últimos tres meses cerrados'}">${canProject?money(projected):'Sin datos'}</strong><small>${canProject?`12 meses · ${scenarioLabel} · ${signedCompactAmount(difference)} respecto a hoy`:'Necesita movimientos históricos'}</small></article>
@@ -5135,7 +5135,7 @@ document.addEventListener('change', event=>{
 });
 
 const vwmHead=t=>window.matchMedia&&window.matchMedia('(max-width:790px)').matches?`<header class="vwm-head"><h1>${t}</h1></header>`:'';
-const pages={score:()=>vwmHead('Vive Score')+(window.ViveScoreHost?window.ViveScoreHost.pageHtml():''),pressure:v360PressurePage,wallet:v68Wallet,projection:patrimonyWorld,patrimony:v134WealthWorld,register:moneyRegister,income:()=>'',expenses:()=>'',banks,overview,benefits,personal,payments,advanced,transactions,annual,analytics,settings};
+const pages={score:()=>vwmHead('viver Score')+(window.ViveScoreHost?window.ViveScoreHost.pageHtml():''),pressure:v360PressurePage,wallet:v68Wallet,projection:patrimonyWorld,patrimony:v134WealthWorld,register:moneyRegister,income:()=>'',expenses:()=>'',banks,overview,benefits,personal,payments,advanced,transactions,annual,analytics,settings};
 const formItem=(name,label,value='',type='text',attrs='')=>`<label><span class="filter-label">${label}</span><input class="field" type="${type}" name="${name}" value="${sanitize(value)}" ${attrs}/></label>`;
 const formSelect=(name,label,opts,val='',attrs='')=>`<label><span class="filter-label">${label}</span><select class="field" name="${name}" ${attrs}>${opts.map(o=>{let [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${sanitize(v)}" ${String(v)===String(val)?'selected':''}>${sanitize(l)}</option>`}).join('')}</select></label>`;
 const para=(s)=>`<p class="form-note form-full">${s}</p>`;
@@ -5322,7 +5322,7 @@ function loanForm(id,preBank){
 
  ${v40ModeField(o,'loan')}
  ${formSelect('autoAccountId','Cuenta de débito programado', [['','Selecciona cuenta (obligatorio si es automático)'],...db.accounts.filter(a=>a.currency===o.currency).map(a=>[a.id,a.name+' · '+a.currency])],o.autoAccountId||'')}
- <p class="form-full v40-help">Automático = asiento de pago en vive el hoy al abrir o sincronizar, desde el vencimiento. No ejecuta un débito en el banco. Manual = no modifica saldo hasta que registres el pago.</p>
+ <p class="form-full v40-help">Automático = asiento de pago en viver al abrir o sincronizar, desde el vencimiento. No ejecuta un débito en el banco. Manual = no modifica saldo hasta que registres el pago.</p>
  <details class="form-full smart-fold"><summary><span class="smart-fold-icon">＋</span><span><strong>Condiciones y conciliación</strong><small>Tasa vigente, seguro, cuota y saldo del banco</small></span><span class="smart-chevron">⌄</span></summary><div class="smart-fold-grid">
  ${formItem('currentRate','Interés anual vigente (%)',o.currentRate??o.rate,'number','min="0" max="300" step="0.001" required')}
  ${formItem('rateEffectiveFrom','Tasa vigente desde (opcional)',o.rateEffectiveFrom||today(),'date','')}
@@ -5712,7 +5712,7 @@ function recurringForm(id){
  if(id&&o.category&&!expenseCategories.some(([key])=>key===o.category))expenseCategories.push([o.category,o.category+' · histórica']);
  const mark=v41ServiceIcon(o.iconId||v41GuessIcon(o.name));
  const body=`<div class="v147-rec-shell form-full">
-  <div class="v147-rec-hero"><div class="v147-hero-copy"><span class="v147-eyebrow">vive el hoy · COMPROMISOS</span><strong>${id?'Perfecciona tu pago':'Un pago menos que recordar.'}</strong><p>Configura el compromiso una vez. Tu agenda sabrá cuándo vuelve a vencer.</p></div><div class="v147-hero-stamp" aria-hidden="true">${icon('cycle')}</div></div>
+  <div class="v147-rec-hero"><div class="v147-hero-copy"><span class="v147-eyebrow">viver · COMPROMISOS</span><strong>${id?'Perfecciona tu pago':'Un pago menos que recordar.'}</strong><p>Configura el compromiso una vez. Tu agenda sabrá cuándo vuelve a vencer.</p></div><div class="v147-hero-stamp" aria-hidden="true">${icon('cycle')}</div></div>
   <div class="v147-rec-layout"><div class="v147-rec-editor">
    <section class="v147-rec-section" aria-label="Identidad del pago"><div class="v147-sec-head"><span class="v147-step">01</span><div><strong>¿Qué vas a pagar?</strong><small>Identifica el servicio y clasifícalo como cualquier gasto.</small></div></div>
     <div class="v147-form-duo">${formItem('name','Nombre del servicio',o.name,'text','required maxlength="90" placeholder="Ej. Internet hogar"')}
@@ -5789,7 +5789,7 @@ if(['income','bank_reward','expense','card_payment','loan_payment','transfer','a
 if(type==='transfer')body+=formSelect('toAccountId','Cuenta de destino',ac,o.toAccountId,'required id="txTargetAccount"');
 if(['card_charge','card_refund','card_payment','card_reward','bank_reward'].includes(type))body+=formSelect('cardId','Tarjeta de crédito',ca,o.cardId,'required id="txCard"');
 if(type==='loan_payment'){
- body+=`<div class="form-full v49-payment-intro"><span class="v49-quiet-tag">REGISTRO DE CUOTA · vive el hoy</span><strong>¿Cómo quieres registrar este pago?</strong><small>Indica la fecha real, la cuenta de origen y el desglose de la cuota. Nunca se generan movimientos antes de confirmarlos.</small></div>`+formSelect('loanId','Préstamo',lo,o.loanId,'required id="txLoan"');
+ body+=`<div class="form-full v49-payment-intro"><span class="v49-quiet-tag">REGISTRO DE CUOTA · viver</span><strong>¿Cómo quieres registrar este pago?</strong><small>Indica la fecha real, la cuenta de origen y el desglose de la cuota. Nunca se generan movimientos antes de confirmarlos.</small></div>`+formSelect('loanId','Préstamo',lo,o.loanId,'required id="txLoan"');
  body+=formSelect('paymentChannel','Canal de pago',PAYMENT_CHANNEL_OPTIONS,normalizePaymentChannel(o.paymentChannel)||'internet_banking','id="loanPaymentChannel"');
  body+=`<div class="form-full" id="loanBankTaxBlock">${formSelect('paymentTaxable','Impuesto de transferencia', [['yes','Aplicar impuesto'],['no','Exento / sin impuesto']],o.paymentTaxable||(isBankPaymentSource(account(o.accountId))?'yes':'no'),'id="loanPaymentTaxable"')}${formItem('paymentTaxPct','Tasa del impuesto (%)',o.paymentTaxPct??recommendedTax(o.date),'number','min="0" max="100" step="0.001" id="loanPaymentTaxPct"')}<div class="flow-note-minimal">Impuesto sobre la transferencia, separado de capital, interés y seguro.</div><div class="flow-payment-preview" id="loanBankTaxSummary"></div></div>`;
  }
@@ -5824,7 +5824,7 @@ body+=`<label class="form-full"><span class="filter-label">Concepto o nota (opci
 if(editId){body+=para('Corrección de un registro existente: se conserva el identificador y se recalculan saldos, presupuesto, deuda y reportes. Si existen cortes automáticos posteriores, revisa la conciliación con el banco.')}modal(type==='loan_payment'?(editId?'Editar cuota registrada':'Registrar cuota de préstamo'):(editId?'Editar movimiento · sin duplicar':'Registrar movimiento'),body,'transactionForm',true);document.getElementById('transactionForm').dataset.id=editId||'';queueMicrotask(()=>{if(type==='transfer')refreshTransferFee();if(type==='card_payment')refreshCardPaymentPreview(!editId);if(type==='loan_payment')refreshLegacyLoanPayment();});}
 
 /* ========================================================================
-   vive el hoy · MOTOR DE OPERACIONES CONTEXTUALES 2026
+   viver · MOTOR DE OPERACIONES CONTEXTUALES 2026
    Las operaciones de capital no se reconocen como ingreso/egreso económico.
    El impuesto (configurable) y el cargo bancario son componentes separados.
    Tarjetas RD$/US$: consumo aumenta deuda, pago reduce deuda sin duplicar gasto.
@@ -6552,7 +6552,7 @@ function enhanceIncomeExpenseExpress(f,mode,editing=false){
  fastxSync(f);
 }
 
-/* vive el hoy / REGISTRO STUDIO · SOLO CAPA DE INTERACCIÓN
+/* viver / REGISTRO STUDIO · SOLO CAPA DE INTERACCIÓN
    No altera cálculo, control de saldos, impuestos ni persistencia.
    Reordena campos originales y mantiene su validación. */
 const STUDIO_STEP_TITLES=['Origen e importe','Opciones de la operación','Revisar y guardar'];
@@ -6672,7 +6672,7 @@ function enhanceGuidedStudio(f,mode,editing=false){
  v140OrganizeStudio(f,mode,steps);
  const shell=document.createElement('div');shell.className='studio-shell';
  const nav=document.createElement('aside');nav.className='studio-rail';
- nav.innerHTML=`<div class="studio-brand"><span>✦</span> vive el hoy <small>REGISTRO STUDIO</small></div><div class="studio-rail-icon">${detail.symbol}</div><div class="studio-rail-name">${editing?'Editar':'Registrar'}<br><strong>${detail.name}</strong></div><p class="studio-rail-desc">${detail.subtitle}</p><nav class="studio-steps-nav" aria-label="Pasos para registrar">${(v140Labels(mode).nav||v140Labels(mode).titles).map((label,i)=>`<button type="button" class="studio-nav-step" data-studio-jump="${i+1}"><span class="studio-step-number">${String(i+1).padStart(2,'0')}</span><span>${label}<small>${i===0?'Esencial':i===1?'Condiciones':'Revisión'}</small></span></button>`).join('')}</nav><div class="studio-rail-foot">${icon('shield')} Sin duplicar gastos ni convertir monedas innecesariamente.</div>`;
+ nav.innerHTML=`<div class="studio-brand"><span>✦</span> viver <small>REGISTRO STUDIO</small></div><div class="studio-rail-icon">${detail.symbol}</div><div class="studio-rail-name">${editing?'Editar':'Registrar'}<br><strong>${detail.name}</strong></div><p class="studio-rail-desc">${detail.subtitle}</p><nav class="studio-steps-nav" aria-label="Pasos para registrar">${(v140Labels(mode).nav||v140Labels(mode).titles).map((label,i)=>`<button type="button" class="studio-nav-step" data-studio-jump="${i+1}"><span class="studio-step-number">${String(i+1).padStart(2,'0')}</span><span>${label}<small>${i===0?'Esencial':i===1?'Condiciones':'Revisión'}</small></span></button>`).join('')}</nav><div class="studio-rail-foot">${icon('shield')} Sin duplicar gastos ni convertir monedas innecesariamente.</div>`;
  const main=document.createElement('div');main.className='studio-main';
  main.innerHTML=`<div class="studio-topline"><span class="studio-stepcounter">PASO 01 DE 03</span><span class="studio-top-actions"><span class="studio-top-pill">● REGISTRO GUIADO</span><button type="button" class="studio-close" data-act="closeModal" title="Cerrar formulario" aria-label="Cerrar formulario">×</button></span></div><h2 class="studio-active-title"></h2><p class="studio-active-subtitle"></p>`;
  const panels=document.createElement('div');panels.className='studio-panels';steps.forEach(x=>panels.appendChild(x));main.appendChild(panels);
@@ -7081,7 +7081,7 @@ function vReconcileAccountForm(partial={},editId=null){
  <form id="vReconcileForm" novalidate><div class="v-reconcile-scroll"><header class="v-reconcile-head"><button type="button" class="v-reconcile-back" aria-label="Volver">←</button><h2>${editId?'Editar conciliación':'Conciliar un saldo'}</h2></header>
  <button type="button" class="v-reconcile-account" aria-haspopup="dialog" aria-label="Seleccionar cuenta o tarjeta"></button>
  <div class="v-reconcile-currencies" role="group" aria-label="Moneda de la tarjeta" hidden></div>
- <section class="v-reconcile-recorded"><small>Saldo registrado en Vive</small><strong data-reconcile="registered">—</strong></section>
+ <section class="v-reconcile-recorded"><small>Saldo registrado en viver</small><strong data-reconcile="registered">—</strong></section>
  <section class="v-reconcile-observed"><label for="vReconcileObserved">Saldo que visualizas</label><div class="v-reconcile-input"><span data-reconcile="symbol">RD$</span><div class="v-reconcile-number"><span data-reconcile="formatted" aria-hidden="true">0.00</span><input id="vReconcileObserved" name="observed" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Saldo real observado"></div></div><small>${icon('edit')} Ingresa el saldo real de tu cuenta en esa fecha</small></section>
  <div class="v-reconcile-fields"><label class="v-reconcile-date"><span>${icon('calendar')}</span><div><small>Fecha de operación</small><strong data-reconcile="date-text"></strong><input name="date" type="date" value="${sanitize(date)}" max="${today()}" aria-label="Fecha de operación"></div></label>
  <button type="button" class="v-reconcile-reason" aria-haspopup="dialog"><span>${icon('receipt')}</span><div><small>Motivo del ajuste</small><strong></strong></div><b>›</b></button></div>
@@ -7570,7 +7570,7 @@ const f33CoreRender=render;
 })();
 
 
-/* VIVE Wallet móvil: el carrusel se mantiene conectado al DOM durante
+/* viver Wallet móvil: el carrusel se mantiene conectado al DOM durante
    selección por tarjeta, indicadores y deslizamiento. Evita que render()
    restablezca la posición horizontal a Créditos generales.
    Datos: exactamente el mismo v68Wallet(), sin cálculos alternativos. */
@@ -7952,7 +7952,7 @@ case 'v54ConfirmPermanent':{
  document.getElementById('v54-delete-layer')?.remove();closeModal();render();toast('Eliminación enviada a Supabase; esperando confirmación.');break;
 }
 case 'v54PurgeTrash':{
- if(!confirm('¿Borrar definitivamente este elemento de la Papelera? No podrá restaurarse desde vive el hoy.'))break;
+ if(!confirm('¿Borrar definitivamente este elemento de la Papelera? No podrá restaurarse desde viver.'))break;
  db.deletedMovements=(db.deletedMovements||[]).filter(x=>x.id!==id);persist();render();toast('Eliminado definitivamente de la Papelera.');break;
 }
 case 'v51LedgerMore':{ui.v51LedgerVisible=Math.min(10000,(ui.v51LedgerVisible||18)+18);render();break}
@@ -8164,7 +8164,7 @@ if(t.id==='loanPaymentKind'&&t.form?.id==='transactionForm'){let f=t.form;if(t.v
 if(t.id==='txCard'&&t.form?.id==='transactionForm')return;
 if(t.id==='txCategory'||t.id==='recCategory'||t.id==='budgetCategory'){let kind=t.id==='txCategory'&&t.form.elements.type?.value==='income'?'ingreso':'gasto';let selector=t.form.querySelector('#subCategory');if(selector){selector.innerHTML='<option value="">Sin subcategoría</option>'+subcategoryOptions(kind,t.value).map(sub=>`<option value="${sanitize(sub)}">${sanitize(v255TaxonomyOptionLabel(kind,t.value,sub))}</option>`).join('')}return}
 if(t.id==='customKind'){let selector=t.form.querySelector('#customParent');if(selector){selector.innerHTML='<option value="">Crear categoría nueva</option>'+categoryOptions(t.value).map(([v,l])=>`<option value="${sanitize(v)}">${sanitize(l)}</option>`).join('')}return}
-if(t.id==='importFile'){/* El diálogo de confirmación (V1011) repite este evento tras aceptar, pero aquí se vacía el campo: se conserva el archivo hasta terminar. */let file=t.files[0]||window.__v30PendingImport;if(!file)return;window.__v30PendingImport=file;const reader=new FileReader();reader.onload=()=>{try{let imported=JSON.parse(reader.result);if(!imported||!Array.isArray(imported.accounts)||!Array.isArray(imported.cards)||!Array.isArray(imported.loans)||!Array.isArray(imported.transactions)||!Array.isArray(imported.recurring))throw Error('El archivo no contiene una copia de vive el hoy válido.');v30ValidateImport(imported);if(!confirm('¿Restaurar este respaldo? REEMPLAZARÁ todos tus datos actuales.'))return;if(!v30SavePoint('Antes de importar un respaldo JSON'))return;const beforeImport=db;try{db=migrateData({...init(),...imported,settings:{...init().settings,...(imported.settings||{})}});delete db.exportedAt;if(!persist())throw Error('No se pudo guardar el respaldo importado.');}catch(e){db=beforeImport;persist();throw e}window.__v30PendingImport=null;ui.page='overview';ui.cardId=null;ui.loanId=null;ui.accountId=null;render();toast('Respaldo restaurado correctamente.')}catch(err){window.__v30PendingImport=null;toast('Error al importar: '+(err.message||'archivo inválido'))}};reader.readAsText(file,'utf-8');t.value='';return}
+if(t.id==='importFile'){/* El diálogo de confirmación (V1011) repite este evento tras aceptar, pero aquí se vacía el campo: se conserva el archivo hasta terminar. */let file=t.files[0]||window.__v30PendingImport;if(!file)return;window.__v30PendingImport=file;const reader=new FileReader();reader.onload=()=>{try{let imported=JSON.parse(reader.result);if(!imported||!Array.isArray(imported.accounts)||!Array.isArray(imported.cards)||!Array.isArray(imported.loans)||!Array.isArray(imported.transactions)||!Array.isArray(imported.recurring))throw Error('El archivo no contiene una copia de viver válido.');v30ValidateImport(imported);if(!confirm('¿Restaurar este respaldo? REEMPLAZARÁ todos tus datos actuales.'))return;if(!v30SavePoint('Antes de importar un respaldo JSON'))return;const beforeImport=db;try{db=migrateData({...init(),...imported,settings:{...init().settings,...(imported.settings||{})}});delete db.exportedAt;if(!persist())throw Error('No se pudo guardar el respaldo importado.');}catch(e){db=beforeImport;persist();throw e}window.__v30PendingImport=null;ui.page='overview';ui.cardId=null;ui.loanId=null;ui.accountId=null;render();toast('Respaldo restaurado correctamente.')}catch(err){window.__v30PendingImport=null;toast('Error al importar: '+(err.message||'archivo inválido'))}};reader.readAsText(file,'utf-8');t.value='';return}
 });
 document.addEventListener('input',e=>{let t=e.target;
 if(t.id==='searchTx'){ui.search=t.value;vLedgerUpdate(true);return}
@@ -8317,7 +8317,7 @@ for(const name of Object.keys(INNER_PAGES)){
 document.addEventListener('click',e=>{let b=e.target.closest?.('[data-act="innerView"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const name=b.dataset.page,view=b.dataset.view;if(!INNER_PAGES[name]?.tabs.some(x=>x[0]===view))return;if(name==='personal'){ui.v56LoanId='';ui.v56ContactId='';}ui.innerViews[name]=view;render();},true);
 
 
-/* vive el hoy · V26: MENÚS INTERIORES PARA LOS OTROS MÓDULOS.
+/* viver · V26: MENÚS INTERIORES PARA LOS OTROS MÓDULOS.
  * Mantiene el registro Express de ingresos y egresos y no cambia las rutinas de guardado.
  */
 const V26_META={
@@ -8393,7 +8393,7 @@ innerWrap=function(page,view){
  const cfg=V26_META[page];if(!cfg)return view();
  const selection=page==='categories'?'overview':cfg.tabs.some(x=>x[0]===ui.innerViews[page])?ui.innerViews[page]:'overview';
  const metric=String(cfg.count());const base=selection==='overview'?view():innerView(page,selection);
- return `<div class="v26-internal" data-module="${page}"><div class="v26-head"><div><span class="v26-head-eyebrow">vive el hoy · ${sanitize(cfg.title.toUpperCase())}</span><h2>${cfg.title}</h2><p>${cfg.hint}</p></div><div class="v26-head-side"><div class="v26-overview-chip"><small>${cfg.metric}</small><strong>${sanitize(metric)}</strong></div><button class="v26-primary" type="button" data-act="${cfg.act}">${icon('plus')}${cfg.btn}</button></div></div>${page==='categories'?'':`<nav class="v26-nav" aria-label="Vistas de ${cfg.title}" role="tablist">${cfg.tabs.map(([id,name,ic])=>`<button type="button" role="tab" aria-selected="${selection===id}" ${selection===id?'aria-current="page"':''} data-act="innerView" data-page="${page}" data-view="${id}">${icon(ic)}<span>${name}</span></button>`).join('')}</nav>`}<div class="v26-body" role="tabpanel">${base}</div></div>`;
+ return `<div class="v26-internal" data-module="${page}"><div class="v26-head"><div><span class="v26-head-eyebrow">viver · ${sanitize(cfg.title.toUpperCase())}</span><h2>${cfg.title}</h2><p>${cfg.hint}</p></div><div class="v26-head-side"><div class="v26-overview-chip"><small>${cfg.metric}</small><strong>${sanitize(metric)}</strong></div><button class="v26-primary" type="button" data-act="${cfg.act}">${icon('plus')}${cfg.btn}</button></div></div>${page==='categories'?'':`<nav class="v26-nav" aria-label="Vistas de ${cfg.title}" role="tablist">${cfg.tabs.map(([id,name,ic])=>`<button type="button" role="tab" aria-selected="${selection===id}" ${selection===id?'aria-current="page"':''} data-act="innerView" data-page="${page}" data-view="${id}">${icon(ic)}<span>${name}</span></button>`).join('')}</nav>`}<div class="v26-body" role="tabpanel">${base}</div></div>`;
 };
 const v26OldModal=modal;
 modal=function(title,body,formid,wide=false){v26OldModal(title,body,formid,wide);const focusForms=['bankForm','accountForm','cardForm','loanForm','certificateForm','recurringForm','personalForm','personalPaymentForm','budgetForm','categoryForm','annualFeeForm','benefitLedgerForm'];if(focusForms.includes(formid)){document.getElementById(formid)?.classList.add('v26-simple-form')}};
@@ -8486,7 +8486,7 @@ transactionForm=function(partial={},editId=null){v29TransactionOriginal(partial,
 const v29BenefitOriginal=manualBenefitForm;
 manualBenefitForm=function(...args){v29BenefitOriginal(...args);otherStudioApply('benefit');window.__v866Compose?.()};
 
-/* vive el hoy V31 · MÓDULOS DE PROFUNDIDAD · sin alterar lógica de saldos existente */
+/* viver V31 · MÓDULOS DE PROFUNDIDAD · sin alterar lógica de saldos existente */
 function v31Ensure(){
  if(!db.smart360||typeof db.smart360!=='object')db.smart360={};
  const s=db.smart360;
@@ -9046,7 +9046,7 @@ document.addEventListener('change',()=>{clearTimeout(window.__v360UIDraftTimer);
 const f33CloudKey=()=>'finanzas360.cloud.'+(f33User?.id||'');
 function f33Gate(){
  if(document.getElementById('f33-gate'))return;
- let root=document.createElement('div');root.id='f33-gate';root.className='f33-gate';root.setAttribute('role','region');root.setAttribute('aria-label','Acceso privado vive el hoy');document.body.appendChild(root);
+ let root=document.createElement('div');root.id='f33-gate';root.className='f33-gate';root.setAttribute('role','region');root.setAttribute('aria-label','Acceso privado viver');document.body.appendChild(root);
  // La sincronización se consulta desde Configuración, no en un banner flotante.
 }
 function f33Message(message,isError=false){let n=document.querySelector('#f33-gate .f33-error');if(n){n.textContent=message||'';n.hidden=!message;n.classList.toggle('f33-good',!isError)}if(isError)f33LastError=message}
@@ -9067,7 +9067,7 @@ function v980SplashAccent(){
  return c==='custom'&&hex.test(db?.settings?.paletteHex||'')?db.settings.paletteHex:(pal[c]||pal.original);
 }
 function v980DismissSplash(gate){
- // VIVE V1: la salida del arranque es síncrona y no depende de Canvas ni de requestAnimationFrame.
+ // viver V1: la salida del arranque es síncrona y no depende de Canvas ni de requestAnimationFrame.
  if(gate)gate.remove();
  document.querySelectorAll('.v980-dust').forEach(x=>x.remove());
  v335SplashSince=0;
@@ -9083,32 +9083,32 @@ function f33Shell(title,description,content){
   el.classList.toggle('v331-splash-light',v333SplashTheme()==='light');
   el.setAttribute('aria-label','Abriendo vive hoy');
   el.style.setProperty('--v980-accent',v980SplashAccent());
-  el.innerHTML='<div class="v329-splash-content" role="status" aria-live="polite" aria-label="Abriendo vive el hoy"><div class="v329-wordmark">vive el <span class="v329-hoy">hoy</span></div></div>';
+  el.innerHTML='<div class="v329-splash-content" role="status" aria-live="polite" aria-label="Abriendo viver"><div class="v329-wordmark">viver</div></div>';
   return;
  }
  v335SplashSince=0;
  el.classList.remove('v329-splash');
- el.setAttribute('aria-label','Acceso privado vive el hoy');
+ el.setAttribute('aria-label','Acceso privado viver');
  el.innerHTML='<section class="f33-auth-card"><div class="f33-label" role="img" aria-label="'+APP_BRAND+'">'+brandMark()+'</div><h2>'+sanitize(title)+'</h2><p>'+sanitize(description)+'</p><div class="f33-error" hidden role="alert"></div>'+content+'<p class="f33-auth-note">Tu información se mantiene protegida y vinculada a tu cuenta.</p></section>';
 }
 /* El login manual tiene su propio plazo: el vigilante de arranque solo se ejecuta una vez al abrir la página. */
 let f33LoginPending=null;
 async function f33SignInBounded(email,password){
- if(f33LoginPending)throw Error('Hay una validación de acceso pendiente. Recarga VIVE si no termina; tus datos permanecen intactos.');
+ if(f33LoginPending)throw Error('Hay una validación de acceso pendiente. Recarga viver si no termina; tus datos permanecen intactos.');
  const pending=Promise.resolve().then(()=>f33Api.auth.signInWithPassword({email,password}));
  f33LoginPending=pending;
  const release=()=>{if(f33LoginPending===pending)f33LoginPending=null};
  pending.then(release,release);
  let timer;
- try{return await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('La validación de acceso superó el tiempo de espera. Comprueba la conexión o recarga VIVE para recuperar la sesión.')),32000)})]);}
+ try{return await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('La validación de acceso superó el tiempo de espera. Comprueba la conexión o recarga viver para recuperar la sesión.')),32000)})]);}
  finally{clearTimeout(timer)}
 }
 function f33LoginScreen(){
  f33Phase='login';document.getElementById('app').innerHTML='';
  f33Shell('Tu dinero, en un solo lugar.','Ingresa con el usuario que creaste en Supabase.',
-  '<form id="f33-login-form"><label>Correo electrónico<input id="f33-email" name="email" type="email" autocomplete="username" required placeholder="Tu correo"></label><label>Contraseña<input id="f33-password" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></label><button class="f33-primary" id="f33-login-button" type="submit">Entrar a vive el hoy</button></form><p class="f33-auth-note">Si no tienes contraseña, Supabase permite restablecerla desde Authentication → Users → tu usuario.</p>');
+  '<form id="f33-login-form"><label>Correo electrónico<input id="f33-email" name="email" type="email" autocomplete="username" required placeholder="Tu correo"></label><label>Contraseña<input id="f33-password" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></label><button class="f33-primary" id="f33-login-button" type="submit">Entrar a viver</button></form><p class="f33-auth-note">Si no tienes contraseña, Supabase permite restablecerla desde Authentication → Users → tu usuario.</p>');
  document.getElementById('f33-login-form').onsubmit=async e=>{e.preventDefault();let btn=document.getElementById('f33-login-button');btn.disabled=true;btn.textContent='Validando acceso…';let email=document.getElementById('f33-email').value.trim(),password=document.getElementById('f33-password').value;
-  try{if(!f33Api)throw Error('No se cargó la conexión de Supabase. Comprueba tu conexión a Internet.');let {data,error}=await f33SignInBounded(email,password);if(error)throw error;if(!data.user)throw Error('No se pudo verificar el usuario.');await f33LoadUser(data.user)}catch(err){f33Message('No pudimos iniciar sesión: '+(err.message||err),true)}finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Entrar a vive el hoy'}}};
+  try{if(!f33Api)throw Error('No se cargó la conexión de Supabase. Comprueba tu conexión a Internet.');let {data,error}=await f33SignInBounded(email,password);if(error)throw error;if(!data.user)throw Error('No se pudo verificar el usuario.');await f33LoadUser(data.user)}catch(err){f33Message('No pudimos iniciar sesión: '+(err.message||err),true)}finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Entrar a viver'}}};
 }
 function f33SetStatus(state,label){
  f34SyncState=state;f34SyncLabel=label;f34PanelUpdate();
@@ -9120,7 +9120,7 @@ function f33SetStatus(state,label){
   else if(state==='ok'&&!f33Dirty&&!f33Saving&&!f33Conflict)v10Protect('ok');
  }
 }
-function f33Prepare(doc){/* Las listas vacías no se guardan como filas: al releer faltan y equivalen a []. */if(doc&&typeof doc==='object'&&!Array.isArray(doc)){doc={...doc};for(const k of ['accounts','transactions'])if(doc[k]===undefined)doc[k]=[]}if(!doc||typeof doc!=='object'||!Array.isArray(doc.accounts)||!Array.isArray(doc.transactions))throw Error('El contenido almacenado no tiene el formato de vive el hoy.');
+function f33Prepare(doc){/* Las listas vacías no se guardan como filas: al releer faltan y equivalen a []. */if(doc&&typeof doc==='object'&&!Array.isArray(doc)){doc={...doc};for(const k of ['accounts','transactions'])if(doc[k]===undefined)doc[k]=[]}if(!doc||typeof doc!=='object'||!Array.isArray(doc.accounts)||!Array.isArray(doc.transactions))throw Error('El contenido almacenado no tiene el formato de viver.');
  return migrateData({...init(),...doc,settings:{...init().settings,...(doc.settings||{})}});
 }
 
@@ -9138,7 +9138,7 @@ function f33Ready(){
  if(f33SafeBoot()){ui.page='overview';v360ResumeScroll=null;}else v360RestoreUI();
  try{render();if(!document.getElementById('app')?.children.length)throw Error('Pantalla vacía');}
  catch(first){
-  console.warn('[VIVE] Fallo de montaje; se intenta Inicio base:',first?.message||String(first));
+  console.warn('[viver] Fallo de montaje; se intenta Inicio base:',first?.message||String(first));
   ui.page='overview';v360ResumeScroll=null;
   document.getElementById('app').replaceChildren();
   f33CoreRender();
@@ -9149,9 +9149,9 @@ function f33Ready(){
  window.__f360CloudPersist=()=>{if(!f33Active)return;f33Dirty=true;if(f33Conflict){f33SetStatus('conflict','Versiones simultáneas protegidas');return;}f33SetStatus('saving','Confirmando directamente en Supabase…');clearTimeout(f33Timeout);if(!f33Saving)window.__f360LastPersistPromise=f33Flush();};
  f33Active=true;f33Phase='ready';f33BootStage('listo');v980DismissSplash(gate);
  if(v360ResumeScroll!==null){const y=v360ResumeScroll;v360ResumeScroll=null;setTimeout(()=>window.scrollTo(0,y),90)}
- try{f33SetStatus('ok','✓ Guardado en Supabase')}catch(err){console.warn('[VIVE] Indicador de sincronización:',err?.message||String(err))}
+ try{f33SetStatus('ok','✓ Guardado en Supabase')}catch(err){console.warn('[viver] Indicador de sincronización:',err?.message||String(err))}
  // Estas integraciones no deben hacer fallar el acceso autenticado.
- setTimeout(()=>{if(!f33Active)return;try{v10LiveStart()}catch(err){console.warn('[VIVE] Realtime:',err?.message||String(err))}},0);
+ setTimeout(()=>{if(!f33Active)return;try{v10LiveStart()}catch(err){console.warn('[viver] Realtime:',err?.message||String(err))}},0);
  setTimeout(()=>{if(f33Active)Promise.resolve().then(()=>v212Load()).then(()=>v212Sync()).catch(err=>console.warn('Apple Pay:',err));},1600);
  setTimeout(()=>{if(f33Active)Promise.resolve().then(()=>f34UpdateFx(false)).catch(err=>console.warn('Consulta de divisas:',err));},0);
 }
@@ -9160,7 +9160,7 @@ let f33ReadController=null;
 let f33Stage='sesión';
 const f33SafeBoot=()=>new URLSearchParams(location.search).get('safe')==='1';
 function f33CancelRead(){if(f33ReadController){f33ReadController.abort();f33ReadController=null}}
-function f33BootStage(stage){f33Stage=stage;const g=document.querySelector('#f33-gate .v329-splash-content');if(g)g.setAttribute('aria-label','Abriendo VIVE: '+stage);}
+function f33BootStage(stage){f33Stage=stage;const g=document.querySelector('#f33-gate .v329-splash-content');if(g)g.setAttribute('aria-label','Abriendo viver: '+stage);}
 function f33ReadQuery(query,signal){return signal&&typeof query.abortSignal==='function'?query.abortSignal(signal):query;}
 
 async function f33ReloadRemote(){
@@ -9345,7 +9345,7 @@ async function v405Read(userId,signal){
  }
  throw Error('El servidor cambió mientras se cargaban los datos. Reintenta.');
 }
-/* VIVE V1 · versión del motor de sincronización que este cliente declara al servidor. El servidor puede exigir una versión mínima
+/* viver V1 · versión del motor de sincronización que este cliente declara al servidor. El servidor puede exigir una versión mínima
    (tabla app_policy, ver supabase/migrations/20261126000000_politica_version_minima.sql): un cliente anterior NO puede escribir. */
 const VIVE_CLIENT_VERSION=1;
 let f33Obsolete=false,v405NoVersionParam=false;
@@ -9443,8 +9443,8 @@ f33LoadUser=async function(user){
   f33Stamp=String(remote.revision);v360RememberBase(remote.documento,f33Stamp);
   f33Ready();
  }catch(err){if(token!==f151CloudLoadToken)return;v719MarkBusy(err);f33Phase='failure';f33Active=false;window.__f360CloudUid=null;window.__f360CloudPersist=null;
-  const detail=f33Stage+': '+(err?.message||String(err));console.error('[VIVE] Arranque:',detail);
-  f33Shell('No pudimos abrir VIVE.','Tus datos permanecen en Supabase. Puedes reintentar.',
+  const detail=f33Stage+': '+(err?.message||String(err));console.error('[viver] Arranque:',detail);
+  f33Shell('No pudimos abrir viver.','Tus datos permanecen en Supabase. Puedes reintentar.',
    '<div class="f33-error" role="alert">'+sanitize(detail)+'</div><button class="f33-primary" data-f33="load">Reintentar</button><button class="f33-primary" data-f33="safe" style="margin-top:8px">Abrir Inicio sin restaurar la vista anterior</button><button class="f33-primary" data-f33="relogin" style="margin-top:8px;opacity:.85">Volver a iniciar sesión</button>');
  }finally{clearTimeout(readTimer);controller.abort();if(f33ReadController===controller)f33ReadController=null;}
 };
@@ -9472,7 +9472,7 @@ f33Flush=async function(){
    if(v405IsObsolete(err)){
     /* Versión no autorizada para escribir: error TERMINAL. Se detiene toda escritura (cero reintentos); los cambios locales quedan como copia de recuperación. */
     f33Obsolete=true;f33Conflict=true;f33Dirty=true;v360WritePending();
-    f33SetStatus('error','Esta versión de Vive ya no puede guardar. Recarga la app para actualizarla; tus cambios locales están protegidos.');
+    f33SetStatus('error','Esta versión de viver ya no puede guardar. Recarga la app para actualizarla; tus cambios locales están protegidos.');
     return;
    }
    if(err.code==='40001'||/CONFLICT|revision|simultáneo/i.test(err.message||'')){
@@ -9565,7 +9565,7 @@ v10PullRemote=async function(){
  finally{v10Pulling=false;v10LastPull=Date.now();v10RemoteQueued=false;}
 };
 let v720RealtimeFailures=0;
-// VIVE: un canal de primer plano, con recuperación tras desconexión.
+// viver: un canal de primer plano, con recuperación tras desconexión.
 let v720CatchupTimer=0;
 function v720Catchup(){
  if(document.hidden||!f33Active||!f33User||!navigator.onLine)return;
@@ -9679,14 +9679,14 @@ async function f33Boot(silencioso){
   if(error&&(authEsTemporal(error)||!error.status)){authPantallaReintento();return}
   clearTimeout(authTemporizador);authReintento=0;
   f33LoginScreen();
- })().catch(err=>{f33Phase='failure';f33Active=false;f33Shell('No pudimos iniciar VIVE.','Tus datos permanecen protegidos.','<div class="f33-error" role="alert">'+sanitize(err?.message||String(err))+'</div><button class="f33-primary" data-f33="boot">Reintentar</button><button class="f33-primary" data-f33="relogin">Volver a iniciar sesión</button>')}).finally(()=>{authArrancando=null});
+ })().catch(err=>{f33Phase='failure';f33Active=false;f33Shell('No pudimos iniciar viver.','Tus datos permanecen protegidos.','<div class="f33-error" role="alert">'+sanitize(err?.message||String(err))+'</div><button class="f33-primary" data-f33="boot">Reintentar</button><button class="f33-primary" data-f33="relogin">Volver a iniciar sesión</button>')}).finally(()=>{authArrancando=null});
  return authArrancando;
 }
 window.__f360Test={phase:()=>f33Phase,ready:()=>f33Active,cloudUser:()=>f33User?.id||null,state:()=>db,dirty:()=>f33Dirty,flush:()=>f33Flush(),load:u=>f33LoadUser(u)};
 /* Conserva deep link a Pagos sin paneles ni configuraciones push antiguas. */
 const v717PaymentsReady=f33Ready;
 f33Ready=function(){v717PaymentsReady();
- if(!f33SafeBoot()&&new URLSearchParams(location.search).get('open')==='payments'){try{ui.page='payments';render()}catch(err){console.warn('[VIVE] Enlace a Pagos:',err?.message||String(err));ui.page='overview';f33CoreRender();}}
+ if(!f33SafeBoot()&&new URLSearchParams(location.search).get('open')==='payments'){try{ui.page='payments';render()}catch(err){console.warn('[viver] Enlace a Pagos:',err?.message||String(err));ui.page='overview';f33CoreRender();}}
 };
 
 /* V40 · Contratos recurrentes, instituciones multiformato y fiscalidad versionada.
@@ -9719,7 +9719,7 @@ function v40NonbankDetail(b){
  const benefits=db.institutionBenefits.filter(x=>x.institutionId===b.id),schedules=db.incomeSchedules.filter(s=>s.institutionId===b.id),loanList=db.loans.filter(l=>l.bankId===b.id);
  return `<section class="bank-workspace v40-nonbank-detail v176-bank-workspace"><div class="workspace-title"><div class="hstack">${bankLogoMark(b,'institution-logo large')}<div><div class="eyebrow">INSTITUCIÓN NO BANCARIA</div><h2>${sanitize(b.name)}</h2><p>${sanitize(b.kind)}${b.notes?' · '+sanitize(b.notes):''}</p></div></div><div class="hstack v176-bank-actions">${productControls('bank',b.id,b.archived)}<button class="btn ghost sm" data-act="editBank" data-id="${b.id}">Editar institución</button><button class="btn ghost sm" data-act="closeBank">Cerrar</button><button class="btn soft sm" data-v176-bank-detail="1">Detalle ${icon('arrow')}</button></div></div><div class="v40-grid"><div class="v40-tile"><small>BENEFICIOS REGISTRADOS</small><strong>${benefits.length}</strong><p>Servicios y condiciones, sin sumar dinero ficticio.</p></div><div class="v40-tile"><small>FUENTES RECURRENTES</small><strong>${schedules.length}</strong><p>Nóminas e ingresos vinculados a la entidad.</p></div><div class="v40-tile"><small>PRÉSTAMOS VINCULADOS</small><strong>${loanList.length}</strong><p>Solo contratos reales registrados.</p></div></div><div class="v40-head"><h3>Productos y relación institucional</h3><button class="btn sm soft" data-v40-action="addBenefit" data-id="${b.id}">+ Añadir beneficio</button></div><div class="v40-rows">${benefits.length?benefits.map(p=>`<div class="v40-row"><div><strong>${sanitize(p.name)}</strong><small>${sanitize(p.kind)} · ${sanitize(p.notes||'Sin nota')} · ${prettyDate(p.validFrom)}</small></div><span class="v40-pill">${p.monetary?'Valor informativo':'No monetario'}</span></div>`).join(''):'<div class="v40-empty">Registra los beneficios que tienes con esta organización.</div>'}${schedules.map(p=>`<div class="v40-row"><div><strong>${sanitize(p.name)}</strong><small>Ingreso recurrente · ${prettyDate(p.nextDue)}</small></div><button class="btn sm ghost" data-act="navigate" data-id="income">Ir a Ingresos</button></div>`).join('')}</div></section>`;
 }
-function v40ModeField(o,kind){return formSelect('postingMode','Registro del cobro',[['confirm','Confirmar manualmente antes de afectar el saldo'],['auto','Automático · registrar en vive el hoy al sincronizar']],o.postingMode||'confirm');}
+function v40ModeField(o,kind){return formSelect('postingMode','Registro del cobro',[['confirm','Confirmar manualmente antes de afectar el saldo'],['auto','Automático · registrar en viver al sincronizar']],o.postingMode||'confirm');}
 function v40FiscalFor(day){v40Ensure();return db.fiscalRulesVersions.filter(v=>v.effectiveFrom<=day).sort((a,b)=>b.effectiveFrom.localeCompare(a.effectiveFrom))[0]||db.fiscalRulesVersions[0];}
 function v40Payroll(schedule,date){
  const grossMonthly=Math.max(0,num(schedule.grossMonthly)),mode=schedule.kind==='formal'?'formal':'informal';
@@ -9848,7 +9848,7 @@ function v40AutomationSection(){return '';} function v40Decorate(){
  if(ui.page==='settings'){const group=pg.querySelector('[data-v242-settings="financial"] .v242-settings-inner');if(group)group.insertAdjacentHTML('beforeend',v40FiscalSection()+v40AutomationSection());else if(!pg.querySelector('.v242-ios-settings'))pg.insertAdjacentHTML('beforeend',v40FiscalSection()+v40AutomationSection());}
  if(ui.page==='banks')pg.insertAdjacentHTML('beforeend',v40BenefitsSection());
  if(ui.page==='loans'||ui.page==='recurring'||ui.page==='payments')pg.insertAdjacentHTML('beforeend',v40AutomationSection());
- }catch(e){console.warn('vive el hoy V40: sección adicional no disponible',e);}
+ }catch(e){console.warn('viver V40: sección adicional no disponible',e);}
 }
 function v40RecordEvent(kind,subject,date,info){v40Ensure();db.automationEvents.unshift({id:uuid(),kind,subject,date,info,at:new Date().toISOString()});db.automationEvents=db.automationEvents.slice(0,400);}
 function v40PostRecurring(r,due){
@@ -10228,7 +10228,7 @@ v40IncomeForm=function(id){
  <div class="v45-payday-twins"><label><span>Primer día de cobro</span><input name="payDayA" type="number" class="field" min="1" max="31" value="${old.payDays?.[0]||15}"></label><label><span>Segundo día de cobro</span><input name="payDayB" type="number" class="field" min="1" max="31" value="${old.payDays?.[1]||31}"></label><small>31 representa el último día del mes cuando el mes tiene menos días.</small></div>
  <div class="v45-monthly-day"><label><span>Día de cobro</span><input name="payDay" type="number" class="field" min="1" max="31" value="${old.payDay||Number((old.nextDue||today()).slice(-2))}"></label></div>
  <div class="v45-schedule-pills" role="group" aria-label="Cómo registrar el cobro"><button type="button" data-v45-mode="confirm">Confirmar depósito</button><button type="button" data-v45-mode="auto">Automático al sincronizar</button></div><p class="v45-calendar-explain"></p>
- <p class="v45-note">Un asiento automático registra un depósito estimado en vive el hoy. No consulta ni ejecuta movimientos en el banco.</p></section>`;
+ <p class="v45-note">Un asiento automático registra un depósito estimado en viver. No consulta ni ejecuta movimientos en el banco.</p></section>`;
  const top=f.querySelector('.smart-sub-intro');if(top)top.insertAdjacentHTML('afterend',block);else f.insertAdjacentHTML('afterbegin',block);
  const general=f.elements.otherDeduction;
  if(general){general.closest('label')?.insertAdjacentHTML('afterend',`<label class="v45-general-category"><span class="filter-label">Categoría</span><select class="field" name="generalDeductionCategory">${['Otros gastos','Deudas e intereses','Salud','Impuestos y comisiones','Negocio'].map(x=>`<option value="${x}" ${x===(old.generalDeductionCategory||'Otros gastos')?'selected':''}>${x}</option>`).join('')}</select></label>`);}
@@ -11426,7 +11426,7 @@ let v55DetailHtml=null;
  document.addEventListener('change',function(e){if(!e.target.matches('.v55-month'))return;const value=e.target.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(value))return;ui.month=value;render();},true);
 })();
 
-/* vive el hoy V56 · Entre personas: contactos, acuerdos, conceptos y detalle.
+/* viver V56 · Entre personas: contactos, acuerdos, conceptos y detalle.
    Se mantiene el libro contable original (personalLoans + personal_issue / personal_settlement).
    No se recontabilizan las relaciones heredadas ni se suman monedas distintas. */
 (function v56PersonalModule(){
@@ -11987,7 +11987,7 @@ let v55DetailHtml=null;
  document.getElementById('v56LoanEditForm').dataset.id=id;
  }
  personalForm=function(){loanForm(ui.v56ContactId||'')};
- function agreementText(l){const c=contactFor(l);return ['vive el hoy · RESUMEN PRIVADO DEL ACUERDO','Persona: '+(c?fullName(c):l.person),'Relación: '+(l.direction==='lent'?'Le presté dinero / me debe':'Recibí dinero / yo debo'),'Concepto: '+loanCategory(l),'Capital: '+moneyLocal(l.principal,l.currency),'Fecha de entrega: '+dateLabel(l.date),'Fecha pactada de devolución: '+dateLabel(l.dueDate),'Saldo pendiente: '+moneyLocal(personalBalance(l),l.currency),'Tipo de acuerdo: '+agreementLabel(l),'Observación: '+(l.note||'Sin observación'),'Condiciones: '+(l.agreementTerms||'Sin condiciones adicionales'),'Aviso: este texto es un registro privado. No acredita que la otra persona haya aceptado o firmado.'].join('\n');}
+ function agreementText(l){const c=contactFor(l);return ['viver · RESUMEN PRIVADO DEL ACUERDO','Persona: '+(c?fullName(c):l.person),'Relación: '+(l.direction==='lent'?'Le presté dinero / me debe':'Recibí dinero / yo debo'),'Concepto: '+loanCategory(l),'Capital: '+moneyLocal(l.principal,l.currency),'Fecha de entrega: '+dateLabel(l.date),'Fecha pactada de devolución: '+dateLabel(l.dueDate),'Saldo pendiente: '+moneyLocal(personalBalance(l),l.currency),'Tipo de acuerdo: '+agreementLabel(l),'Observación: '+(l.note||'Sin observación'),'Condiciones: '+(l.agreementTerms||'Sin condiciones adicionales'),'Aviso: este texto es un registro privado. No acredita que la otra persona haya aceptado o firmado.'].join('\n');}
 function deletePersonalLoan(id){
  const l=personalLoan(id);if(!l)return;
  const related=db.transactions.filter(t=>t.personalLoanId===id&&['personal_issue','personal_settlement'].includes(t.type));
@@ -12069,7 +12069,7 @@ function deletePersonalLoan(id){
 
 
 /* ============================================================================
- vive el hoy | V58 · CABECERAS EJECUTIVAS TRANSVERSALES
+ viver | V58 · CABECERAS EJECUTIVAS TRANSVERSALES
  ────────────────────────────────────────────────────────────────────────────
  - Se computan a partir del db vigente; NO se escribe ni duplica contabilidad.
  - Las operaciones pendientes NO se suman a ingresos, gastos ni saldos.
@@ -14082,7 +14082,7 @@ function v71SearchOpen(){
  v149SearchIndex=v71SearchEntries().map(x=>({...x,_v150Hay:v71SearchNormalize([x.title,x.sub,x.meta].join(' ')),_v150Title:v71SearchNormalize(x.title)}));
  v150SearchReturnFocus=document.activeElement;
  const overlay=document.createElement('div');overlay.id='v71-search-overlay';overlay.className='v71-search-overlay v149-spotlight';overlay.setAttribute('role','presentation');
- overlay.innerHTML=`<section class="v71-search-dialog" role="dialog" aria-modal="true" aria-label="Buscador global vive el hoy"><div class="v159-spotlight-identity"><span class="v159-brand-symbol">v</span><span>vive el hoy</span><span class="v159-spotlight-caption">BÚSQUEDA GLOBAL</span></div><div class="v71-search-top">${icon('search')}<input type="search" class="v71-search-field" id="v71-search-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar registros y módulos" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="v71-search-results" placeholder="Buscar en vive el hoy…"><button type="button" class="v71-search-close" data-v71-search-close aria-label="Cerrar buscador">×</button></div><div class="v153-spotlight-shortcuts" aria-label="Accesos de Spotlight">
+ overlay.innerHTML=`<section class="v71-search-dialog" role="dialog" aria-modal="true" aria-label="Buscador global viver"><div class="v159-spotlight-identity"><span class="v159-brand-symbol">v</span><span>viver</span><span class="v159-spotlight-caption">BÚSQUEDA GLOBAL</span></div><div class="v71-search-top">${icon('search')}<input type="search" class="v71-search-field" id="v71-search-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar registros y módulos" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="v71-search-results" placeholder="Buscar en viver…"><button type="button" class="v71-search-close" data-v71-search-close aria-label="Cerrar buscador">×</button></div><div class="v153-spotlight-shortcuts" aria-label="Accesos de Spotlight">
   <span class="v153-spotlight-shortcuts-label">ACCESOS RÁPIDOS</span>
   <div class="v153-spotlight-shortcuts-items">
    <button type="button" data-v153-search-nav="accounts" title="Cuentas y efectivo" aria-label="Ir a Cuentas y efectivo">${v153DockIcon('folder')}<span>Cuentas</span></button>
@@ -14524,7 +14524,7 @@ document.addEventListener('focusout',e=>{
 })();
 
 /* V186 contextual view: same lexical scope as db, ui, onAction and render. */
-/* vive el hoy · V186 — Explorador financiero contextual.
+/* viver · V186 — Explorador financiero contextual.
    No añade movimientos ni consulta servicios externos. Solo muestra información ya registrada. */
 (function(){
  'use strict';
@@ -14841,7 +14841,7 @@ function v212SettingsPanel(){
    return `<div class="v212-event"><span class="v212-dot"></span><div><strong>${sanitize(x.merchant||'Comercio')}</strong><small>${sanitize(c?.name||'Tarjeta archivada')} · ${prettyDate(String(x.received_at||'').slice(0,10))} · ${x.status==='review'?'Revisar posible duplicado':x.status==='imported'?'Registrada en Movimientos':'Por sincronizar'}</small></div><b>${money(x.amount,x.currency,2)}</b>${x.status==='review'?`<button class="v212-small" type="button" data-v212="force" data-id="${sanitize(x.id)}">Registrar</button><button class="v212-small" type="button" data-v212="ignore" data-id="${sanitize(x.id)}">Ignorar</button>`:''}</div>`;
  }).join('');
  return `<section class="v212-panel" aria-label="Apple Pay y Atajos"><div class="v212-head"><div><span class="summary-tag">ATAJOS · APPLE PAY</span><h3>Compras de Wallet, registradas con claridad</h3><p>Vincula cada tarjeta a su atajo. Los pagos compatibles llegan directamente a Supabase. Al sincronizar se registran en Movimientos y en la Wallet móvil de la tarjeta correcta, con un distintivo Apple Pay, sin descontar una cuenta dos veces. El estado muestra si el servidor recibió el evento, no si Wallet concedió acceso directo.</p></div><span class="v212-pill">${v212State.links.filter(x=>x.active).length} ${v212State.links.filter(x=>x.active).length===1?'vinculada':'vinculadas'}</span></div>
- <div class="v212-setup"><div><label class="filter-label" for="v212-card">Tarjeta en vive el hoy</label><button type="button" class="v1233-card-pick" data-v1233-pick="1" ${cards.length?'':'disabled'}><span class="v1233-pick-name"></span><span class="v1233-pick-chev" aria-hidden="true">⌄</span></button><select class="field v1233-hidden" id="v212-card" tabindex="-1" aria-hidden="true">${cards.length?cards.map(c=>`<option value="${sanitize(c.id)}" ${c.id===v212State.selectedCard?'selected':''}>${sanitize(c.name)} · ${sanitize(bankOf(c))}</option>`).join(''):'<option value="">Primero registra una tarjeta</option>'}</select></div><div><label class="filter-label" for="v212-currency">Moneda del atajo</label><select class="field" id="v212-currency"><option value="DOP" ${v212State.currency==='DOP'?'selected':''}>RD$</option><option value="USD" ${v212State.currency==='USD'?'selected':''}>US$</option></select></div><button type="button" class="btn primary" data-v212="pair" ${!cards.length||v212State.busy?'disabled':''}>${v212State.busy?'Conectando…':'Vincular tarjeta'}</button></div>
+ <div class="v212-setup"><div><label class="filter-label" for="v212-card">Tarjeta en viver</label><button type="button" class="v1233-card-pick" data-v1233-pick="1" ${cards.length?'':'disabled'}><span class="v1233-pick-name"></span><span class="v1233-pick-chev" aria-hidden="true">⌄</span></button><select class="field v1233-hidden" id="v212-card" tabindex="-1" aria-hidden="true">${cards.length?cards.map(c=>`<option value="${sanitize(c.id)}" ${c.id===v212State.selectedCard?'selected':''}>${sanitize(c.name)} · ${sanitize(bankOf(c))}</option>`).join(''):'<option value="">Primero registra una tarjeta</option>'}</select></div><div><label class="filter-label" for="v212-currency">Moneda del atajo</label><select class="field" id="v212-currency"><option value="DOP" ${v212State.currency==='DOP'?'selected':''}>RD$</option><option value="USD" ${v212State.currency==='USD'?'selected':''}>US$</option></select></div><button type="button" class="btn primary" data-v212="pair" ${!cards.length||v212State.busy?'disabled':''}>${v212State.busy?'Conectando…':'Vincular tarjeta'}</button></div>
  <div class="v274-apple-health ${v212State.health==='ok'?'ready':v212State.health==='error'?'fail':'neutral'}" role="status" aria-live="polite"><div><strong>${v212State.health==='ok'?'Receptor verificado · sin registrar gastos':v212State.health==='testing'?'Comprobando receptor…':v212State.health==='error'?'Receptor pendiente de reparar':'Vinculación y recepción se verifican por separado'}</strong><p>${sanitize(v212State.healthMessage||'')}</p></div>${v212State.secret?`<button type="button" class="v212-small" data-v212="test-ingest" ${v212State.health==='testing'?'disabled':''}>Probar conexión</button>`:''}</div>
  ${v212State.secret?`<div class="v212-secret"><strong>Conexión creada: guarda estos datos en tu Atajo</strong><p>La clave solo se muestra ahora. No la compartas ni la coloques en capturas.</p><div class="v212-secretline"><span>URL de Apple Pay para Atajos</span><button class="v212-small" data-v212="copy-url" type="button">Copiar URL</button></div><code>${sanitize(v288ShortcutUrl(v212State.webhook)||"Publica primero apple-pay-shortcuts")}</code><div class="v212-secretline"><span>Encabezado: X-Vive-Token</span><button class="v212-small" data-v212="copy-token" type="button">Copiar clave</button></div><input type="password" autocomplete="off" readonly aria-label="Clave del atajo" value="${sanitize(v212State.secret)}"/></div>`:''}
  <details class="v212-guide" open><summary>Apple Pay · Configuración de Atajos</summary><ol><li>En Atajos → Automatización → Transacción, selecciona la tarjeta y habilita ejecución inmediata, cuando iOS lo permita.</li><li>Obtén <b>Comercio</b> y <b>Importe</b> directamente de la Entrada del atajo. No los conviertas en una nota. Si el importe aparece como <code>DOP 140.00</code>, envía ese texto completo.</li><li>En Obtener contenido de URL usa la URL de este panel, método <b>POST</b>, formato <b>JSON</b> y encabezado <b>X-Vive-Token</b> con la clave privada de la tarjeta.</li><li>Campos JSON: <code>merchant</code> = comercio; <code>amount_raw</code> = importe dinámico tal como viene de Wallet; <code>currency</code> = DOP o USD (opcional cuando ya viene en el texto); <code>event_id</code> = identificador estable de esa transacción o una fecha capturada una sola vez por ejecución.</li><li>Pulsa <b>Probar conexión</b> en esta pantalla para ejecutar <code>dry_run</code> sin contabilizar. Las compras reales se reciben en Supabase y se importan a la app al sincronizar.</li></ol><p>Si Apple Wallet no suministra el importe, el servidor no puede recuperarlo desde Notas automáticamente. Si el valor se obtiene de un archivo .txt, primero extrae su contenido en Atajos y envíalo como texto en <code>amount_raw</code>. No compartas tu clave privada.</p></details>
@@ -14927,7 +14927,7 @@ async function v274ProbeAppleIngest(silent=false){
   if(!shortcutUrl)throw Error('La URL del receptor no corresponde al proyecto Supabase activo.');
   const resp=await fetch(shortcutUrl,{
    method:'POST',headers:{'Content-Type':'application/json','X-Vive-Token':v212State.secret},
-   body:JSON.stringify({amount:0.01,merchant:'PRUEBA CONEXION VIVE',currency:v212State.currency,dry_run:true}),
+   body:JSON.stringify({amount:0.01,merchant:'PRUEBA CONEXION viver',currency:v212State.currency,dry_run:true}),
    signal:controller.signal,cache:'no-store'
   });
   const payload=await resp.json().catch(()=>({}));
@@ -15178,7 +15178,7 @@ const v8AppleRender=render;
 render=function(...args){const result=v8AppleRender.apply(this,args);v8AppleDock();return result;};
 window.addEventListener('load',()=>{v8AppleDock();}, {once:true});
 
-/* vive el hoy V5: Apple Pay — clasificación consciente y aviso contextual.
+/* viver V5: Apple Pay — clasificación consciente y aviso contextual.
    No modifica importes, tarjetas, envíos ni sincronización remota. */
 function v5IsApplePay(t){return !!(t&&(t.applePaySource==='wallet-shortcuts'||t.applePayEventId||String(t.tags||'').split(',').includes('apple-pay')));}
 function v5NeedsAppleCategory(t){return !t?.deleted&&v5IsApplePay(t)&&String(t.category||'').trim()==='Apple Pay';}
@@ -15551,7 +15551,7 @@ function v216Modal(kind){
  const chips=['diario','semanal','quincenal','mitad','corte','cierre','acumulado'].map(k=>`<button type="button" class="${k===kind?'current':''}" data-v216="report" data-kind="${k}" aria-pressed="${k===kind}">${sanitize(v216Period(k,closed).title)}</button>`).join('');
  document.getElementById('v216-layer')?.remove();
  const layer=document.createElement('div');layer.id='v216-layer';layer.className='v216-overlay';
- layer.innerHTML=`<section class="v216-report" role="dialog" aria-modal="true" aria-labelledby="v216-title" tabindex="-1"><header class="v216-report-head"><div><div class="v216-eyebrow">vive el hoy · INTELIGENCIA FINANCIERA</div><h2 id="v216-title">${sanitize(p.title)}</h2><p>${prettyDate(p.start)}${p.start===p.end?'':' – '+prettyDate(p.end)} · Corte diario 7:00 p. m. (RD)</p></div><button class="v216-close" type="button" data-v216="close" aria-label="Cerrar informe">×</button></header><nav class="v216-periods" aria-label="Seleccionar período">${chips}</nav><div class="v216-report-body"><div class="v216-metrics"><article><small>Ingresos</small><strong>${v216Currency(a.income)}</strong></article><article><small>Egresos</small><strong>${v216Currency(a.expense)}</strong></article><article><small>Balance del período</small><strong class="${a.net<0?'v216-negative':'v216-positive'}">${v216Currency(a.net)}</strong></article></div><div class="v216-metrics v216-secondary"><article><small>Posición neta estimada actual</small><strong>${v216Currency(position)}</strong></article><article><small>Deudas totales actuales</small><strong>${v216Currency(debt)}</strong><small>Tarjetas, préstamos y deudas personales</small></article><article><small>Vencimientos próximos 7 días</small><strong>${v216Currency(sumDue)}</strong></article></div><section class="v216-report-section"><h3>Evolución financiera</h3><div class="v216-compare"><div><small>Balance del período anterior comparable</small><b>${v216Currency(b.net)}</b></div><div><small>Variación del balance</small><b class="${delta<0?'v216-negative':'v216-positive'}">${v216Currency(delta)} · ${pct}</b></div><div><small>Ingresos del período anterior</small><b>${v216Currency(b.income)}</b></div><div><small>Egresos del período anterior</small><b>${v216Currency(b.expense)}</b></div></div><p class="v216-note">Comparación con los ${Math.round((Date.parse(p.end+'T12:00:00Z')-Date.parse(p.start+'T12:00:00Z'))/86400000)+1} días inmediatamente anteriores. No se contabilizan transferencias internas como ingresos ni pagos de capital como gasto adicional.</p></section><section class="v216-report-section"><h3>Alertas y recomendaciones</h3><ul class="v216-insights">${items}</ul></section><section class="v216-report-section"><h3>Compromisos y vencimientos</h3>${rows||'<p class="v216-note">No hay vencimientos pendientes registrados en los próximos 30 días ni atrasos vigentes.</p>'}<button type="button" class="v216-link" data-v216="payments">Abrir compromisos</button></section><footer class="v216-report-foot"><span>${a.count} movimiento(s) · ${a.appleCount} Apple Pay</span><span>Datos registrados al abrir · este informe se recalcula si editas movimientos</span></footer></div></section>`;
+ layer.innerHTML=`<section class="v216-report" role="dialog" aria-modal="true" aria-labelledby="v216-title" tabindex="-1"><header class="v216-report-head"><div><div class="v216-eyebrow">viver · INTELIGENCIA FINANCIERA</div><h2 id="v216-title">${sanitize(p.title)}</h2><p>${prettyDate(p.start)}${p.start===p.end?'':' – '+prettyDate(p.end)} · Corte diario 7:00 p. m. (RD)</p></div><button class="v216-close" type="button" data-v216="close" aria-label="Cerrar informe">×</button></header><nav class="v216-periods" aria-label="Seleccionar período">${chips}</nav><div class="v216-report-body"><div class="v216-metrics"><article><small>Ingresos</small><strong>${v216Currency(a.income)}</strong></article><article><small>Egresos</small><strong>${v216Currency(a.expense)}</strong></article><article><small>Balance del período</small><strong class="${a.net<0?'v216-negative':'v216-positive'}">${v216Currency(a.net)}</strong></article></div><div class="v216-metrics v216-secondary"><article><small>Posición neta estimada actual</small><strong>${v216Currency(position)}</strong></article><article><small>Deudas totales actuales</small><strong>${v216Currency(debt)}</strong><small>Tarjetas, préstamos y deudas personales</small></article><article><small>Vencimientos próximos 7 días</small><strong>${v216Currency(sumDue)}</strong></article></div><section class="v216-report-section"><h3>Evolución financiera</h3><div class="v216-compare"><div><small>Balance del período anterior comparable</small><b>${v216Currency(b.net)}</b></div><div><small>Variación del balance</small><b class="${delta<0?'v216-negative':'v216-positive'}">${v216Currency(delta)} · ${pct}</b></div><div><small>Ingresos del período anterior</small><b>${v216Currency(b.income)}</b></div><div><small>Egresos del período anterior</small><b>${v216Currency(b.expense)}</b></div></div><p class="v216-note">Comparación con los ${Math.round((Date.parse(p.end+'T12:00:00Z')-Date.parse(p.start+'T12:00:00Z'))/86400000)+1} días inmediatamente anteriores. No se contabilizan transferencias internas como ingresos ni pagos de capital como gasto adicional.</p></section><section class="v216-report-section"><h3>Alertas y recomendaciones</h3><ul class="v216-insights">${items}</ul></section><section class="v216-report-section"><h3>Compromisos y vencimientos</h3>${rows||'<p class="v216-note">No hay vencimientos pendientes registrados en los próximos 30 días ni atrasos vigentes.</p>'}<button type="button" class="v216-link" data-v216="payments">Abrir compromisos</button></section><footer class="v216-report-foot"><span>${a.count} movimiento(s) · ${a.appleCount} Apple Pay</span><span>Datos registrados al abrir · este informe se recalcula si editas movimientos</span></footer></div></section>`;
  document.body.append(layer);layer.querySelector('.v216-report')?.focus();document.body.classList.add('v216-modal-open');
 }
 
@@ -15693,7 +15693,7 @@ const V242_PANES=[
  ['financial','Configuración financiera','Tasa de cambio, impuestos y cargos','chart','Finanzas'],
  ['security','Seguridad y privacidad','Revisión, recuperación y respaldos','shield','Privacidad'],
  ['linked','Cuentas vinculadas','Todas, activas y archivadas','building','Instituciones'],
- ['about','Acerca de vive el hoy','Información y registros guardados','settings','Aplicación']
+ ['about','Acerca de viver','Información y registros guardados','settings','Aplicación']
 ];
 
 /* V250 · Control exclusivo de intensidad Liquid Glass de la barra móvil.
@@ -15722,7 +15722,7 @@ function v250DockGlassPanel(){
   <p class="v250-dock-foot">El cambio se ve al instante y se guarda al soltar el control.</p>
  </section>`;
 }
-/* VIVE Glass Engine · panel de personalización global (Apariencia). Guarda UNA vez al soltar el control. */
+/* viver Glass Engine · panel de personalización global (Apariencia). Guarda UNA vez al soltar el control. */
 /* Preferencias planas en db.settings (compatibles con la tabla relacional existente). */
 function vGlassGet(){const st=db.settings||{},D=window.ViveGlass?.DEFAULTS||{};return {intensity:st.glassIntensity??D.intensity,accent:st.glassAccent??D.accent,light:st.glassLight??D.light,reduceTransparency:st.glassReduceTransparency===true,reduceMotion:st.glassReduceMotion===true}}
 function vGlassSet(g){const st=db.settings;st.glassIntensity=g.intensity;st.glassAccent=g.accent;st.glassLight=g.light;st.glassReduceTransparency=!!g.reduceTransparency;st.glassReduceMotion=!!g.reduceMotion}
@@ -16159,7 +16159,7 @@ function vNavSettingsSection(){
 function v296PersonalizePage(){
  // V778: una sola página de Personalización, encabezado único + cuatro KPI + indicadores.
  // Se conservan los controles, las preferencias y la persistencia existentes.
- return `<div class="v296-personalize v766-page v776-personalization v778-personalization" aria-label="Personalización de vive el hoy"><div class="v296-settings-body">
+ return `<div class="v296-personalize v766-page v776-personalization v778-personalization" aria-label="Personalización de viver"><div class="v296-settings-body">
  <section id="v296-kpi-styles" class="v296-block v776-kpi-block" aria-label="Seleccionar uno de los tres estilos del KPI">${v242SettingsPreview()}</section>
  <header class="v778-page-heading"><span class="v778-overline">TU INICIO · PERSONALIZACIÓN</span><h1>Tu espacio, a tu manera</h1><p>Mantén presionado el control de bloques para mover cualquier indicador, incluso entre áreas. También puedes usar las flechas. Tu orden se conserva en este Resumen.</p></header>
  <section id="v296-widgets" class="v296-block v776-widgets-block" aria-label="Organizar los indicadores de Inicio">${v273SettingsWidgetEditor()}</section>
@@ -16172,13 +16172,13 @@ function v296PersonalizePage(){
 function v300AppearancePane(){
  const s=db.settings;
  return `<div class="v300-appearance-pane" aria-label="Apariencia y colores"><div class="settings-group-title" id="v176-setting-01"><div><span class="summary-tag">01 / APARIENCIA</span><h3>Tema de la aplicación</h3></div></div>
-<div class="theme-settings panel"><div><strong>Aspecto de vive el hoy</strong><p>Elige Claro o Black oscuro. El modo Black utiliza fondo negro y tarjetas carbón de alto contraste; tus registros no cambian.</p></div><div class="theme-choice-row" role="group" aria-label="Elegir apariencia"><button class="theme-choice ${s.theme==='light'?'selected':''}" data-act="setTheme" data-id="light" aria-pressed="${s.theme==='light'}"><span class="theme-sun">☀</span> Claro</button><button class="theme-choice v200-black-choice ${s.theme==='black'?'selected':''}" data-act="setTheme" data-id="black" aria-pressed="${s.theme==='black'}"><span class="v200-black-mark">●</span> Black oscuro</button></div></div>
+<div class="theme-settings panel"><div><strong>Aspecto de viver</strong><p>Elige Claro o Black oscuro. El modo Black utiliza fondo negro y tarjetas carbón de alto contraste; tus registros no cambian.</p></div><div class="theme-choice-row" role="group" aria-label="Elegir apariencia"><button class="theme-choice ${s.theme==='light'?'selected':''}" data-act="setTheme" data-id="light" aria-pressed="${s.theme==='light'}"><span class="theme-sun">☀</span> Claro</button><button class="theme-choice v200-black-choice ${s.theme==='black'?'selected':''}" data-act="setTheme" data-id="black" aria-pressed="${s.theme==='black'}"><span class="v200-black-mark">●</span> Black oscuro</button></div></div>
 
 
 <div class="settings-group-title" id="v176-setting-02"><div><span class="summary-tag">02 / COLOR DE ACENTO</span><h3>Personaliza el color de tarjetas y botones</h3></div></div>
 <div class="panel vive-palettes-panel v15-color-settings"><div class="vive-palette-intro"><strong>Tres colores estrella</strong><p>El color predeterminado se mantiene intacto. El color de acento y el fondo se configuran por separado, sin alterar cifras ni movimientos.</p></div>
 <div class="vive-palettes-grid v15-three-choices">${[
- ['original','Original','#6d69f1','#96abef','El violeta de vive el hoy'],['emerald','Esmeralda','#087f75','#63cfb3','Verde petróleo sofisticado'],['coral','Coral','#bd4f70','#f56c83','Coral cálido y elegante']
+ ['original','Original','#6d69f1','#96abef','El violeta de viver'],['emerald','Esmeralda','#087f75','#63cfb3','Verde petróleo sofisticado'],['coral','Coral','#bd4f70','#f56c83','Coral cálido y elegante']
 ].map(([key,name,a,b,desc])=>`<button type="button" class="vive-palette-choice ${((s.paletteChoice||'original')===key)?'selected':''}" data-act="paletteTheme" data-id="${key}" aria-pressed="${(s.paletteChoice||'original')===key}"><span class="vive-palette-art" style="background:linear-gradient(135deg,${a},${b})"><i></i><i></i><i></i></span><strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>
 <div class="vive-custom-palette"><div><strong>Color de acento personalizado</strong><small>Elige cualquier tono; los elementos destacados utilizarán un degradado armonizado.</small></div><label for="viveCustomColor">Color</label><input type="color" id="viveCustomColor" value="${/^#[0-9a-f]{6}$/i.test(s.paletteHex||'')?s.paletteHex:'#6866f3'}" aria-label="Color de acento personalizado"><button class="btn sm soft" type="button" data-act="paletteCustom">Aplicar acento</button></div></div>
 
@@ -16269,7 +16269,7 @@ ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div 
 `,
   security:()=>`<div class="grid columns equal"><div class="panel"><div class="panel-head"><h3>Protección y respaldo</h3></div><p class="form-note">Respalda tus datos JSON antes de modificar contratos o importar versiones nuevas. El respaldo local no está cifrado.</p><div class="hstack"><button class="btn soft" data-act="export" title="Descargar una copia de seguridad de todos tus registros en JSON">${icon('download')} Descargar respaldo JSON</button><button class="btn ghost" data-act="import">${icon('upload')} Importar JSON</button></div><div class="mini-divider"></div><div class="hstack"><button class="btn ghost" data-act="demo">Demostración</button><button class="btn danger" data-act="clear">Eliminar todos los datos</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" /></div></div>
 `,
-  about:()=>`<div class="panel section v1300-milestone"><span class="v1300-milestone-date">14 de noviembre de 2026</span><strong>Hoy se marcó un gran cambio</strong></div><div class="panel section"><div class="panel-head"><h3>Información guardada</h3></div><div class="settings-counts">${[['Instituciones',db.banks.length],['Cuentas',db.accounts.length],['Tarjetas',db.cards.length],['Préstamos',db.loans.length],['Certificados',db.certificates.length],['Movimientos',db.transactions.length],['Suscripciones',db.recurring.length]].map(([l,n])=>`<div><span>${l}</span><strong>${n}</strong></div>`).join('')}</div><div class="notification warning">vive el hoy es local: no consulta bancos en tiempo real, no ejecuta pagos ni comprueba automáticamente impuestos. No guardes CVV, PIN, contraseñas ni números completos.</div></div>`
+  about:()=>`<div class="panel section v1300-milestone"><span class="v1300-milestone-date">14 de noviembre de 2026</span><strong>Hoy se marcó un gran cambio</strong></div><div class="panel section"><div class="panel-head"><h3>Información guardada</h3></div><div class="settings-counts">${[['Instituciones',db.banks.length],['Cuentas',db.accounts.length],['Tarjetas',db.cards.length],['Préstamos',db.loans.length],['Certificados',db.certificates.length],['Movimientos',db.transactions.length],['Suscripciones',db.recurring.length]].map(([l,n])=>`<div><span>${l}</span><strong>${n}</strong></div>`).join('')}</div><div class="notification warning">viver es local: no consulta bancos en tiempo real, no ejecuta pagos ni comprueba automáticamente impuestos. No guardes CVV, PIN, contraseñas ni números completos.</div></div>`
  };
  let sectionBody='';
  try{ sectionBody=(content[activeDesktopPane]||(()=>''))(); }
@@ -16282,13 +16282,13 @@ ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div 
   const desktopTile=(entry)=>`<button type="button" class="v439-mac-item ${activeDesktopPane===entry[0]?'is-active':''}" data-v242-section="${entry[0]}" aria-current="${activeDesktopPane===entry[0]?'page':'false'}"><span class="v439-mac-item-icon v242-settings-symbol v242-symbol-${entry[0]}">${icon(entry[3])}</span><span class="v439-mac-item-copy"><strong>${entry[1]}</strong><small>${entry[4]}</small></span><span class="v439-mac-item-arrow" aria-hidden="true">›</span></button>`;
   const groups=[['CUENTA',['profile']],['PERSONALIZACIÓN',['appearance']],['SERVICIOS',['integrations','financial']],['PRIVACIDAD Y AYUDA',['security','about']],['CUENTAS VINCULADAS',['linked']]];
   return `<div class="settings-layout v242-ios-settings v439-macos-settings" style="--v726-accent:${v726AccentColor()}" data-v242-settings="${activeDesktopPane}">
-    <header class="v439-mac-top"><div><span class="v439-mac-eyebrow">vive el hoy</span><h1>Configuración</h1><p>Tus preferencias, organizadas en un solo lugar.</p></div></header>
+    <header class="v439-mac-top"><div><span class="v439-mac-eyebrow">viver</span><h1>Configuración</h1><p>Tus preferencias, organizadas en un solo lugar.</p></div></header>
     <div class="v439-mac-workspace"><aside class="v439-mac-sidebar" aria-label="Secciones de Configuración"><div class="v439-mac-sidehead"><span class="v439-mac-avatar">${icon('wallet')}</span><span><strong>${sanitize(v726ProfileInfo().name)}</strong><small>Ajustes y preferencias</small></span></div><nav aria-label="Categorías de Configuración">${groups.map(([label,ids])=>`<div class="v439-mac-group"><p>${label}</p>${V242_PANES.filter(x=>ids.includes(x[0])).map(desktopTile).join('')}</div>`).join('')}</nav><div class="v439-mac-sidefoot">${icon('shield')} Datos vinculados a tu sesión</div></aside>
     <main class="v439-mac-detail" id="v439-settings-detail" tabindex="-1" aria-label="${title}"><header class="v439-mac-detail-head"><span class="v439-mac-eyebrow">${paneInfo?.[4]||'Preferencias'}</span><h2>${title}</h2><p>${paneInfo?.[2]||''}</p></header><div class="v242-settings-inner v439-mac-detail-body">${sectionBody}</div></main></div>
   </div>`;
  }
  return `<div class="settings-layout v242-ios-settings" style="--v726-accent:${v726AccentColor()}" data-v242-settings="${pane}">
- ${pane==='home'?`<div class="v242-settings-home"><header class="v242-settings-intro"><span class="v242-settings-eyebrow">vive el hoy</span><h1>Configuración</h1><p>Todo a tu manera, con la claridad de Ajustes de iPhone.</p></header>${v726ProfileCard()}<div class="v242-settings-section"><span class="v242-group-caption">APARIENCIA</span><div class="v242-settings-rows">${V242_PANES.filter(x=>x[0]==='appearance').map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">CONEXIONES Y FINANZAS</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['integrations','financial'].includes(x[0])).map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">PRIVACIDAD Y SOPORTE</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['security','about'].includes(x[0])).map(tile).join('')}</div></div>${v726LinkedStrip()}<p class="v242-settings-footer">Tus registros y operaciones financieras se mantienen protegidos por las reglas actuales de la aplicación.</p></div>`:
+ ${pane==='home'?`<div class="v242-settings-home"><header class="v242-settings-intro"><span class="v242-settings-eyebrow">viver</span><h1>Configuración</h1><p>Todo a tu manera, con la claridad de Ajustes de iPhone.</p></header>${v726ProfileCard()}<div class="v242-settings-section"><span class="v242-group-caption">APARIENCIA</span><div class="v242-settings-rows">${V242_PANES.filter(x=>x[0]==='appearance').map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">CONEXIONES Y FINANZAS</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['integrations','financial'].includes(x[0])).map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">PRIVACIDAD Y SOPORTE</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['security','about'].includes(x[0])).map(tile).join('')}</div></div>${v726LinkedStrip()}<p class="v242-settings-footer">Tus registros y operaciones financieras se mantienen protegidos por las reglas actuales de la aplicación.</p></div>`:
  `<div class="v242-settings-subpage"><header class="v242-settings-subhead"><button type="button" class="v242-settings-back" data-v242-back="1">‹ <span>Configuración</span></button><span class="v242-settings-eyebrow">${paneInfo?.[4]||'Preferencias'}</span><h1>${title}</h1><p>${paneInfo?.[2]||''}</p></header><div class="v242-settings-inner">${sectionBody}</div></div>`}
  </div>`;
 }
@@ -16877,7 +16877,7 @@ function v243NotificationReport(kind,reportEnd=''){
  const tabs='';
  document.getElementById('v216-layer')?.remove();
  const layer=document.createElement('div');layer.id='v216-layer';layer.className='v216-overlay v243-report-overlay';
- layer.innerHTML=`<section class="v216-report v243-report" role="dialog" aria-modal="true" aria-labelledby="v216-title" tabindex="-1"><header class="v243-report-head"><div class="v243-report-brand">${icon(classification.icon)}<span>vive el hoy · INFORMES FINANCIEROS</span></div><button type="button" class="v216-close" data-v216="close" aria-label="Cerrar informe">×</button><div class="v243-report-head-copy"><span>${classification.label}</span><h2 id="v216-title">${classification.title}</h2><p>${classification.desc}</p></div><div class="v243-report-dates"><span>${icon('calendar')} ${prettyDate(p.start)}${p.start===p.end?'':' — '+prettyDate(p.end)}</span><small>Corte 7:00 p. m. · República Dominicana</small></div></header><div class="v246-report-context"><span>${icon('check')} Informe liberado el ${prettyDate(closed)} · 7:00 p. m.</span><small>Período cerrado · RD</small></div><div class="v216-report-body v243-report-content"><div class="v243-report-hero"><span>BALANCE DEL PERÍODO</span><strong class="${a.net<0?'v216-negative':'v216-positive'}">${v216Currency(a.net)}</strong><p>Ingresos registrados menos egresos del período</p></div><div class="v243-report-core">${stat('Ingresos',v216Currency(a.income))}${stat('Egresos',v216Currency(a.expense))}${stat('Movimientos',String(a.count),'Registrados')}</div>${special}<section class="v243-report-block"><div class="v243-report-block-head"><span class="v243-report-block-icon">${icon('calendar')}</span><div><h3>Compromisos y fechas</h3><p>${overdue.length} vencidos · ${due7.length} próximos 7 días</p></div></div>${dueRows||'<p class="v243-report-empty">No hay vencimientos próximos registrados.</p>'}<button type="button" class="v216-link" data-v216="payments">Ver centro de pagos ${icon('arrow')}</button></section><section class="v243-report-block v243-report-advice"><div class="v243-report-block-head"><span class="v243-report-block-icon">${icon('shield')}</span><div><h3>Lo que merece atención</h3><p>Observaciones calculadas con tus registros</p></div></div><ul class="v216-insights">${insights.slice(0,2).map(x=>`<li class="${x.danger?'v216-critical':''}">${sanitize(x.text)}</li>`).join('')}</ul></section><footer class="v216-report-foot"><span>${a.appleCount} movimiento(s) Apple Pay · ${a.count} movimiento(s) totales</span><span>Vista dinámica: no modifica tus registros.</span></footer></div></section>`;
+ layer.innerHTML=`<section class="v216-report v243-report" role="dialog" aria-modal="true" aria-labelledby="v216-title" tabindex="-1"><header class="v243-report-head"><div class="v243-report-brand">${icon(classification.icon)}<span>viver · INFORMES FINANCIEROS</span></div><button type="button" class="v216-close" data-v216="close" aria-label="Cerrar informe">×</button><div class="v243-report-head-copy"><span>${classification.label}</span><h2 id="v216-title">${classification.title}</h2><p>${classification.desc}</p></div><div class="v243-report-dates"><span>${icon('calendar')} ${prettyDate(p.start)}${p.start===p.end?'':' — '+prettyDate(p.end)}</span><small>Corte 7:00 p. m. · República Dominicana</small></div></header><div class="v246-report-context"><span>${icon('check')} Informe liberado el ${prettyDate(closed)} · 7:00 p. m.</span><small>Período cerrado · RD</small></div><div class="v216-report-body v243-report-content"><div class="v243-report-hero"><span>BALANCE DEL PERÍODO</span><strong class="${a.net<0?'v216-negative':'v216-positive'}">${v216Currency(a.net)}</strong><p>Ingresos registrados menos egresos del período</p></div><div class="v243-report-core">${stat('Ingresos',v216Currency(a.income))}${stat('Egresos',v216Currency(a.expense))}${stat('Movimientos',String(a.count),'Registrados')}</div>${special}<section class="v243-report-block"><div class="v243-report-block-head"><span class="v243-report-block-icon">${icon('calendar')}</span><div><h3>Compromisos y fechas</h3><p>${overdue.length} vencidos · ${due7.length} próximos 7 días</p></div></div>${dueRows||'<p class="v243-report-empty">No hay vencimientos próximos registrados.</p>'}<button type="button" class="v216-link" data-v216="payments">Ver centro de pagos ${icon('arrow')}</button></section><section class="v243-report-block v243-report-advice"><div class="v243-report-block-head"><span class="v243-report-block-icon">${icon('shield')}</span><div><h3>Lo que merece atención</h3><p>Observaciones calculadas con tus registros</p></div></div><ul class="v216-insights">${insights.slice(0,2).map(x=>`<li class="${x.danger?'v216-critical':''}">${sanitize(x.text)}</li>`).join('')}</ul></section><footer class="v216-report-foot"><span>${a.appleCount} movimiento(s) Apple Pay · ${a.count} movimiento(s) totales</span><span>Vista dinámica: no modifica tus registros.</span></footer></div></section>`;
  document.body.append(layer);layer.querySelector('.v216-report')?.focus();document.body.classList.add('v216-modal-open');
 }
 const v243PreviousReport=v216Modal;
@@ -17518,7 +17518,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   const dark=document.body.classList.contains('theme-black')||document.body.classList.contains('theme-dark');
   const mobile=matchMedia('(max-width:790px)').matches;
   const modalStyle='background:'+ (dark?'#000000':'#f6f8fc')+'!important;padding:0!important;'+(mobile?'height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;width:100vw!important;':'');
-  root().innerHTML='<div class="modal-layer v354-layer" data-backdrop="true"><section class="modal v354-dialog" style="'+modalStyle+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header class="v354-top"><div><span class="v354-eyebrow">vive el hoy · MOVIMIENTO RÁPIDO</span><h2>'+esc(title)+'</h2></div><button type="button" class="v354-close" data-v354-act="close" aria-label="Cerrar">×</button></header><div class="v354-scroll">'+(step?'<div class="v354-progress"><small>'+esc(step)+'</small><strong>'+esc(amount)+'</strong></div>':'')+inner+'</div><footer class="v354-foot">'+footer+'</footer></section></div>';
+  root().innerHTML='<div class="modal-layer v354-layer" data-backdrop="true"><section class="modal v354-dialog" style="'+modalStyle+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header class="v354-top"><div><span class="v354-eyebrow">viver · MOVIMIENTO RÁPIDO</span><h2>'+esc(title)+'</h2></div><button type="button" class="v354-close" data-v354-act="close" aria-label="Cerrar">×</button></header><div class="v354-scroll">'+(step?'<div class="v354-progress"><small>'+esc(step)+'</small><strong>'+esc(amount)+'</strong></div>':'')+inner+'</div><footer class="v354-foot">'+footer+'</footer></section></div>';
  };
  const close=()=>{draft=null;pickerData=null;pendingContact=null;processing=false;closeModal()};
  const selectOptions=(arr,selected)=>arr.map(([id,name])=>'<option value="'+esc(id)+'" '+(String(selected)===String(id)?'selected':'')+'>'+esc(name)+'</option>').join('');
@@ -18169,7 +18169,7 @@ window.__f360RecurringVisualAdapter={
     const dialog=document.createElement('div');dialog.id='v731-breakdown';dialog.className='v731-overlay';
     dialog.innerHTML=`<div class="v731-backdrop" data-v731-close="1"></div>
       <section class="v731-sheet" role="dialog" aria-modal="true" aria-labelledby="v731-title" tabindex="-1">
-        <header class="v731-head">${buttonBack}<div><small>vive el hoy · ACTIVIDAD</small><h2 id="v731-title">${safe(heading)}</h2><p>${safe(subtitle)}</p></div><button type="button" data-v731-close="1" aria-label="Cerrar desglose">×</button></header>
+        <header class="v731-head">${buttonBack}<div><small>viver · ACTIVIDAD</small><h2 id="v731-title">${safe(heading)}</h2><p>${safe(subtitle)}</p></div><button type="button" data-v731-close="1" aria-label="Cerrar desglose">×</button></header>
         <div class="v731-scroll"><div class="v731-total"><small>${safe(period)} · ${current.length} movimientos</small><strong>${moneyDOP(currentTotal)}</strong><span>${v731Pct(currentTotal,total)} del total de gastos del período</span></div>
         ${sumRows?`<div class="v731-section-title">${group==='category'?'Subcategorías':'Distribución detallada'}</div><div class="v731-list">${sumRows}</div>`:''}
         ${showRows?`<div class="v731-section-title">Movimientos relacionados</div><div class="v731-transactions">${txRows||'<p class="v708-footnote">Sin movimientos disponibles.</p>'}</div>${current.length>100?'<p class="v708-footnote">Se muestran los primeros 100 movimientos del período.</p>':''}`:''}
@@ -20483,7 +20483,7 @@ window.viveIdleTest=(sec=30)=>new Promise(res=>{let busy=0,n=0;const ob='Perform
   const out=_r.apply(this,arguments);
   const current=ui.page;
   if(current!==previous){
-   lastPage=current;document.title=(NAMES[current]?NAMES[current]+' · ':'')+'vive el hoy';
+   lastPage=current;document.title='viver';
    if(!isMobileViewport()){
     if(previous)scrollPositions.set(previous,scroll);
     if(previous&&!document.querySelector('#modal-root .modal'))window.scrollTo(0,scrollPositions.get(current)||0);
@@ -20507,7 +20507,7 @@ window.viveIdleTest=(sec=30)=>new Promise(res=>{let busy=0,n=0;const ob='Perform
  const start=()=>{const r=root();if(r)new MutationObserver(q).observe(r,{childList:true,subtree:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()}
 window.__viveCore=Object.freeze({loan,account,loanAccounting,xconvert,isTaxableBankPayment,today,toast});
-/* VIVE INTELLIGENCE · puente de SOLO LECTURA. Convierte los datos ya cargados en un snapshot normalizado (RD$ equivalente,
+/* viver INTELLIGENCE · puente de SOLO LECTURA. Convierte los datos ya cargados en un snapshot normalizado (RD$ equivalente,
    con su origen). Reutiliza los cálculos existentes (monthlyTotals, cardStatus, upcoming, capacidad…): no consulta Supabase,
    no escribe nada y se evalúa bajo demanda, con caché invalidada por eventos (v99Invalidate). */
 function vIntelSnapshot(){
@@ -21879,7 +21879,7 @@ document.addEventListener('click',function(ev){
  function line(k,v){return '<div class="v383-loan-line"><span>'+escape(k)+'</span><strong>'+escape(v)+'</strong></div>'}
  function preview(x){
   const c=x.l?.currency||'DOP',ac=x.a?.currency||c;
-  let html='<header><div><small>vive el hoy · préstamo</small><h3>Tu pago, antes de confirmar</h3></div><span class="v383-loan-mode">'+(x.kind==='extra'?'Abono al capital':x.mode==='bank'?'Conciliación bancaria':'Cuota ordinaria')+'</span></header>';
+  let html='<header><div><small>viver · préstamo</small><h3>Tu pago, antes de confirmar</h3></div><span class="v383-loan-mode">'+(x.kind==='extra'?'Abono al capital':x.mode==='bank'?'Conciliación bancaria':'Cuota ordinaria')+'</span></header>';
   html+='<p class="v383-loan-intro">'+escape(x.l?.name||'Selecciona un préstamo')+' · '+escape(x.a?.name||'Elige la cuenta de origen')+'</p>';
   html+='<div class="v383-loan-figures"><div><small>Capital pendiente antes</small><strong>'+ (Number.isFinite(x.before)?currency(x.before,c):'Por confirmar')+'</strong></div><div class="v383-loan-future"><small>Capital después del abono</small><strong>'+(x.errors.length||!Number.isFinite(x.after)?'Por confirmar':currency(x.after,c))+'</strong></div></div>';
   html+='<div class="v383-loan-lines">';
@@ -22013,7 +22013,7 @@ document.addEventListener('click',function(ev){
   let chips=bankForm?
    [badge(x.kind||'Tipo por elegir'),badge(x.scope==='negocio'?'Negocio':'Personal'),x.id?badge('Edición segura','positive'):badge('Nueva relación','positive')]:
    [badge(x.currency==='USD'?'Dólares · US$':'Pesos · RD$'),badge(x.kind==='checking'?'Corriente':'Ahorros'),x.hist?badge('Historial protegido','warning'):badge('Saldo de apertura','positive')];
-  return '<div class="v384-intro"><div class="v384-intro-top"><div class="v384-emblem" aria-hidden="true">'+icon+'</div><div><span class="v384-intro-eyebrow">vive el hoy · '+label+'</span><h3>'+escape(title)+'</h3></div></div><p>'+escape(intro)+'</p><div class="v384-detail-chiprow">'+chips.join('')+'</div></div>';
+  return '<div class="v384-intro"><div class="v384-intro-top"><div class="v384-emblem" aria-hidden="true">'+icon+'</div><div><span class="v384-intro-eyebrow">viver · '+label+'</span><h3>'+escape(title)+'</h3></div></div><p>'+escape(intro)+'</p><div class="v384-detail-chiprow">'+chips.join('')+'</div></div>';
  }
  function preview(f,x){
   let html='';
@@ -22134,7 +22134,7 @@ document.addEventListener('click',function(ev){
    (x.errors.length?'<div class="v385-cert-note error" role="alert">'+esc(x.errors[0])+'</div>':'');
  }
  function paint(f){if(!f.isConnected)return;const x=inspect(f);const intro=f.querySelector('.v385-cert-intro');
-   if(intro)intro.innerHTML='<span class="eyebrow">vive el hoy · CERTIFICADOS FINANCIEROS</span><h3>'+(x.prior?'Edita tu inversión':'Una inversión con vencimiento claro')+'</h3><p>Configura capital, tasa, retención y vencimiento. El dinero invertido y los intereses cobrados permanecen separados del efectivo.</p>';
+   if(intro)intro.innerHTML='<span class="eyebrow">viver · CERTIFICADOS FINANCIEROS</span><h3>'+(x.prior?'Edita tu inversión':'Una inversión con vencimiento claro')+'</h3><p>Configura capital, tasa, retención y vencimiento. El dinero invertido y los intereses cobrados permanecen separados del efectivo.</p>';
    const pane=f.querySelector('.v385-cert-preview');if(pane)pane.innerHTML=preview(x);
  }
  function setup(){const f=root.querySelector('#certificateForm');if(!f||f.dataset.v385Ready)return;
@@ -22513,7 +22513,7 @@ function v401FinancialLogicSection(){
  if(!['refund','adjustment','loan','benefit'].includes(kind))return;
  form.dataset.v790Done='yes';form.classList.add('v790-refined');
  const header=form.querySelector('.other-studio-header'),content=form.querySelector('.other-studio-content'),fields=form.querySelector('.other-studio-fields'),aside=form.querySelector('.other-studio-right');if(!header||!content||!fields||!aside)return;fields.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');
- const brand=document.createElement('div');brand.className='v790-brand';brand.innerHTML='<span class="v790-brandmark" aria-hidden="true">v</span><span class="v790-brandname">vive el hoy</span>';header.prepend(brand);
+ const brand=document.createElement('div');brand.className='v790-brand';brand.innerHTML='<span class="v790-brandmark" aria-hidden="true">v</span><span class="v790-brandname">viver</span>';header.prepend(brand);
  const kicker=document.createElement('div');kicker.className='v790-kicker';kicker.textContent='OTRAS GESTIONES';brand.after(kicker);
  const hero=header.querySelector('.v785-hero-icon');if(hero&&['refund','adjustment'].includes(kind)&&!hero.firstElementChild)hero.innerHTML=iconPath(kind);
  const amount=content.querySelector('.other-studio-amount');
@@ -22692,7 +22692,7 @@ function mount(){
  // No decorative credit-card illustration in either payment step.
  // Keep the payment card's Visa/Mastercard badge in its actual selector.
  root.querySelectorAll('form.studio-form[data-mode="cardpay"] .v815-card-art').forEach(el=>el.remove());
- const q=root.querySelector('.v354-dialog:has(.v355-intro)');if(q){const eyebrow=q.querySelector('.v354-eyebrow');if(eyebrow&&eyebrow.textContent!=='vive el hoy')eyebrow.textContent='vive el hoy';const intro=q.querySelector('.v355-intro');if(intro&&!intro.querySelector('.v815-quick-art')){const art=document.createElement('div');art.className='v815-quick-art';art.setAttribute('aria-hidden','true');art.innerHTML=quickArt;intro.prepend(art);}}
+ const q=root.querySelector('.v354-dialog:has(.v355-intro)');if(q){const eyebrow=q.querySelector('.v354-eyebrow');if(eyebrow&&eyebrow.textContent!=='viver')eyebrow.textContent='viver';const intro=q.querySelector('.v355-intro');if(intro&&!intro.querySelector('.v815-quick-art')){const art=document.createElement('div');art.className='v815-quick-art';art.setAttribute('aria-hidden','true');art.innerHTML=quickArt;intro.prepend(art);}}
 }
 let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mount()})}).observe(root,{childList:true,subtree:true});
 mount();
@@ -23462,14 +23462,14 @@ window.__v866Runners.v865=run;
       }
     });
     const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(n=>{ n.nodeValue=n.nodeValue.replace(/FINANZAS\s*360/gi,'vive el hoy'); });
+    nodes.forEach(n=>{ n.nodeValue=n.nodeValue.replace(/FINANZAS\s*360/gi,'viver'); });
   }
   function stripCounterEyebrows(){
     document.querySelectorAll('.vive-mobile-eyebrow, .v105-capacity-top small, .v266-overline').forEach(el=>{
       if(el.hasAttribute('data-v913-keep')) return;
       const raw=el.textContent||'';
       let txt=raw.replace(/^\s*\d+\s*\/\s*\d+\s*·\s*/,'').trim();
-      txt=txt.replace(/^FINANZAS\s*360$/i,'vive el hoy');
+      txt=txt.replace(/^FINANZAS\s*360$/i,'viver');
       if(txt!==raw.trim()&&txt!==raw) el.textContent=txt;
     });
   }
@@ -23493,7 +23493,7 @@ window.__v866Runners.v865=run;
   function normalizeTitleBadges(){
     document.querySelectorAll('.vive-mobile-card-head .vive-mobile-eyebrow, .v266-overline, .eyebrow, .module-switch-kicker').forEach(el=>{
       const raw=(el.textContent||'').trim();
-      const cleaned=raw.replace(/^\d+\s*\/\s*\d+\s*·\s*/,'').replace(/\bFINANZAS\s*360\b/ig,'vive el hoy').trim();
+      const cleaned=raw.replace(/^\d+\s*\/\s*\d+\s*·\s*/,'').replace(/\bFINANZAS\s*360\b/ig,'viver').trim();
       if(cleaned&&cleaned!==(el.textContent||''))el.textContent=cleaned;
     });
   }
@@ -23619,7 +23619,7 @@ window.__v866Runners.v865=run;
 })();
 ;
 /* ==== script: vive-module-js ==== */
-/* Vive: independent, ephemeral editorial experience. NO network, accounts, storage or financial data. */
+/* viver: independent, ephemeral editorial experience. NO network, accounts, storage or financial data. */
 (()=>{'use strict';
  /* V969 · Motor combinatorio de reflexiones.
     Cada texto se arma con partes independientes (apertura · núcleo = verbo + objeto · matiz · cierre) dentro de un tema.
@@ -23731,7 +23731,7 @@ window.__v866Runners.v865=run;
   const k=free[rnd(free.length)];(bienSeen[sub]=bienSeen[sub]||[]).push(k);bienSave();
   return {text:list[k],kind:'reflection',theme:'bienestar',repeatable:false};
  }
- /* V1269 · Tarjeta «Recuerda vivir»: una frase breve y un subtítulo del mismo banco, para el lector Vive y la esquina de Resumen. */
+ /* V1269 · Tarjeta «Recuerda vivir»: una frase breve y un subtítulo del mismo banco, para el lector viver y la esquina de Resumen. */
  function rememberPair(m){if(m==='joseo'){let t=joseoText(80),u=joseoText(90);return {t,u,joseo:true}}let t='',u='';for(let i=0;i<12;i++){t=bienPiece().text;if(t.length<=95&&phOk(t,'bienestar'))break}phNote(t,'bienestar');for(let i=0;i<12;i++){u=bienPiece().text;if(u!==t&&u.length<=125&&phOk(u,'bienestar'))break}phNote(u,'bienestar');return {t,u}}
  let cornerCache=null,cornerAt=0;
  function cardHtml(kind,pair,mode){const c=pair||rememberPair(mode),e=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -23795,7 +23795,7 @@ window.__v866Runners.v865=run;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function open(opener){if(document.getElementById(rootId))return;state.open=true;state.opener=opener;
    const r=document.createElement('div');r.id=rootId;r.className='vive-reader-overlay';
-   r.innerHTML=`<section class="vive-reader" role="dialog" aria-modal="true" aria-labelledby="vive-reader-title" tabindex="-1"><header class="vive-reader-head"><span class="vive-reader-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span><h2 id="vive-reader-title">Vive</h2><span class="vive-reader-category" aria-hidden="true"></span><button type="button" class="vive-reader-close" data-vive-close aria-label="Cerrar Vive">×</button></header><nav class="vive-reader-themes" aria-label="Modo de frases"><button type="button" class="vive-chip" data-vive-mode="vive">Vive</button><button type="button" class="vive-chip" data-vive-mode="joseo">Joseo</button></nav><div class="vive-reader-body" aria-live="polite" aria-atomic="true"></div><footer class="vive-reader-actions"><button type="button" class="vive-reader-another" data-vive-next>Otro instante <span aria-hidden="true">↗</span></button><button type="button" class="vive-reader-ghost" data-vive-copy>Copiar</button></footer></section>`;
+   r.innerHTML=`<section class="vive-reader" role="dialog" aria-modal="true" aria-labelledby="vive-reader-title" tabindex="-1"><header class="vive-reader-head"><span class="vive-reader-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span><h2 id="vive-reader-title">viver</h2><span class="vive-reader-category" aria-hidden="true"></span><button type="button" class="vive-reader-close" data-vive-close aria-label="Cerrar viver">×</button></header><nav class="vive-reader-themes" aria-label="Modo de frases"><button type="button" class="vive-chip" data-vive-mode="vive">viver</button><button type="button" class="vive-chip" data-vive-mode="joseo">Joseo</button></nav><div class="vive-reader-body" aria-live="polite" aria-atomic="true"></div><footer class="vive-reader-actions"><button type="button" class="vive-reader-another" data-vive-next>Otro instante <span aria-hidden="true">↗</span></button><button type="button" class="vive-reader-ghost" data-vive-copy>Copiar</button></footer></section>`;
    r.addEventListener('click',e=>{if(e.target===r)close()});document.body.append(r);r.querySelector('.vive-reader').focus();next();
  }
  function close(){const r=document.getElementById(rootId);if(!r)return;state.open=false;r.remove();state.opener?.focus?.();}
@@ -23831,7 +23831,7 @@ window.__v866Runners.v865=run;
    else{const piece=newPiece();state.history.push(piece);if(state.history.length>HIST_MAX)state.history.shift();state.pos=state.history.length-1}
    paint();
   }catch(err){
-   console.warn('Vive:',err);
+   console.warn('viver:',err);
    const body=rootEl()?.querySelector('.vive-reader-body');
    if(body)body.innerHTML='<div class="vive-reader-copy">Respira un momento. Vuelve a tocar «Otro instante».</div>';
   }finally{if(b)b.disabled=false;state.busy=false}
@@ -23849,7 +23849,7 @@ window.__v866Runners.v865=run;
  }
  async function copyText(){
   const p=state.history[state.pos];if(!p)return;const btn=rootEl()?.querySelector('[data-vive-copy]');
-  const text=p.text+'\n— vive el hoy';
+  const text=p.text+'\n— viver';
   let ok=false;
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(_){}
   if(!ok){try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch(_){}}

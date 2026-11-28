@@ -1,5 +1,5 @@
 /* ============================================================================
-   VIVE · INTELLIGENCE — capa estratégica (local, determinista, sin red).
+   viver · INTELLIGENCE — capa estratégica (local, determinista, sin red).
    Traduce capacidades conceptuales en mecanismos medibles:
      lifeModel      primeros principios: ¿qué parte de mi dinero es realmente libre?
      chain          consecuencias de 1.º a 4.º orden (con efectos positivos)
@@ -130,7 +130,7 @@
   const surplus=Math.max(0,num(snap.position&&snap.position.liquid)-num(snap.cardDebtDop)-ms*3);
   out.push(mk('opportunity','Alternativa de oportunidad',surplus>0?`Destinar parte del excedente (${fmt(surplus)}) a deuda costosa o a un objetivo.`:'No hay excedente por encima de tu reserva de 3 meses.',surplus>0?['Reduce intereses o acerca un objetivo']:['Nada que aprovechar por ahora'],surplus>0?['Reduce tu liquidez inmediata']:[],surplus>0?['Rendimiento alternativo del dinero no cuantificable con tus datos']:['—'],surplus>0?'baja':'alta',surplus>0?'media':'alta',{p50_90:opp.horizons[90].p50,p10_90:opp.horizons[90].p10,p50_365:opp.horizons[365].p50,pNeg_365:opp.horizons[365].pNeg}));
   out.push(mk('none','No intervenir','Mantener tu comportamiento actual.',['Sin esfuerzo ni costo de transición'],['Mantiene la trayectoria actual'],['Los imprevistos siguen pesando igual'],'alta','alta',imp(base)));
-  return {ok:true,situation:sit,alternatives:out,note:'Son alternativas para ampliar tu capacidad de decisión; Vive no ejecuta ninguna. Los números provienen de los futuros alternativos y sus supuestos.'};
+  return {ok:true,situation:sit,alternatives:out,note:'Son alternativas para ampliar tu capacidad de decisión; viver no ejecuta ninguna. Los números provienen de los futuros alternativos y sus supuestos.'};
  }
 
  /* ==========================================================================
@@ -475,7 +475,7 @@
      if(proj>bud.allocated*1.05)L('budget','pace','budget-over','risk',`Al ritmo actual superarías tu presupuesto en ${fmt(proj-bud.allocated)}`,`Llevas ${fmt(bud.spent)} de ${fmt(bud.allocated)} (${Math.round(bud.percent)} %) en el día ${dom} de ${dim}. Para llegar justo, tu gasto diario debería ser ≈ ${fmt(left/daysLeft)}.`,[['Gastado',fmt(bud.spent)],['Proyección del mes',fmt(proj)],['Margen diario',fmt(left/daysLeft)]],'El ritmo, más que el total parcial, anticipa el cierre del mes.',['Ajustar el gasto diario','Subir el presupuesto'],['Ver presupuesto','budget'],['budget'],{urg:.45,str:.75,cat:'spending',impact:proj-bud.allocated,periods:'mes en curso',prescription:`Gasto diario máximo para cerrar en presupuesto: ${fmt(left/daysLeft)}.`,prescriptionBasis:'Disponible ÷ días restantes.'});
      else if(num(bud.spent)<.8*el*bud.allocated)L('budget','pace','budget-under','positive',`Vas por debajo de tu ritmo de presupuesto`,`${fmt(bud.spent)} gastados en el día ${dom} de ${dim}: proyectas cerrar en ≈ ${fmt(proj)} de ${fmt(bud.allocated)}.`,[['Gastado',fmt(bud.spent)],['Proyección',fmt(proj)]],'Un ritmo holgado deja margen para imprevistos.',['Mantenerlo'],['Ver presupuesto','budget'],['budget'],{urg:.02,str:.7,cat:'spending',periods:'mes en curso'})}
   }
-  /* ---- Conocimiento universal → inteligencia localizada: cada hallazgo se enriquece con lo que SE SABE del resto de Vive ---- */
+  /* ---- Conocimiento universal → inteligencia localizada: cada hallazgo se enriquece con lo que SE SABE del resto de viver ---- */
   const ctx={
    cards:()=>{const d=S.sum((snap.cards||[]).map(c=>num(c.debtDop)));return d>0&&liq>0?`Tu liquidez (${fmt(liq)}) cubre ${(liq/d).toFixed(1)}× tu deuda de tarjetas.`:null},
    loans:()=>inc3>0?`Con tus recurrentes, tus compromisos fijos suman ${Math.round(100*fixedAll/inc3)} % de tu ingreso mensual.`:null,
@@ -489,7 +489,7 @@
    budget:()=>inc3>0?`Tu ingreso mensual promedio es ${fmt(inc3)}.`:null,
    patrimony:()=>fixedAll>0&&liq>0?`Tu liquidez cubre ${(liq/fixedAll).toFixed(1)} meses de cuotas y recurrentes.`:null};
   for(const h of out){const f=ctx[h.lens];const t=f&&f();if(t&&!h.summary.includes(t)){h.context=t;h.summary=h.summary+' '+t}}
-  /* ---- Prescripción: números concretos y reproducibles (siempre con su supuesto; Vive no ejecuta nada) ---- */
+  /* ---- Prescripción: números concretos y reproducibles (siempre con su supuesto; viver no ejecuta nada) ---- */
   const pres=(key,text,assume)=>{const h=out.find(x=>x.key===key);if(h){h.prescription=text;h.prescriptionBasis=assume;h.summary=h.summary+' '+text}};
   { const hi=[...cards].sort((a,b)=>b.util-a.util)[0];
     if(hi&&hi.util>30&&hi.limitDop>0){const pay=hi.debtDop-.3*hi.limitDop;if(pay>0)pres('lens.cards.util',`Pagar ≈ ${fmt(pay)} antes del corte la llevaría al 30 %.`,'Utilización = deuda ÷ límite; objetivo 30 %.')}}

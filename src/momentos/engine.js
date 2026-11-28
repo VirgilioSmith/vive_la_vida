@@ -1,4 +1,4 @@
-/* VIVE · Momentos — motor independiente de la interfaz.
+/* viver · Momentos — motor independiente de la interfaz.
    Entrada: un "snapshot" ya calculado por la app (sin red). Salida: cola ordenada de momentos y un reproductor con estado puro.
    Sin DOM, sin temporizadores propios, sin consultas: la UI decide cuándo llamar a tick(). */
 (function(root){
@@ -15,8 +15,8 @@
   verano:['#ffd9a0','#b4531a','#3f1a0c','M50 85 C10 60 4 42 14 23 C24 5 42 10 50 26 C58 10 76 5 86 23 C96 42 90 60 50 85Z','heart2','./src/momentos/art/verano.jpg','#c7876f'],
   goals:['#a9c8ff','#1d3f86','#0a1636','M8 70 H92 M20 70 C30 40 70 40 80 70 M50 18 V34 M22 30 L32 40 M78 30 L68 40','star']
  };
- const LABELS={finance:'TU REALIDAD FINANCIERA',joseo:'JOSEO',life:'VIVE EL HOY',gratitude:'GRATITUD',goals:'MIS METAS',important:'LO QUE IMPORTA'};
- const MODES=[['all','Para ti'],['finance','Finanzas'],['joseo','Joseo'],['life','Vive el hoy'],['gratitude','Gratitud'],['goals','Mis metas'],['important','Prioriza vida'],['favorites','Favoritos']];
+ const LABELS={finance:'TU REALIDAD FINANCIERA',joseo:'JOSEO',life:'viver',gratitude:'GRATITUD',goals:'MIS METAS',important:'LO QUE IMPORTA'};
+ const MODES=[['all','Para ti'],['finance','Finanzas'],['joseo','Joseo'],['life','viver'],['gratitude','Gratitud'],['goals','Mis metas'],['important','Prioriza vida'],['favorites','Favoritos']];
  const mk=(id,mode,title,text,theme,priority,seconds,extra)=>Object.assign({id,mode,title,text,theme,priority,seconds},extra||{});
  /* Biblioteca de frases (local; Joseo es categoría independiente de bienestar). */
  const PHRASES=[
@@ -56,7 +56,7 @@
   if(cuts.length)out.push(mk('cut','finance','Corte cercano',`${cuts.length===1?cuts[0].name+' '+when(cuts[0].days)+'.':cuts.length+' tarjetas con fecha cercana: '+names(cuts)+'. La primera '+when(cuts[0].days)+'.'}`,'amber',80,15,{critical:true,action:{label:'Explorar ciclo',go:'wallet'}}));
   if(s.pressure)out.push(mk('pressure','finance','Gastos elevados',`Este mes tus egresos (${s.pressure.expense}) superan tus ingresos registrados (${s.pressure.income}).`,'amber',70,16,{action:{label:'Ver egresos',go:'expenses'}}));
   if(s.improving)out.push(mk('growth','finance','Vas mejorando',`Tu resultado neto de este mes (${s.improving.net}) supera al del mes anterior (${s.improving.prev}).`,'growth',60,14,{action:{label:'Ver flujo',go:'flow'}}));
-  /* Descubrimientos de VIVE Intelligence: solo los seleccionados por relevancia; el texto es la evidencia, no una frase genérica. */
+  /* Descubrimientos de viver Intelligence: solo los seleccionados por relevancia; el texto es la evidencia, no una frase genérica. */
   (s.discoveries||[]).forEach((d,i)=>out.push(mk('disc-'+String(d.id).slice(0,40),'finance',d.kicker||'Mira esto',d.text,d.valence==='risk'?'amber':d.valence==='positive'?'growth':'calm',66-i,15,{action:{label:d.label,go:d.go}})));
   (s.goals||[]).forEach(g=>out.push(mk('goal-'+g.id,'goals',g.title||'Meta cumplida',g.text||'',g.achieved?'growth':'goals',55,14,{action:{label:'Ver mi meta',go:g.go||'overview'}})));
   return out;

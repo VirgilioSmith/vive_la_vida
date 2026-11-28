@@ -1,4 +1,4 @@
-/* VIVE Wrapped · estrenos, archivo y cinco lenguajes visuales. */
+/* viver Wrapped · estrenos, archivo y cinco lenguajes visuales. */
 (function(){'use strict';
  const E=window.ViveWrappedEngine;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,7 +37,7 @@
  function featureEntries(){
   const items=progress().items,events=host()?.special?.()||[];
   const unread=events.find(event=>!items[idFor(null,event)])||null;
-  const entry=(event,isNew)=>'<button type="button" data-vwrapped="special" data-vw-event="'+esc(event.id)+'" class="vw-entry vw-special '+(isNew?'vw-cover':'vw-past')+'"><span class="vw-entry-copy"><small>VIVE ORIGINALS · ESPECIAL</small><strong>El día que cerraste una deuda</strong><small>'+esc(date(event.date))+'</small></span>'+illustration('special')+'<span class="vw-arrow" aria-hidden="true">↗</span></button>';
+  const entry=(event,isNew)=>'<button type="button" data-vwrapped="special" data-vw-event="'+esc(event.id)+'" class="vw-entry vw-special '+(isNew?'vw-cover':'vw-past')+'"><span class="vw-entry-copy"><small>viver ORIGINALS · ESPECIAL</small><strong>El día que cerraste una deuda</strong><small>'+esc(date(event.date))+'</small></span>'+illustration('special')+'<span class="vw-arrow" aria-hidden="true">↗</span></button>';
   return {premiere:unread?entry(unread,true):'',archive:events.filter(event=>event!==unread).map(event=>entry(event,false)).join('')};
  }
  function continueEntry(schedule){
@@ -57,7 +57,7 @@
  }
  function inbox(){
   const s=E.schedule(),n=s.next;
-  return '<section class="vw-inbox" aria-label="VIVE Wrapped" data-vw-signature="'+s.today+'-'+s.released+'"><div class="vw-special-new"></div><div class="vw-resume-slot">'+continueEntry(s)+'</div><div class="vw-list vw-regular-premieres">'
+  return '<section class="vw-inbox" aria-label="viver Wrapped" data-vw-signature="'+s.today+'-'+s.released+'"><div class="vw-special-new"></div><div class="vw-resume-slot">'+continueEntry(s)+'</div><div class="vw-list vw-regular-premieres">'
    +(s.fresh.length?s.fresh.map(x=>entry(x,true,true)):[entry(s.items[0],true,false)]).join('')+'</div>'
    +'<button type="button" class="vw-upcoming" data-vw-upcoming aria-label="Próximo estreno: '+esc(E.titles[n.kind])+' · '+esc(date(n.nextDate))+' · 8:00 a. m."><span class="vw-upcoming-icon">'+calendar+'</span><span class="vw-upcoming-copy"><small>Próximo estreno</small><strong>'+esc(E.titles[n.kind])+'</strong></span><span class="vw-countdown" data-vw-countdown="'+n.nextAt+'">'+countdown(n.nextAt)+'</span><span class="vw-upcoming-arrow" aria-hidden="true">›</span></button>'
    +'<details class="vw-archive"><summary>Archivo de Wrapped</summary><div class="vw-list">'+s.items.map(x=>entry(x,false)).join('')+'<div class="vw-special-archive"></div></div></details></section>';
@@ -131,7 +131,7 @@
   const state={dialog:d,anchor:E.schedule().anchor,reader:bridge.reader?.(),event};
   d.className='vw-dialog';
   d.setAttribute('aria-labelledby','vw-title');
-  d.innerHTML='<div class="vw-frame"><header><div class="vw-wordmark">VIVE ORIGINALS <b>Wrapped</b></div><span class="vw-edition">'+frequency[kind]+'</span><button type="button" data-vw-close aria-label="Cerrar Wrapped">×</button></header><div class="vw-progress" aria-hidden="true"></div>'
+  d.innerHTML='<div class="vw-frame"><header><div class="vw-wordmark">viver ORIGINALS <b>Wrapped</b></div><span class="vw-edition">'+frequency[kind]+'</span><button type="button" data-vw-close aria-label="Cerrar Wrapped">×</button></header><div class="vw-progress" aria-hidden="true"></div>'
    +(event?'':'<nav class="vw-period-nav" aria-label="Historial de períodos"><button type="button" data-vw-older>‹ Anterior período</button><button type="button" data-vw-newer>Más reciente ›</button></nav>')
    +'<main class="vw-story-copy" aria-live="polite"></main><footer><button type="button" data-vw-prev>Anterior</button><span class="vw-count"></span><button type="button" data-vw-next>Siguiente</button></footer></div>';
   document.body.append(d);
@@ -194,7 +194,7 @@
     load(state,kind,state.p.offset);
    }).catch(()=>{});
    d.querySelector('[data-vw-close]').focus();
-  }catch(err){d.remove();active=null;console.error('VIVE Wrapped:',err)}
+  }catch(err){d.remove();active=null;console.error('viver Wrapped:',err)}
  }
  document.addEventListener('click',ev=>{
   const b=ev.target.closest?.('[data-vwrapped]');
