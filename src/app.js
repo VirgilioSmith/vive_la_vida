@@ -215,8 +215,8 @@ function loanDetail(l){
      <article class="vbd-face"><span class="vbd-kicker">${sanitize(bankOf(l))} · ${sanitize(l.currency)}<em class="vbd-chip${late?' is-late':a.settled?' is-done':''}">${status}</em></span><h2>${sanitize(l.name)}</h2><p>Capital original ${money(l.principal,l.currency,2)} · ${num(l.rate).toFixed(2)}% anual · ${v49LoanPeriodCount(l)} ${v49LoanPeriodsPerMonth(l)===2?'quincenas':'cuotas mensuales'}${l.originationDate?' · desde '+prettyDate(l.originationDate):''}</p>
       <div class="vbd-loan-bal"><div class="vbd-ring" role="progressbar" aria-label="Capital amortizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(1)}" style="--p:${pct.toFixed(2)}"><div><b>${pct.toFixed(1)}%</b><small>pagado</small></div></div><div class="vbd-amt"><small>SALDO PENDIENTE</small><strong>${money(a.balance,l.currency,2)}</strong><span>Capital reducido ${money(a.paidPrincipal,l.currency)}</span></div></div></article>
      <div class="vbd-statgrid">${stat('PRÓXIMO VENCIMIENTO',next,a.settled?'':whenTxt(a.next))}${stat('CUOTA CONTRACTUAL',money(loanStatus(l).installment,l.currency,2))}${stat('CUOTAS',a.periods+' <i>/ '+v49LoanPeriodCount(l)+'</i>','registradas / pactadas')}${stat('INTERESES Y CARGOS A LA FECHA',money(a.interest+a.insurance+a.fees+a.estimatedHistoricInterest+a.estimatedHistoricInsurance+a.estimatedHistoricFees,l.currency,2),'Confirmados '+money(a.interest,l.currency,2))}${stat('INTERESES FUTUROS ESTIMADOS',money(l.archived?0:b.baseline.interest,l.currency,2))}${stat('ABONOS EXTRAORDINARIOS',money(a.extras,l.currency,2),'Reducen capital')}</div></div>
-    <nav class="vbd-tabs" role="tablist" aria-label="Detalle de préstamo">${tabs.map(([key,title])=>`<button type="button" role="tab" aria-selected="${key===tab}" class="loan-tab vbd-tab ${key===tab?'on':''}" data-act="loanTab" data-id="${key}">${title}</button>`).join('')}</nav>
-    <div class="loan-tab-content vbd-loan-body">${body}</div>
+    <nav class="vbd-tabs" role="tablist" aria-label="Detalle de préstamo">${tabs.map(([key,title])=>`<button type="button" role="tab" id="loan-tab-${key}" aria-controls="loan-tabpanel" aria-selected="${key===tab}" tabindex="${key===tab?0:-1}" class="loan-tab vbd-tab ${key===tab?'on':''}" data-act="loanTab" data-id="${key}">${title}</button>`).join('')}</nav>
+    <div id="loan-tabpanel" role="tabpanel" aria-labelledby="loan-tab-${tab}" tabindex="0" class="loan-tab-content vbd-loan-body">${body}</div>
     ${num(l.reportedBalance)>0?`<div class="vbd-note-card"><span>${icon('shield')}</span><strong>Saldo confirmado por banco (${prettyDate(l.balanceAsOf||today())}): ${money(l.reportedBalance,l.currency,2)}. Diferencia frente al registro: ${money(a.balance-num(l.reportedBalance),l.currency,2)}.</strong></div>`:''}</section>`;
 }
 function originalAccountDetail(a){let t=recentTx().filter(t=>t.accountId===a.id||t.toAccountId===a.id).slice(0,12);return `<div class="panel section"><div class="panel-head"><h3>Detalle · ${sanitize(a.name)} (${a.currency})</h3><div class="hstack">${a.kind==='cash'?'':productControls('account',a.id,a.archived)}<button class="btn sm soft" data-act="editAccount" data-id="${a.id}">Editar cuenta</button><button class="btn sm ghost" data-act="closeAccountDetails">Cerrar</button></div></div><div class="stats-inline"><div class="stat-box"><span class="small-label">SALDO INICIAL</span><div class="val">${money(a.opening,a.currency,2)}</div><span class="tiny muted">Desde ${prettyDate(a.opened)}</span></div><div class="stat-box"><span class="small-label">SALDO ACTUAL</span><div class="val">${money(getAccountBalance(a),a.currency,2)}</div><span class="tiny muted">Incluye todas las operaciones</span></div><div class="stat-box"><span class="small-label">INTERÉS POTENCIAL / MES</span><div class="val">${money(Math.max(0,getAccountBalance(a))*num(a.annualRate)/1200,a.currency,2)}</div><span class="tiny muted">Estimación simple; para cobros reales registra un ingreso.</span></div><div class="stat-box"><span class="small-label">MOVIMIENTOS</span><div class="val">${t.length}${t.length>=12?'+':''}</div><span class="tiny muted">Últimos 12 visibles</span></div></div><div class="gap"></div>${smallTxTable(t)}</div>`}
@@ -237,7 +237,7 @@ function loanPaymentHistory(l,b){
 function loanSimulator(l,b){
   let s=b.simOpt,fmt=v=>money(v,l.currency,2),hasStrategy=num(s.amount)>0,bad=b.scenario.error;
   return `<div class="loan-simulator"><div class="glass-loan loan-sim-inputs"><span class="loan-overline">LABORATORIO DE ABONOS</span><h3>Diseña otro final para tu préstamo.</h3><p>Modifica importes y frecuencia sin tocar el historial financiero real. Para reducir la cuota, el banco debe aprobar la reamortización.</p><div class="loan-sim-fields"><label>Abono adicional (${l.currency})<input id="loanSimAmount" class="field" type="number" min="0" step="0.01" value="${s.amount}"/></label><label>Frecuencia<select id="loanSimFrequency" class="field">${[[0,'Una sola vez'],[1,'Mensual'],[2,'Cada 2 meses'],[3,'Trimestral'],[6,'Semestral'],[12,'Anual']].map(([v,t])=>`<option value="${v}" ${num(s.frequency)===v?'selected':''}>${t}</option>`).join('')}</select></label><label>Comenzar en<input id="loanSimStart" class="field" type="date" value="${s.start||b.actual.next}" min="${today()}"/></label><label>Objetivo<select id="loanSimMode" class="field"><option value="term" ${s.mode==='term'?'selected':''}>Reducir plazo</option><option value="payment" ${s.mode==='payment'?'selected':''}>Reducir cuota (requiere banco)</option></select></label></div><div class="loan-sim-actions"><button class="btn loan-primary" data-act="loanCalculate">Calcular impacto ${icon('arrow')}</button><button class="btn sm ghost" data-act="loanSimReset">Restablecer</button></div></div>
-  <div class="glass-loan loan-sim-results"><span class="loan-overline">IMPACTO PROYECTADO</span><h3>${bad?'Revisa la simulación':'El ahorro posible.'}</h3>${bad?`<p class="loan-error">${sanitize(bad)}</p>`:`<div class="loan-saving">${fmt(b.projectedInterestSavings+b.projectedInsuranceSavings)}</div><p>Menos intereses y seguros futuros respecto a continuar sin nuevos abonos.</p><div class="loan-sim-facts"><div><span>Intereses evitados</span><strong>${fmt(b.projectedInterestSavings)}</strong></div><div><span>Seguros evitados</span><strong>${fmt(b.projectedInsuranceSavings)}</strong></div><div><span>Abonos extra previstos</span><strong>${fmt(b.scenario.extra)}</strong></div><div><span>Meses adelantados</span><strong>${b.monthsAdvanced>0?b.monthsAdvanced+' meses':'Sin cambio'}</strong></div><div><span>Liquidación sin estrategia</span><strong>${prettyDate(b.baseline.end)}</strong></div><div><span>Liquidación con estrategia</span><strong>${prettyDate(b.scenario.end)}</strong></div></div>`}<div class="loan-small-note">La cifra no incluye rendimientos alternativos del dinero ni penalidades de prepago. Las condiciones reales pueden diferir.</div></div></div>${loanComparison(l,b)}`;
+  <div class="glass-loan loan-sim-results"><span class="loan-overline">IMPACTO PROYECTADO</span><h3>${bad?'Revisa la simulación':'El ahorro posible.'}</h3>${bad?`<p class="loan-error">${sanitize(bad)}</p>`:`<div class="loan-saving">${fmt(b.projectedInterestSavings+b.projectedInsuranceSavings)}</div><p>Menos intereses y seguros futuros respecto a continuar sin nuevos abonos.</p><div class="loan-sim-facts"><div><span>Intereses evitados</span><strong>${fmt(b.projectedInterestSavings)}</strong></div><div><span>Seguros evitados</span><strong>${fmt(b.projectedInsuranceSavings)}</strong></div><div><span>Abonos extra previstos</span><strong>${fmt(b.scenario.extra)}</strong></div><div><span>Cuotas adelantadas</span><strong>${b.monthsAdvanced>0?b.monthsAdvanced+(b.monthsAdvanced===1?' cuota':' cuotas'):'Sin cambio'}</strong></div><div><span>Liquidación sin estrategia</span><strong>${prettyDate(b.baseline.end)}</strong></div><div><span>Liquidación con estrategia</span><strong>${prettyDate(b.scenario.end)}</strong></div></div>`}<div class="loan-small-note">La cifra no incluye rendimientos alternativos del dinero ni penalidades de prepago. Las condiciones reales pueden diferir.</div></div></div>${loanComparison(l,b)}`;
 }
 
 
@@ -3131,6 +3131,16 @@ let tx=recentTx().filter(t=>t.cardId===c.id).slice(0,15);return `<div class="pan
  * escenario futuro sin abonos, escenario hipotético de abonos y conciliación.
  */
 const loanWorkspace={tab:'vision',period:1,plan:'actual',sim:{}};
+document.addEventListener('keydown',e=>{
+ const current=e.target.closest?.('#loan-workspace [role="tab"][data-act="loanTab"]');
+ if(!current||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ const tabs=[...current.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+ const i=tabs.indexOf(current),n=tabs.length;
+ if(i<0||!n)return;
+ const next=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:n-1))%n;
+ e.preventDefault();tabs[next].click();
+ document.getElementById('loan-tab-'+tabs[next].dataset.id)?.focus({preventScroll:true});
+});
 function loanOptions(l){return loanWorkspace.sim[l.id] ||= {amount:2500,frequency:1,start:(loanStatus(l).next>today()?loanStatus(l).next:today()),mode:'term'};}
 /* V49 · Calendario de cuotas por periodicidad.  Quincenal = dos cobros por mes. */
 function v49LoanPeriodsPerMonth(l){return l?.paymentFrequency==='semi_monthly'?2:1;}
@@ -7907,7 +7917,16 @@ case 'loanDetails':if(!isMobileViewport()&&ui.page==='banks'){vBanksOpenDesktopP
 case 'closeLoanDetails':ui.loanId=null;render();break;
 case 'payLoan':{let l=loan(id),a=db.accounts.find(a=>a.currency===l?.currency)||db.accounts[0];transactionForm({type:'loan_payment',loanId:id,accountId:a?.id||'',amount:'',principal:'',interest:'',insurance:'',fee:'',paymentKind:'regular'});break}
  case 'extraLoan':{let l=loan(id),a=db.accounts.find(a=>a.currency===l?.currency)||db.accounts[0];transactionForm({type:'loan_payment',loanId:id,accountId:a?.id||'',amount:'',principal:'',interest:0,insurance:0,fee:0,paymentKind:'extra',note:'Abono extraordinario a capital'});break}
- case 'loanTab':loanWorkspace.tab=id;render();document.getElementById('loan-workspace')?.scrollIntoView({block:'start'});break;
+ case 'loanTab':{
+  if(!['vision','amort','payments','simulate'].includes(id))break;
+  const mobile=isMobileViewport();
+  loanWorkspace.tab=id;render();
+  if(mobile){
+   const tab=document.getElementById('loan-tab-'+id);
+   tab?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }else document.getElementById('loan-workspace')?.scrollIntoView({block:'start'});
+  break;
+ }
  case 'loanPeriod':loanWorkspace.period=Number(id);render();break;
  case 'loanPlan':loanWorkspace.plan=id;render();break;
  case 'loanCsv':loanExportCsv(id);break;

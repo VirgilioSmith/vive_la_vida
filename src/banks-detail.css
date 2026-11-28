@@ -148,6 +148,9 @@ html body #app#app#app .vbd-face :is(.vbd-ring b,.vbd-ring small,.vbd-loan-bal s
 #app#app #loan-workspace .loan-segment button{white-space:normal}
 #app#app #loan-workspace .v1248-strip b{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:790px){
+ #app#app #loan-workspace .vbd-tabs{width:100%;box-sizing:border-box}
+ #app#app #loan-workspace :is(.vbd-tab,.vbd-top-actions .vbd-btn,.vbd-back,.vbd-menu summary,.loan-segment button,.loan-sim-actions button){min-height:44px}
+ #app#app #loan-workspace :is(.vbd-tab,.vbd-btn,.vbd-back,.loan-segment button,.loan-sim-actions button):focus-visible{outline:2px solid var(--vbd-acc);outline-offset:-2px}
  #app#app #loan-workspace .loan-data-table{min-width:0!important;max-width:100%}
  #app#app #loan-workspace .loan-data-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}
  #app#app #loan-workspace .loan-data-table td{white-space:normal;overflow-wrap:anywhere}
