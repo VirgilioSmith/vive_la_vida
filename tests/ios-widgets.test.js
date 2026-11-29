@@ -14,7 +14,7 @@ function environment(mode,options={}){
   date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:options.history||[null,100000,110000,115000,120000,options.net??125000]},
   wallet:{available:options.available??46000,util:54},intelligence:options.intelligence||[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:options.phrases||[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
- class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
+ class Item{constructor(labels=[]){this.labels=labels;if(options.nativeGlass||mode.includes('|transparent'))this.backgroundStyle='default';}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
  class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}fillPath(){fills++;}}
  class Path{addLine(){}move(){}closeSubpath(){}}
  class Color{constructor(x,alpha=1){this.value=x;this.alpha=alpha;}static dynamic(l,d){return l;}}
@@ -26,7 +26,7 @@ function environment(mode,options={}){
   ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{constructor(width,height){this.width=width;this.height=height;}},Rect:class{},Point:class{},Device:{screenSize:()=>({width:options.width||390,height:844})},Request,
   SFSymbol:options.symbols?{named(name){symbols.push(name);return {image:{}};}}:undefined,
   Script:{setWidget:x=>{w=x;},complete(){}},URLScheme:{forRunningScript:()=> 'scriptable:///run/viver'},Alert,Date,Intl};
- return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,fills,symbols,cells:stacks.filter(a=>a.backgroundColor&&a.size).map(a=>({size:a.size,color:a.backgroundColor.value})),url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
+ return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,fills,symbols,cells:stacks.filter(a=>a.backgroundColor&&a.size).map(a=>({size:a.size,color:a.backgroundColor.value})),url:w.url,background:w.backgroundColor,backgroundStyle:w.backgroundStyle,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
  test('widget '+mode,async()=>{const result=await environment(mode).run();assert.match(result.labels,new RegExp(expected.replace('.','\\.')));assert.equal(result.requests,1);});
@@ -71,8 +71,8 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
   }
  });
 }
-test('la frase no muestra marca, fecha ni encabezado',async()=>{
- const result=await environment('frases').run();assert.equal(result.labels,'“ El tiempo también es patrimonio.');
+test('la frase en modo claro no muestra marca, fecha ni encabezado',async()=>{
+ const result=await environment('frases|light').run();assert.equal(result.labels,'“ El tiempo también es patrimonio.');
 });
 test('proyección de pagos usa obligaciones pendientes, no saldos totales',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
@@ -250,7 +250,7 @@ test('diseño 13: patrimonio usa icono y área de evolución sin cambiar los dat
 });
 test('diseño 13: compromisos medianos usan todo el ancho y cuatro superficies neutras',async()=>{
  for(const width of [320,375,390,414,430]){
-  const r=await environment('compromisos',{family:'medium',width,symbols:true}).run();
+  const r=await environment('compromisos|light',{family:'medium',width,symbols:true}).run();
   const cells=r.cells.filter(c=>c.size.height===45);
   assert.equal(cells.length,4);assert.ok(cells.every(c=>c.color==='#F5F5F7'));
   const available=width<=320?272:width<=375?305:width<=393?314:width<=414?336:340;
@@ -293,4 +293,19 @@ test('host y Scriptable aplican la misma regla de variación patrimonial',()=>{
   assert.deepEqual(publish(a),display(a));
   assert.equal(display(a).variation,net>=0&&prior>0?100*(net-prior)/prior:null);
  }
+});
+
+test('Liquid Glass nativo predeterminado para los seis widgets, sin fondo artificial',async()=>{
+ for(const type of ['patrimonio','wallet','intelligence','frases','compromisos','proximos_pagos']){
+  const r=await environment(type,{nativeGlass:true,symbols:true}).run();
+  assert.equal(r.backgroundStyle,'transparent');assert.equal(r.background.alpha,0);assert.equal(r.gradient,undefined);
+ }
+});
+test('Liquid Glass usa degradado legible si la transparencia nativa no existe',async()=>{
+ const r=await environment('patrimonio').run();
+ assert.equal(r.background.value,'#293F58');assert.deepEqual(Array.from(r.gradient.locations),[0,1]);
+});
+test('regresión patrimonial con base negativa, a partir de un caso representativo',async()=>{
+ const r=await environment('patrimonio',{net:-750400,history:[-368300,-750400],variation:-103.7}).run();
+ assert.match(r.labels,/↓ −RD\$ 382,100 · Mes/);assert.doesNotMatch(r.labels,/103\.7%/);
 });
