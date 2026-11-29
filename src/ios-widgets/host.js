@@ -28,7 +28,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=1',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=3',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
@@ -90,7 +90,7 @@
      code=next;setEnabled(true);statusLoaded=true;lastAttempt=Date.now();lastKey=c.revision+'|'+c.day+'|'+c.theme;
      message='Código creado. Cópialo a Scriptable; no se volverá a mostrar al salir.';
     }else if(act==='revoke'){
-     if(!confirm('¿Revocar la lectura de los cuatro widgets?'))return;
+     if(!confirm('¿Revocar la lectura de los seis widgets?'))return;
      if(await rpc(c,'viver_widget_revoke')!==true)throw Error('No se pudo revocar');
      if(account().uid!==c.uid)return;
      code='';setEnabled(false);statusLoaded=true;message='Acceso revocado. Los widgets dejarán de actualizarse.';
@@ -107,13 +107,13 @@
     account();
     queueMicrotask(refreshStatus);
     return '<section class="panel section" data-vios-panel><div class="panel-head"><h3>Widgets de iOS</h3></div>'+
-    '<p class="form-note">Consulta Patrimonio, Wallet, Intelligence y Frases desde la pantalla de inicio de tu iPhone mediante Scriptable. Los widgets solo leen un resumen privado; no pueden cambiar saldos ni movimientos.</p>'+
+    '<p class="form-note">Consulta Patrimonio, Wallet, Intelligence, Frases, Compromisos y Próximos pagos desde la pantalla de inicio de tu iPhone mediante Scriptable. Los widgets solo leen un resumen privado; no pueden cambiar saldos ni movimientos.</p>'+
     '<p role="status" data-vios-status>'+esc(message||(enabled?'Conexión habilitada':'Sin conexión configurada'))+'</p>'+
     '<div class="hstack" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-vios="pair" data-vios-pair>'+ (enabled?'Renovar código':'Generar código de conexión')+'</button><button type="button" class="btn ghost" data-vios="revoke" data-vios-revoke '+(!enabled?'disabled':'')+'>Revocar acceso</button><button type="button" class="btn ghost" data-vios="publish">Actualizar corte</button></div>'+
     '<div data-vios-code-box '+(!code?'hidden':'')+'><label class="filter-label">Código privado de conexión</label><input class="field" type="password" autocomplete="off" readonly value="'+esc(code)+'"><button type="button" class="btn soft" data-vios="copy-code">Copiar código</button></div>'+
-    '<div class="mini-divider"></div><h3>Instalación</h3><ol><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> desde App Store.</li><li>Copia el script y crea un script nuevo llamado viver.</li><li>Ejecuta el script y selecciona Conectar. Pega el código de acceso.</li><li>En la pantalla de inicio, añade un widget de Scriptable y selecciona el script viver.</li><li>En Parámetro escribe <b>patrimonio</b>, <b>wallet</b>, <b>intelligence</b> o <b>frases</b>. Repite para cada widget.</li></ol>'+
+    '<div class="mini-divider"></div><h3>Instalación</h3><ol><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> desde App Store.</li><li>Copia el script y crea un script nuevo llamado viver.</li><li>Ejecuta el script y selecciona Conectar. Pega el código de acceso.</li><li>En la pantalla de inicio, añade un widget de Scriptable y selecciona el script viver.</li><li>En Parámetro escribe <b>patrimonio</b>, <b>wallet</b>, <b>intelligence</b>, <b>frases</b>, <b>compromisos</b> o <b>proximos_pagos</b>. Usa tamaño mediano para los dos últimos. Repite para cada widget.</li></ol>'+
     '<button type="button" class="btn soft" data-vios="copy-script">Copiar script JavaScript</button><details><summary>Ver script</summary><textarea class="field" rows="5" readonly data-vios-script-box>'+esc(script)+'</textarea></details>'+
-    '<p class="form-note">El código vence a los 90 días. Abre viver para actualizar los datos confirmados; iOS controla la frecuencia de actualización del widget. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
+    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Añade <code>|transparent</code> al parámetro para la transparencia nativa en iOS 27.2 o posterior con Scriptable compatible. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste el script anterior, reemplázalo con esta versión y conserva el código de conexión. El código vence a los 90 días. Abre viver para publicar los datos confirmados. Los cinco widgets financieros solicitan actualizarse cada 15 minutos y Frases al comenzar el día (hora dominicana); iOS decide cuándo ejecutarlos. En Scriptable, ejecuta viver y selecciona Actualizar ahora para consultar sin caché. Un corte desactualizado o sin conexión se indica discretamente. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
    },
    schedule,
    onRender(){if(!document.querySelector('[data-vios-panel]')){code='';statusLoaded=false;}else queueMicrotask(update);schedule();}
