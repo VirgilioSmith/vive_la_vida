@@ -8,13 +8,13 @@ const source=fs.readFileSync(path.join(__dirname,'../src/ios-widgets/scriptable.
 const token='a'.repeat(64);
 function environment(mode,options={}){
  const storage=options.storage||new Map([['viver.widgets.token.v1',token]]);
- let requests=0,images=0,w;
+ let requests=0,images=0,w;const stacks=[];
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
   date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:[null,100000,110000,115000,120000,125000]},
   wallet:{available:options.available??46000,util:54},intelligence:[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
- class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){return new Item(this.labels);}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
+ class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
  class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}}
  class Path{addLine(){}move(){}}
  class Color{constructor(x,alpha=1){this.value=x;this.alpha=alpha;}static dynamic(l,d){return l;}}
@@ -23,9 +23,9 @@ function environment(mode,options={}){
    this.response={statusCode:options.status||200};if(options.fail)throw Error('offline');return JSON.stringify(options.invalid?null:data);}}
  class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}presentAlert(){return 2;}presentSheet(){return 1;}}
  const context={args:{widgetParameter:mode,widgetAction:options.action?{id:'viver-refresh'}:undefined,queryParameters:options.query},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
-  ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{},Rect:class{},Point:class{},Request,
+  ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{constructor(width,height){this.width=width;this.height=height;}},Rect:class{},Point:class{},Device:{screenSize:()=>({width:options.width||390,height:844})},Request,
   Script:{setWidget:x=>{w=x;},complete(){}},URLScheme:{forRunningScript:()=> 'scriptable:///run/viver'},Alert,Date,Intl};
- return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate};}};
+ return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
  test('widget '+mode,async()=>{const result=await environment(mode).run();assert.match(result.labels,new RegExp(expected.replace('.','\\.')));assert.equal(result.requests,1);});
@@ -213,4 +213,20 @@ test('patrimonio negativo conserva el signo, porcentaje y gráfico',async()=>{
 test('intelligence pequeño incluye contexto y acción',async()=>{
  const r=await environment('intelligence').run();
  assert.match(r.labels,/Revisa el próximo pago.*Vencimiento registrado.*Ver pagos/);
+});
+
+test('cuadrícula de compromisos cabe en pantallas estrechas y amplias',async()=>{
+ for(const width of [320,375,390,414,430]){
+  const r=await environment('compromisos',{width}).run();
+  const cells=r.stacks.filter(s=>s.height>=29&&s.height<=32);
+  assert.equal(cells.length,4);
+  assert.ok(cells[0].width*2+4<=(width<=320?117:width<=375?124:width<=393?134:width<=414?141:146));
+ }
+});
+test('pagos pequeños alinean importes en una columna de ancho uniforme',async()=>{
+ const r=await environment('proximos_pagos',{width:320}).run();
+ const columns=r.stacks.filter(s=>s.height===0);
+ assert.equal(columns.length,4);
+ assert.equal(columns[1].width,columns[3].width);
+ assert.equal(columns[0].width+columns[1].width+4,117);
 });
