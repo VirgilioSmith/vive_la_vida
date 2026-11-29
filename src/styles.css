@@ -9475,11 +9475,8 @@ body.theme-dark .v296-nav a:hover{border-color:#6ea2ff!important;box-shadow:0 0 
 /* ==== v329-splash-styles ==== */
 /* Pantalla inicial: identidad de producto, nunca expone servicios internos. */
 .f33-gate.v329-splash{background-image:none!important;overflow:hidden!important;z-index:99999!important}
-.f33-gate.v329-splash.v329-fade-out{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 .v329-splash-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transform:translateY(-2%);text-align:center;width:100%;padding:24px;box-sizing:border-box}
-.v329-wordmark{font-size:clamp(42px,10vw,78px);font-weight:700;letter-spacing:-.075em;line-height:1.05;color:#f8fafc;animation:v329-arrive 1.1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes v329-arrive{from{opacity:0;transform:translateY(9px);filter:blur(9px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@keyframes v329-line{0%,100%{opacity:.18;transform:scaleX(.7)}50%{opacity:.75;transform:scaleX(1.25)}}
+.v329-wordmark{font-size:clamp(42px,10vw,78px);font-weight:700;letter-spacing:-.075em;line-height:1.05;color:#f8fafc}
 @media(prefers-reduced-motion:reduce){.v329-wordmark{animation:none!important}.f33-gate.v329-splash{transition:none!important}}
 /* ==== v331-theme-aware-splash ==== */
 /* La pantalla de bienvenida respeta el tema persistido sin afectar el login. */
@@ -9495,7 +9492,6 @@ body.theme-dark .v296-nav a:hover{border-color:#6ea2ff!important;box-shadow:0 0 
 /* ==== v334-welcome-minimal ==== */
 .f33-gate.v329-splash .v329-splash-content{gap:0!important;filter:none!important;text-shadow:none!important;box-shadow:none!important}
 .f33-gate.v329-splash .v329-wordmark{filter:none!important;text-shadow:none!important;box-shadow:none!important;background:none!important}
-@keyframes v334-word-arrive{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.f33-gate.v329-splash .v329-wordmark{animation:none!important}}
 /* ==== v336-theme-audit-overrides ==== */
 /* V336 auditoría final de color: Claro correcto y Black 100% negro, sin azules */
@@ -32602,7 +32598,7 @@ body:is(.theme-black,.theme-dark) #app #page .v266-wallet.v279-wallet .v371-retu
 }
 /* ==== v570-fast-splash ==== */
 /* Splash vivo mientras Supabase lee, sin prolongar la espera cuando está listo. */
-.f33-gate.v329-splash{transition:opacity .22s ease-out,visibility .22s ease-out!important;}
+.f33-gate.v329-splash{transition:none!important;}
 .f33-gate.v329-splash .v329-wordmark{
  transform-origin:center center;will-change:opacity,transform;
 }
@@ -32610,9 +32606,6 @@ body:is(.theme-black,.theme-dark) #app #page .v266-wallet.v279-wallet .v371-retu
  content:"";width:42px;height:2px;border-radius:9px;
  margin:18px auto 0;background:currentColor;opacity:.38;transform-origin:center;
 }
-@keyframes v570-logo-in{from{opacity:0;transform:translateY(7px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes v570-logo-breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.82;transform:scale(1.008)}}
-@keyframes v570-loader{0%,100%{opacity:.16;transform:scaleX(.55)}50%{opacity:.65;transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){
  .f33-gate.v329-splash,.f33-gate.v329-splash .v329-wordmark,.f33-gate.v329-splash .v329-splash-content::after{animation:none!important;transition:none!important}
 }
@@ -32707,7 +32700,6 @@ body:is(.theme-black,.theme-dark) #app #page .v266-wallet.v279-wallet .v371-retu
   html body #app #page .v266-wallet.v279-wallet .v565-credit-dashboard .v565-primary>strong{font-size:clamp(23px,7.3vw,27px)!important;}
 }
 /* A successful authenticated render dismisses welcome immediately; no fade delay. */
-.f33-gate.v329-splash.v329-fade-out{transition:none!important;}
 /* ==== v580-auditoria-black-autentico-global ==== */
 /* V580: tema Black auténtico, aplica solo si el usuario eligió Black.
    Mantiene separaciones funcionales, foco accesible, estados semánticos
@@ -45633,7 +45625,6 @@ html body #app#app .v708-movements-fab svg{color:var(--vx-accent-ink)!important;
 /* La marca de apertura mantiene tinta neutra. */
 .f33-gate.v329-splash .v329-wordmark{font-weight:700!important}
 .f33-gate.v329-splash .v329-splash-content::after{display:none!important;animation:none!important}
-.f33-gate.v329-splash .v329-wordmark{animation:v570-logo-in .5s cubic-bezier(.16,1,.3,1) both!important}
 /* ==== v982-fixes ==== */
 /* V982 · Flechas de Explorar sin círculo; nombre de la app en el acento; Configuración: pestañas con su altura natural */
 html body #app#app .v431-tile .v431-tile-arrow{background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important}
@@ -48195,7 +48186,6 @@ html body #app#app .rail-top .vive-p-brand{transform:none!important;top:0!import
 html body #app#app .rail-top .v908-wm{font-size:22px!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",Arial,sans-serif!important;font-style:normal!important}
 /* Marca de apertura legible en ambos temas. */
 .f33-gate.v329-splash .v329-wordmark{color:#000!important}
-.v329-wordmark.v980-splash-exit{position:fixed;z-index:99999;pointer-events:none;animation:none;user-select:none}
 .f33-gate.v329-splash:not(.v331-splash-light) .v329-wordmark{color:#f8fafc!important}
 html body #app#app .v975-tab:not([aria-selected="true"]):not(.is-on):not(.active)>span:first-child,html body #app#app .v410-credit-head>button[data-act="navigate"]{color:color-mix(in srgb,var(--vx-accent-ink) 86%,#000)!important}
 /* v915 · Acceso clásico: tarjeta blanca centrada, marca arriba, campos con borde, botón de acento. Claro #FFF / Black #000. */

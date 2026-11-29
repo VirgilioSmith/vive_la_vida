@@ -9104,31 +9104,16 @@ function v333RememberTheme(){
  const t=db.settings?.theme==='black'?'black':'light';
  try{localStorage.setItem('vive.el.hoy.lastTheme',t);}catch(_){ }
 }
-/* La app queda disponible antes de iniciar el efecto decorativo. */
-function v980DismissSplash(gate){
- const word=gate?.classList.contains('v329-splash')?gate.querySelector('.v329-wordmark'):null;
- const animate=word&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
-  &&!document.documentElement.classList.contains('vg-reduce-motion');
- const frame=animate?word.getBoundingClientRect():null;
- const light=gate?.classList.contains('v331-splash-light');
- gate?.remove();
- v335SplashSince=0;
- if(frame?.width&&frame.height){try{window.v980PlaySplash?.(word.textContent,frame,light)}catch(_){}}
-}
-let v335SplashSince=0;
 function f33Shell(title,description,content){
  f33Gate();const el=document.getElementById('f33-gate');el.hidden=false;
- el.classList.remove('v329-fade-out');
  el.style.removeProperty('opacity');el.style.removeProperty('pointer-events');
  if(f33Phase==='loading'&&!content){
-  if(!v335SplashSince)v335SplashSince=Date.now();
   el.classList.add('v329-splash');
   el.classList.toggle('v331-splash-light',v333SplashTheme()==='light');
   el.setAttribute('aria-label','Abriendo vive hoy');
   el.innerHTML='<div class="v329-splash-content" role="status" aria-live="polite" aria-label="Abriendo viver"><div class="v329-wordmark">viver</div></div>';
   return;
  }
- v335SplashSince=0;
  el.classList.remove('v329-splash');
  el.setAttribute('aria-label','Acceso privado viver');
  el.innerHTML='<section class="f33-auth-card"><div class="f33-label" role="img" aria-label="'+APP_BRAND+'">'+brandMark()+'</div><h2>'+sanitize(title)+'</h2><p>'+sanitize(description)+'</p><div class="f33-error" hidden role="alert"></div>'+content+'<p class="f33-auth-note">Tu información se mantiene protegida y vinculada a tu cuenta.</p></section>';
@@ -9189,7 +9174,7 @@ function f33Ready(){
  // Solo habilitar acciones y sincronización tras confirmar el montaje real.
  window.__f360CloudUid=f33User.id;window.__f360BaseStamp=f33Stamp;
  window.__f360CloudPersist=()=>{if(!f33Active)return;f33Dirty=true;if(f33Conflict){f33SetStatus('conflict','Versiones simultáneas protegidas');return;}f33SetStatus('saving','Confirmando directamente en Supabase…');clearTimeout(f33Timeout);if(!f33Saving)window.__f360LastPersistPromise=f33Flush();};
- f33Active=true;f33Phase='ready';f33BootStage('listo');v980DismissSplash(gate);
+ f33Active=true;f33Phase='ready';f33BootStage('listo');gate?.remove();
  try{vIOSWidgets?.schedule()}catch(_){}
  if(v360ResumeScroll!==null){const y=v360ResumeScroll;v360ResumeScroll=null;setTimeout(()=>window.scrollTo(0,y),90)}
  try{f33SetStatus('ok','✓ Guardado en Supabase')}catch(err){console.warn('[viver] Indicador de sincronización:',err?.message||String(err))}
@@ -9703,7 +9688,7 @@ function authEscuchar(){
 let f33UltimoError='';
 window.addEventListener('error',e=>{f33UltimoError=String(e.message||e.error||'').slice(0,200)+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':'')});
 window.addEventListener('unhandledrejection',e=>{f33UltimoError=String((e.reason&&e.reason.message)||e.reason||'').slice(0,200)});
-setTimeout(()=>{if(f33Phase==='ready'&&document.querySelector('#app')?.children.length){v980DismissSplash(document.getElementById('f33-gate'));return}if(f33Phase==='loading'||(f33Phase==='ready'&&!document.querySelector('#app')?.children.length)){
+setTimeout(()=>{if(f33Phase==='ready'&&document.querySelector('#app')?.children.length){document.getElementById('f33-gate')?.remove();return}if(f33Phase==='loading'||(f33Phase==='ready'&&!document.querySelector('#app')?.children.length)){
  f33Phase='failure';f33Active=false;
  f33Shell('La app tarda en abrir.','Tus datos en Supabase no se han modificado.','<div class="f33-error" role="alert">'+sanitize(f33UltimoError||'Sin error registrado: el servidor no respondió.')+'</div><button class="f33-primary" data-f33="boot">Reintentar</button><button class="f33-primary" data-f33="relogin" style="margin-top:8px;opacity:.85">Volver a iniciar sesión</button>')}},60000);
 async function f33Boot(silencioso){
@@ -24229,37 +24214,6 @@ window.__v866Runners.v865=run;
  window.addEventListener('resize',()=>{queue();pageLinked();});queue();
 })();
 ;
-/* La disolución es exclusiva de la marca al abrir la app. */
-window.v980PlaySplash=function(text,frame,light){
- document.getElementById('v980-splash-fx')?.remove();
- const layer=document.createElement('div');
- layer.id='v980-splash-fx';layer.setAttribute('aria-hidden','true');
- const defs=document.createElement('div');
- defs.setAttribute('aria-hidden','true');
- defs.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
- defs.innerHTML='<svg width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs><filter id="v991-dust" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="7" result="n"/><feDisplacementMap id="v991-disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0" result="na"/><feComponentTransfer in="na" result="m"><feFuncA id="v991-fa" type="linear" slope="7" intercept="3"/></feComponentTransfer><feComposite in="d" in2="m" operator="in"/></filter></defs></svg>';
- const word=document.createElement('div');
- word.className='v329-wordmark v980-splash-exit';
- word.textContent=text;
- word.setAttribute('aria-hidden','true');
- Object.assign(word.style,{left:frame.left+'px',top:frame.top+'px',color:light?'#000':'#f8fafc',filter:'url(#v991-dust)'});
- layer.append(defs,word);document.body.append(layer);
- const displacement=defs.querySelector('#v991-disp'),mask=defs.querySelector('#v991-fa');
- const clean=()=>layer.remove();
- const duration=760,start=performance.now();
- setTimeout(clean,duration+100); // Also clears the effect if animation frames stop.
- const draw=now=>{
-  if(!word.isConnected)return;
-  const t=Math.max(0,Math.min(1,(now-start)/duration)),e=t*t*(3-2*t);
-  displacement.setAttribute('scale',String(e*140));
-  mask.setAttribute('intercept',String(3-e*7.8));
-  word.style.transform=`translate3d(${e*36}px,${-e*12}px,0)`;
-  word.style.opacity=String(1-Math.max(0,(t-.7)/.3));
-  if(t<1)requestAnimationFrame(draw);else clean();
- };
- requestAnimationFrame(draw);
-};
-
 /* V1011 · Diálogo de confirmación propio.
    Sustituye al confirm() del navegador sin reescribir los 25 puntos de uso: la primera llamada muestra el diálogo
    y devuelve false; si la persona acepta, se repite exactamente la acción que la originó (clic, envío o cambio) y
