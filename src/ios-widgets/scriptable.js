@@ -6,6 +6,8 @@ const PUBLIC_KEY = "__VIVER_PUBLIC_KEY__";
 const APP = "__VIVER_APP__";
 const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
+const MINUTE=60000, FINANCE_INTERVAL=15*MINUTE, SHARED_WINDOW=60*1000, OFFLINE_LIMIT=15*MINUTE;
+const nextDay=()=>new Date(Date.parse(day()+"T04:00:00Z")+86400000);
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
 let [mode,appearance] = String(args.widgetParameter || "patrimonio").trim().toLowerCase().split("|").map(x=>x.trim());
@@ -41,16 +43,29 @@ async function connect(){
   if(!data)throw Error("Código inválido, caducado o revocado");
   reset();Keychain.set(TOKEN,token);Keychain.set(CACHE,JSON.stringify({received:now(),data}));return true;
 }
-async function getSnapshot(){
+async function getSnapshot(force=false){
   if(!Keychain.contains(TOKEN))return {error:"Conecta en Scriptable"};
   const token=Keychain.get(TOKEN),old=cached();
-  if(old&&valid(old.data)&&now()-old.received<5*60000)return {data:old.data};
+  const usable=old&&valid(old.data)&&Number.isFinite(old.received)&&old.received<=now();
+  const sameToken=()=>Keychain.contains(TOKEN)&&Keychain.get(TOKEN)===token;
+  // Reuse only a very recent read shared by the six widgets; never renew its timestamp on a cache hit.
+  if(!force&&usable&&now()-old.received<SHARED_WINDOW&&!old.failedAt)return {data:old.data,cached:true};
+  if(!force&&usable&&old.failedAt&&now()-old.failedAt<SHARED_WINDOW&&now()-old.received<OFFLINE_LIMIT)return {data:old.data,offline:true,cached:true};
   let data;
   try{data=await fetchSnapshot(token);}catch(_){
-    if(old&&valid(old.data)&&now()-old.received<15*60000)return {data:old.data,offline:true};
+    if(!sameToken())return {error:"Conexión modificada"};
+    if(usable&&now()-old.received<OFFLINE_LIMIT){
+      const latest=cached();
+      if(latest&&valid(latest.data)&&latest.received>old.received)return {data:latest.data,cached:true};
+      Keychain.set(CACHE,JSON.stringify({...old,failedAt:now()}));
+      return {data:old.data,offline:true,cached:true};
+    }
     return {error:"Sin conexión"};
   }
+  if(!sameToken())return {error:"Conexión modificada"};
   if(!data){reset();return {error:"Conexión revocada o caducada"};}
+  const latest=cached();
+  if(latest&&valid(latest.data)&&Date.parse(latest.data.updated_at)>Date.parse(data.updated_at))return {data:latest.data,cached:true};
   Keychain.set(CACHE,JSON.stringify({received:now(),data}));
   return {data};
 }
@@ -136,10 +151,11 @@ function render(result){
   const w=new ListWidget(),s=result.data?.snapshot,p=colors(s);w.backgroundColor=p.bg;w.setPadding(10,12,10,12);w.spacing=0;
   if(appearance==="transparent"){try{w.backgroundStyle="transparent";}catch(_){}}
   else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
-  w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=new Date(now()+30*60000);
+  w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=mode==="frases"?nextDay():new Date(now()+FINANCE_INTERVAL);
   if(!TYPES.includes(mode)){line(w,"Parámetro inválido",17,p.ink,"bold",2);line(w,TYPES.join(" · "),10,p.muted,"normal",4);return w;}
   if(!s){line(w,TITLES[mode],12,p.muted,"semibold");w.addSpacer(4);line(w,result.error||"No disponible",15,p.ink,"bold",3);return w;}
-  const stale=now()-Date.parse(result.data.updated_at)>48*3600000;
+  const age=now()-Date.parse(result.data.updated_at),stale=age>48*3600000;
+  const delayed=age>=FINANCE_INTERVAL||s.date!==day();
   const isPayments=mode==="compromisos"||mode==="proximos_pagos",small=family==="small";
   if(isPayments&&small){line(w,TITLES[mode],13,p.ink,"bold",2);w.addSpacer();line(w,"Usa el tamaño mediano",13,p.muted,"semibold",3);return w;}
   if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Abre la app para actualizar.",10,p.muted,"normal",2);return w;}
@@ -164,18 +180,21 @@ function render(result){
   else{
     const a=(s.frases||[]).find(f=>f.date===day());w.addSpacer();const t=line(w,a?"«"+a.text+"»":"Abre la app para renovar la frase.",small?17:25,p.ink,"semibold",small?6:6);t.centerAlignText();w.addSpacer();
   }
-  if(result.offline&&mode!=="frases"&&!isPayments){w.addSpacer(2);line(w,"Sin conexión",9,p.muted);}
+  if(mode!=="frases"&&(result.offline||delayed)){
+    w.addSpacer(2);const footer=stack(w);line(footer,result.offline?"Sin conexión · último corte":"Corte desactualizado",9,p.amber,"semibold");
+    if(typeof footer.setAction==="function")footer.setAction("Actualizar",{id:"refresh"});
+  }
   return w;
 }
 async function main(){
   if(!config.runsInWidget){
     const a=new Alert();a.title="viver · Widgets de iOS";a.message="Configura una sola conexión para los seis widgets.";
-    a.addAction(Keychain.contains(TOKEN)?"Cambiar código":"Conectar");a.addAction("Vista previa");a.addDestructiveAction("Eliminar conexión local");a.addCancelAction("Cancelar");
+    a.addAction(Keychain.contains(TOKEN)?"Cambiar código":"Conectar");a.addAction("Vista previa");a.addAction("Actualizar ahora");a.addDestructiveAction("Eliminar conexión local");a.addCancelAction("Cancelar");
     const choice=await a.presentAlert();if(choice<0)return;
-    if(choice===2){reset();return;}if(choice===0){try{if(!await connect())return;}catch(e){const b=new Alert();b.title="No se pudo conectar";b.message=e.message;b.addAction("Aceptar");await b.presentAlert();return;}}
+    if(choice===3){reset();return;}if(choice===0){try{if(!await connect())return;}catch(e){const b=new Alert();b.title="No se pudo conectar";b.message=e.message;b.addAction("Aceptar");await b.presentAlert();return;}}
     const selector=new Alert();selector.title="Vista previa";for(const type of TYPES)selector.addAction(TITLES[type]);selector.addCancelAction("Cancelar");const picked=await selector.presentSheet();if(picked<0)return;
-    mode=TYPES[picked];family=["compromisos","proximos_pagos"].includes(mode)?"medium":"small";const w=render(await getSnapshot());if(family==="medium")await w.presentMedium();else await w.presentSmall();return;
+    mode=TYPES[picked];family=["compromisos","proximos_pagos"].includes(mode)?"medium":"small";const w=render(await getSnapshot(choice===2));if(family==="medium")await w.presentMedium();else await w.presentSmall();return;
   }
-  Script.setWidget(render(await getSnapshot()));
+  Script.setWidget(render(await getSnapshot(args.widgetAction?.id==="refresh")));
 }
 await main();Script.complete();
