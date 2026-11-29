@@ -22,3 +22,53 @@
 @media(max-width:790px){
  html body #app#app:not(:has(.vive-mobile-top)) .shell{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
 }
+
+/* Inicio móvil · palabra de marca protagonista, cristal adaptativo y controles intactos. */
+@media (max-width:790px){
+  html body #app#app:has(main.world-overview) > .vive-mobile-top > button.vive-mobile-brand{
+    box-sizing:border-box!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:44px!important;
+    padding:5px clamp(10px,3vw,16px)!important;
+    border:1px solid rgba(255,255,255,.84)!important;
+    border-radius:22px!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.64),rgba(255,255,255,.19))!important;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.88),inset 0 -1px 1px rgba(255,255,255,.24),0 3px 12px rgba(25,40,72,.08)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(150%);
+    backdrop-filter:blur(24px) saturate(150%);
+    font-size:clamp(25px,7.2vw,32px)!important;
+    font-weight:800!important;
+    letter-spacing:-.055em!important;
+    line-height:1!important;
+    color:var(--ink,#14161c)!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-transform:none!important;
+    white-space:nowrap!important;
+  }
+  html body #app#app:has(main.world-overview) > .vive-mobile-top > button.vive-mobile-brand > span,
+  html body #app#app:has(main.world-overview) > .vive-mobile-top > button.vive-mobile-brand > span :is(span,b,strong){
+    font-size:inherit!important;
+    font-weight:inherit!important;
+    line-height:inherit!important;
+    letter-spacing:inherit!important;
+    color:inherit!important;
+    -webkit-text-fill-color:currentColor!important;
+    text-transform:none!important;
+  }
+  html body:is(.theme-black,.theme-dark) #app#app:has(main.world-overview) > .vive-mobile-top > button.vive-mobile-brand{
+    color:#f5f6fa!important;
+    border-color:rgba(255,255,255,.25)!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.035))!important;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.24),inset 0 -1px 1px rgba(255,255,255,.045),0 4px 14px rgba(0,0,0,.24)!important;
+  }
+  html body #app#app:has(main.world-overview) > .vive-mobile-top > button.vive-mobile-brand:focus-visible{
+    outline:2px solid var(--ui-readable,var(--vive-theme-color,#6d69f1))!important;
+    outline-offset:2px!important;
+  }
+}
