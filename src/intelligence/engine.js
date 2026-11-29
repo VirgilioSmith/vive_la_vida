@@ -630,7 +630,78 @@
    baseline:current.net,explanation:'Simulación. Sustituye '+fmt(value,2)+' por '+fmt(prior,2)+' en esa categoría y mantiene iguales los demás ingresos y egresos.'};
  }
 
- const api={VERSION,analyze,originalEvents,originalScenario,rules:RULES.map(r=>({id:r.id,engine:r.engine})),PRIORITY,KIND,
+
+ /* Consulta bajo demanda: lectura del mismo snapshot y hallazgos de Intelligence.
+    No ejecuta reglas por segunda vez ni crea fuentes o recomendaciones independientes. */
+ const searchNorm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!.,;:]/g,' ').replace(/\s+/g,' ').trim();
+ function query(text,result,previous=null){
+  const q=searchNorm(text),s=result?.snapshot;
+  const answer=(title,detail,actions=[],context=null)=>({title,detail,actions,context});
+  const action=(label,target,id,kind)=>({label,target,id,kind});
+  if(!s)return answer('Intelligence no está disponible','No se pudo consultar el análisis local. Intenta nuevamente.');
+  if(!q)return answer('¿Qué quieres consultar?','Escribe una pregunta sobre tus finanzas.');
+  const contains=(pattern)=>pattern.test(q);
+  const recommendation=contains(/\b(recomiend\w*|conviene|deberia|patrones?|anomalias?|riesgos?|oportunidades?|mejorar|por que|explica)\b/);
+  const metrics=[['expense',/\b(gaste|gasto[s]?|egreso[s]?|consumo[s]?)\b/,'Gastos','expenses'],['income',/\b(ingres\w*|cobre|gan[ea]\w*)\b/,'Ingresos','income'],['net',/\b(ahorro|resultado neto|flujo neto)\b/,'Resultado neto','flow'],['liquid',/\b(liquidez|dinero disponible|fondos disponibles)\b/,'Liquidez','accounts'],['netWorth',/\b(patrimonio|patrimonio neto)\b/,'Patrimonio neto','overview'],['debt',/\b(deuda[s]?|endeudamiento|debo)\b/,'Deuda','banks']];
+  const follow=contains(/^(?:y\s+|entonces\s+|ahora\s+)/);
+  const compare=contains(/\b(compara\w*|comparacion|variacion|diferencia|versus|vs)\b/);
+  const explicitPeriod=contains(/\b(mes|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|20\d\d)\b/);
+  const metricHits=metrics.filter(x=>x[1].test(q));
+  let metric=metricHits.length===1?metricHits[0]:follow&&metricHits.length===0&&previous?.metric?metrics.find(x=>x[0]===previous.metric):null;
+  const month=s.today.slice(0,7),months=s.months||[];
+  const dateMatches=[...q.matchAll(/\b(20\d\d)-(0[1-9]|1[0-2])\b/g)].map(x=>x[0]);
+  const shift=(ym,n)=>{const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)};
+  const prev=shift(month,-1);
+  let requested=dateMatches[0]||(contains(/\bmes (pasado|anterior)\b/)?prev:month);
+  const monthWord=MONTHS.findIndex(m=>new RegExp('\\b'+m+'\\b').test(q));
+  if(monthWord>=0&&!dateMatches.length){const year=q.match(/\b20\d\d\b/)?.[0]||month.slice(0,4);requested=year+'-'+String(monthWord+1).padStart(2,'0');if(requested>month&&!q.match(/\b20\d\d\b/))requested=String(Number(year)-1)+requested.slice(4)}
+  const money=n=>(n<0?'−':'')+fmt(n,2);
+  const modules=[['cards',/\b(tarjeta[s]?|credito)\b/],['loans',/\b(prestamo[s]?|cuota[s]?)\b/],['accounts',/\b(cuenta[s]?|banco[s]?)\b/],['recurring',/\b(suscripcion\w*|servicio[s]?|recurrente[s]?)\b/],['income',/\b(ingreso[s]?)\b/],['register',/\b(gasto[s]?|egreso[s]?|movimiento[s]?)\b/]];
+  const scope=modules.filter(x=>x[1].test(q)).map(x=>x[0]);
+  const entities=[...(s.cards||[]).map(x=>({...x,entityKind:'cards',entityId:x.productId||x.id})),...(s.accounts||[]).map(x=>({...x,entityKind:'accounts',entityId:x.id})),...(s.loans||[]).map(x=>({...x,entityKind:'loans',entityId:x.id})),...(s.recurring||[]).map(x=>({...x,entityKind:'recurring',entityId:x.id}))];
+  const names=entities.filter(x=>searchNorm(x.name).length>=3&&(' '+q+' ').includes(' '+searchNorm(x.name)+' '));
+  const specific=names.length>0||/\b(de la|del|de mi|en mi)\s+(tarjeta|cuenta|banco|prestamo|suscripcion)\b/.test(q);
+  const ctx={metric:metric?.[0],period:requested};
+  if(recommendation){
+   if(specific&&!names.length)return answer('Identifica el producto','Escribe el nombre exacto de la tarjeta, cuenta, préstamo o servicio para delimitar el análisis.');
+   const all=(result.all||result.findings||[]).filter(f=>f.kind!=='projection'||!contains(/\b(real|actual)\b/));
+   const found=all.filter(f=>!String(f.rule||'').startsWith('ctx.')&&(!scope.length||scope.some(m=>(f.modules||[]).includes(m)))&&(!names.length||names.some(e=>f.entity?.kind===e.entityKind&&String(f.entity?.id)===String(e.entityId))));
+   if(!found.length)return answer('Sin hallazgos suficientes','Intelligence no dispone de una conclusión fundamentada para esta consulta. Revisa los registros o precisa el producto.');
+   const chosen=found;
+   return answer('Análisis de Intelligence',chosen.map(f=>[f.title,f.explanation,...(f.evidence||[]).map(e=>e.label+': '+e.value+' ('+e.source+')'),'Período: '+f.period+' · '+(KIND[f.kind]||'Observado')+' · confianza '+Narrative.confidenceLabel(f.confidence)].join('\n')).join('\n\n'),chosen.filter(f=>f.action?.target).map(f=>action(f.action.label,f.action.target,f.entity?.id,f.entity?.kind)),ctx);
+  }
+  if(!metric||metricHits.length>1)return answer('Precisa tu consulta','Puedo consultar gastos, ingresos, resultado neto, liquidez, patrimonio, deuda o hallazgos de Intelligence. Indica una métrica y, si aplica, un período.');
+  if(!result.meta?.quality?.hasFx&&s.hasUsd&&!s.fx)return answer('Falta una tasa de cambio','No es seguro consolidar pesos y dólares sin una tasa de cambio válida.');
+  const [key,,label,target]=metric;
+  if(['liquid','netWorth','debt'].includes(key)){
+   if(specific||scope.length||compare||explicitPeriod)return answer('Consulta más específica','El snapshot contiene la posición consolidada actual; no utilizaré esa cifra como saldo de un producto ni como posición histórica. Consulta el producto o período en su vista de origen.');
+   const val=s.position?.[key==='netWorth'?'net':key];
+   if(!Number.isFinite(val)||!(s.accounts?.length||s.loans?.length||s.cards?.length||s.txCount))return answer('Información insuficiente','No hay posición financiera disponible para esta consulta.');
+   return answer(label,money(val)+' · al '+s.today+' · equivalente en RD$ según Intelligence.',[action('Ver origen',target)],ctx);
+  }
+  if(specific||scope.some(m=>!['income','register'].includes(m)))return answer('Consulta por producto','La cifra mensual consolidada no representa un producto individual. Abre el producto para consultar sus registros.');
+  const keys=months.flatMap(m=>Object.keys((key==='income'?m.incomeBy:m.expenseBy)||{}));
+  const categories=[...new Set(keys)].filter(c=>searchNorm(c).length>=3&&(' '+q+' ').includes(' '+searchNorm(c)+' '));
+  let category=categories.length===1?categories[0]:null;
+  if(!category&&follow&&previous?.metric===key)category=previous.category||null;
+  if(categories.length>1||(!category&&/\b(?:en|de)\s+(?!este\b|el\b|mes\b|20\d\d\b|lo\b|total\b|enero\b|febrero\b|marzo\b|abril\b|mayo\b|junio\b|julio\b|agosto\b|septiembre\b|octubre\b|noviembre\b|diciembre\b)([a-z]{3,})/.test(q)))return answer('Precisa la categoría','No encontré una categoría registrada que coincida inequívocamente. No mostraré el total como si correspondiera a esa categoría.');
+  if(key==='net'&&category)return answer('Consulta no disponible','El resultado neto por categoría no está disponible en este snapshot.');
+  ctx.category=category;
+  const value=m=>category?(key==='income'?m.incomeBy:m.expenseBy)?.[category]:key==='net'?m.income-m.expense:m[key];
+  const good=m=>m&&m.txCount>0&&Number.isFinite(value(m));
+  if(compare){
+   const a=dateMatches.length?requested:explicitPeriod?requested:prev,b=dateMatches[1]||shift(a,-1);
+   const ma=months.find(m=>m.ym===a),mb=months.find(m=>m.ym===b);
+   if(!good(ma)||!good(mb)||ma.partial||mb.partial||a===b)return answer('Comparación no disponible','Se requieren dos meses completos distintos con datos suficientes. No compararé un mes parcial con un mes cerrado.');
+   const va=value(ma),vb=value(mb),d=va-vb;
+   return answer(label+' · comparación'+(category?' · '+category:''),a+': '+money(va)+'\n'+b+': '+money(vb)+'\nVariación: '+(d>0?'+':'')+money(d)+(vb>0?' ('+(100*d/vb).toFixed(1)+' %)':' · porcentaje no aplicable'),[action('Ver análisis',target)],{...ctx,period:a});
+  }
+  const m=months.find(m=>m.ym===requested);
+  if(!good(m))return answer('Información insuficiente','No hay una cifra verificable para '+requested+(category?' y '+category:'')+'.');
+  return answer(label+(category?' · '+category:''),money(value(m))+' · '+requested+(m.partial?' (acumulado hasta '+s.today+')':' (mes completo)')+' · datos registrados, equivalente en RD$.',[action('Ver origen',target)],ctx);
+ }
+
+ const api={VERSION,analyze,query,originalEvents,originalScenario,rules:RULES.map(r=>({id:r.id,engine:r.engine})),PRIORITY,KIND,
   engines:{context:Context,decision:Decision,learning:Learning,priority:Priority,narrative:Narrative},
   _util:{median,stdev,avg,pct,fmt,diffDays,addDays}};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ViveIntelligence=api;

@@ -14084,10 +14084,10 @@ function v71SearchView(query){
   matches=[...recent,...suggested.filter(x=>!recent.includes(x))].slice(0,12);
  }
  window.v71VisibleSearchResults=matches;v149SearchSelected=0;
- if(!matches.length){document.getElementById('v71-search-input')?.removeAttribute('aria-activedescendant');target.innerHTML=`<div class="v149-spotlight-empty">${icon('search')}<b>Sin resultados</b><span>Prueba por nombre de banco, categoría, servicio, tarjeta o movimiento.</span></div>`;return}
+ if(!matches.length){document.getElementById('v71-search-input')?.removeAttribute('aria-activedescendant');target.innerHTML=vSearchIntelPrompt(query,'desktop')+`<div class="v149-spotlight-empty">${icon('search')}<b>Sin resultados</b><span>Prueba por nombre de banco, categoría, servicio, tarjeta o movimiento.</span></div>`;return}
  const groups=new Map();matches.forEach((x,i)=>{const group=x.kind==='section'?'section':x.group||x.kind;if(!groups.has(group))groups.set(group,[]);groups.get(group).push({x,i})});
  let markup='';for(const [key,entries] of groups){markup+=`<div class="v71-search-section">${!q&&key==='section'?'Accesos recomendados':key==='section'?'Módulos':(V149_SEARCH_LABELS[key]||'Resultados')}</div><div role="listbox" aria-label="${V149_SEARCH_LABELS[key]||'Resultados'}">${entries.map(({x,i})=>v149SearchResultMarkup(x,i)).join('')}</div>`}
- target.innerHTML=markup;const input=document.getElementById('v71-search-input');if(input)input.setAttribute('aria-activedescendant','v149-result-0');
+ target.innerHTML=vSearchIntelPrompt(query,'desktop')+markup;const input=document.getElementById('v71-search-input');if(input)input.setAttribute('aria-activedescendant','v149-result-0');
 }
 function v71SearchOpen(){
  const existing=document.getElementById('v71-search-overlay');if(existing){existing.querySelector('input')?.focus();return}
@@ -14108,6 +14108,32 @@ function v71SearchOpen(){
  document.body.appendChild(overlay);v71SearchView('');overlay.querySelector('input')?.focus({preventScroll:true});
 }
 function v71SearchClose(restoreFocus=true){document.getElementById('v71-search-overlay')?.remove();window.v71VisibleSearchResults=null;v149SearchIndex=[];const focus=v150SearchReturnFocus;v150SearchReturnFocus=null;if(restoreFocus&&focus?.isConnected)focus.focus({preventScroll:true})}
+
+ /* Buscar: una única puerta de consulta al motor existente. Solo se analiza al solicitarlo. */
+ const vSearchIntelSessions={mobile:{turn:0,context:null},desktop:{turn:0,context:null}};
+ function vSearchIntelQuestion(q){return /[?¿]|\b(cuanto|cuantos|cual|cuales|como|por que|compara\w*|recomiend\w*|que debo|que me conviene|analiza|patrones?|riesgos?|oportunidades?)\b/.test(v71SearchNormalize(q))}
+ function vSearchIntelPrompt(q,mode){return vSearchIntelQuestion(q)?'<div class="v154-result-group" data-intel-search><button type="button" class="'+(mode==='mobile'?'v154-result-item':'v71-search-result')+'" data-intel-query="'+mode+'"><span class="v154-result-text"><strong>Consultar con Intelligence</strong><small>Analizar tus datos registrados</small></span></button></div>':''}
+ async function vSearchIntelAsk(mode){
+  const mobile=mode==='mobile',input=document.getElementById(mobile?'v154-mobile-search-input':'v71-search-input'),target=document.getElementById(mobile?'v154-mobile-search-results':'v71-search-results');
+  if(!input||!target)return;
+  const q=input.value.trim(),session=vSearchIntelSessions[mode],turn=++session.turn;
+  if(!q)return;
+  let panel=target.querySelector('[data-intel-search]');if(!panel){panel=document.createElement('div');panel.className='v154-result-group';panel.dataset.intelSearch='';target.prepend(panel)}
+  panel.setAttribute('aria-live','polite');panel.textContent='Consultando Intelligence…';
+  const current=()=>session.turn===turn&&input.isConnected&&panel.isConnected&&input.value.trim()===q;
+  try{
+   await vIntelEnsure();if(!current())return;
+   const engine=window.ViveIntelligence;if(!engine?.query)throw Error('Motor no disponible');
+   const res=engine.query(q,window.__viveIntel.run(),session.context);
+   if(!current())return;
+   session.context=res.context||null;
+   panel.replaceChildren();const h=document.createElement('h3');h.textContent=res.title;panel.append(h);
+   const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';p.textContent=res.detail;panel.append(p);
+   for(const a of res.actions||[]){const b=document.createElement('button');b.type='button';b.className=mobile?'v154-result-item':'v71-search-result';b.textContent=a.label||'Ver origen';b.addEventListener('click',()=>{const kind={cards:'card',accounts:'account',loans:'loan',recurring:'recurring'}[a.kind];v71SearchPick({kind:kind&&a.id?kind:'section',page:kind&&a.id?a.kind:a.target,id:a.id||a.target,title:a.label||a.target})});panel.append(b)}
+  }catch(_){if(current())panel.textContent='No se pudo consultar Intelligence. Tus resultados de búsqueda siguen disponibles.'}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-intel-query]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();vSearchIntelAsk(b.dataset.intelQuery)},true);
+
  function v71SearchPick(entry){
   if(!entry)return;
   if(ui.page==='mobilesearch' && isMobileViewport()){
@@ -14155,7 +14181,7 @@ function v149SearchMove(delta){
 document.addEventListener('keydown',e=>{
  const overlay=document.getElementById('v71-search-overlay');if(!overlay)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();v149SearchMove(e.key==='ArrowDown'?1:-1)}
- else if(e.key==='Enter'&&['v71-search-input'].includes(e.target?.id)){e.preventDefault();e.stopImmediatePropagation();v71SearchPick(window.v71VisibleSearchResults?.[v149SearchSelected]);}
+ else if(e.key==='Enter'&&['v71-search-input'].includes(e.target?.id)){e.preventDefault();e.stopImmediatePropagation();if(vSearchIntelQuestion(e.target.value))vSearchIntelAsk('desktop');else v71SearchPick(window.v71VisibleSearchResults?.[v149SearchSelected]);}
  else if(e.key==='Tab'){
   const controls=[...overlay.querySelectorAll('input,button')].filter(el=>el.getClientRects().length>0);
   if(controls.length&&(e.shiftKey&&document.activeElement===controls[0]||!e.shiftKey&&document.activeElement===controls[controls.length-1])){e.preventDefault();(e.shiftKey?controls[controls.length-1]:controls[0]).focus()}
@@ -14354,7 +14380,7 @@ function v154SearchResultsUpdate(){
  const resultCount=found.length;
  const label=category?category.title:'Resultados';
  let html=`<div class="v154-results-heading"><div><span class="v154-search-eyebrow">${category?'EXPLORAR CATEGORÍA':'BÚSQUEDA GLOBAL'}</span><h2>${sanitize(label)}</h2><small>${resultCount} coincidencia${resultCount===1?'':'s'}${query?' · '+sanitize(raw):''}</small></div><button type="button" data-v154-clear="1">Ver todo</button></div>`;
- if(!category)try{html+=v1288Entities(terms)}catch(_){}
+  if(!category){html+=vSearchIntelPrompt(raw,'mobile');try{html+=v1288Entities(terms)}catch(_){}}
  if(category)html+=`<div class="v154-active-filter"><span>${icon(category.ico)} ${sanitize(category.title)}</span><button type="button" data-v154-clear-category="1" aria-label="Quitar filtro de ${sanitize(category.title)}">×</button></div>`;
  if(!resultCount){html+=`<div class="v154-empty">${icon('search')}<strong>Sin resultados</strong><p>Prueba otro nombre o explora otra categoría.</p></div>`}
  else {
@@ -14372,7 +14398,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{
  if(e.target?.id!=='v154-mobile-search-input')return;
  if(e.key==='Enter'){
-  if(v154MobileSearchMatches.length){e.preventDefault();v728StoreRecentSearch(e.target.value);v71SearchPick(v154MobileSearchMatches[0]);}
+   if(!v154MobileCategory&&vSearchIntelQuestion(e.target.value)){e.preventDefault();vSearchIntelAsk('mobile');}else if(v154MobileSearchMatches.length){e.preventDefault();v728StoreRecentSearch(e.target.value);v71SearchPick(v154MobileSearchMatches[0]);}
  }else if(e.key==='Escape'){
   if(e.target.value||v154MobileCategory){e.preventDefault();e.target.value='';v154MobileCategory=null;v154SearchResultsUpdate()}
   else e.target.blur();
@@ -20672,7 +20698,7 @@ function vIntelEnsure(){
  vIntelLoading=new Promise(done=>{
   try{const css=document.createElement('link');css.rel='stylesheet';css.href='./src/intelligence/intelligence.css?v=18';document.head.appendChild(css)}catch(_){}
   const load=src=>new Promise((ok,ko)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=ko;document.head.appendChild(el)});
-  load('./src/intelligence/engine.js?v=12').then(()=>load('./src/intelligence/stats.js?v=2')).then(()=>load('./src/intelligence/strategy.js?v=6')).then(()=>load('./src/intelligence/discovery.js?v=11')).then(()=>load('./src/intelligence/ui.js?v=34')).then(()=>done()).catch(()=>done());
+  load('./src/intelligence/engine.js?v=13').then(()=>load('./src/intelligence/stats.js?v=2')).then(()=>load('./src/intelligence/strategy.js?v=6')).then(()=>load('./src/intelligence/discovery.js?v=11')).then(()=>load('./src/intelligence/ui.js?v=34')).then(()=>done()).catch(()=>done());
  });
  return vIntelLoading;
 }
