@@ -22,9 +22,9 @@ function environment(mode,options={}){
   async loadString(){requests++;assert.equal(this.method,'POST');assert.equal(JSON.parse(this.body).p_token,token);assert.ok(!this.headers.Authorization);
    this.response={statusCode:options.status||200};if(options.fail)throw Error('offline');return JSON.stringify(options.invalid?null:data);}}
  class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}presentAlert(){return 2;}presentSheet(){return 1;}}
- const context={args:{widgetParameter:mode,widgetAction:options.action?{id:'viver-refresh'}:undefined},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
+ const context={args:{widgetParameter:mode,widgetAction:options.action?{id:'viver-refresh'}:undefined,queryParameters:options.query},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
   ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{},Rect:class{},Point:class{},Request,
-  Script:{setWidget:x=>{w=x;},complete(){}},Alert,Date,Intl};
+  Script:{setWidget:x=>{w=x;},complete(){}},URLScheme:{forRunningScript:()=> 'scriptable:///run/viver'},Alert,Date,Intl};
  return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
@@ -168,4 +168,22 @@ test('publicación fallida se reintenta aun sin nuevo render',async()=>{
  widgets.schedule();
  for(const expected of [1500,3000]){assert.equal(timers.size,1);const [key,{fn,delay}]=timers.entries().next().value;assert.equal(delay,expected);timers.delete(key);clock+=delay;fn();await new Promise(resolve=>setImmediate(resolve));}
  assert.equal(attempts,2);assert.equal(timers.size,0);
+});
+
+test('los widgets pequeños reservan el toque general para actualizar',async()=>{
+ for(const type of ['patrimonio','wallet','intelligence','frases']){
+  const result=await environment(type+'|transparent').run();
+  assert.match(result.url,/^scriptable:/);
+  assert.ok(result.url.includes('refresh=1&mode='+type+'&family=small&appearance=transparent'));
+ }
+});
+test('el toque de un widget pequeño abre el mismo tipo actualizado sin menú',async()=>{
+ const one=environment('wallet');await one.run();
+ const result=await environment('patrimonio',{storage:one.storage,manual:true,query:{refresh:'1',mode:'wallet',family:'small'},available:54000}).run();
+ assert.equal(result.requests,1);assert.match(result.labels,/54,000/);
+});
+test('acción interactiva ejecutada fuera del contexto de widget no abre el menú',async()=>{
+ const one=environment('wallet');await one.run();
+ const result=await environment('wallet',{storage:one.storage,manual:true,action:true,available:55000}).run();
+ assert.equal(result.requests,1);assert.match(result.labels,/55,000/);
 });

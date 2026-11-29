@@ -115,12 +115,17 @@ function syncFooter(w,result,p){
   const a=stack(w);a.centerAlignContent();a.addSpacer();
   const stamp=result.data?.updated_at;
   const date=stamp?new Date(stamp):null;
-  const label=date&&!isNaN(date.getTime())?('↻ '+date.toLocaleString('es-DO',{timeZone:'America/Santo_Domingo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})):'↻ Actualizar';
+  const fmt={timeZone:'America/Santo_Domingo',hour:'2-digit',minute:'2-digit',hour12:false};
+  if(family!=='small'||(date&&new Date(date.getTime()-4*3600000).toISOString().slice(0,10)!==day())){fmt.day='2-digit';fmt.month='2-digit';}
+  const label=date&&!isNaN(date.getTime())?('↻ '+date.toLocaleString('es-DO',fmt)):'↻ Actualizar';
   line(a,(result.offline?'Sin conexión · ': '')+label,8,result.offline?p.amber:p.muted);
+  const url=refreshURL();
+  // Small widgets have only one URL target. Never let a navigation URL win.
+  if(family==='small')w.url=url||null;
   if(typeof a.setAction==='function'){
     try{a.setAction('Actualizar datos',{id:'viver-refresh'});return;}catch(_){}
   }
-  const url=refreshURL();if(url){a.url=url;if(family==='small')w.url=url;}
+  if(url&&family!=='small')a.url=url;
 }
 function stack(w,vertical=false){const a=w.addStack();vertical?a.layoutVertically():a.layoutHorizontally();a.spacing=0;return a;}
 function panel(w,p,tone,width,height){
@@ -200,6 +205,7 @@ function render(result){
 }
 async function main(){
   const direct=args.queryParameters;
+  if(args.widgetAction?.id==="viver-refresh"){Script.setWidget(render(await getSnapshot(true)));return;}
   if(!config.runsInWidget&&direct?.refresh==="1"){
     if(TYPES.includes(direct.mode))mode=direct.mode;
     if(["small","medium","large"].includes(direct.family))family=direct.family;
@@ -221,6 +227,6 @@ async function main(){
     if(family==="large")await w.presentLarge();else if(family==="medium")await w.presentMedium();else await w.presentSmall();
     return;
   }
-  Script.setWidget(render(await getSnapshot(args.widgetAction?.id==='viver-refresh')));
+  Script.setWidget(render(await getSnapshot()));
 }
 await main();Script.complete();
