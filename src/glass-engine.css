@@ -8,7 +8,7 @@
      03 cristal interactivo · 04 cristal flotante · 05 cristal prioritario
 
    Controles globales (los escribe glass-engine.js sobre <html>)
-     --vg-k      intensidad general del cristal (0 … 1.6, defecto 1)
+     --vg-k      intensidad general del cristal (0 … 4, defecto 1)
      --vg-ak     intensidad del acento en el material (0 … 1.6)
      --vg-lk     intensidad de iluminación (0 … 1.6)
      .vg-reduce-transparency / prefers-reduced-transparency → superficies casi opacas, sin desenfoque

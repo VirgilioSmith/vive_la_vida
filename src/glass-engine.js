@@ -6,13 +6,14 @@
 (()=>{
  'use strict';
  const KEY='vive.glass.prefs.v1';
+ const LIMITS=Object.freeze({intensity:400,accent:160,light:160});
  const DEFAULTS=Object.freeze({intensity:100,accent:100,light:100,reduceTransparency:false,reduceMotion:false});
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const num=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:d};
  const norm=p=>{p=p||{};return{
-  intensity:clamp(Math.round(num(p.intensity,DEFAULTS.intensity)),0,160),
-  accent:clamp(Math.round(num(p.accent,DEFAULTS.accent)),0,160),
-  light:clamp(Math.round(num(p.light,DEFAULTS.light)),0,160),
+  intensity:clamp(Math.round(num(p.intensity,DEFAULTS.intensity)),0,LIMITS.intensity),
+  accent:clamp(Math.round(num(p.accent,DEFAULTS.accent)),0,LIMITS.accent),
+  light:clamp(Math.round(num(p.light,DEFAULTS.light)),0,LIMITS.light),
   reduceTransparency:p.reduceTransparency===true,
   reduceMotion:p.reduceMotion===true};};
  let current=norm(DEFAULTS),applied=null;
@@ -49,5 +50,5 @@
    last=t;});},{passive:true});
  }
 
- window.ViveGlass=Object.freeze({apply,restore,get,DEFAULTS,levels:['00 base','01 cristal ambiental','02 cristal estructural','03 cristal interactivo','04 cristal flotante','05 cristal prioritario']});
+ window.ViveGlass=Object.freeze({apply,restore,get,DEFAULTS,LIMITS,levels:['00 base','01 cristal ambiental','02 cristal estructural','03 cristal interactivo','04 cristal flotante','05 cristal prioritario']});
 })();

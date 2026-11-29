@@ -41,7 +41,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
    if(sf&&sb){const eff=over(sb,base0);check(`[${theme}] ${c} segmentado seleccionado legible ≥ 3`,ratio(sf.rgb,eff)>=3,ratio(sf.rgb,eff).toFixed(2))}
   }
   // 5 · intensidades
-  for(const k of [0,100,160]){await p.evaluate(k=>ViveGlass.apply({intensity:k,accent:100,light:100}),k);const v=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--vg-k').trim());check(`[${theme}] intensidad ${k}% → --vg-k=${(k/100).toFixed(3)}`,v===(k/100).toFixed(3),v)}
+  for(const k of [0,100,160,400]){await p.evaluate(k=>ViveGlass.apply({intensity:k,accent:100,light:100}),k);const v=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--vg-k').trim());check(`[${theme}] intensidad ${k}% → --vg-k=${(k/100).toFixed(3)}`,v===(k/100).toFixed(3),v)}
   await p.evaluate(()=>ViveGlass.restore());
   // 6 · reducir transparencia / movimiento
   await p.evaluate(()=>ViveGlass.apply({reduceTransparency:true,reduceMotion:true}));

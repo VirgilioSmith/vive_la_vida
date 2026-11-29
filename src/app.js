@@ -15931,7 +15931,7 @@ function vGlassGet(){const st=db.settings||{},D=window.ViveGlass?.DEFAULTS||{};r
 function vGlassSet(g){const st=db.settings;st.glassIntensity=g.intensity;st.glassAccent=g.accent;st.glassLight=g.light;st.glassReduceTransparency=!!g.reduceTransparency;st.glassReduceMotion=!!g.reduceMotion}
 function vGlassPanel(){
  const g=vGlassGet();
- const row=(id,label,hint,val)=>`<label class="vg-pref" for="vg-${id}"><span><strong>${label}</strong><small>${hint}</small></span><output id="vg-${id}-out" for="vg-${id}">${val}%</output><input id="vg-${id}" data-vg-pref="${id}" type="range" min="0" max="160" step="5" value="${val}" aria-label="${label}"></label>`;
+ const row=(id,label,hint,val)=>`<label class="vg-pref" for="vg-${id}"><span><strong>${label}</strong><small>${hint}</small></span><output id="vg-${id}-out" for="vg-${id}">${val}%</output><input id="vg-${id}" data-vg-pref="${id}" type="range" min="0" max="${window.ViveGlass?.LIMITS?.[id]??(id==='intensity'?400:160)}" step="5" value="${val}" aria-label="${label}"></label>`;
  return `<section class="vg-prefs panel" aria-labelledby="vg-prefs-title"><div class="v250-dock-head"><div><span class="v250-dock-kicker">MATERIAL UNIVERSAL</span><h3 id="vg-prefs-title">Liquid Glass de toda la app</h3><p>Se aplica a todas las pantallas al instante y se guarda al soltar el control.</p></div></div>
  ${row('intensity','Intensidad del cristal','Transparencia y cuerpo del material',g.intensity)}
  ${row('accent','Intensidad del acento','Cuánto color toma el material',g.accent)}
