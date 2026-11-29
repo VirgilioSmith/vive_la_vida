@@ -8,15 +8,15 @@ const source=fs.readFileSync(path.join(__dirname,'../src/ios-widgets/scriptable.
 const token='a'.repeat(64);
 function environment(mode,options={}){
  const storage=options.storage||new Map([['viver.widgets.token.v1',token]]);
- let requests=0,images=0,w;const stacks=[];
+ let requests=0,images=0,fills=0,w;const stacks=[],symbols=[];
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
   date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:[null,100000,110000,115000,120000,125000]},
-  wallet:{available:options.available??46000,util:54},intelligence:[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
+  wallet:{available:options.available??46000,util:54},intelligence:options.intelligence||[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:options.phrases||[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
  class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
- class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}}
- class Path{addLine(){}move(){}}
+ class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}fillPath(){fills++;}}
+ class Path{addLine(){}move(){}closeSubpath(){}}
  class Color{constructor(x,alpha=1){this.value=x;this.alpha=alpha;}static dynamic(l,d){return l;}}
  class Request{constructor(url){assert.equal(url,'https://test.supabase.co/rest/v1/rpc/viver_widget_read');}
   async loadString(){requests++;assert.equal(this.method,'POST');assert.equal(JSON.parse(this.body).p_token,token);assert.ok(!this.headers.Authorization);
@@ -24,8 +24,9 @@ function environment(mode,options={}){
  class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}presentAlert(){return 2;}presentSheet(){return 1;}}
  const context={args:{widgetParameter:mode,widgetAction:options.action?{id:'viver-refresh'}:undefined,queryParameters:options.query},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
   ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{constructor(width,height){this.width=width;this.height=height;}},Rect:class{},Point:class{},Device:{screenSize:()=>({width:options.width||390,height:844})},Request,
+  SFSymbol:options.symbols?{named(name){symbols.push(name);return {image:{}};}}:undefined,
   Script:{setWidget:x=>{w=x;},complete(){}},URLScheme:{forRunningScript:()=> 'scriptable:///run/viver'},Alert,Date,Intl};
- return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
+ return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,fills,symbols,cells:stacks.filter(a=>a.backgroundColor&&a.size).map(a=>({size:a.size,color:a.backgroundColor.value})),url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
  test('widget '+mode,async()=>{const result=await environment(mode).run();assert.match(result.labels,new RegExp(expected.replace('.','\\.')));assert.equal(result.requests,1);});
@@ -208,7 +209,7 @@ test('compromisos pequeño presenta los cuatro bloques y total',async()=>{
 });
 test('patrimonio negativo conserva el signo, porcentaje y gráfico',async()=>{
  const r=await environment('patrimonio',{net:-750053,variation:-103.6}).run();
- assert.match(r.labels,/−RD\$ 750,053 -103\.6%/);assert.equal(r.images,1);
+ assert.match(r.labels,/−RD\$ 750,053 ↓ -103\.6%/);assert.equal(r.images,1);
 });
 test('intelligence pequeño incluye contexto y acción',async()=>{
  const r=await environment('intelligence').run();
@@ -218,9 +219,9 @@ test('intelligence pequeño incluye contexto y acción',async()=>{
 test('cuadrícula de compromisos cabe en pantallas estrechas y amplias',async()=>{
  for(const width of [320,375,390,414,430]){
   const r=await environment('compromisos',{width}).run();
-  const cells=r.stacks.filter(s=>s.height>=29&&s.height<=32);
+  const cells=r.stacks.filter(s=>s.height>=30&&s.height<=33);
   assert.equal(cells.length,4);
-  assert.ok(cells[0].width*2+4<=(width<=320?117:width<=375?124:width<=393?134:width<=414?141:146));
+  assert.ok(cells[0].width*2+4<=(width<=320?121:width<=375?131:width<=393?134:width<=414?145:146));
  }
 });
 test('pagos pequeños alinean importes en una columna de ancho uniforme',async()=>{
@@ -228,7 +229,7 @@ test('pagos pequeños alinean importes en una columna de ancho uniforme',async()
  const columns=r.stacks.filter(s=>s.height===0);
  assert.equal(columns.length,4);
  assert.equal(columns[1].width,columns[3].width);
- assert.equal(columns[0].width+columns[1].width+4,117);
+ assert.equal(columns[0].width+columns[1].width+4,121);
 });
 
 test('Frases recorre el catálogo sin repetición consecutiva, incluso sin red',async()=>{
@@ -241,4 +242,28 @@ test('Frases recorre el catálogo sin repetición consecutiva, incluso sin red',
 });
 test('Patrimonio en modo claro tiene fondo blanco',async()=>{
  const r=await environment('patrimonio|light').run();assert.equal(r.background.value,'#FFFFFF');
+});
+
+test('diseño 13: patrimonio usa icono y área de evolución sin cambiar los datos',async()=>{
+ const r=await environment('patrimonio',{symbols:true,net:-750053,variation:-103.6}).run();
+ assert.ok(r.symbols.includes('square.3.layers.3d'));assert.ok(r.fills>0);assert.match(r.labels,/−RD\$ 750,053 ↓ -103\.6%/);
+});
+test('diseño 13: compromisos medianos usan todo el ancho y cuatro superficies neutras',async()=>{
+ for(const width of [320,375,390,414,430]){
+  const r=await environment('compromisos',{family:'medium',width,symbols:true}).run();
+  const cells=r.cells.filter(c=>c.size.height===45);
+  assert.equal(cells.length,4);assert.ok(cells.every(c=>c.color==='#F5F5F7'));
+  const available=width<=320?272:width<=375?305:width<=393?314:width<=414?336:340;
+  assert.ok(available-(cells[0].size.width*2+6)<=1);
+  assert.ok(r.symbols.includes('creditcard')&&r.symbols.includes('wifi'));
+ }
+});
+test('diseño 13: intelligence separa importe del hallazgo y conserva acción',async()=>{
+ const expires=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ const r=await environment('intelligence',{symbols:true,intelligence:[{title:'3 pagos vencidos por RD$994',explanation:'Detalle largo',priority:'critical',action:'Ver compromisos',expires}]}).run();
+ assert.match(r.labels,/3 pagos vencidos Total: RD\$994 Ver compromisos/);assert.doesNotMatch(r.labels,/Detalle largo/);
+});
+test('diseño 13: próximos pagos muestra iconografía y cifras sin duplicaciones',async()=>{
+ const r=await environment('proximos_pagos',{symbols:true}).run();
+ assert.ok(r.symbols.includes('calendar'));assert.ok(r.symbols.includes('music.note'));assert.match(r.labels,/Netflix.*Spotify/);
 });
