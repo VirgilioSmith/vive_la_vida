@@ -15892,7 +15892,7 @@ const V242_PANES=[
  ['appearance','Apariencia y colores','Temas Claro y Black oscuro, acentos y fondos','sun','Visual'],
  ['profile','Perfil y sincronización','Conexión privada y estado de tu cuenta','wallet','Cuenta'],
  ['integrations','Integraciones y automatizaciones','Apple Pay y Atajos de iPhone','card','Servicios'],
- ['ioswidgets','Widgets de iOS','Patrimonio, Wallet, Intelligence y Frases','chart','Servicios'],
+ ['ioswidgets','Widgets de iOS','Wallet, Intelligence, Frases y Próximos pagos','chart','Servicios'],
  ['financial','Configuración financiera','Tasa de cambio, impuestos y cargos','chart','Finanzas'],
  ['security','Seguridad y privacidad','Revisión, recuperación y respaldos','shield','Privacidad'],
  ['linked','Cuentas vinculadas','Todas, activas y archivadas','building','Instituciones'],
@@ -20922,29 +20922,21 @@ render=function(...args){
    No se exportan movimientos, identificadores de productos ni sesiones. */
 // Derive pending amounts from the existing agenda; never from total balances.
 function vIOSPaymentProjection(t,rows,rate){
- const categories={card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:0,overdue:0},personal:{amount:0,overdue:0}};
- const end=periodEnd(Number(t.slice(0,4)),Number(t.slice(5,7))),week=addDays(t,6);
- let total=0,weekTotal=0,missing=false,weekMissing=false;
+ const kinds=new Set(['card','loan','recurring','personal']),week=addDays(t,6);
+ let total=0,missing=false;
  const payments=[],seen=new Set();
  for(const u of rows){
-  if(!u||!Object.hasOwn(categories,u.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(u.date)||!Number.isFinite(Number(u.amount))||Number(u.amount)<=0)continue;
+  if(!u||!kinds.has(u.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(u.date)||u.date<t||u.date>week||!Number.isFinite(Number(u.amount))||Number(u.amount)<=0)continue;
   const key=u.kind+'|'+String(u.id||u.ref)+'|'+u.date+'|'+(u.currency||'DOP');if(seen.has(key))continue;seen.add(key);
-  const category=categories[u.kind],ccy=u.currency||'DOP',value=ccy==='USD'&&!(rate>0)?null:rnd(fx(Number(u.amount),ccy));
-  if(u.date<=end){
-   if(u.date<t)category.overdue++;
-   if(value===null){category.amount=null;missing=true;}else{if(category.amount!==null)category.amount=rnd(category.amount+value);total=rnd(total+value);}
-  }
-  if(u.date>=t&&u.date<=week){
-   if(value===null)weekMissing=true;else weekTotal=rnd(weekTotal+value);
-   payments.push({name:String(u.name||'Pago').replace(/\s·\s(DOP|USD)$/,'').slice(0,80),date:u.date,amount:value,original:Number(u.amount),currency:ccy,kind:u.kind});
-  }
+  const ccy=u.currency||'DOP',value=ccy==='USD'&&!(rate>0)?null:rnd(fx(Number(u.amount),ccy));
+  if(value===null)missing=true;else total=rnd(total+value);
+  payments.push({name:String(u.name||'Pago').replace(/\s·\s(DOP|USD)$/,'').slice(0,80),date:u.date,amount:value,original:Number(u.amount),currency:ccy,kind:u.kind});
  }
  payments.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
- return {compromisos:{total:missing?null:total,categories},proximos_pagos:{total:weekMissing?null:weekTotal,count:payments.length,items:payments.slice(0,12)}};
+ return {total:missing?null:total,count:payments.length,items:payments.slice(0,12)};
 }
 async function vIOSWidgetSnapshot(){
  const t=today(),finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const patrimonio=v985PatrimonyMetrics();
  const cards=v68WalletCards().filter(c=>!isHidden(c)),rows=cards.map(c=>({c,dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
  const sum=(ccy,key)=>rows.reduce((v,r)=>v+num(r[ccy][key]),0);
  const ld=cards.reduce((v,c)=>v+num(c.limitDOP),0),lu=cards.reduce((v,c)=>v+num(c.limitUSD),0);
@@ -20972,7 +20964,7 @@ async function vIOSWidgetSnapshot(){
  });
  const paymentProjection=vIOSPaymentProjection(t,pending,num(db.settings.fx));
  return {date:t,theme:['black','light','dark'].includes(db.settings.theme)?db.settings.theme:'system',accent:v726AccentColor(),
-  patrimonio,wallet:{available,util,limit,debt},intelligence,frases,...paymentProjection};
+  wallet:{available,util,limit,debt},intelligence,frases,proximos_pagos:paymentProjection};
 }
 if(window.ViverIOSWidgets){
  vIOSWidgets=window.ViverIOSWidgets.create(()=>({uid:f33User?.id||null,client:f33Api,ready:f33Active,
