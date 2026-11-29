@@ -196,12 +196,12 @@ html body #app#app#app#app .v985-purple .v985-minis-3{grid-template-columns:minm
 html body #app#app#app#app .v985-purple .v985-mini{
  display:grid!important;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;justify-items:start;
  gap:8px;padding:6px 12px!important;inline-size:100%!important;max-inline-size:none!important;
- justify-self:stretch;min-height:var(--vx-h-control)!important;block-size:var(--vx-h-control)!important;
+ justify-self:stretch;min-height:var(--vx-h-control)!important;block-size:auto!important;
  aspect-ratio:auto!important;border-radius:var(--vx-r-pill)!important;
  text-align:start!important;min-inline-size:0;
 }
 html body #app#app#app#app .v985-purple .v985-mini .v985-mini-ico{display:grid;place-items:center;margin:0}
-html body #app#app#app#app .v985-purple .v985-mini strong{display:block!important;min-height:0;color:var(--vx-text)!important;font-size:12px!important;line-height:1.2;white-space:normal;letter-spacing:normal}
+html body #app#app#app#app .v985-purple .v985-mini strong{display:block!important;min-height:0;color:var(--vx-text)!important;font-size:.75rem!important;line-height:1.2;white-space:normal;letter-spacing:normal}
 html body #app#app#app#app .v985-purple .v985-mini small{display:block;color:var(--vx-text-2)!important;font-variant-numeric:tabular-nums}
 html body #app#app#app#app #v145-payment-center .v252-hero{border:0!important;border-radius:var(--vx-r-lg);box-shadow:var(--vx-shadow-1)}
 html body #app#app#app#app #v145-payment-center .v252-hero::before{content:none}
@@ -228,16 +228,63 @@ html body #app#app#app#app :is(.v360-pressure-calendar .v942-next30-summary,.v88
 /* Las ondas de los KPI se recortan dentro de su superficie. */
 #app #page .vinc-kpi .vinc-wave{inset-inline-end:0;inset-block-end:0}
 
+/* Matriz Jobs: la pregunta ocupa todo el ancho de su tarjeta. */
+.v985-matrix{container-type:inline-size}
+html body #app#app#app#app .v985-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;align-items:stretch;min-inline-size:0;
+}
+html body #app#app#app#app .v985-grid > .v985-card{
+ grid-column:auto!important;grid-row:auto!important;min-inline-size:0;max-inline-size:100%;
+ padding:clamp(10px,3.6cqi,16px)!important;
+}
+html body #app#app#app#app .v985-head{
+ grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 4px;
+}
+html body #app#app#app#app .v985-head h3{
+ font-size:clamp(1rem,4cqi,1.125rem)!important;overflow-wrap:anywhere;
+}
+html body:not(.theme-dark,.theme-black) #app#app#app#app .v985-head h3{
+ color:color-mix(in srgb,var(--ti) 74%,#17202e)!important;
+}
+html body #app#app#app#app .v985-head p{
+ grid-column:1/-1;margin:0;color:var(--vx-text-2);font-size:.75rem;line-height:1.25;
+}
+html body #app#app#app#app .v985-go{
+ min-inline-size:32px;min-block-size:32px;justify-self:end;
+}
+html body #app#app#app#app .v985-card :is(.v985-figure>strong,.v985-stat strong,.v985-row-item>strong){
+ white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+html body #app#app#app#app .v985-card .v985-figure>strong{
+ font-size:clamp(.875rem,4.4cqi,1.25rem)!important;
+}
+html body #app#app#app#app .v985-card .v985-stat strong{overflow:visible}
+html body #app#app#app#app .v985-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html body #app#app#app#app .v985-row-item{
+ grid-template-columns:16px minmax(0,1fr) fit-content(48%);
+ min-block-size:44px;gap:4px;padding:4px 0;
+}
+html body #app#app#app#app .v985-card .v985-row-lbl{
+ white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:.75rem!important;
+}
+html body #app#app#app#app .v985-row-item>strong{justify-self:end;text-align:end;font-size:.75rem!important}
+html body #app#app#app#app .v985-duo{flex-wrap:wrap}
+html body #app#app#app#app .v985-duo .v985-ring{margin-inline-start:auto}
+html body #app#app#app#app .v985-ring strong{color:var(--vx-text)}
+html body #app#app#app#app .v985-card button:focus-visible{
+ outline:2px solid var(--vx-accent-ink);outline-offset:2px;
+}
+@container (max-width:23rem){
+ html body #app#app#app#app .v985-row-item{
+  grid-template-columns:16px minmax(0,1fr);row-gap:1px;
+ }
+ html body #app#app#app#app .v985-row-item>strong{grid-column:2}
+}
+@container (max-width:17rem){
+ html body #app#app#app#app .v985-grid{grid-template-columns:minmax(0,1fr)!important}
+}
 @media(max-width:790px){
- /* Matriz Jobs: dos columnas en todo el rango móvil, sin huecos entre tarjetas. */
- html body #app#app#app#app .v985-grid{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  display:grid!important;grid-auto-flow:row!important;align-items:stretch;
-  min-inline-size:0;
- }
- html body #app#app#app#app .v985-grid > .v985-card{
-  grid-column:auto!important;grid-row:auto!important;min-inline-size:0;max-inline-size:100%;
- }
  html body #app#app#app#app .v985-purple .v985-mini{
   grid-template-columns:16px minmax(0,1fr) auto;
   gap:3px 5px;padding:6px 7px!important;
