@@ -87,7 +87,7 @@ async function testBanks(browser,width,theme='light'){
    }else await root.locator(`.vBanksPc-bank[data-id="${id}"]`).click();
   };
   const view=async()=>{
-   if(mobile){const fs=root.locator('.vBanks-mobile-hero dl dd');return [await money(root.locator('.vBanks-mobile-net > div:first-child strong')),...await Promise.all([0,1,3].map(i=>money(fs.nth(i))))];}
+   if(mobile){const fs=root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type');return [await money(root.locator('.vBanks-mobile-net > div:first-child strong')),...await Promise.all([0,1,3].map(i=>money(fs.nth(i))))];}
    // PC (maqueta): posición neta desde «Mis bancos», fondos desde el KPI, deuda = deuda de tarjetas (resumen) + saldo de préstamos (detalle).
    if(!(await root.locator('.vBanksPc-overview-tile').count()))await root.locator('.vBanksPc-product-filter [data-id="all"]').click();
    const net=await money(root.locator('.vBanksPc-bank[aria-pressed="true"] > b'));
@@ -104,7 +104,7 @@ async function testBanks(browser,width,theme='light'){
   if(mobile)assert.equal(netTotal[3],360002);
   assert.equal(netTotal[0],netTotal[1]+70000-netTotal[2]);
   if(mobile){
-   assert.equal(await root.locator('.vBanks-mobile-hero dl dd').nth(2).innerText(),'RD$70,000');
+   assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$70,000');
    assert.equal(await root.locator('.vBanks-mobile-tiles > button').count(),4);
    assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > small').allTextContents(),['2','2','2','2']);
    assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > strong').allTextContents(),['RD$120,000',await root.locator('.vBanks-mobile-tiles > button[data-id="cards"] strong').innerText(),'RD$24,000','RD$70,000']);
@@ -155,14 +155,23 @@ async function testBanks(browser,width,theme='light'){
    return !!el&&getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length===2;
   }),'Beneficios y retorno PC usa cuadrícula 2×2 sin cifras superpuestas.');
   if(!mobile){
-   /* Intelligence carga de forma asíncrona: esperar el mismo contrato visual
-      que se comprueba en el resto del tablero, sin aceptar una línea ausente. */
+   // Un saldo negativo garantiza un hallazgo contextual en el escenario visual.
+   await p.evaluate(()=>{
+    const t=window.__T;
+    t.dbg().accounts.push({id:'audit-overdraw',bankId:'bank-a',kind:'savings',name:'Cuenta sobregirada',currency:'DOP',opening:-2000,opened:t.fn.today(),archived:false});
+    t.inv();t.go('banks');
+   });
    await p.locator('main.vBanksPc-world .topbar .top-title + .vi-strip').waitFor({state:'visible',timeout:10000});
    const header=await p.evaluate(()=>{
     const subtitle=document.querySelector('main.vBanksPc-world .topbar .top-sub');
     const tiles=[...document.querySelectorAll('main.vBanksPc-world .v371-return-tile')];
     return {subtitleHidden:!subtitle||getComputedStyle(subtitle).display==='none'||subtitle.getBoundingClientRect().height===0,
       tileBackgrounds:tiles.map(tile=>getComputedStyle(tile).backgroundColor)};
+   });
+   await p.evaluate(()=>{
+    const t=window.__T,db=t.dbg();
+    db.accounts=db.accounts.filter(account=>account.id!=='audit-overdraw');
+    t.inv();t.go('banks');
    });
    assert.ok(header.subtitleHidden,'Bancos PC: subtítulo estático oculto cuando Intelligence está presente.');
    assert.ok(header.tileBackgrounds.length>0&&header.tileBackgrounds.every(bg=>bg==='rgba(0, 0, 0, 0)'),'Bancos PC: todas las celdas de retorno son transparentes: '+JSON.stringify(header.tileBackgrounds));
@@ -209,7 +218,7 @@ async function testBanks(browser,width,theme='light'){
   assert.equal(a[1],60000);
   assert.equal(a[0],100000-a[2]);
   if(mobile){
-   assert.equal(await root.locator('.vBanks-mobile-hero dl dd').nth(2).innerText(),'RD$40,000');
+   assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$40,000');
    await checkUsage('bank-a');
    assert.deepEqual(await root.locator('.vBanks-return-main strong,.vBanks-return-percent,.vBanks-return-secondary strong').allTextContents(),['+RD$6,820.00','+151.6%','RD$4,500.00','RD$11,320.00']);
    assert.equal(await root.locator('.vBanks-return-main.positive').count(),1);
@@ -311,7 +320,7 @@ async function testBanks(browser,width,theme='light'){
   assert.equal(b[1],60000);
   assert.equal(b[0],90000-b[2]);
   if(mobile){
-   assert.equal(await root.locator('.vBanks-mobile-hero dl dd').nth(2).innerText(),'RD$30,000');
+   assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$30,000');
    assert.equal(await root.locator('.vBanks-return-main.negative').count(),1);
    await checkUsage('bank-b');
   }else assert.equal(await certDd(1),'—');
