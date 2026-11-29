@@ -7514,7 +7514,6 @@ function render(){
  const hex=/^#[0-9a-f]{6}$/i;
  const v424Accent=choice==='custom'&&hex.test(db.settings.paletteHex||'')?db.settings.paletteHex:(pal[choice]||pal.original);
  document.body.style.setProperty('--vive-theme-color',v424Accent);
- try{localStorage.setItem('vive.el.hoy.lastAccent',v424Accent);}catch(_){ }
  // Uniformizar la paleta de Inicio sin comprometer el contraste del texto.
  const v424RGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const v424Mix=(a,b,t)=>'#'+a.map((n,i)=>Math.round(n*(1-t)+b[i]*t).toString(16).padStart(2,'0')).join('');
@@ -9105,31 +9104,27 @@ function v333RememberTheme(){
  const t=db.settings?.theme==='black'?'black':'light';
  try{localStorage.setItem('vive.el.hoy.lastTheme',t);}catch(_){ }
 }
-/* V980 · Arranque: el logotipo toma el acento y, al abrir, se deshace en partículas («chasquido») sobre la app ya renderizada. */
-function v980SplashAccent(){
- const hex=/^#[0-9a-f]{6}$/i;
- try{const a=localStorage.getItem('vive.el.hoy.lastAccent');if(hex.test(a||''))return a;}catch(_){ }
- const pal={original:'#6d69f1',ocean:'#306fdd',emerald:'#087f75',coral:'#bd4f70',plum:'#8b55c6',amber:'#b77c2f'};
- const c=db?.settings?.paletteChoice||'original';
- return c==='custom'&&hex.test(db?.settings?.paletteHex||'')?db.settings.paletteHex:(pal[c]||pal.original);
-}
+/* La app queda disponible antes de iniciar el efecto decorativo. */
 function v980DismissSplash(gate){
- // viver V1: la salida del arranque es síncrona y no depende de Canvas ni de requestAnimationFrame.
- if(gate)gate.remove();
- document.querySelectorAll('.v980-dust').forEach(x=>x.remove());
+ const word=gate?.classList.contains('v329-splash')?gate.querySelector('.v329-wordmark'):null;
+ const animate=word&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  &&!document.documentElement.classList.contains('vg-reduce-motion');
+ const frame=animate?word.getBoundingClientRect():null;
+ const light=gate?.classList.contains('v331-splash-light');
+ gate?.remove();
  v335SplashSince=0;
+ if(frame?.width&&frame.height){try{window.v980PlaySplash?.(word.textContent,frame,light)}catch(_){}}
 }
 let v335SplashSince=0;
 function f33Shell(title,description,content){
  f33Gate();const el=document.getElementById('f33-gate');el.hidden=false;
- el.classList.remove('v329-fade-out','v980-dissolving');
- el.style.removeProperty('opacity');el.style.removeProperty('pointer-events');delete el.dataset.v980Running;
+ el.classList.remove('v329-fade-out');
+ el.style.removeProperty('opacity');el.style.removeProperty('pointer-events');
  if(f33Phase==='loading'&&!content){
   if(!v335SplashSince)v335SplashSince=Date.now();
   el.classList.add('v329-splash');
   el.classList.toggle('v331-splash-light',v333SplashTheme()==='light');
   el.setAttribute('aria-label','Abriendo vive hoy');
-  el.style.setProperty('--v980-accent',v980SplashAccent());
   el.innerHTML='<div class="v329-splash-content" role="status" aria-live="polite" aria-label="Abriendo viver"><div class="v329-wordmark">viver</div></div>';
   return;
  }
@@ -21129,10 +21124,6 @@ window.addEventListener('submit',e=>{const f=e.target;if(f?.id!=='transactionFor
   const amount=document.createElement('div');amount.className='v156-feedback-amount';amount.textContent=prefix[kind]+' '+code+formatted;
   const text=document.createElement('div');text.className='v156-feedback-caption';text.textContent=subtitle[kind];
   panel.append(glyph,title,amount,text);layer.append(veil,panel);
-  /* V991: chispas que salen del símbolo al aparecer */
-  const burst=document.createElement('div');burst.className='v991-burst';burst.setAttribute('aria-hidden','true');
-  for(let i=0;i<14;i++){const d=document.createElement('i');const a=(i/14)*Math.PI*2+(Math.random()-.5)*.35,r=70+Math.random()*52;d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',Math.sin(a)*r+'px');d.style.setProperty('--sz',(4+Math.random()*5)+'px');d.style.animationDelay=(.2+Math.random()*.12)+'s';burst.append(d);}
-  glyph.append(burst);
   document.body.append(layer);
   // La confirmación animada sustituye al toast de éxito generado por el mismo guardado.
   const priorToast=document.getElementById('toast-root');if(priorToast?.querySelector('.toast'))priorToast.textContent='';
@@ -21140,8 +21131,7 @@ window.addEventListener('submit',e=>{const f=e.target;if(f?.id!=='transactionFor
   if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
    window.v192HapticSuccess?.('transaction',false);
   }
-  window.v991Haptic?.();
-  clear=setTimeout(()=>{window.v991Dissolve?window.v991Dissolve(layer):(layer.classList.add('v156-is-leaving'),leave=setTimeout(()=>layer.remove(),350))},1700);
+  clear=setTimeout(()=>{layer.classList.add('v156-is-leaving');leave=setTimeout(()=>layer.remove(),350)},1700);
  }
  window.v156TransactionFeedback=feedback;
 })();
@@ -24239,45 +24229,36 @@ window.__v866Runners.v865=run;
  window.addEventListener('resize',()=>{queue();pageLinked();});queue();
 })();
 ;
-/* ==== script: v991-success-fx-js ==== */
-/* V991 · Disolución final («chasquido») de la confirmación y toque háptico.
-   Háptico: navigator.vibrate en navegadores que lo soportan (Android); en iPhone se intenta el interruptor nativo de Safari 17.4+ (puede no estar disponible en tu versión). */
-(()=>{'use strict';
- function ensureFilter(){
-  if(document.getElementById('v991-svg'))return;
-  const d=document.createElement('div');d.id='v991-svg';d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
-  d.innerHTML='<svg width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs><filter id="v991-dust" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="7" result="n"/><feDisplacementMap id="v991-disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0" result="na"/><feComponentTransfer in="na" result="m"><feFuncA id="v991-fa" type="linear" slope="7" intercept="3"/></feComponentTransfer><feComposite in="d" in2="m" operator="in"/></filter></defs></svg>';
-  document.body.appendChild(d);
- }
- window.v991Dissolve=function(layer){
-  try{
-   const card=layer.querySelector('.v156-feedback-card'),veil=layer.querySelector('.v156-feedback-veil');
-   if(!card||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)){layer.remove();return;}
-   ensureFilter();layer.classList.add('v991-dissolving');
-   const disp=document.getElementById('v991-disp'),fa=document.getElementById('v991-fa');
-   card.style.filter='url(#v991-dust)';
-   const t0=performance.now(),DUR=1000;
-   (function f(now){
-    if(!layer.isConnected)return;
-    const t=Math.min(1,(now-t0)/DUR),e=t*t*(3-2*t);
-    if(disp)disp.setAttribute('scale',String(e*140));
-    if(fa)fa.setAttribute('intercept',String(3-e*7.8));
-    card.style.transform=`translate3d(${e*60}px,${-e*18}px,0) scale(${1+e*.04})`;
-    card.style.opacity=String(1-Math.max(0,(t-.78)/.22));
-    if(veil)veil.style.opacity=String(1-Math.max(0,(t-.2)/.8));
-    if(t<1)requestAnimationFrame(f);else{layer.remove();}
-   })(t0);
-  }catch(e){layer.remove();}
+/* La disolución es exclusiva de la marca al abrir la app. */
+window.v980PlaySplash=function(text,frame,light){
+ document.getElementById('v980-splash-fx')?.remove();
+ const layer=document.createElement('div');
+ layer.id='v980-splash-fx';layer.setAttribute('aria-hidden','true');
+ const defs=document.createElement('div');
+ defs.setAttribute('aria-hidden','true');
+ defs.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+ defs.innerHTML='<svg width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs><filter id="v991-dust" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="7" result="n"/><feDisplacementMap id="v991-disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0" result="na"/><feComponentTransfer in="na" result="m"><feFuncA id="v991-fa" type="linear" slope="7" intercept="3"/></feComponentTransfer><feComposite in="d" in2="m" operator="in"/></filter></defs></svg>';
+ const word=document.createElement('div');
+ word.className='v329-wordmark v980-splash-exit';
+ word.textContent=text;
+ word.setAttribute('aria-hidden','true');
+ Object.assign(word.style,{left:frame.left+'px',top:frame.top+'px',color:light?'#000':'#f8fafc',filter:'url(#v991-dust)'});
+ layer.append(defs,word);document.body.append(layer);
+ const displacement=defs.querySelector('#v991-disp'),mask=defs.querySelector('#v991-fa');
+ const clean=()=>layer.remove();
+ const duration=760,start=performance.now();
+ setTimeout(clean,duration+100); // Also clears the effect if animation frames stop.
+ const draw=now=>{
+  if(!word.isConnected)return;
+  const t=Math.max(0,Math.min(1,(now-start)/duration)),e=t*t*(3-2*t);
+  displacement.setAttribute('scale',String(e*140));
+  mask.setAttribute('intercept',String(3-e*7.8));
+  word.style.transform=`translate3d(${e*36}px,${-e*12}px,0)`;
+  word.style.opacity=String(1-Math.max(0,(t-.7)/.3));
+  if(t<1)requestAnimationFrame(draw);else clean();
  };
- let sw=null;
- window.v991Haptic=function(){
-  try{if(typeof navigator.vibrate==='function'&&navigator.vibrate([18,40,28]))return;}catch(_){}
-  try{
-   if(!sw){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);sw=l;}
-   sw.click();
-  }catch(_){}
- };
-})();
+ requestAnimationFrame(draw);
+};
 
 /* V1011 · Diálogo de confirmación propio.
    Sustituye al confirm() del navegador sin reescribir los 25 puntos de uso: la primera llamada muestra el diálogo

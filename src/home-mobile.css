@@ -46,7 +46,7 @@
     font-weight:800!important;
     letter-spacing:-.055em!important;
     line-height:1!important;
-    color:var(--ink,#14161c)!important;
+    color:#000!important;
     -webkit-text-fill-color:currentColor!important;
     text-transform:none!important;
     white-space:nowrap!important;

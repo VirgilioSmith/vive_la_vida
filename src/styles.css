@@ -15904,7 +15904,7 @@ body.theme-dark .v149-spotlight .v71-search-result[aria-selected="true"]{backgro
 .v156-feedback-amount{position:relative;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:0 0 10px}
 .v156-feedback-caption{position:relative;line-height:1.45;font-weight:500}
 .v156-feedback-layer.v156-is-leaving .v156-feedback-veil{animation:v156-veil-out .34s ease-in both}
-.v156-feedback-layer.v156-is-leaving .v156-feedback-card{animation:v156-card-out .34s ease-in both}
+@media(prefers-reduced-motion:no-preference){.v156-feedback-layer.v156-is-leaving .v156-feedback-card{animation:v156-card-out .34s ease-in both!important}}
 body.theme-dark .v156-feedback-card{background:linear-gradient(140deg,rgba(40,57,84,.98),rgba(25,40,65,.98));border-color:rgba(155,184,230,.28);color:#f7faff}
 body.theme-dark .v156-feedback-symbol{background:radial-gradient(circle at 30% 20%,#3a5278,#203656)}
 body.theme-dark .v156-feedback-amount{color:#f3f7ff}
@@ -45630,18 +45630,13 @@ html body #app#app .v431-tile-stat:not(.v431-status-commitment):not(.v431-status
 html body #app#app .v708-movements-fab{background:linear-gradient(135deg,color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 28%,#fff),color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 44%,#fff))!important;border:1px solid rgba(255,255,255,.7)!important;color:var(--vx-accent-ink)!important;box-shadow:0 12px 22px -10px color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 60%,transparent)!important}
 html body #app#app .v708-movements-fab svg{color:var(--vx-accent-ink)!important;stroke:currentColor!important}
 /* ==== v980-splash-accent ==== */
-/* V980 · Splash: logotipo en el acento; sin barra de carga; el logotipo se disuelve al abrir */
+/* La marca de apertura mantiene tinta neutra. */
 .f33-gate.v329-splash .v329-wordmark{font-weight:700!important}
-.f33-gate.v329-splash.v331-splash-light .v329-wordmark{color:color-mix(in srgb,var(--v980-accent,#6d69f1) 100%,#000 0%)!important}
 .f33-gate.v329-splash .v329-splash-content::after{display:none!important;animation:none!important}
 .f33-gate.v329-splash .v329-wordmark{animation:v570-logo-in .5s cubic-bezier(.16,1,.3,1) both!important}
-.f33-gate.v329-splash.v980-dissolving .v329-wordmark{animation:none!important}
-.f33-gate.v329-splash.v980-dissolving{transition:none!important}
 /* ==== v982-fixes ==== */
 /* V982 · Flechas de Explorar sin círculo; nombre de la app en el acento; Configuración: pestañas con su altura natural */
 html body #app#app .v431-tile .v431-tile-arrow{background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important}
-html body #app#app .vive-mobile-brand,html body #app#app .vive-mobile-brand span,html body #app#app .vive-mobile-top .vive-mobile-brand *{color:var(--vx-accent-ink)!important;-webkit-text-fill-color:var(--v424-accent-strong,#5b57d6)!important}
-html body:is(.theme-black,.theme-dark) #app#app .vive-mobile-brand,html body:is(.theme-black,.theme-dark) #app#app .vive-mobile-brand span{color:color-mix(in srgb,var(--vx-accent-ink) 62%,#fff)!important;-webkit-text-fill-color:color-mix(in srgb,var(--v424-accent-strong,#7d79ff) 62%,#fff)!important}
 @media (min-width:791px){
  html body #app#app .v300-appearance-pane,html body #app#app .v439-mac-detail-body,html body #app#app .v212-panel{align-content:start!important;grid-auto-rows:max-content!important}
  html body #app#app .v975-tabs{align-self:start!important;height:auto!important;grid-auto-rows:max-content!important;align-items:stretch}
@@ -45915,7 +45910,6 @@ html body #app#app .v990-month input,html body #app#app .vive-mobile-home .v732-
 html body #app#app .vive-mobile-home .v732-period{background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 10px 24px -16px color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 55%,transparent),inset 0 1px 0 #fff!important;font-size:12.5px!important;padding:10px 14px!important;max-width:none!important}
 /* ==== v991-success-fx ==== */
 /* V991 · Confirmación de registro rediseñada: tarjeta de cristal con acento, símbolo que «explota» con chispas y disolución final tipo chasquido */
-.v156-feedback-layer{--v991-a:var(--v424-accent-strong,#5b57d6)}
 .v156-feedback-veil{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--v156-accent) 18%,transparent),rgba(19,31,57,.18) 70%)!important}
 .v156-feedback-card{border-radius:36px!important;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(247,248,253,.93))!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 40px 80px -30px color-mix(in srgb,var(--v156-accent) 55%,rgba(20,30,70,.5)),0 2px 10px rgba(31,50,90,.1),inset 0 1px 0 #fff!important;animation:v991-pop .62s cubic-bezier(.2,1.25,.3,1) both!important;overflow:visible!important}
 @keyframes v991-pop{0%{opacity:0;transform:translate3d(0,40px,0) scale(.7)}55%{opacity:1;transform:translate3d(0,-6px,0) scale(1.05)}100%{opacity:1;transform:none}}
@@ -45926,16 +45920,10 @@ html body #app#app .vive-mobile-home .v732-period{background:rgba(255,255,255,.7
 .v156-feedback-label{display:inline-block;padding:5px 13px;border-radius:999px;background:color-mix(in srgb,var(--v156-accent) 13%,#fff);margin-bottom:12px!important}
 .v156-feedback-amount{font-size:clamp(32px,9.4vw,42px)!important;font-weight:700!important;letter-spacing:-.06em!important;color:#1c1f26!important}
 .v156-feedback-caption{font-size:13px!important;color:#5d6b86!important}
-.v991-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
-.v991-burst i{position:absolute;left:0;top:0;width:var(--sz);height:var(--sz);margin:calc(var(--sz)/-2);border-radius:50%;background:var(--v156-accent);opacity:0;animation:v991-spark .8s cubic-bezier(.1,.7,.3,1) both}
-.v991-burst i:nth-child(3n){background:var(--v991-a)}.v991-burst i:nth-child(4n){background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--v156-accent) 40%,transparent)}
-@keyframes v991-spark{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
-.v156-feedback-layer.v991-dissolving .v156-feedback-card{animation:none!important}
 body:is(.theme-dark,.theme-black) .v156-feedback-card{background:linear-gradient(180deg,#171a22,#0f1117)!important;border-color:rgba(255,255,255,.1)!important}
 body:is(.theme-dark,.theme-black) .v156-feedback-amount{color:#f2f4f8!important}
 body:is(.theme-dark,.theme-black) .v156-feedback-label{background:color-mix(in srgb,var(--v156-accent) 24%,#12141b)}
 body:is(.theme-dark,.theme-black) .v156-feedback-caption{color:#aab4cc!important}
-@media(prefers-reduced-motion:reduce){.v991-burst{display:none}}
 /* ==== v992-burden-chip ==== */
 /* V992 · Chip «Endeudamiento»: mismo tinte de riesgo que Capacidad de endeudamiento (rojo traslúcido >100 %, ámbar ajustado, verde dentro) */
 html body #app#app :is(.v85-load-chip,.v85-summary-burden,.v82-burden){--tc:34,160,100;background:linear-gradient(180deg,rgba(var(--tc),.14),rgba(var(--tc),.07))!important;border:1px solid rgba(var(--tc),.32)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important}
@@ -48205,11 +48193,10 @@ html body #app#app .mobile-bar .v908-wm,html body #app#app .f33-label .v908-wm{f
 .vive-mobile-top .v908-wm *::after,.vive-mobile-top .v908-wm::after,.vive-mobile-top>.vive-mobile-brand>span.v908-wm::after{content:none!important}
 html body #app#app .rail-top .vive-p-brand{transform:none!important;top:0!important;margin:0!important;height:56px!important;width:54px!important;display:flex!important;align-items:center;justify-content:center;overflow:visible!important;padding:0!important}
 html body #app#app .rail-top .v908-wm{font-size:22px!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",Arial,sans-serif!important;font-style:normal!important}
-/* Pantalla de apertura: «vive el» en tinta (negro en Claro, blanco en Black) y «hoy» en el acento. */
-.f33-gate.v329-splash .v329-wordmark{color:#0f1115!important}
+/* Marca de apertura legible en ambos temas. */
+.f33-gate.v329-splash .v329-wordmark{color:#000!important}
+.v329-wordmark.v980-splash-exit{position:fixed;z-index:99999;pointer-events:none;animation:none;user-select:none}
 .f33-gate.v329-splash:not(.v331-splash-light) .v329-wordmark{color:#f8fafc!important}
-.f33-gate.v329-splash .v329-wordmark .v329-hoy{color:var(--v980-accent,#6d69f1)!important}
-.f33-gate.v329-splash:not(.v331-splash-light) .v329-wordmark .v329-hoy{color:color-mix(in srgb,var(--v980-accent,#6d69f1) 62%,#fff)!important}/* v914 · Contraste WCAG 2.2 AA (axe): textos pequeños que quedaban entre 3,7:1 y 4,45:1 */
 html body #app#app .v975-tab:not([aria-selected="true"]):not(.is-on):not(.active)>span:first-child,html body #app#app .v410-credit-head>button[data-act="navigate"]{color:color-mix(in srgb,var(--vx-accent-ink) 86%,#000)!important}
 /* v915 · Acceso clásico: tarjeta blanca centrada, marca arriba, campos con borde, botón de acento. Claro #FFF / Black #000. */
 .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
