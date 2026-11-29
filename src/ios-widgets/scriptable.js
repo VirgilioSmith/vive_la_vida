@@ -8,7 +8,7 @@ const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
 const QUOTES="viver.widgets.quotes.v1";
 const LOCAL_QUOTES = []; // Filled by the viver installer from the existing catalogue.
-const DESIGN_VERSION=13;
+const DESIGN_VERSION=14;
 const REFRESH_INTERVAL=60000, SHARED_WINDOW=15000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
@@ -119,6 +119,16 @@ function money(x,currency="DOP"){
   return (x<0?"−":"")+(currency==="USD"?"US$ ":"RD$ ")+Math.abs(x).toLocaleString("es-DO",{maximumFractionDigits:0});
 }
 function kpi(w,value,p,tone=p.ink,size=24){const valueText=money(value);const width=contentWidth();const fontSize=Math.min(size,Math.floor(width/(Math.max(7,valueText.length)*.48)));return line(w,valueText,Math.max(12,fontSize),tone,"bold");}
+function patrimonyComparison(a){
+  const isNumber=x=>typeof x==="number"&&Number.isFinite(x);
+  const history=Array.isArray(a?.history)?a.history:[];
+  const current=isNumber(a?.net)?a.net:null;
+  const previous=history.length>=2&&isNumber(history[history.length-2])?history[history.length-2]:null;
+  // Same comparability rule as Time Machine: current >= 0, reference > 0.
+  const delta=current!==null&&previous!==null?current-previous:null;
+  const variation=delta!==null&&current>=0&&previous>0?100*delta/previous:null;
+  return {net:current,previous,delta:isNumber(delta)?delta:null,variation:isNumber(variation)?variation:null};
+}
 function change(x){return numeric(x)?(x>0?"+":"")+x.toFixed(1)+"%":"Sin base comparable";}
 function chart(w,history,p,tone,trend){
   if(!Array.isArray(history)||history.filter(numeric).length<2){line(w,"Historial insuficiente",10,p.muted);return;}
@@ -293,10 +303,16 @@ function render(result){
   const isPayments=mode==="compromisos"||mode==="proximos_pagos",small=family==="small";
   if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Último corte no vigente.",10,p.muted,"normal",2);w.addSpacer();syncFooter(w,result,p);return w;}
   if(mode==="patrimonio"){
-    const a=s.patrimonio||{},trend=numeric(a.variation)?a.variation:a.delta,tone=trend>0?p.green:trend<0?p.red:p.muted;
-    heading(w,"Patrimonio neto",p,"square.3.layers.3d",12);w.addSpacer(4);kpi(w,a.net,p,p.ink,small?26:34);
-    w.addSpacer(3);if(numeric(a.variation))pill(w,(trend<0?"↓ ":trend>0?"↑ ":"")+change(a.variation),p,trend===0?p.ink:p.white,trend<0?p.red:trend>0?new Color("#087E54"):p.badge,11);else line(w,change(a.variation),10,p.muted);
-    w.addSpacer(4);chart(w,a.history,p,tone,trend);
+    const a=s.patrimonio||{},comparison=patrimonyComparison(a),trend=comparison.delta,tone=trend>0?p.green:trend<0?p.red:p.muted;
+    heading(w,"Patrimonio neto",p,"square.3.layers.3d",12);w.addSpacer(4);kpi(w,comparison.net,p,p.ink,small?26:34);
+    w.addSpacer(3);
+    if(numeric(trend)){
+      const direction=trend<0?"↓ ":trend>0?"↑ ":"";
+      const value=numeric(comparison.variation)?change(comparison.variation):(trend>0?"+":"")+money(trend);
+      const badge=pill(w,direction+value,p,trend===0?p.ink:p.white,trend<0?p.red:trend>0?new Color("#087E54"):p.badge,small?10:12);
+      line(w,"vs. mes anterior",8,p.muted);
+    }else line(w,"Sin base comparable",10,p.muted);
+    w.addSpacer(3);chart(w,a.history,p,tone,trend);
   }else if(mode==="wallet"){
     const a=s.wallet||{};heading(w,"Crédito disponible",p,"wallet.pass",12);w.addSpacer(4);kpi(w,a.available,p,a.available<0?p.red:p.green,small?25:34);
     w.addSpacer(small?8:10);

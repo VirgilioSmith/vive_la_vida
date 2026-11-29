@@ -1,6 +1,16 @@
 /* viver · Configuración de widgets iOS. Publica únicamente una proyección
    derivada y opt-in. Sin listeners Realtime ni cambios al libro financiero. */
 (()=>{'use strict';
+ function patrimonyComparison(a){
+  const isNumber=x=>typeof x==="number"&&Number.isFinite(x);
+  const history=Array.isArray(a?.history)?a.history:[];
+  const current=isNumber(a?.net)?a.net:null;
+  const previous=history.length>=2&&isNumber(history[history.length-2])?history[history.length-2]:null;
+  // Same comparability rule as Time Machine: current >= 0, reference > 0.
+  const delta=current!==null&&previous!==null?current-previous:null;
+  const variation=delta!==null&&current>=0&&previous>0?100*delta/previous:null;
+  return {net:current,previous,delta:isNumber(delta)?delta:null,variation:isNumber(variation)?variation:null};
+}
  window.ViverIOSWidgets={create(ctx,snapshot){
   const PREFIX='viver.ios-widgets.enabled.';
   let uid=null,enabled=false,busy=false,lastAttempt=0,lastKey='',pending=false,retryAt=0,failures=0,statusRetryAt=0,timer=0,code='',message='',script='',statusLoaded=false;
@@ -28,7 +38,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=13',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=14',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
@@ -49,6 +59,7 @@
    const payload=await snapshot();
    const latest=state();
    if(!clean(latest)||latest.uid!==c.uid||latest.revision!==c.revision)throw Error('Los datos cambiaron durante el cálculo; vuelve a intentar.');
+   if(payload?.patrimonio){const {previous,delta,variation}=patrimonyComparison(payload.patrimonio);return {...payload,patrimonio:{...payload.patrimonio,previous,delta,variation}};}
    return payload;
   }
   function retry(){failures++;retryAt=Date.now()+Math.min(60000,3000*2**Math.min(failures-1,5));}
@@ -125,7 +136,7 @@
    panel(){
     account();
     queueMicrotask(refreshStatus);
-    return '<section class="panel section" data-vios-panel><div class="panel-head"><h3>Widgets de iOS · diseño 13</h3></div>'+
+    return '<section class="panel section" data-vios-panel><div class="panel-head"><h3>Widgets de iOS · diseño 14</h3></div>'+
     '<p class="form-note">Consulta Patrimonio, Wallet, Intelligence, Frases, Compromisos y Próximos pagos desde la pantalla de inicio de tu iPhone mediante Scriptable. Los widgets solo leen un resumen privado; no pueden cambiar saldos ni movimientos.</p>'+
     '<p role="status" data-vios-status>'+esc(message||(enabled?'Conexión habilitada':'Sin conexión configurada'))+'</p>'+
     '<div class="hstack" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-vios="pair" data-vios-pair>'+ (enabled?'Renovar código':'Generar código de conexión')+'</button><button type="button" class="btn ghost" data-vios="revoke" data-vios-revoke '+(!enabled?'disabled':'')+'>Revocar acceso</button><button type="button" class="btn ghost" data-vios="publish">Actualizar corte</button></div>'+
