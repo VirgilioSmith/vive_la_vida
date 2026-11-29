@@ -32,7 +32,9 @@
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
-   script=source.replace('"__VIVER_API__"',JSON.stringify(c.apiUrl)).replace('"__VIVER_PUBLIC_KEY__"',JSON.stringify(c.publicKey)).replace('"__VIVER_APP__"',JSON.stringify(new URL('./',location.href).href));
+   const bank=window.__vivePhrases?.bank?.()?.presente;
+   const quotes=Array.isArray(bank)?[...new Set(bank.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()))]:[];
+   script=source.replace('const LOCAL_QUOTES = [];',()=> 'const LOCAL_QUOTES = '+JSON.stringify(quotes)+';').replace('"__VIVER_API__"',JSON.stringify(c.apiUrl)).replace('"__VIVER_PUBLIC_KEY__"',JSON.stringify(c.publicKey)).replace('"__VIVER_APP__"',JSON.stringify(new URL('./',location.href).href));
    return script;
   }
   async function refreshStatus(){
