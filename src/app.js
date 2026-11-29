@@ -1,5 +1,6 @@
 /* ==== script: main ==== */
 (()=>{'use strict';
+var vIOSWidgets;
 const KEY='finanzas360.v1'; // Mismo almacenamiento para conservar los registros anteriores
 /* Las implementaciones iniciales de estas funciones fueron sustituidas por reasignación posterior; solo se conserva el enlace. */
 var v40IncomeConfirmForm,v43RowsToData,v261OpenBill,v10ResolveConflict,v10PullRemote,v10LiveStart,f33LoadUser,f33FirstStart,f33Flush,v216BellItems;
@@ -9162,6 +9163,7 @@ function f33Ready(){
  window.__f360CloudUid=f33User.id;window.__f360BaseStamp=f33Stamp;
  window.__f360CloudPersist=()=>{if(!f33Active)return;f33Dirty=true;if(f33Conflict){f33SetStatus('conflict','Versiones simultáneas protegidas');return;}f33SetStatus('saving','Confirmando directamente en Supabase…');clearTimeout(f33Timeout);if(!f33Saving)window.__f360LastPersistPromise=f33Flush();};
  f33Active=true;f33Phase='ready';f33BootStage('listo');v980DismissSplash(gate);
+ try{vIOSWidgets?.schedule()}catch(_){}
  if(v360ResumeScroll!==null){const y=v360ResumeScroll;v360ResumeScroll=null;setTimeout(()=>window.scrollTo(0,y),90)}
  try{f33SetStatus('ok','✓ Guardado en Supabase')}catch(err){console.warn('[viver] Indicador de sincronización:',err?.message||String(err))}
  // Estas integraciones no deben hacer fallar el acceso autenticado.
@@ -9533,6 +9535,7 @@ f33Flush=async function(){
  }
  finally{
   f33Saving=false;
+  try{vIOSWidgets?.schedule()}catch(_){}
   if(f33Dirty&&!f33Conflict&&navigator.onLine){
    // Evita el bucle anterior de escrituras cada 150 ms cuando hay HTTP 504.
    if(v714WriteRetryCount===0&&v1134ConflictStreak===0)v714NextWriteAt=Math.max(v714NextWriteAt,Date.now()+150);   /* no pisar el retroceso tras un conflicto */
@@ -15730,6 +15733,7 @@ const V242_PANES=[
  ['appearance','Apariencia y colores','Temas Claro y Black oscuro, acentos y fondos','sun','Visual'],
  ['profile','Perfil y sincronización','Conexión privada y estado de tu cuenta','wallet','Cuenta'],
  ['integrations','Integraciones y automatizaciones','Apple Pay y Atajos de iPhone','card','Servicios'],
+ ['ioswidgets','Widgets de iOS','Patrimonio, Wallet, Intelligence y Frases','chart','Servicios'],
  ['financial','Configuración financiera','Tasa de cambio, impuestos y cargos','chart','Finanzas'],
  ['security','Seguridad y privacidad','Revisión, recuperación y respaldos','shield','Privacidad'],
  ['linked','Cuentas vinculadas','Todas, activas y archivadas','building','Instituciones'],
@@ -16304,6 +16308,7 @@ function v242Settings(){
   profile:()=>`${v726ProfilePane()}`,
   linked:()=>`${v726LinkedPage()}`,
   integrations:()=>`${v212SettingsPanel()}`,
+  ioswidgets:()=>vIOSWidgets?.panel()||'<p>Widgets no disponibles.</p>',
   financial:()=>`<div class="settings-group-title" id="v176-setting-04"><div><span class="summary-tag">04 / REGLAS FINANCIERAS</span><h3>Tasas, transferencias y cargos</h3></div></div>
 ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div class="form-grid">${formItem('fx','RD$ por cada US$1 · tasa de referencia',s.fx,'number','required min="0.001" step="0.0001"')}${formItem('transferTaxPct','Impuesto de transferencias y pagos bancarios (%)',num(s.transferTaxPct),'number','required min="0" max="100" step="0.001"')}</div><div class="settings-explain">El impuesto general a determinadas transferencias es <b>0.20% desde el 3 de julio de 2026</b> (era 0.15%); no todas las operaciones están gravadas. Las transferencias entre cuentas propias y los consumos con tarjeta pueden estar exentos. Para pagos de tarjeta desde cuenta bancaria, Internet Banking utiliza la tasa manual de este ajuste y Presencial no genera este impuesto en la aplicación; verifica posibles excepciones según el banco. No existe una comisión fija general. <b>Pago al instante</b> es una modalidad que puedes elegir en cada transferencia y agrega RD$100 solamente cuando la seleccionas. Ejemplo: una transferencia gravada de RD$10,000 con Pago al instante suma RD$20 de impuesto y RD$100 por esa modalidad, totalizando RD$10,120. La tasa USD/DOP se consulta automáticamente y solo se usa para valoración y nuevas conversiones. Los movimientos históricos conservan la tasa registrada en cada operación.</div><div class="form-foot"><button class="btn" type="submit">Guardar configuración financiera</button></div></form></div>
 `,
@@ -16320,7 +16325,7 @@ ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div 
  const title=paneInfo?.[1]||'Configuración';
  if(desktopSettings){
   const desktopTile=(entry)=>`<button type="button" class="v439-mac-item ${activeDesktopPane===entry[0]?'is-active':''}" data-v242-section="${entry[0]}" aria-current="${activeDesktopPane===entry[0]?'page':'false'}"><span class="v439-mac-item-icon v242-settings-symbol v242-symbol-${entry[0]}">${icon(entry[3])}</span><span class="v439-mac-item-copy"><strong>${entry[1]}</strong><small>${entry[4]}</small></span><span class="v439-mac-item-arrow" aria-hidden="true">›</span></button>`;
-  const groups=[['CUENTA',['profile']],['PERSONALIZACIÓN',['appearance']],['SERVICIOS',['integrations','financial']],['PRIVACIDAD Y AYUDA',['security','about']],['CUENTAS VINCULADAS',['linked']]];
+  const groups=[['CUENTA',['profile']],['PERSONALIZACIÓN',['appearance']],['SERVICIOS',['integrations','ioswidgets','financial']],['PRIVACIDAD Y AYUDA',['security','about']],['CUENTAS VINCULADAS',['linked']]];
   return `<div class="settings-layout v242-ios-settings v439-macos-settings" style="--v726-accent:${v726AccentColor()}" data-v242-settings="${activeDesktopPane}">
     <header class="v439-mac-top"><div><span class="v439-mac-eyebrow">viver</span><h1>Configuración</h1><p>Tus preferencias, organizadas en un solo lugar.</p></div></header>
     <div class="v439-mac-workspace"><aside class="v439-mac-sidebar" aria-label="Secciones de Configuración"><div class="v439-mac-sidehead"><span class="v439-mac-avatar">${icon('wallet')}</span><span><strong>${sanitize(v726ProfileInfo().name)}</strong><small>Ajustes y preferencias</small></span></div><nav aria-label="Categorías de Configuración">${groups.map(([label,ids])=>`<div class="v439-mac-group"><p>${label}</p>${V242_PANES.filter(x=>ids.includes(x[0])).map(desktopTile).join('')}</div>`).join('')}</nav><div class="v439-mac-sidefoot">${icon('shield')} Datos vinculados a tu sesión</div></aside>
@@ -16328,7 +16333,7 @@ ${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div 
   </div>`;
  }
  return `<div class="settings-layout v242-ios-settings" style="--v726-accent:${v726AccentColor()}" data-v242-settings="${pane}">
- ${pane==='home'?`<div class="v242-settings-home"><header class="v242-settings-intro"><span class="v242-settings-eyebrow">viver</span><h1>Configuración</h1><p>Todo a tu manera, con la claridad de Ajustes de iPhone.</p></header>${v726ProfileCard()}<div class="v242-settings-section"><span class="v242-group-caption">APARIENCIA</span><div class="v242-settings-rows">${V242_PANES.filter(x=>x[0]==='appearance').map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">CONEXIONES Y FINANZAS</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['integrations','financial'].includes(x[0])).map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">PRIVACIDAD Y SOPORTE</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['security','about'].includes(x[0])).map(tile).join('')}</div></div>${v726LinkedStrip()}<p class="v242-settings-footer">Tus registros y operaciones financieras se mantienen protegidos por las reglas actuales de la aplicación.</p></div>`:
+ ${pane==='home'?`<div class="v242-settings-home"><header class="v242-settings-intro"><span class="v242-settings-eyebrow">viver</span><h1>Configuración</h1><p>Todo a tu manera, con la claridad de Ajustes de iPhone.</p></header>${v726ProfileCard()}<div class="v242-settings-section"><span class="v242-group-caption">APARIENCIA</span><div class="v242-settings-rows">${V242_PANES.filter(x=>x[0]==='appearance').map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">CONEXIONES Y FINANZAS</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['integrations','ioswidgets','financial'].includes(x[0])).map(tile).join('')}</div></div><div class="v242-settings-section"><span class="v242-group-caption">PRIVACIDAD Y SOPORTE</span><div class="v242-settings-rows">${V242_PANES.filter(x=>['security','about'].includes(x[0])).map(tile).join('')}</div></div>${v726LinkedStrip()}<p class="v242-settings-footer">Tus registros y operaciones financieras se mantienen protegidos por las reglas actuales de la aplicación.</p></div>`:
  `<div class="v242-settings-subpage"><header class="v242-settings-subhead"><button type="button" class="v242-settings-back" data-v242-back="1">‹ <span>Configuración</span></button><span class="v242-settings-eyebrow">${paneInfo?.[4]||'Preferencias'}</span><h1>${title}</h1><p>${paneInfo?.[2]||''}</p></header><div class="v242-settings-inner">${sectionBody}</div></div>`}
  </div>`;
 }
@@ -20733,6 +20738,50 @@ render=function(...args){
  }catch(_){}
  return out;
 };
+
+
+/* iOS Widgets: solo una proyección del motor contable existente y de Intelligence.
+   No se exportan movimientos, identificadores de productos ni sesiones. */
+async function vIOSWidgetSnapshot(){
+ const t=today(),ym=t.slice(0,7),finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const history=Array.from({length:6},(_,i)=>{
+  const d=new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7))-1-(5-i),1);
+  const p=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  return finite(v134WealthMonth(p).snapshot?.net);
+ });
+ const net=history[5],prior=history[4],delta=net!==null&&prior!==null?rnd(net-prior):null;
+ const variation=delta!==null&&Math.abs(prior)>=.01?delta/Math.abs(prior)*100:null;
+ const cards=v68WalletCards().filter(c=>!isHidden(c)),rows=cards.map(c=>({c,dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
+ const sum=(ccy,key)=>rows.reduce((v,r)=>v+num(r[ccy][key]),0);
+ const ld=cards.reduce((v,c)=>v+num(c.limitDOP),0),lu=cards.reduce((v,c)=>v+num(c.limitUSD),0);
+ const hasFx=(!lu&&!sum('usd','debt')&&!sum('usd','available'))||num(db.settings.fx)>0;
+ const limit=hasFx?vWalletPcEquivalent(ld,lu):null;
+ const debt=hasFx?vWalletPcEquivalent(sum('dop','debt'),sum('usd','debt')):null;
+ const available=hasFx?finite(vWalletPcEquivalent(sum('dop','available'),sum('usd','available'))):null;
+ const util=limit>0&&debt!==null?finite(vWalletPcUsage(debt,limit)):null;
+ await vIntelEnsure();
+ if(!window.ViveIntelligence)throw Error('No se pudo cargar Intelligence');
+ const result=vIntelRun();
+ const intelligence=(result.findings||[]).filter(f=>f.title&&f.expiresAt>=t).slice(0,3).map(f=>({
+   title:String(f.title).slice(0,160),explanation:String(f.explanation||'').slice(0,260),
+   action:String(f.action?.label||'').slice(0,100),priority:String(f.priority),expires:String(f.expiresAt)
+ }));
+ const bank=window.__vivePhrases?.bank()?.presente;
+ if(!Array.isArray(bank)||!bank.length)throw Error('No se pudo cargar Frases');
+ const frases=Array.from({length:31},(_,i)=>{
+  const date=addDays(t,i),ordinal=Math.floor(Date.parse(date+'T12:00:00Z')/86400000);
+  return {date,text:String(bank[((ordinal%bank.length)+bank.length)%bank.length]).slice(0,220)};
+ });
+ return {date:t,theme:db.settings.theme==='black'?'black':'system',accent:v726AccentColor(),
+  patrimonio:{net,delta,variation,history},wallet:{available,util},intelligence,frases};
+}
+if(window.ViverIOSWidgets){
+ vIOSWidgets=window.ViverIOSWidgets.create(()=>({uid:f33User?.id||null,client:f33Api,ready:f33Active,
+  clean:!f33Dirty&&!f33Saving&&!f33Conflict&&!f33Obsolete&&navigator.onLine,
+  revision:Number(f33Stamp),day:today(),theme:db.settings.theme,apiUrl:F33_URL,publicKey:F33_KEY}),vIOSWidgetSnapshot);
+ const vIOSRender=render;
+ render=function(...args){const out=vIOSRender.apply(this,args);try{vIOSWidgets.onRender()}catch(_){}return out;};
+}
 
 /* VIVE_SCORE (experimental): puente de SOLO LECTURA hacia los datos existentes; no escribe nada. */
 if(window.VIVE_SCORE_EXPERIMENTAL)window.__viveScoreBridge=Object.freeze({db:()=>db,today,card,bank,cardStatus,loanStatus,loanAccounting,fullOriginalLoan,xconvert,acquiredOnOf,balanceAt:(a,d)=>getAccountBalance(a,d),isFinancial:b=>v40IsFinancial(b),monthlyFactor:f=>v80MonthlyFactor(f),account,activeRecurring:()=>v339ActiveRecurring(),monthlyEquivalent:(a,c,f)=>v339MonthlyEquivalent(a,c,f),upcoming:()=>upcoming(),payroll:(s,d)=>v40Payroll(s,d),theme:()=>db.settings.theme,go:id=>{ui.page=id;render();window.scrollTo(0,0)},rerender:()=>render()});
