@@ -70,6 +70,9 @@ const screenshot=async(p,dir,name)=>p.screenshot({path:path.join(dir,name+'.png'
     assert.ok(await visible(p.locator('.v68-wallet > .v266-gallery')),'El carrusel de tarjetas está oculto');
     assert.ok(await visible(p.locator('.v68-wallet-face.selected')),'La tarjeta seleccionada no está visible');
     assert.equal(await p.locator('.v68-wallet > .v266-gallery .v68-wallet-face').first().getAttribute('data-id'),GLOBAL,'Crédito Global debe ir primero');
+    const creditLabel=p.locator('.v68-wallet .v68-wallet-face').first().locator('.v277-card-head > small');
+    assert.equal(await creditLabel.textContent(),'CONSOLIDADO');
+    assert.ok(await creditLabel.evaluate(label=>label.scrollWidth<=label.clientWidth+1),'Etiqueta CONSOLIDADO recortada');
     assert.equal(await p.locator('.wallet-mobile-tools').isVisible(),false,'El disclosure duplicado debe ocultarse');
     assert.equal(await p.locator('.wallet-mobile-summary > .v266-selected-balance').count(),1,'Falta resumen superior independiente');
     assert.equal(await p.locator('.wallet-mobile-summary > .v266-wallet-actions button').count(),4,'Faltan las operaciones reales arriba');

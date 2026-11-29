@@ -24075,7 +24075,7 @@ body.theme-dark #page :is(.v242-settings-row-copy small, .v46-sub-card-title sma
     text-overflow:ellipsis!important;white-space:nowrap!important;
   }
   #page .v279-wallet .v277-card-head>small{
-    display:block!important;flex:0 0 auto!important;max-width:32%!important;
+    display:block!important;flex:0 1 auto!important;max-width:50%!important;
     font-size:clamp(12px,2.95vw,12px)!important;font-weight:500!important;
     opacity:.9!important;text-align:right!important;white-space:nowrap!important;
     overflow:hidden!important;text-overflow:ellipsis!important;
