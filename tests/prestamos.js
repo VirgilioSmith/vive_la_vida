@@ -37,6 +37,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (const tab of ['amort', 'payments', 'simulate', 'vision']) {
       await p.evaluate(t => document.querySelector(`[data-act=loanTab][data-id=${t}]`)?.click(), tab); await wait(600);
       txt[tab] = await p.evaluate(() => ({ on: document.querySelector('.loan-tab.on')?.dataset.id, len: document.querySelector('#loan-workspace')?.innerText.length }));
+      if(t && (tab==='amort'||tab==='payments')){
+        const layout=await p.locator('#loan-tabpanel').evaluate(panel=>{
+          const scroller=panel.querySelector('.loan-table-scroll');
+          const rows=[...panel.querySelectorAll('.loan-data-table tbody tr')];
+          const cells=rows.flatMap(row=>[...row.cells]);
+          const actions=[...panel.querySelectorAll('.loan-delete,.loan-segment button,.loan-with-actions .btn')];
+          return {
+            fits:scroller.scrollWidth<=scroller.clientWidth+1 && cells.every(cell=>cell.scrollWidth<=cell.clientWidth+1),
+            touch:actions.length>0 && actions.every(button=>button.getBoundingClientRect().height>=43.5),
+            columns:rows.every(row=>getComputedStyle(row).gridTemplateColumns.trim().split(/\s+/).length===2)
+          };
+        });
+        check('P10-'+tab+'-'+w,'Tabla móvil en dos columnas, importes completos y acciones de 44 px', layout.fits&&layout.touch&&layout.columns,JSON.stringify(layout));
+      }
     }
     check('P3-' + w, 'Las cuatro pestañas (Visión, Amortización, Historial, Simulador) cambian de contenido', ['amort', 'payments', 'simulate', 'vision'].every(k => txt[k].on === k) && new Set(Object.values(txt).map(x => x.len)).size >= 3, JSON.stringify(txt));
     await p.evaluate(() => document.querySelector('[data-act=loanTab][data-id=amort]')?.click()); await wait(500);
@@ -46,6 +60,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.evaluate(() => document.querySelector('[data-act=loanTab][data-id=simulate]')?.click()); await wait(500);
     const financialBefore = await p.evaluate(() => {const d=window.__T.dbg();return JSON.stringify([d.loans,d.accounts,d.transactions])});
     const amount = p.locator('#loanSimAmount'), calculate = p.locator('[data-act=loanCalculate]');
+    if(t){
+      const form=await p.locator('#loan-tabpanel .loan-sim-fields').evaluate(fields=>{
+        const mode=fields.querySelector('#loanSimMode');
+        return {full:mode.clientWidth>=fields.clientWidth-2,fit:fields.scrollWidth<=fields.clientWidth+1};
+      });
+      check('P11-'+w,'El selector de objetivo usa todo el ancho de su fila',form.full&&form.fit,JSON.stringify(form));
+    }
     const saving = p.locator('#loan-workspace .loan-saving');
     const readAmount = async () => {const text=await saving.innerText();return /[0-9]/.test(text)?Number(text.replace(/[^0-9.\-]/g,'')):NaN;};
     await amount.fill('0'); await calculate.click();

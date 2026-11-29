@@ -133,7 +133,7 @@ html body #app#app#app .vbd-face :is(.vbd-ring b,.vbd-ring small,.vbd-loan-bal s
 #app#app #loan-workspace .vbd-loan-hero{grid-template-columns:minmax(0,1fr)}
 #app#app #loan-workspace .vbd-statgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%, 130px),1fr))}
 #app#app #loan-workspace :is(.vbd-top,.vbd-top-actions,.vbd-loan-bal,.loan-sim-actions,.loan-with-actions){flex-wrap:wrap}
-#app#app #loan-workspace .vbd-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 130px),1fr))}
+#app#app #loan-workspace .vbd-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:var(--vx-r-md,16px)}
 #app#app #loan-workspace :is(.vbd-btn,.vbd-tab,.vbd-stat strong,.vbd-amt strong){white-space:normal;overflow-wrap:anywhere}
 #app#app #loan-workspace .vbd-btn span{overflow:visible;text-overflow:clip}
 #app#app #loan-workspace .loan-table-scroll{max-width:100%;overflow:auto!important}
@@ -141,8 +141,17 @@ html body #app#app#app .vbd-face :is(.vbd-ring b,.vbd-ring small,.vbd-loan-bal s
 @container (min-width:720px){
  #app#app #loan-workspace .vbd-loan-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 }
+@container (max-width:840px){
+ #app#app #loan-workspace .vbd-loan-body .loan-vision-v2{grid-template-columns:minmax(0,1fr)}
+ #app#app #loan-workspace .vbd-loan-body .loan-vision-v2> :is(.loan-right-panel,.loan-compare){grid-column:1;grid-row:auto}
+}
 @container (max-width:540px){
- #app#app #loan-workspace :is(.loan-simulator,.loan-sim-fields,.loan-vision-v2,.condition-grid){grid-template-columns:minmax(0,1fr)!important}
+ #app#app #loan-workspace .vbd-tabs{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #app#app #loan-workspace .loan-simulator{grid-template-columns:minmax(0,1fr)}
+ #app#app #loan-workspace .loan-control-line{display:grid;grid-template-columns:minmax(0,1fr)}
+ #app#app #loan-workspace .loan-segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app#app #loan-workspace .loan-segment:last-child{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #app#app #loan-workspace .loan-segment button{padding-inline:4px;min-width:0;overflow-wrap:anywhere}
 }
 #app#app #loan-workspace :is(.loan-control-line,.loan-segment){flex-wrap:wrap;min-width:0;max-width:100%}
 #app#app #loan-workspace .loan-segment button{white-space:normal}
@@ -154,10 +163,102 @@ html body #app#app#app .vbd-face :is(.vbd-ring b,.vbd-ring small,.vbd-loan-bal s
  #app#app #loan-workspace :is(.vbd-tab,.vbd-top-actions .vbd-btn,.vbd-back,.vbd-menu summary,.loan-segment button,.loan-sim-actions button){min-height:44px}
  #app#app #loan-workspace :is(.vbd-tab,.vbd-btn,.vbd-back,.loan-segment button,.loan-sim-actions button):focus-visible{outline:2px solid var(--vbd-acc);outline-offset:-2px}
  #app#app #loan-workspace .loan-data-table{min-width:0!important;max-width:100%}
- #app#app #loan-workspace .loan-data-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}
- #app#app #loan-workspace .loan-data-table td{white-space:normal;overflow-wrap:anywhere}
+ }
+
+/* Contenido debajo de los KPI. Las superficies y acciones fuera del panel conservan su diseño. */
+#app#app #loan-workspace .vbd-loan-body{
+ display:grid;gap:12px;--loan-panel-pad:clamp(12px,3.5cqi,22px);
+ --loan-row-line:color-mix(in srgb,var(--vbd-mute) 20%,transparent);
+ --loan-row-bg:color-mix(in srgb,var(--vbd-acc) 5%,transparent);
 }
-@container (max-width:420px){
- #app#app #loan-workspace .v1248-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,94px),1fr))}
- #app#app #loan-workspace .v1248-strip small{overflow-wrap:anywhere}
+#app#app #loan-workspace .vbd-loan-body .glass-loan{padding:var(--loan-panel-pad);min-width:0;margin-bottom:0}
+#app#app #loan-workspace :is(.loan-vision-v2,.loan-simulator){gap:12px;margin-bottom:0}
+#app#app #loan-workspace .vbd-loan-body .loan-vision-v2{align-items:start}
+#app#app #loan-workspace :is(.loan-big-progress,.loan-saving){
+ margin:12px 0 4px;font-size:clamp(1.7rem,7cqi,2.5rem)!important;line-height:1.12;overflow-wrap:anywhere;
+}
+#app#app #loan-workspace :is(.loan-double-fact,.loan-sim-facts>div){padding-block:8px;gap:8px}
+#app#app #loan-workspace :is(.loan-double-fact b,.loan-sim-facts strong,.loan-mini-summary strong){
+ white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+#app#app #loan-workspace .loan-double-fact b{text-align:end}
+#app#app #loan-workspace :is(.loan-inline-button,.loan-with-actions .btn,.loan-sim-actions .btn,.loan-delete){
+ min-height:44px;height:auto;white-space:normal;line-height:1.2;
+}
+#app#app #loan-workspace .loan-inline-button{padding-block:8px}
+#app#app #loan-workspace .vbd-loan-body :is(button,input,select):focus-visible{
+ outline:2px solid var(--vx-accent-ink,var(--vbd-acc));outline-offset:-2px;
+}
+#app#app #loan-workspace :is(.loan-control-line,.loan-mini-summary){margin:12px 0;gap:6px}
+#app#app #loan-workspace .v1248-strip{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;
+}
+#app#app #loan-workspace :is(.v1248-strip>span,.loan-mini-summary>span){padding:8px;border-radius:12px}
+#app#app #loan-workspace .v1248-strip small{letter-spacing:0;overflow-wrap:anywhere}
+#app#app #loan-workspace .loan-compare-scroll{margin-top:12px}
+#app#app #loan-workspace .v1249-grid{gap:10px}
+#app#app #loan-workspace .v1249-item strong{white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@container (max-width:720px){
+ #app#app #loan-workspace .v1249-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@container (max-width:360px){
+ #app#app #loan-workspace .v1249-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+#app#app #loan-workspace .loan-sim-fields{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;
+}
+#app#app #loan-workspace .loan-sim-fields label{grid-column:auto;min-width:0}
+#app#app #loan-workspace .loan-sim-fields .field{margin-top:4px;width:100%}
+#app#app #loan-workspace .loan-sim-actions{margin-top:12px;gap:8px}
+#app#app #loan-workspace .loan-sim-facts{margin-top:12px;gap:6px}
+#app#app #loan-workspace .loan-sim-facts>div{min-width:0}
+#app#app #loan-workspace .loan-small-note{margin-top:10px;line-height:1.4}
+@container (max-width:540px){
+ #app#app #loan-workspace .loan-sim-fields label:has(:is(#loanSimAmount,#loanSimMode)){grid-column:1/-1}
+}
+@container (max-width:340px){
+ #app#app #loan-workspace .loan-segment:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app#app #loan-workspace .v1248-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app#app #loan-workspace .v1248-strip>span:last-child{
+  grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+ }
+}
+@media(max-width:790px){
+ #app#app #loan-workspace .vbd-loan-body :is(.loan-inline-button,.loan-with-actions .btn,.loan-sim-actions .btn,.loan-segment button,.loan-delete){
+  min-height:44px!important;height:auto!important;
+ }
+ #app#app #loan-workspace .loan-table-scroll{
+  max-height:min(42rem,68svh);border:0;border-radius:12px;
+ }
+ #app#app #loan-workspace .loan-data-table{display:block;width:100%}
+ #app#app #loan-workspace .loan-data-table thead{display:none}
+ #app#app #loan-workspace .loan-data-table tbody{display:grid;gap:6px}
+ #app#app #loan-workspace .loan-data-table tr{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;
+  padding:10px;background:var(--loan-row-bg);border:1px solid var(--loan-row-line);border-radius:12px;
+ }
+ #app#app #loan-workspace .loan-data-table tr.loan-actual-row{border-color:color-mix(in srgb,var(--vbd-acc) 42%,transparent)}
+ #app#app #loan-workspace .loan-data-table td{
+  display:block;padding:0!important;min-width:0;border:0;background:none!important;
+  white-space:normal;overflow-wrap:anywhere;text-align:start;font-variant-numeric:tabular-nums;
+ }
+ #app#app #loan-workspace .loan-data-table :is(.v1248-when,td[data-l]){font-weight:700;color:var(--vbd-ink);line-height:1.25}
+ #app#app #loan-workspace .loan-data-table .v1248-state{justify-self:end;max-width:100%}
+ #app#app #loan-workspace .loan-mini-state{display:inline-block;padding:3px 6px;background:var(--loan-row-bg);color:var(--vbd-ink)}
+ #app#app #loan-workspace .loan-data-table td[data-l]::before{
+  content:attr(data-l);display:block;font-weight:500;color:var(--vbd-mute);margin-bottom:2px;
+ }
+ #app#app #loan-workspace .loan-data-table :is(.loan-balance-cell,.v1248-act,td[colspan]){grid-column:1/-1}
+ #app#app #loan-workspace .loan-data-table .loan-balance-cell{border-top:1px solid var(--loan-row-line);padding-top:6px!important}
+ #app#app #loan-workspace .loan-data-table tr:has(.loan-delete) .loan-balance-cell{grid-column:1}
+ #app#app #loan-workspace .loan-data-table .v1248-act{justify-self:end}
+ #app#app #loan-workspace .loan-data-table .v1248-act:has(.loan-delete){grid-column:2}
+ #app#app #loan-workspace .loan-delete{min-width:44px;font-size:1rem}
+ #app#app #loan-workspace .loan-compare .loan-compare-table .loan-compare-row{
+  padding:8px 10px;border-radius:12px;gap:4px!important;font-size:.8125rem;
+ }
+ #app#app #loan-workspace .loan-compare-row>b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+ #app#app #loan-workspace .vbd-loan-body{animation:none}
 }

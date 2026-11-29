@@ -2,9 +2,8 @@
 @media(max-width:790px){
  #modal-root .vMov-amount-line{display:flex;align-items:center;gap:0;color:#141919;font-size:clamp(26px,8vw,39px);font-weight:700;line-height:1.15}
  html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage=entry] .v749-screen .v749-amount .vMov-amount-line input#v749Amount{flex:1;min-width:0;padding:0!important;font-size:inherit!important;font-weight:700!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#141919!important;margin:0!important}
- html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-foot button.v749-primary:not(:disabled){background:#087c73!important;border-color:#087c73!important;color:#fff!important;box-shadow:none!important}
  html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage] .v749-screen :is(.v749-amount,.v749-impact,.v749-confirm-rows,.v749-illustrated,.v749-fieldline){background:#fff!important;background-image:none!important;border:1px solid #dddfe0!important;box-shadow:none!important}
- html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-quick button .v770-quick-label{white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.15!important}
+ html body #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-quick button .v770-quick-label{white-space:normal!important;overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.15!important}
  html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-quick button .v953-cat-ico{color:#087c73!important}
  html body #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-fieldline:has([data-v749=source]),html body #modal-root .v749-layer[data-v749-stage] .v749-screen .v749-fieldline:has([data-v749=destination]){min-height:0!important;flex-direction:row!important;align-items:center!important;gap:6px!important}
  html body #modal-root .v749-layer .v749-fieldline [data-v749=source],html body #modal-root .v749-layer .v749-fieldline [data-v749=destination]{width:auto!important;min-width:0!important;flex:1!important}
@@ -85,9 +84,6 @@
 
 /* Nuevo movimiento: el tipo de operación tiene prioridad sobre el acento personal. */
 @media(max-width:790px){
- html body #modal-root .v749-layer[data-v749-stage=entry]{--vMov-operation:#087c73;--v749-accent:var(--vMov-operation)!important;--v749-accent-strong:var(--vMov-operation)!important;--v953-accent:var(--vMov-operation)!important;--v424-accent-strong:var(--vMov-operation)!important}
- html body #modal-root .v749-layer[data-v749-stage=entry]:has([data-v749=mode][data-value=spend][aria-pressed=true]){--vMov-operation:#b42335}
- html body #modal-root .v749-layer[data-v749-stage=entry]:has([data-v749=mode][data-value=transfer][aria-pressed=true]){--vMov-operation:#2563b8}
  html body #modal-root .v749-layer[data-v749-stage=entry] .v749-screen .v749-foot button.v749-primary[data-v749=continue]:not(:disabled),
  html body:not(.theme-dark):not(.theme-black) #modal-root .v749-layer[data-v749-stage=entry] .v749-screen .v749-foot button.v749-primary:not(:disabled){background:var(--vMov-operation)!important;border-color:var(--vMov-operation)!important;color:#fff!important;box-shadow:none!important}
  html body #modal-root .v749-layer[data-v749-stage=entry] .v749-screen :is(.v749-segment,.v749-quick) button[aria-pressed=true]{background:color-mix(in srgb,var(--vMov-operation) 12%,#fff)!important;border-color:var(--vMov-operation)!important;color:var(--vMov-operation)!important;box-shadow:none!important}
