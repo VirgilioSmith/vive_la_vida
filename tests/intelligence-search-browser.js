@@ -1,0 +1,47 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const open=require('./harness');
+
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  for(const mobile of [false,true]){
+   const {p,ctx}=await open(browser,mobile?390:1440,900);
+   try{
+    const errors=[];
+    p.on('pageerror',error=>errors.push(error.message));
+    if(mobile)await p.evaluate(()=>window.__T.go('mobilesearch'));
+    else await p.keyboard.press('Control+k');
+    const input=p.locator(mobile?'#v154-mobile-search-input':'#v71-search-input');
+    const panel=p.locator('[data-intel-search]');
+    await input.fill('¿Cuánto gasté este mes?');
+    await panel.getByRole('heading',{name:'Gastos',exact:true}).waitFor({timeout:8000});
+    assert.match(await panel.innerText(),/RD\$/);
+    await panel.getByRole('button',{name:'Ver origen'}).waitFor();
+
+    await input.fill('¿Cuánto gasté este mes?');
+    await input.fill('¿Cuál es mi patrimonio?');
+    await panel.getByRole('heading',{name:'Patrimonio neto'}).waitFor({timeout:8000});
+    assert.doesNotMatch(await panel.innerText(),/Consultando|Resultado neto/);
+    await input.fill('gastos');
+    await p.getByRole('button',{name:'¿Cuánto gasté este mes?'}).click();
+    await panel.getByRole('heading',{name:'Gastos',exact:true}).waitFor({timeout:8000});
+    assert.equal(await input.inputValue(),'¿Cuánto gasté este mes?');
+    await input.fill('Wallet');
+    await panel.waitFor({state:'detached'});
+    const before=await p.evaluate(()=>window.__T.dbg().transactions.length);
+    await input.fill('registra un ingreso');
+    const prepare=panel.getByRole('button',{name:/Preparar un ingreso/});
+    await prepare.waitFor();
+    assert.equal(await p.locator('#modal-root form').count(),0);
+    await prepare.click();
+    await panel.getByRole('button',{name:'Abrir formulario'}).click();
+    await p.waitForFunction(()=>!!document.querySelector('#modal-root form,#modal-root [role="dialog"]'),{},{timeout:8000});
+    assert.equal(await p.evaluate(()=>window.__T.dbg().transactions.length),before);
+    assert.deepEqual(errors,[]);
+    console.log((mobile?'Móvil':'Escritorio')+': respuesta automática, descarte de resultados obsoletos y acción confirmada sin escritura.');
+   }finally{await ctx.close()}
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

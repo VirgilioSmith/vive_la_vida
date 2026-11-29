@@ -109,3 +109,28 @@ La campana abre a pantalla completa con los filtros Todo, Alertas y Wrapped. La 
 Time Machine presenta el corte con una cinta de días, meses o años, comparación sobre eje cero y puntos navegables en hasta doce cortes. La comparación porcentual exige una referencia positiva y un corte seleccionado no negativo. Las variaciones de flujo se reservan para cierres mensuales o acumulados hasta el mismo día, con cobertura desde el comienzo del mes. Los cortes estimados o de cobertura parcial se distinguen de los datos ausentes.
 
 La línea vertical agrupa eventos por fecha. Los acontecimientos de producto reutilizan las fechas registradas, y los movimientos del mes seleccionado se agrupan en su moneda original. Wrapped y Time Machine conservan la pantalla anterior al abrirse uno desde el otro. `tests/time-machine.js` verifica cortes, signos, eje cero, fechas navegables y retorno en móvil, tablet, horizontal y escritorio.
+
+### Rendimiento de escritorio y búsqueda local
+
+En escritorio, el render omite el dock y el panel de Inicio exclusivos de móvil. Los controles de cabecera y rail se reutilizan si su HTML de origen sigue siendo idéntico en la misma vista. Liquid Glass agrupa lecturas y escrituras de estilos y conserva sus materiales, refracción y preferencias. Movimientos mantiene la paginación existente y reutiliza el conjunto filtrado hasta que cambian los datos o los filtros. Realtime conserva el canal de primer plano y agrupa la comprobación inicial de la revisión.
+
+Intelligence comparte su snapshot entre reglas, descubrimientos y búsqueda. El snapshot caduca al cambiar el documento, la revisión o la fecha. Spotlight comparte el índice local con Buscar móvil y agrupa la entrada en pantalla por fotograma. Las preguntas se analizan después de 280 ms de pausa. Preparar una operación abre el formulario existente después de confirmar y el guardado sigue sujeto a su propio flujo.
+
+Perfil de laboratorio en Chromium a 1440 × 900, con 1.800 movimientos simulados, 18 cambios de vista y cinco clics de navegación. Los timings de CPU y estilos proceden de CDP y los de interacción, desplazamiento visual y tareas largas de Performance API.
+
+| Medición | Antes | Después |
+| --- | ---: | ---: |
+| Render síncrono, mediana | 97,1 ms | 28,2 ms |
+| Navegación hasta dos fotogramas, mediana | 314,6 ms | 279,4 ms |
+| Clic de navegación hasta dos fotogramas, mediana | 394,7 ms | 358,1 ms |
+| Mayor interacción registrada por Event Timing | 584 ms | 496 ms |
+| Tareas largas del recorrido | 70 | 60 |
+| Tiempo acumulado en tareas largas | 9,51 s | 7,45 s |
+| Recálculos de estilo | 1.097 | 496 |
+| Heap JS después del recorrido y recolección | 9,74 MB | 8,51 MB |
+| CLS | 0,0168 | 0,0157 |
+| Solicitudes a Supabase durante la navegación simulada | 0 | 0 |
+
+El LCP observado fue de 5,22 s antes y 4,64 s después. Incluye la espera de montaje del arnés y sirve para comparar esta corrida. Event Timing mide la sesión de laboratorio. Los objetivos de LCP e interacción en producción y la fluidez de 60 FPS en dispositivos reales requieren medición de campo.
+
+Regresiones focalizadas en Chromium con `node tests/desktop-performance.js`, `node tests/intelligence-search-browser.js` y `node tests/rendimiento.js`.

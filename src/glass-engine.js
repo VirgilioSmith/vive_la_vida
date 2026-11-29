@@ -15,17 +15,19 @@
   light:clamp(Math.round(num(p.light,DEFAULTS.light)),0,160),
   reduceTransparency:p.reduceTransparency===true,
   reduceMotion:p.reduceMotion===true};};
- let current=norm(DEFAULTS);
+ let current=norm(DEFAULTS),applied=null;
  const root=document.documentElement;
  function apply(p){
-  current=norm(p);
+  const next=norm(p),serialized=JSON.stringify(next);
+  if(serialized===applied)return {...current};
+  current=next;applied=serialized;
   const s=root.style;
   s.setProperty('--vg-k',(current.intensity/100).toFixed(3));
   s.setProperty('--vg-ak',(current.accent/100).toFixed(3));
   s.setProperty('--vg-lk',(current.light/100).toFixed(3));
   root.classList.toggle('vg-reduce-transparency',current.reduceTransparency);
   root.classList.toggle('vg-reduce-motion',current.reduceMotion);
-  try{localStorage.setItem(KEY,JSON.stringify(current))}catch(_){}
+  try{localStorage.setItem(KEY,serialized)}catch(_){}
   try{document.dispatchEvent(new CustomEvent('vive:glass',{detail:{...current}}))}catch(_){}
   return {...current};
  }

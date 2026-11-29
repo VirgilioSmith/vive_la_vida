@@ -15586,6 +15586,10 @@ body.theme-dark .v144-section-head h3 {
 .v149-spotlight .v71-search-field::-webkit-search-cancel-button{display:none}
 .v149-spotlight .v71-search-close{font-size:16px}
 .v149-spotlight .v71-search-content{padding:11px 13px 12px;min-height:120px;scrollbar-width:thin;scrollbar-color:rgba(128,145,180,.3) transparent}
+/* The answer uses the existing search surface and text colors. */
+.vSearch-intelligence>p{margin:0;padding:0 15px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;line-height:1.45}
+.v149-spotlight .vSearch-intelligence{padding:4px 0;margin:0 0 8px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.v149-spotlight .vSearch-intelligence>h3{margin:0;padding:9px 15px 5px;font-size:1rem}
 .v149-spotlight .v71-search-section{font-size:12px;color:#7b8dac;padding:14px 13px 8px;letter-spacing:.15em}
 .v149-spotlight .v71-search-result{min-height:59px;padding:9px 12px;border:1px solid transparent;transition:background .16s,border-color .16s,transform .16s;border-radius:16px;cursor:pointer}
 .v149-spotlight .v71-search-result:hover,.v149-spotlight .v71-search-result[aria-selected="true"]{background:linear-gradient(110deg,rgba(221,231,254,.9),rgba(248,252,255,.7));border-color:rgba(162,184,232,.4);outline:none}

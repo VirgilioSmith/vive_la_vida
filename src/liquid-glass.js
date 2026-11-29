@@ -41,28 +41,44 @@
  const PANEL='.vWalletPc-panel,.vBanksPc-metric,.vBanksPc-overview,.vBanksPc-bank-list,.vBanksPc-institution,.v134-panel,.vPatrimony-position-part,.v1170-panel,.v1170-card,.v1170-kpi,.v1170-hero,.v1170-bcard,.vexp-panel,.vinc-kpi,.v1200-kpi,.v1200-hero,.ff-tile,.ff-bubble,.v421-net,.v421-meter,.v421-mini-card,.v105-capacity-widget,.vive-mobile-commitments,.v89-debt-breakdown,.v344-creative,.vBanks-mobile-hero,.vBanks-mobile-products,.vBanks-mobile-return';
  const ALL=[FLOAT,CTRL,SHEET,TILES,PANEL].join(',');
  const free=c=>c==='none'||c==='normal'||c==='';
- function markOne(el){
-  if(el.hasAttribute('data-vlg')||el.hasAttribute('data-vlg-skip'))return;
-  const cs1=getComputedStyle(el,'::before').content,cs2=getComputedStyle(el,'::after').content;
-  if(!free(cs2)){el.setAttribute('data-vlg-skip','1');return}
-  const aft=!free(cs1);
-  const kind=el.matches(FLOAT)||el.matches(CTRL)?'refract press':el.matches(SHEET)?'sheet':el.matches(TILES)?'panel press':'panel';
-  el.setAttribute('data-vlg',kind+(aft?' aft':''));
-  /* Si otra regla fuerza content:none en el pseudo-elemento, las capas no se pintan: el componente conserva solo la refracción/pulsación */
-  if(getComputedStyle(el,'::after').content!=='""')el.setAttribute('data-vlg',kind+' bare');
- }
- function mark(scope){
-  try{if(scope.nodeType===1&&scope.matches(ALL))markOne(scope);scope.querySelectorAll(ALL).forEach(markOne)}catch(_){}
+ function mark(scopes){
+  const candidates=new Set();
+  for(const scope of scopes){
+   if(!scope?.isConnected)continue;
+   if(scope.matches(ALL))candidates.add(scope);
+   for(const el of scope.querySelectorAll(ALL))candidates.add(el);
+  }
+  const marks=new Map();
+  for(const el of candidates){
+   if(el.hasAttribute('data-vlg')||el.hasAttribute('data-vlg-skip'))continue;
+   if(!free(getComputedStyle(el,'::after').content)){marks.set(el,null);continue}
+   const aft=!free(getComputedStyle(el,'::before').content);
+   const kind=el.matches(FLOAT)||el.matches(CTRL)?'refract press':el.matches(SHEET)?'sheet':el.matches(TILES)?'panel press':'panel';
+   marks.set(el,{kind,value:kind+(aft?' aft':'')});
+  }
+  // Batch writes between style reads to avoid a restyle for each new surface.
+  for(const [el,mark] of marks){if(mark)el.setAttribute('data-vlg',mark.value);else el.setAttribute('data-vlg-skip','1')}
+  const bare=[];
+  for(const [el,mark] of marks)if(mark&&getComputedStyle(el,'::after').content!=='""')bare.push([el,mark.kind]);
+  for(const [el,kind] of bare)el.setAttribute('data-vlg',kind+' bare');
  }
  let pend=new Set(),mraf=0;
- function flush(){mraf=0;const s=pend;pend=new Set();s.forEach(n=>{if(n.isConnected)mark(n)})}
+ function flush(){
+  mraf=0;const scopes=pend;pend=new Set();
+  for(const el of scopes){
+   for(let parent=el.parentElement;parent;parent=parent.parentElement){
+    if(scopes.has(parent)){scopes.delete(el);break}
+   }
+  }
+  mark(scopes);
+ }
  function observe(){
-  mark(doc.body);
+  mark([doc.body]);
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)pend.add(n);if(pend.size&&!mraf)mraf=requestAnimationFrame(flush)}).observe(doc.body,{childList:true,subtree:true});
  }
  /* ---- Luz: sigue al puntero sobre la superficie (un solo elemento, un frame) ---- */
  const SURF='[data-vlg]';
- let raf=0,ev=null,lit=null;
+ let raf=0,ev=null,lit=null,leaveTimer=0;
  function paint(){
   raf=0;if(!ev)return;const e=ev;ev=null;
   const el=e.target&&e.target.closest?e.target.closest(SURF):null;
@@ -70,7 +86,10 @@
   if(!el)return;
   const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
   const x=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y=Math.max(-10,Math.min(100,(e.clientY-r.top)/r.height*100));
-  el.style.setProperty('--vlg-lx',x.toFixed(1)+'%');el.style.setProperty('--vlg-ly',y.toFixed(1)+'%');lit=el;
+  const lx=x.toFixed(1)+'%',ly=y.toFixed(1)+'%';
+  if(el.style.getPropertyValue('--vlg-lx')!==lx)el.style.setProperty('--vlg-lx',lx);
+  if(el.style.getPropertyValue('--vlg-ly')!==ly)el.style.setProperty('--vlg-ly',ly);
+  lit=el;
  }
  function onMove(e){if(caps.reduceMotion||caps.lite)return;ev=e;if(!raf)raf=requestAnimationFrame(paint)}
  function onLeave(){if(lit){lit.style.removeProperty('--vlg-lx');lit.style.removeProperty('--vlg-ly');lit=null}}
@@ -78,12 +97,12 @@
   evaluate();mountDefs();observe();
   doc.addEventListener('pointermove',onMove,{passive:true});
   doc.addEventListener('pointerdown',onMove,{passive:true});
-  doc.addEventListener('pointerup',()=>setTimeout(onLeave,380),{passive:true});
+  doc.addEventListener('pointerup',()=>{clearTimeout(leaveTimer);leaveTimer=setTimeout(onLeave,380)},{passive:true});
   doc.addEventListener('pointerleave',onLeave,{passive:true});
   doc.addEventListener('vive:glass',evaluate);
   try{matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',evaluate);matchMedia('(prefers-reduced-transparency:reduce)').addEventListener('change',evaluate)}catch(_){}
   new MutationObserver(evaluate).observe(root,{attributes:true,attributeFilter:['class']});   /* tema / preferencias de Glass Engine */
  }
- window.ViveLiquidGlass=Object.freeze({caps:()=>({...caps}),refresh:evaluate,mark:()=>mark(doc.body),surfaces:()=>[...doc.querySelectorAll('[data-vlg]')].length});
+ window.ViveLiquidGlass=Object.freeze({caps:()=>({...caps}),refresh:evaluate,mark:()=>mark([doc.body]),surfaces:()=>[...doc.querySelectorAll('[data-vlg]')].length});
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',boot);else boot();
 })();
