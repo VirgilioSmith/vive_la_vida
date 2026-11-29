@@ -14315,12 +14315,19 @@ document.addEventListener('click',event=>{
  if(!['accounts','cards','register'].includes(page))return;
  v71SearchPick({kind:'section',page,id:page,title:page});
 },true);
+function v149SelectSearchResult(index,scroll=false){
+ const selected=document.getElementById('v149-result-'+index);
+ if(!selected)return;
+ const previous=document.getElementById('v149-result-'+v149SearchSelected);
+ if(previous!==selected)previous?.setAttribute('aria-selected','false');
+ v149SearchSelected=index;
+ selected.setAttribute('aria-selected','true');
+ document.getElementById('v71-search-input')?.setAttribute('aria-activedescendant',selected.id);
+ if(scroll)selected.scrollIntoView({block:'nearest'});
+}
 function v149SearchMove(delta){
- const list=window.v71VisibleSearchResults||[];if(!list.length)return;
- v149SearchSelected=(v149SearchSelected+delta+list.length)%list.length;
- document.querySelectorAll('[data-v71-search-pick]').forEach(btn=>btn.setAttribute('aria-selected',String(Number(btn.dataset.v71SearchPick)===v149SearchSelected)));
- const selected=document.getElementById('v149-result-'+v149SearchSelected);selected?.scrollIntoView({block:'nearest'});
- document.getElementById('v71-search-input')?.setAttribute('aria-activedescendant','v149-result-'+v149SearchSelected);
+ const length=window.v71VisibleSearchResults?.length||0;
+ if(length)v149SelectSearchResult((v149SearchSelected+delta+length)%length,true);
 }
 document.addEventListener('keydown',e=>{
  const overlay=document.getElementById('v71-search-overlay');if(!overlay)return;
@@ -14331,7 +14338,10 @@ document.addEventListener('keydown',e=>{
   if(controls.length&&(e.shiftKey&&document.activeElement===controls[0]||!e.shiftKey&&document.activeElement===controls[controls.length-1])){e.preventDefault();(e.shiftKey?controls[controls.length-1]:controls[0]).focus()}
  }
 },true);
-document.addEventListener('pointerover',e=>{const btn=e.target.closest?.('#v71-search-overlay [data-v71-search-pick]');if(!btn)return;const i=Number(btn.dataset.v71SearchPick);if(i!==v149SearchSelected){v149SearchSelected=i;document.querySelectorAll('#v71-search-overlay [data-v71-search-pick]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)))}});
+document.addEventListener('pointerover',e=>{
+ const button=e.target.closest?.('#v71-search-overlay [data-v71-search-pick]');
+ if(button&&Number(button.dataset.v71SearchPick)!==v149SearchSelected)v149SelectSearchResult(Number(button.dataset.v71SearchPick));
+});
 // Service selector consumes one pending obligation model, and never invents a due.
 /* V261 · Pago de servicios: catálogo, facturas próximas y detalle nativo.
    No registra operaciones por sí solo: delega a payRecurring y guidedTransactionForm. */

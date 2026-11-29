@@ -15,6 +15,15 @@ const open=require('./harness');
     else await p.keyboard.press('Control+k');
     const input=p.locator(mobile?'#v154-mobile-search-input':'#v71-search-input');
     const panel=p.locator('[data-intel-search]');
+    if(!mobile){
+     const options=p.locator('#v71-search-overlay').getByRole('option');
+     await options.nth(1).hover();
+     assert.equal(await input.getAttribute('aria-activedescendant'),await options.nth(1).getAttribute('id'));
+     assert.equal(await options.first().getAttribute('aria-selected'),'false');
+     await input.press('ArrowDown');
+     assert.equal(await input.getAttribute('aria-activedescendant'),await options.nth(2).getAttribute('id'));
+     assert.equal(await options.nth(1).getAttribute('aria-selected'),'false');
+    }
     await input.fill('¿Cuánto gasté este mes?');
     await panel.getByRole('heading',{name:'Gastos',exact:true}).waitFor({timeout:8000});
     assert.match(await panel.innerText(),/RD\$/);
