@@ -3,11 +3,11 @@
 (()=>{'use strict';
  window.ViverIOSWidgets={create(ctx,snapshot){
   const PREFIX='viver.ios-widgets.enabled.';
-  let uid=null,enabled=false,busy=false,lastAttempt=0,lastKey='',pending=false,timer=0,code='',message='',script='',statusLoaded=false;
+  let uid=null,enabled=false,busy=false,lastAttempt=0,lastKey='',pending=false,retryAt=0,failures=0,statusRetryAt=0,timer=0,code='',message='',script='',statusLoaded=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function account(){
    const c=ctx();
-   if(c.uid!==uid){clearTimeout(timer);timer=0;pending=false;uid=c.uid;enabled=false;lastAttempt=0;lastKey='';code='';message='';script='';statusLoaded=false;
+   if(c.uid!==uid){clearTimeout(timer);timer=0;pending=false;uid=c.uid;enabled=false;lastAttempt=0;lastKey='';retryAt=0;failures=0;statusRetryAt=0;code='';message='';script='';statusLoaded=false;
     if(uid)try{enabled=localStorage.getItem(PREFIX+uid)==='1';}catch(_){}}
    return c;
   }
@@ -28,7 +28,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=7',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=8',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
@@ -36,10 +36,10 @@
    return script;
   }
   async function refreshStatus(){
-   const c=state();if(!c||busy||statusLoaded)return;
+   const c=state();if(!c||busy||statusLoaded||Date.now()<statusRetryAt)return;
    busy=true;update();
-   try{const value=await rpc(c,'viver_widget_status');if(account().uid!==c.uid)return;setEnabled(value===true);statusLoaded=true;await loadScript(c);message='';}
-   catch(_){message='Widgets no disponibles. Comprueba la conexión o la configuración del servicio.';}
+   try{const value=await rpc(c,'viver_widget_status');if(account().uid!==c.uid)return;setEnabled(value===true);statusLoaded=true;statusRetryAt=0;message='';}
+   catch(_){statusRetryAt=Date.now()+30000;message='Widgets no disponibles. Se reintentará la conexión.';}
    finally{busy=false;update();schedule();}
   }
   async function projection(c){
@@ -49,23 +49,38 @@
    if(!clean(latest)||latest.uid!==c.uid||latest.revision!==c.revision)throw Error('Los datos cambiaron durante el cálculo; vuelve a intentar.');
    return payload;
   }
+  function retry(){failures++;retryAt=Date.now()+Math.min(60000,3000*2**Math.min(failures-1,5));}
   async function publish(force=false){
-   const c=state();if(!clean(c)||!enabled||busy||document.hidden)return;
+   const c=state();if(!clean(c)||!enabled||busy){if(force){message='Conecta los widgets y confirma la sincronización financiera primero.';update();}return;}
    const key=c.revision+'|'+c.day+'|'+c.theme;
    if(!force&&key===lastKey)return;
-   lastAttempt=Date.now();busy=true;
+   if(timer){clearTimeout(timer);timer=0;}
+   lastAttempt=Date.now();busy=true;update();
    try{const payload=await projection(c);const ok=await rpc(c,'viver_widget_publish',{p_snapshot:payload,p_revision:c.revision});
     if(account().uid!==c.uid)return;
-    if(ok===true){lastKey=key;message='Último corte publicado correctamente.';}
-    else {statusLoaded=false;message='No se actualizó el corte. Comprueba la conexión en Ajustes.';setEnabled(false);}
-   }catch(_){message='No se pudo actualizar el corte. Se conserva el último confirmado.';}
-   finally{busy=false;update();if(pending){pending=false;schedule();}}
+    if(ok===true){lastKey=key;failures=0;retryAt=0;message='Último corte publicado correctamente.';}
+    else {
+     const active=await rpc(c,'viver_widget_status');
+     if(account().uid!==c.uid)return;
+     if(active===false){setEnabled(false);statusLoaded=true;message='Conexión caducada o revocada. Renueva el código.';}
+     else {retry();message='Corte no confirmado; se reintentará sin desactivar la conexión.';}
+    }
+   }catch(_){if(account().uid===c.uid){retry();message='No se pudo publicar el corte. Se reintentará automáticamente.';}}
+   finally{busy=false;pending=false;update();schedule();}
   }
   function schedule(){
    const c=state();
-   if(!clean(c)||!enabled||document.hidden||timer||c.revision+'|'+c.day+'|'+c.theme===lastKey)return;
+   if(!c)return;
    if(busy){pending=true;return;}
-   const delay=Math.max(1500,60000-(Date.now()-lastAttempt));
+   if(!enabled&&!statusLoaded){
+    if(timer)return;
+    const delay=Math.max(0,statusRetryAt-Date.now());
+    if(delay){timer=setTimeout(()=>{timer=0;void refreshStatus();},delay);}
+    else void refreshStatus();
+    return;
+   }
+   if(!clean(c)||!enabled||timer||c.revision+'|'+c.day+'|'+c.theme===lastKey)return;
+   const delay=Math.max(1500,retryAt-Date.now());
    timer=setTimeout(()=>{timer=0;void publish();},delay);
   }
   async function copy(value,fallback){
@@ -89,7 +104,7 @@
      const payload=await projection(c);
      if(await rpc(c,'viver_widget_pair',{p_hash:hash,p_snapshot:payload,p_revision:c.revision})!==true)throw Error('No se pudo conectar');
      if(account().uid!==c.uid)return;
-     code=next;setEnabled(true);statusLoaded=true;lastAttempt=Date.now();lastKey=c.revision+'|'+c.day+'|'+c.theme;
+     code=next;setEnabled(true);statusLoaded=true;lastAttempt=Date.now();lastKey=c.revision+'|'+c.day+'|'+c.theme;failures=0;retryAt=0;
      message='Código creado. Cópialo a Scriptable; no se volverá a mostrar al salir.';
     }else if(act==='revoke'){
      if(!confirm('¿Revocar la lectura de los seis widgets?'))return;
@@ -99,10 +114,10 @@
     }else if(act==='copy-code'){await copy(code,document.querySelector('[data-vios-code-box] input'));}
     else if(act==='copy-script'){await loadScript(c);await copy(script,document.querySelector('[data-vios-script-box]'));}
    }catch(err){message=err.message||'No se pudo completar la operación.';}
-   finally{busy=false;update();if(pending){pending=false;schedule();}}
+   finally{busy=false;pending=false;update();schedule();}
   }
   document.addEventListener('click',action,true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=0;pending=false;code='';update();}else schedule();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){code='';update();}schedule();});
   window.addEventListener('online',schedule);
   return {
    panel(){
@@ -115,10 +130,10 @@
     '<div data-vios-code-box '+(!code?'hidden':'')+'><label class="filter-label">Código privado de conexión</label><input class="field" type="password" autocomplete="off" readonly value="'+esc(code)+'"><button type="button" class="btn soft" data-vios="copy-code">Copiar código</button></div>'+
     '<div class="mini-divider"></div><h3>Instalación</h3><ol><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> desde App Store.</li><li>Copia el script y crea un script nuevo llamado viver.</li><li>Ejecuta el script y selecciona Conectar. Pega el código de acceso.</li><li>En la pantalla de inicio, añade un widget de Scriptable y selecciona el script viver.</li><li>En Parámetro escribe <b>patrimonio</b>, <b>wallet</b>, <b>intelligence</b>, <b>frases</b>, <b>compromisos</b> o <b>proximos_pagos</b>. Usa tamaño mediano para Compromisos y Próximos pagos. Repite para cada widget.</li></ol>'+
     '<button type="button" class="btn soft" data-vios="copy-script">Copiar script JavaScript</button><details><summary>Ver script</summary><textarea class="field" rows="5" readonly data-vios-script-box>'+esc(script)+'</textarea></details>'+
-    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Añade <code>|transparent</code> para solicitar un fondo transparente. iOS y Scriptable determinan cómo se muestra. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste el script anterior, reemplázalo con esta versión y conserva el código de conexión. El código vence a los 90 días. Abre viver para publicar los datos confirmados. Los seis widgets solicitan actualizarse a partir de 60 segundos; iOS decide cuándo ejecutarlos. En Scriptable, ejecuta viver y selecciona Actualizar ahora para consultar sin caché. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
+    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Añade <code>|transparent</code> para solicitar un fondo transparente. iOS y Scriptable determinan cómo se muestra. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste el script anterior, reemplázalo con esta versión y conserva el código de conexión. El código vence a los 90 días. Abre viver para publicar los datos confirmados. Los seis widgets solicitan actualizarse a partir de 60 segundos; iOS decide cuándo ejecutarlos. Toca el indicador de sincronización para consultar sin caché; en versiones compatibles se actualiza el widget directamente. También puedes ejecutar viver en Scriptable y seleccionar Actualizar ahora. En versiones antiguas se abre una vista previa actualizada y iOS decide cuándo renovar la pantalla de inicio. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
    },
    schedule,
-   onRender(){if(!document.querySelector('[data-vios-panel]')){code='';statusLoaded=false;}else queueMicrotask(update);schedule();}
+   onRender(){if(!document.querySelector('[data-vios-panel]')){code='';}else queueMicrotask(update);schedule();}
   };
  }};
 })();

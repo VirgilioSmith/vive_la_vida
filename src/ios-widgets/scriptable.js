@@ -25,12 +25,13 @@ async function fetchSnapshot(token){
   req.body=JSON.stringify({p_token:token});
   req.timeoutInterval=10;
   let raw;
-  try{raw=await req.loadString();}catch(e){const status=req.response?.statusCode;if(status===401||status===403)return null;throw e;}
+  raw=await req.loadString();
   const status=req.response?.statusCode;
-  if(status===401||status===403)return null;
   if(status!==200)throw Error("Servicio temporalmente no disponible");
   const data=JSON.parse(raw);
-  return valid(data)?data:null;
+  if(data===null)return null; // Only an explicit empty read means the capability was revoked/expired.
+  if(!valid(data))throw Error("Respuesta de sincronización inválida");
+  return data;
 }
 async function connect(){
   const a=new Alert();a.title="Conectar viver";a.message="Pega el código de acceso de Widgets de iOS. Se guarda únicamente en Keychain.";
@@ -106,6 +107,21 @@ function bar(w,util,p){
 }
 const routes=["overview","patrimony","wallet","payments","pressure","banks","accounts","loans","recurring","personal","income","expenses","categories","budget","register","settings","certificates","transactions","benefits","analytics","projection","score","flow","annual"];
 function route(target){return APP+(APP.includes("?")?"&":"?")+"open="+encodeURIComponent(routes.includes(target)?target:"overview");}
+function refreshURL(){
+  if(typeof URLScheme==='undefined'||typeof URLScheme.forRunningScript!=='function')return null;
+  const base=URLScheme.forRunningScript();return base+(base.includes('?')?'&':'?')+'refresh=1&mode='+encodeURIComponent(mode)+'&family='+encodeURIComponent(family)+'&appearance='+encodeURIComponent(appearance||'');
+}
+function syncFooter(w,result,p){
+  const a=stack(w);a.centerAlignContent();a.addSpacer();
+  const stamp=result.data?.updated_at;
+  const date=stamp?new Date(stamp):null;
+  const label=date&&!isNaN(date.getTime())?('↻ '+date.toLocaleString('es-DO',{timeZone:'America/Santo_Domingo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})):'↻ Actualizar';
+  line(a,(result.offline?'Sin conexión · ': '')+label,8,result.offline?p.amber:p.muted);
+  if(typeof a.setAction==='function'){
+    try{a.setAction('Actualizar datos',{id:'viver-refresh'});return;}catch(_){}
+  }
+  const url=refreshURL();if(url){a.url=url;if(family==='small')w.url=url;}
+}
 function stack(w,vertical=false){const a=w.addStack();vertical?a.layoutVertically():a.layoutHorizontally();a.spacing=0;return a;}
 function panel(w,p,tone,width,height){
   const a=stack(w);a.size=new Size(width,height);a.cornerRadius=12;a.borderWidth=.6;a.borderColor=p.edge;a.backgroundColor=tone;a.setPadding(7,8,7,8);a.centerAlignContent();return a;
@@ -152,11 +168,11 @@ function render(result){
   else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
   w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=new Date(now()+REFRESH_INTERVAL);
   if(!TYPES.includes(mode)){line(w,"Parámetro inválido",17,p.ink,"bold",2);line(w,TYPES.join(" · "),10,p.muted,"normal",4);return w;}
-  if(!s){line(w,TITLES[mode],12,p.muted,"semibold");w.addSpacer(4);line(w,result.error||"No disponible",15,p.ink,"bold",3);return w;}
+  if(!s){line(w,TITLES[mode],12,p.muted,"semibold");w.addSpacer(4);line(w,result.error||"No disponible",15,p.ink,"bold",3);w.addSpacer();syncFooter(w,result,p);return w;}
   const age=now()-Date.parse(result.data.updated_at),stale=age>48*3600000;
   const isPayments=mode==="compromisos"||mode==="proximos_pagos",small=family==="small";
   if(isPayments&&small){line(w,TITLES[mode],13,p.ink,"bold",2);w.addSpacer();line(w,"Usa el tamaño mediano",13,p.muted,"semibold",3);return w;}
-  if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Abre la app para actualizar.",10,p.muted,"normal",2);return w;}
+  if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Abre la app para actualizar.",10,p.muted,"normal",2);w.addSpacer();syncFooter(w,result,p);return w;}
   if(mode==="patrimonio"){
     const a=s.patrimonio||{},trend=numeric(a.variation)?a.variation:a.delta,tone=trend>0?p.green:trend<0?p.red:p.muted;
     line(w,"Patrimonio neto",12,p.muted,"semibold");w.addSpacer(5);line(w,money(a.net),small?24:32,p.ink,"bold");
@@ -178,10 +194,20 @@ function render(result){
   else{
     const a=(s.frases||[]).find(f=>f.date===day());w.addSpacer();const t=line(w,a?"«"+a.text+"»":"Abre la app para renovar la frase.",small?17:25,p.ink,"semibold",small?6:6);t.centerAlignText();w.addSpacer();
   }
-  if(result.offline&&mode!=="frases"&&!isPayments){w.addSpacer(2);line(w,"Sin conexión",9,p.muted);}
+  // A single discreet source-publication timestamp, never advanced by a cache hit.
+  w.addSpacer(2);syncFooter(w,result,p);
   return w;
 }
 async function main(){
+  const direct=args.queryParameters;
+  if(!config.runsInWidget&&direct?.refresh==="1"){
+    if(TYPES.includes(direct.mode))mode=direct.mode;
+    if(["small","medium","large"].includes(direct.family))family=direct.family;
+    appearance=direct.appearance==="transparent"?"transparent":undefined;
+    const w=render(await getSnapshot(true));Script.setWidget(w);
+    if(family==="large")await w.presentLarge();else if(family==="medium")await w.presentMedium();else await w.presentSmall();
+    return;
+  }
   if(!config.runsInWidget){
     const a=new Alert();a.title="viver · Widgets de iOS";a.message="Configura una sola conexión para los seis widgets.";
     a.addAction(Keychain.contains(TOKEN)?"Cambiar código":"Conectar");a.addAction("Vista previa");a.addAction("Actualizar ahora");a.addDestructiveAction("Eliminar conexión local");a.addCancelAction("Cancelar");
@@ -191,10 +217,10 @@ async function main(){
     const selector=new Alert();selector.title="Vista previa";for(const type of TYPES)selector.addAction(TITLES[type]);selector.addCancelAction("Cancelar");const picked=await selector.presentSheet();if(picked<0)return;
     const sizes=new Alert();sizes.title="Tamaño";for(const label of ["Pequeño","Mediano","Grande"])sizes.addAction(label);sizes.addCancelAction("Cancelar");const size=await sizes.presentSheet();if(size<0)return;
     mode=TYPES[picked];family=["small","medium","large"][size];
-    const w=render(data);
+    const w=render(data);if(choice===2)Script.setWidget(w);
     if(family==="large")await w.presentLarge();else if(family==="medium")await w.presentMedium();else await w.presentSmall();
     return;
   }
-  Script.setWidget(render(await getSnapshot()));
+  Script.setWidget(render(await getSnapshot(args.widgetAction?.id==='viver-refresh')));
 }
 await main();Script.complete();

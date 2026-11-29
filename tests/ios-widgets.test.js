@@ -22,7 +22,7 @@ function environment(mode,options={}){
   async loadString(){requests++;assert.equal(this.method,'POST');assert.equal(JSON.parse(this.body).p_token,token);assert.ok(!this.headers.Authorization);
    this.response={statusCode:options.status||200};if(options.fail)throw Error('offline');return JSON.stringify(options.invalid?null:data);}}
  class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}presentAlert(){return 2;}presentSheet(){return 1;}}
- const context={args:{widgetParameter:mode},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
+ const context={args:{widgetParameter:mode,widgetAction:options.action?{id:'viver-refresh'}:undefined},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
   ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{},Rect:class{},Point:class{},Request,
   Script:{setWidget:x=>{w=x;},complete(){}},Alert,Date,Intl};
  return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate};}};
@@ -71,7 +71,7 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
  });
 }
 test('la frase no muestra marca, fecha ni encabezado',async()=>{
- const result=await environment('frases').run();assert.equal(result.labels,'«El tiempo también es patrimonio.»');
+ const result=await environment('frases').run();assert.match(result.labels,/^«El tiempo también es patrimonio\.» ↻ /);
 });
 test('proyección de pagos usa obligaciones pendientes, no saldos totales',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
@@ -111,7 +111,7 @@ test('consulta posterior a ventana compartida vuelve a la red',async()=>{
  assert.match(result.labels,/52,000/);
 });
 
-test('una revisión confirmada durante el límite se publica al terminar la espera',async()=>{
+test('cada revisión confirmada se publica sin esperar un minuto',async()=>{
  let clock=100000, revision=1;
  const timers=new Map(),published=[];
  let nextTimer=0;
@@ -142,8 +142,30 @@ test('una revisión confirmada durante el límite se publica al terminar la espe
  revision=2;
  widgets.schedule();
  widgets.schedule();
- await runTimer(55000);
+ await runTimer(1500);
  assert.deepEqual(published,[1,2]);
  widgets.schedule();
  assert.equal(timers.size,0);
+});
+
+test('la acción interactiva fuerza la consulta y actualiza el widget',async()=>{
+ const one=environment('wallet');await one.run();
+ const result=await environment('wallet',{storage:one.storage,action:true,available:53000}).run();
+ assert.equal(result.requests,1);assert.match(result.labels,/53,000/);
+});
+test('un error de autorización del servicio no borra la conexión',async()=>{
+ const env=environment('wallet',{status:401});const result=await env.run();
+ assert.equal(env.storage.get('viver.widgets.token.v1'),token);
+ assert.match(result.labels,/Sin conexión/);
+});
+test('publicación fallida se reintenta aun sin nuevo render',async()=>{
+ let clock=100000, attempts=0, id=0;
+ const timers=new Map();
+ const client={async rpc(name){assert.equal(name,'viver_widget_publish');if(++attempts===1)throw Error('red');return {data:true};}};
+ const window={addEventListener(){}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/ios-widgets/host.js'),'utf8'),{window,document:{hidden:false,addEventListener(){},querySelector(){return null;}},localStorage:{getItem(){return '1';}},Date:{now:()=>clock},setTimeout(fn,delay){timers.set(++id,{fn,delay});return id;},clearTimeout(key){timers.delete(key);}});
+ const widgets=window.ViverIOSWidgets.create(()=>({uid:'test',client,ready:true,clean:true,revision:1,day:'2026-11-29',theme:'black'}),()=>({wallet:{available:1}}));
+ widgets.schedule();
+ for(const expected of [1500,3000]){assert.equal(timers.size,1);const [key,{fn,delay}]=timers.entries().next().value;assert.equal(delay,expected);timers.delete(key);clock+=delay;fn();await new Promise(resolve=>setImmediate(resolve));}
+ assert.equal(attempts,2);assert.equal(timers.size,0);
 });
