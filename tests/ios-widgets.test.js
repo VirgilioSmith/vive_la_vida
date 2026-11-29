@@ -29,7 +29,7 @@ function environment(mode,options={}){
   ListWidget:Item,LinearGradient:class{},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{constructor(width,height){this.width=width;this.height=height;}},Rect:class{},Point:class{},Device:{screenSize:()=>({width:options.width||390,height:844})},Request,
   SFSymbol:options.symbols?{named(name){symbols.push(name);return {image:{}};}}:undefined,
   Script:{setWidget:x=>{w=x;},complete(){}},URLScheme:{forRunningScript:()=> 'scriptable:///run/viver'},Alert,Date,Intl};
- return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,fills,symbols,cells:stacks.filter(a=>a.backgroundColor&&a.size).map(a=>({size:a.size,color:a.backgroundColor.value})),url:w.url,background:w.backgroundColor,backgroundStyle:w.backgroundStyle,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
+ return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,fills,symbols,cells:stacks.filter(a=>a.borderWidth&&a.size).map(a=>({size:a.size,color:a.backgroundColor?.value})),filledStacks:stacks.filter(a=>a.backgroundColor&&a.backgroundColor.alpha!==0).length,url:w.url,background:w.backgroundColor,backgroundStyle:w.backgroundStyle,gradient:w.backgroundGradient,padding:w.padding,refreshAfterDate:w.refreshAfterDate,stacks:stacks.map(a=>a.size).filter(Boolean)};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
  test('widget '+mode,async()=>{const result=await environment(mode).run();assert.match(result.labels,new RegExp(expected.replace('.','\\.')));assert.equal(result.requests,1);});
@@ -60,7 +60,7 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
  test('composición original en '+family+' / '+theme,async()=>{
   for(const mode of ['patrimonio','wallet','intelligence','frases','compromisos','proximos_pagos']){
    const transparent=theme==='transparent';
-   const result=await environment(mode+(transparent?'|transparent':''),{family,theme}).run();
+   const result=await environment(mode+(theme==='system'?'':'|'+theme),{family,theme}).run();
    assert.equal(result.requests,1,mode);
    assert.ok(result.labels.length>0,mode);
    assert.doesNotMatch(result.labels,/undefined|NaN/);
@@ -70,12 +70,12 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
    assert.ok(result.refreshAfterDate.getTime()-Date.now()<=60000);
    if(theme==='black')assert.equal(result.background.value,'#000000');
    if(transparent){assert.equal(result.background.alpha,0);assert.equal(result.gradient,undefined);}
-   else assert.deepEqual(Array.from(result.gradient.locations),[0,1]);
+   else assert.equal(result.gradient,undefined);
   }
  });
 }
-test('la frase en modo claro no muestra marca, fecha ni encabezado',async()=>{
- const result=await environment('frases|light').run();assert.equal(result.labels,'“ El tiempo también es patrimonio.');
+test('la frase en modo claro muestra encabezado y no añade marca ni fecha',async()=>{
+ const result=await environment('frases|light').run();assert.equal(result.labels,'Frases El tiempo también es patrimonio.');
 });
 test('proyección de pagos usa obligaciones pendientes, no saldos totales',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
@@ -255,7 +255,7 @@ test('diseño 13: compromisos medianos usan todo el ancho y cuatro superficies n
  for(const width of [320,375,390,414,430]){
   const r=await environment('compromisos|light',{family:'medium',width,symbols:true}).run();
   const cells=r.cells.filter(c=>c.size.height===45);
-  assert.equal(cells.length,4);assert.ok(cells.every(c=>c.color==='#F5F5F7'));
+  assert.equal(cells.length,4);assert.ok(cells.every(c=>c.color===undefined));
   const available=width<=320?272:width<=375?305:width<=393?314:width<=414?336:340;
   assert.ok(available-(cells[0].size.width*2+6)<=1);
   assert.ok(r.symbols.includes('creditcard')&&r.symbols.includes('wifi'));
@@ -304,17 +304,19 @@ test('Inicio y snapshot iOS usan exactamente la misma función de patrimonio',()
  const p=helper();assert.equal(p.net,-180700);assert.equal(p.previous,-100000);assert.equal(p.variation,-80.7);assert.equal(p.method,'matriz-jobs-v1');
 });
 
-test('Liquid Glass nativo predeterminado para los seis widgets, sin fondo artificial',async()=>{
+test('Liquid Glass nativo explícito para los seis widgets, sin fondo artificial',async()=>{
  for(const type of ['patrimonio','wallet','intelligence','frases','compromisos','proximos_pagos']){
-  const r=await environment(type,{nativeGlass:true,symbols:true}).run();
+  const r=await environment(type+'|transparent',{nativeGlass:true,symbols:true}).run();
   assert.equal(r.backgroundStyle,'transparent');assert.equal(r.background.alpha,0);assert.equal(r.gradient,undefined);
  }
 });
 test('Liquid Glass usa degradado legible si la transparencia nativa no existe',async()=>{
- const r=await environment('patrimonio').run();
+ const r=await environment('patrimonio|glass').run();
  assert.equal(r.background.value,'#293F58');assert.deepEqual(Array.from(r.gradient.locations),[0,1]);
 });
 test('regresión patrimonial con base negativa y caída superior al cien por ciento',async()=>{
  const r=await environment('patrimonio',{net:-200000,history:[-90000,-200000],previous:-90000}).run();
  assert.match(r.labels,/↓ -122\.2% · Mes/);
 });
+
+ test("diseño 17: sistema adaptativo y modo transparente sin superficies internas sólidas",async()=>{for(const theme of ["system","light","dark","black","transparent"])for(const mode of ["compromisos","proximos_pagos","intelligence"]){const r=await environment(mode+(theme==="system"?"":"|"+theme),{family:"medium",symbols:true,nativeGlass:true}).run();assert.equal(r.filledStacks,0);if(theme==="system")assert.equal(r.backgroundStyle,"default");if(theme==="light")assert.equal(r.background.value,"#FFFFFF");if(theme==="black")assert.equal(r.background.value,"#000000");if(theme==="transparent")assert.equal(r.backgroundStyle,"transparent");}});
