@@ -940,19 +940,26 @@ function v985Ring(pct,tone,label,small){
  const r=40,c=2*Math.PI*r,v=Math.max(0,Math.min(100,Number.isFinite(pct)?pct:0)),off=(c*(1-v/100)).toFixed(1);
  return `<div class="v985-ring v985-${tone}" role="img" aria-label="${sanitize(label)} ${Math.round(v)}%"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" class="v985-ring-bg"/><circle cx="50" cy="50" r="${r}" class="v985-ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 50 50)"/></svg><div><strong>${Math.round(v)}%</strong><small>${sanitize(small)}</small></div></div>`;
 }
+// Single source of truth for the position in Inicio / Matriz Jobs and iOS widgets.
+function v985PatrimonyMetrics(){
+ let liquid=null,debt=null,cert=null,recv=null;
+ try{liquid=totalLiquid();debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable;cert=totalCertificates();recv=personalTotals().receivable;}catch(e){console.warn('V985: posición no disponible',e);}
+ const finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const assets=[liquid,cert,recv].every(v=>finite(v)!==null)?liquid+cert+recv:null;
+ const net=assets!==null&&finite(debt)!==null?assets-debt:null;
+ const series=[];
+ try{const now=dateObj(today());for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const end=periodEnd(d.getFullYear(),d.getMonth()+1);const day=end>today()?today():end;series.push(day===today()?net:finite(historicalPosition(day)?.net));}}catch(e){}
+ let previous=null,delta=null,variation=null,comparisonDate=null,comparisonLabel=null;
+ try{const cmp=v64PositionComparison();previous=cmp.valid?finite(cmp.position?.net):null;if(previous!==null){comparisonDate=cmp.prior;comparisonLabel=cmp.label;if(net!==null){delta=net-previous;if(Math.abs(previous)>.005)variation=100*delta/Math.abs(previous);}}}catch(e){}
+ return {assets,debt,net,history:series,previous,delta,variation,comparisonDate,comparisonLabel,method:"matriz-jobs-v1"};
+}
 function v985SimplificationWidget(asKpi){
  if(!asKpi)return ''; // La Matriz Jobs solo existe como estilo del KPI principal.
- let liquid=0,debt=0,cert=0,recv=0;
- try{liquid=totalLiquid();debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable;cert=totalCertificates();recv=personalTotals().receivable;}catch(e){console.warn('V985: posición no disponible',e);}
- const assets=liquid+cert+recv,net=assets-debt;
- // Tendencia: patrimonio neto al cierre de los últimos 6 meses
- const series=[];
- try{const now=new Date();for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const end=periodEnd(d.getFullYear(),d.getMonth()+1);const day=end>today()?today():end;series.push(Number(historicalPosition(day).net)||0);}}catch(e){}
- let delta=null;
- try{const cmp=v64PositionComparison();const prev=cmp.valid?Number(cmp.position?.net):NaN;if(Number.isFinite(prev)&&Math.abs(prev)>.005)delta=100*(net-prev)/Math.abs(prev);}catch(e){}
+ const position=v985PatrimonyMetrics();
+ const {assets,debt,net,history:series,variation:delta}=position;
  const deltaTxt=delta===null?'—':(delta>=0?'+':'')+delta.toLocaleString('es-DO',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
  let spark='';
- if(series.length>1){const mn=Math.min(...series),mx=Math.max(...series),span=mx-mn||1,W=240,H=60,pts=series.map((v,i)=>[6+i*(W-12)/(series.length-1),H-8-(v-mn)/span*(H-16)]);
+ if(series.length>1&&series.every(Number.isFinite)){const mn=Math.min(...series),mx=Math.max(...series),span=mx-mn||1,W=240,H=60,pts=series.map((v,i)=>[6+i*(W-12)/(series.length-1),H-8-(v-mn)/span*(H-16)]);
   const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
   spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v985sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".3"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${line} L${pts[pts.length-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z" fill="url(#v985sg)"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
  // Actuar: movimientos del mes seleccionado
@@ -20936,14 +20943,8 @@ function vIOSPaymentProjection(t,rows,rate){
  return {compromisos:{total:missing?null:total,categories},proximos_pagos:{total:weekMissing?null:weekTotal,count:payments.length,items:payments.slice(0,12)}};
 }
 async function vIOSWidgetSnapshot(){
- const t=today(),ym=t.slice(0,7),finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const history=Array.from({length:6},(_,i)=>{
-  const d=new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7))-1-(5-i),1);
-  const p=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-  return finite(v134WealthMonth(p).snapshot?.net);
- });
- const net=history[5],prior=history[4],delta=net!==null&&prior!==null?rnd(net-prior):null;
- const variation=delta!==null&&Math.abs(prior)>=.01?delta/Math.abs(prior)*100:null;
+ const t=today(),finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const patrimonio=v985PatrimonyMetrics();
  const cards=v68WalletCards().filter(c=>!isHidden(c)),rows=cards.map(c=>({c,dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
  const sum=(ccy,key)=>rows.reduce((v,r)=>v+num(r[ccy][key]),0);
  const ld=cards.reduce((v,c)=>v+num(c.limitDOP),0),lu=cards.reduce((v,c)=>v+num(c.limitUSD),0);
@@ -20971,7 +20972,7 @@ async function vIOSWidgetSnapshot(){
  });
  const paymentProjection=vIOSPaymentProjection(t,pending,num(db.settings.fx));
  return {date:t,theme:['black','light','dark'].includes(db.settings.theme)?db.settings.theme:'system',accent:v726AccentColor(),
-  patrimonio:{net,delta,variation,history},wallet:{available,util},intelligence,frases,...paymentProjection};
+  patrimonio,wallet:{available,util,limit,debt},intelligence,frases,...paymentProjection};
 }
 if(window.ViverIOSWidgets){
  vIOSWidgets=window.ViverIOSWidgets.create(()=>({uid:f33User?.id||null,client:f33Api,ready:f33Active,
