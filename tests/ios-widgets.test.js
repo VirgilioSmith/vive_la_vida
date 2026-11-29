@@ -11,9 +11,9 @@ function environment(mode,options={}){
  let requests=0,images=0,w;
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
-  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:125000,delta:5000,variation:4.17,history:[null,100000,110000,115000,120000,125000]},
+  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:[null,100000,110000,115000,120000,125000]},
   wallet:{available:options.available??46000,util:54},intelligence:[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
-  frases:[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
+  frases:[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
  class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){return new Item(this.labels);}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
  class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}}
  class Path{addLine(){}move(){}}
@@ -50,7 +50,7 @@ test('compromisos muestra cuatro categorías y saldo exigible',async()=>{
 });
 test('próximos pagos muestra agenda y próximo pago',async()=>{
  const result=await environment('proximos_pagos',{family:'medium'}).run();
- assert.match(result.labels,/Próximos pagos/);assert.match(result.labels,/Netflix/);assert.match(result.labels,/Spotify/);assert.match(result.labels,/988/);
+ assert.match(result.labels,/Próximo pago · 7 días/);assert.match(result.labels,/Netflix/);assert.match(result.labels,/Spotify/);assert.match(result.labels,/988/);
 });
 for(const family of ['small','medium','large'])for(const theme of ['light','dark','black','system','transparent']){
  test('composición original en '+family+' / '+theme,async()=>{
@@ -60,7 +60,7 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
    assert.equal(result.requests,1,mode);
    assert.ok(result.labels.length>0,mode);
    assert.doesNotMatch(result.labels,/undefined|NaN/);
-   assert.equal(/tamaño mediano/.test(result.labels),family==='small'&&['compromisos','proximos_pagos'].includes(mode));
+   assert.doesNotMatch(result.labels,/tamaño mediano/);
    assert.deepEqual(Array.from(result.padding),[10,12,10,12]);
    assert.equal(result.images,['patrimonio','wallet'].includes(mode)?1:0,mode);
    assert.ok(result.refreshAfterDate.getTime()-Date.now()<=60000);
@@ -171,7 +171,7 @@ test('publicación fallida se reintenta aun sin nuevo render',async()=>{
 });
 
 test('los widgets pequeños reservan el toque general para actualizar',async()=>{
- for(const type of ['patrimonio','wallet','intelligence','frases']){
+ for(const type of ['patrimonio','wallet','intelligence','frases','compromisos','proximos_pagos']){
   const result=await environment(type+'|transparent').run();
   assert.match(result.url,/^scriptable:/);
   assert.ok(result.url.includes('refresh=1&mode='+type+'&family=small&appearance=transparent'));
@@ -186,4 +186,31 @@ test('acción interactiva ejecutada fuera del contexto de widget no abre el men�
  const one=environment('wallet');await one.run();
  const result=await environment('wallet',{storage:one.storage,manual:true,action:true,available:55000}).run();
  assert.equal(result.requests,1);assert.match(result.labels,/55,000/);
+});
+
+test('próximos pagos pequeño: total completo, tres filas cronológicas y ningún pago duplicado',async()=>{
+ const payments={total:18055,count:4,items:[
+  {name:'Pago C',date:'2026-12-03',amount:15065,currency:'DOP'},
+  {name:'Pago A',date:'2026-12-01',amount:212,currency:'DOP'},
+  {name:'Pago D',date:'2026-12-04',amount:183,currency:'DOP'},
+  {name:'Pago B',date:'2026-12-02',amount:2595,currency:'DOP'}]};
+ for(const family of ['small','medium','large']){
+  const r=await environment('proximos_pagos',{family,payments}).run();
+  assert.match(r.labels,/Próximo pago · 7 días.*18,055.*Pago A.*Pago B.*Pago C/);
+  assert.equal((r.labels.match(/Pago A/g)||[]).length,1);assert.doesNotMatch(r.labels,/Pago D/);
+  assert.equal(r.images,0);
+ }
+});
+test('compromisos pequeño presenta los cuatro bloques y total',async()=>{
+ const r=await environment('compromisos').run();
+ for(const label of ['Compromisos','2,594','Tarjetas','Préstamos','Servicios','Personas'])assert.ok(r.labels.includes(label),r.labels);
+ assert.match(r.url,/refresh=1&mode=compromisos/);
+});
+test('patrimonio negativo conserva el signo, porcentaje y gráfico',async()=>{
+ const r=await environment('patrimonio',{net:-750053,variation:-103.6}).run();
+ assert.match(r.labels,/−RD\$ 750,053 -103\.6%/);assert.equal(r.images,1);
+});
+test('intelligence pequeño incluye contexto y acción',async()=>{
+ const r=await environment('intelligence').run();
+ assert.match(r.labels,/Revisa el próximo pago.*Vencimiento registrado.*Ver pagos/);
 });
