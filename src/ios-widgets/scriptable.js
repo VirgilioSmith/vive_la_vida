@@ -6,7 +6,8 @@ const PUBLIC_KEY = "__VIVER_PUBLIC_KEY__";
 const APP = "__VIVER_APP__";
 const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
-const REFRESH_INTERVAL=60000, SHARED_WINDOW=60000, OFFLINE_LIMIT=15*60000;
+const QUOTES="viver.widgets.quotes.v1";
+const REFRESH_INTERVAL=60000, SHARED_WINDOW=15000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
 let [mode,appearance] = String(args.widgetParameter || "patrimonio").trim().toLowerCase().split("|").map(x=>x.trim());
@@ -14,7 +15,7 @@ let family = config.widgetFamily || "small";
 const now = () => Date.now();
 const day = () => new Date(now()-4*3600000).toISOString().slice(0,10);
 const remove = key => { if(Keychain.contains(key)) Keychain.remove(key); };
-function reset(){remove(TOKEN);remove(CACHE);}
+function reset(){remove(TOKEN);remove(CACHE);remove(QUOTES);}
 function cached(){try{return Keychain.contains(CACHE)?JSON.parse(Keychain.get(CACHE)):null;}catch(_){remove(CACHE);return null;}}
 function valid(x){return x && x.version===1 && x.snapshot && Number.isFinite(Date.parse(x.updated_at)) && Date.parse(x.expires_at)>now();}
 async function fetchSnapshot(token){
@@ -49,34 +50,34 @@ async function getSnapshot(force=false){
   const usable=old&&valid(old.data)&&Number.isFinite(old.received)&&old.received<=now();
   const sameToken=()=>Keychain.contains(TOKEN)&&Keychain.get(TOKEN)===token;
   // Reuse only a very recent read shared by the six widgets; never renew its timestamp on a cache hit.
-  if(!force&&usable&&now()-old.received<SHARED_WINDOW&&!old.failedAt)return {data:old.data,cached:true};
-  if(!force&&usable&&old.failedAt&&now()-old.failedAt<SHARED_WINDOW&&now()-old.received<OFFLINE_LIMIT)return {data:old.data,offline:true,cached:true};
+  if(!force&&usable&&now()-old.received<SHARED_WINDOW&&!old.failedAt)return {data:old.data,cached:true,checkedAt:old.received};
+  if(!force&&usable&&old.failedAt&&now()-old.failedAt<SHARED_WINDOW&&now()-old.received<OFFLINE_LIMIT)return {data:old.data,offline:true,cached:true,checkedAt:old.received};
   let data;
   try{data=await fetchSnapshot(token);}catch(_){
     if(!sameToken())return {error:"Conexión modificada"};
     if(usable&&now()-old.received<OFFLINE_LIMIT){
       const latest=cached();
-      if(latest&&valid(latest.data)&&latest.received>old.received)return {data:latest.data,cached:true};
+      if(latest&&valid(latest.data)&&latest.received>old.received)return {data:latest.data,cached:true,checkedAt:latest.received};
       Keychain.set(CACHE,JSON.stringify({...old,failedAt:now()}));
-      return {data:old.data,offline:true,cached:true};
+      return {data:old.data,offline:true,cached:true,checkedAt:old.received};
     }
     return {error:"Sin conexión"};
   }
   if(!sameToken())return {error:"Conexión modificada"};
   if(!data){reset();return {error:"Conexión revocada o caducada"};}
   const latest=cached();
-  if(latest&&valid(latest.data)&&Date.parse(latest.data.updated_at)>Date.parse(data.updated_at))return {data:latest.data,cached:true};
-  Keychain.set(CACHE,JSON.stringify({received:now(),data}));
-  return {data};
+  if(latest&&valid(latest.data)&&Date.parse(latest.data.updated_at)>Date.parse(data.updated_at))return {data:latest.data,cached:true,checkedAt:latest.received};
+  const checkedAt=now();Keychain.set(CACHE,JSON.stringify({received:checkedAt,data}));
+  return {data,checkedAt};
 }
 function colors(s){
-  const theme=appearance==="transparent"?"system":s?.theme;
+  const theme=["light","dark","black"].includes(appearance)?appearance:appearance==="transparent"?"system":s?.theme==="black"?"black":"system";
   const dyn=(l,d,a=1)=>theme==="light"?new Color(l,a):theme==="dark"||theme==="black"?new Color(d,a):Color.dynamic(new Color(l,a),new Color(d,a));
-  return {bg:dyn("#F4F7FC",theme==="black"?"#000000":"#111D2D"),end:dyn("#DFE8F5",theme==="black"?"#000000":"#1C293C"),
-    ink:dyn("#172134","#F6F8FC"),muted:dyn("#4D6078","#B7C7DA"),track:dyn("#D2DDEB","#30445B"),
-    edge:dyn("#9DAFC8","#728DAA",.48),green:dyn("#087E54","#69E6B1"),red:dyn("#B4233C","#FF8795"),
+  return {bg:dyn("#FFFFFF",theme==="black"?"#000000":"#171717"),end:dyn("#FFFFFF",theme==="black"?"#000000":"#202020"),
+    ink:dyn("#141414","#F6F6F6"),muted:dyn("#555B65","#B6B6BA"),track:dyn("#E4E5E8","#38383A"),
+    edge:dyn("#D5D5D8","#4A4A4D",.48),green:dyn("#087E54","#69E6B1"),red:dyn("#B4233C","#FF8795"),
     amber:dyn("#945C08","#FFD18A"),accent:dyn("#245EBD","#86BDFF"),
-    cell:(l,d)=>dyn(l,d,.22),badge:dyn("#DCE5EF","#52667E"),white:new Color("#FFFFFF")};
+    cell:()=>dyn("#F5F5F7","#262628"),badge:dyn("#E7E7EA","#444448"),white:new Color("#FFFFFF")};
 }
 // Conservative width estimate in points, not an actual measurement of the widget.
 function contentWidth(){
@@ -123,6 +124,7 @@ function refreshURL(){
 }
 function syncFooter(w,result,p){
   const a=stack(w);a.centerAlignContent();a.addSpacer();
+  // Execution time is not a publication timestamp. A successful read can be newer than the data.
   const stamp=result.data?.updated_at;
   const date=stamp?new Date(stamp):null;
   const fmt={timeZone:'America/Santo_Domingo',hour:'2-digit',minute:'2-digit',hour12:false};
@@ -156,7 +158,7 @@ function commitments(w,s,p){
   for(let i=0;i<4;i+=2){
     const row=stack(w);row.spacing=small?4:6;
     for(const [key,label,l,d,target] of groups.slice(i,i+2)){
-      const v=data.categories[key]||{},a=panel(row,p,p.cell(l,d),Math.floor((contentWidth()-(small?4:6))/2),small?(narrow()?29:32):43);
+      const v=data.categories[key]||{},a=panel(row,p,p.cell(),Math.floor((contentWidth()-(small?4:6))/2),small?(narrow()?29:32):43);
       if(!small)a.url=route(target);
       if(small){
         a.layoutVertically();a.setPadding(3,4,3,4);
@@ -197,42 +199,73 @@ function upcoming(w,s,p){
   }
   if(!small&&data.count>3){w.addSpacer(3);line(w,"+"+(data.count-3)+" más en agenda",9,p.muted);}
 }
+// Persist only the phrase catalogue already supplied by viver, never invent a quote.
+function nextQuote(result){
+  if(!Keychain.contains(TOKEN))return null;
+  let state={items:[],seen:[],last:null,expires:0};
+  try{if(Keychain.contains(QUOTES))state=JSON.parse(Keychain.get(QUOTES));}catch(_){}
+  const incoming=result.data?.snapshot?.frases;
+  if(Array.isArray(incoming)){
+    const items=[...new Set(incoming.map(f=>typeof f==="string"?f:f?.text).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
+    if(items.length){state.items=items;state.expires=Date.parse(result.data.expires_at);}
+  }
+  if(!Array.isArray(state.items)||!state.items.length||!(state.expires>now()))return null;
+  let seen=Array.isArray(state.seen)?state.seen.filter(x=>state.items.includes(x)):[];
+  let remaining=state.items.filter(x=>!seen.includes(x));
+  if(!remaining.length){seen=[];remaining=state.items.slice();}
+  const quote=remaining.find(x=>x!==state.last)||remaining[0];
+  Keychain.set(QUOTES,JSON.stringify({...state,seen:[...seen,quote],last:quote}));
+  return quote;
+}
+function renderQuote(w,result,p){
+  const quote=nextQuote(result);
+  w.addSpacer();
+  const mark=line(w,"“",32,p.muted,"bold");mark.centerAlignText();
+  w.addSpacer(2);
+  const text=quote||result.error||"Catálogo no disponible";
+  const size=family==="small"?(text.length>150?12:text.length>90?14:17):text.length>180?19:25;
+  const t=line(w,text,size,p.ink,"semibold",family==="small"?7:6);t.centerAlignText();
+  if(quote&&typeof Font.italicSystemFont==="function")t.font=Font.italicSystemFont(size);
+  w.addSpacer();w.url=refreshURL()||null;
+}
 function render(result){
   const w=new ListWidget(),s=result.data?.snapshot,p=colors(s);w.backgroundColor=p.bg;w.setPadding(10,12,10,12);w.spacing=0;
-  if(appearance==="transparent")w.backgroundColor=new Color("#000000",0);
+  if(appearance==="transparent"){w.backgroundColor=new Color("#000000",0);if("backgroundStyle" in w)w.backgroundStyle="transparent";}
   else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
   w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=new Date(now()+REFRESH_INTERVAL);
   if(!TYPES.includes(mode)){line(w,"Parámetro inválido",17,p.ink,"bold",2);line(w,TYPES.join(" · "),10,p.muted,"normal",4);return w;}
+  if(mode==="frases"){renderQuote(w,result,p);return w;}
   if(!s){line(w,TITLES[mode],12,p.muted,"semibold");w.addSpacer(4);line(w,result.error||"No disponible",15,p.ink,"bold",3);w.addSpacer();syncFooter(w,result,p);return w;}
   const age=now()-Date.parse(result.data.updated_at),stale=age>48*3600000;
   const isPayments=mode==="compromisos"||mode==="proximos_pagos",small=family==="small";
-  if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Abre la app para actualizar.",10,p.muted,"normal",2);w.addSpacer();syncFooter(w,result,p);return w;}
+  if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Último corte no vigente.",10,p.muted,"normal",2);w.addSpacer();syncFooter(w,result,p);return w;}
   if(mode==="patrimonio"){
     const a=s.patrimonio||{},trend=numeric(a.variation)?a.variation:a.delta,tone=trend>0?p.green:trend<0?p.red:p.muted;
     line(w,"Patrimonio neto",12,p.muted,"semibold");w.addSpacer(3);kpi(w,a.net,p,p.ink,small?25:34);
     w.addSpacer(2);line(w,change(a.variation),13,tone,"semibold");w.addSpacer(small?6:9);chart(w,a.history,p,tone);
   }else if(mode==="wallet"){
     const a=s.wallet||{};line(w,"Crédito disponible",12,p.muted,"semibold");w.addSpacer(4);kpi(w,a.available,p,a.available<0?p.red:p.green,small?25:34);
-    w.addSpacer(small?8:12);
+    w.addSpacer(small?4:8);
+    const debt=[a.used,a.debt,a.utilized,a.limit!=null&&numeric(a.limit)&&numeric(a.available)?a.limit-a.available:null].find(numeric);
+    if(numeric(debt)){const row=stack(w);line(row,"Deuda utilizada",9,p.muted,"semibold");row.addSpacer();line(row,money(debt),10,p.ink,"bold");w.addSpacer(4);}
     const utilization=stack(w);utilization.centerAlignContent();line(utilization,"Utilización",11,p.muted,"semibold");utilization.addSpacer();
     line(utilization,numeric(a.util)?a.util.toFixed(1)+"%":"—",12,numeric(a.util)?a.util>=90?p.red:a.util>=60?p.amber:p.green:p.muted,"bold");
     w.addSpacer(5);bar(w,a.util,p);
   }else if(mode==="intelligence"){
     line(w,"Intelligence",12,p.muted,"semibold");w.addSpacer(5);
-    const a=(s.intelligence||[]).find(x=>x.expires>=day());
+    const rank={critical:0,attention:1,recognition:3};
+    const a=(s.intelligence||[]).filter(x=>x.expires>=day()).sort((a,b)=>(rank[a.priority]??2)-(rank[b.priority]??2))[0];
     if(!a)line(w,"Sin hallazgos vigentes",15,p.ink,"semibold",3);
     else {const tone=a.priority==="critical"?p.red:a.priority==="attention"?p.amber:a.priority==="recognition"?p.green:p.accent;
       w.url=route(a.target);line(w,a.title,small?15:20,p.ink,"bold",small?3:2);
       if(a.explanation&&a.explanation!==a.title){w.addSpacer(4);line(w,a.explanation,small?10:11,p.muted,"normal",small?2:3);}
-      if(a.action){w.addSpacer(6);line(w,a.action+" ›",11,tone,"semibold",2);}
+      if(a.action){w.addSpacer(6);const action=line(w,a.action+" ›",11,tone,"semibold",2);if(!small)action.url=route(a.target);}
     }
   }else if(mode==="compromisos")commitments(w,s,p);
   else if(mode==="proximos_pagos")upcoming(w,s,p);
-  else{
-    const a=(s.frases||[]).find(f=>f.date===day());w.addSpacer();const quote=a?"«"+a.text+"»":"Abre la app para renovar la frase.";const quoteSize=small?(quote.length>150?12:quote.length>90?14:17):quote.length>180?19:25;const t=line(w,quote,quoteSize,p.ink,"semibold",small?7:6);t.centerAlignText();w.addSpacer();
-  }
+ 
   // A single discreet source-publication timestamp, never advanced by a cache hit.
-  if(mode!=="frases")w.addSpacer();
+  w.addSpacer();
   w.addSpacer(2);syncFooter(w,result,p);
   return w;
 }
@@ -242,7 +275,7 @@ async function main(){
   if(!config.runsInWidget&&direct?.refresh==="1"){
     if(TYPES.includes(direct.mode))mode=direct.mode;
     if(["small","medium","large"].includes(direct.family))family=direct.family;
-    appearance=direct.appearance==="transparent"?"transparent":undefined;
+    appearance=["transparent","light","dark","black"].includes(direct.appearance)?direct.appearance:undefined;
     const w=render(await getSnapshot(true));Script.setWidget(w);
     if(family==="large")await w.presentLarge();else if(family==="medium")await w.presentMedium();else await w.presentSmall();
     return;
