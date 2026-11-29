@@ -8,7 +8,7 @@ const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
 const QUOTES="viver.widgets.quotes.v1";
 const LOCAL_QUOTES = []; // Filled by the viver installer from the existing catalogue.
-const DESIGN_VERSION=14;
+const DESIGN_VERSION=15;
 const REFRESH_INTERVAL=60000, SHARED_WINDOW=15000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
@@ -72,7 +72,9 @@ async function getSnapshot(force=false){
   const checkedAt=now();Keychain.set(CACHE,JSON.stringify({received:checkedAt,data}));
   return {data,checkedAt};
 }
+function glassMode(s){return appearance==="glass"||appearance==="transparent"||(!appearance&&s?.theme!=="black");}
 function colors(s){
+  if(glassMode(s))return {glass:true,bg:new Color("#293F58"),end:new Color("#142436"),ink:new Color("#FFFFFF"),muted:new Color("#D5E1EE"),track:new Color("#FFFFFF",.19),edge:new Color("#FFFFFF",.30),green:new Color("#62E3A4"),red:new Color("#FF526B"),amber:new Color("#FFCF83"),accent:new Color("#A6C9FF"),cell:()=>new Color("#FFFFFF",.13),badge:new Color("#FFFFFF",.20),white:new Color("#FFFFFF"),redBg:new Color("#FFFFFF",.16),greenBg:new Color("#FFFFFF",.16),amberBg:new Color("#FFFFFF",.16),accentBg:new Color("#FFFFFF",.16)};
   const theme=["light","dark","black"].includes(appearance)?appearance:appearance==="transparent"?"system":s?.theme==="black"?"black":"system";
   const dyn=(l,d,a=1)=>theme==="light"?new Color(l,a):theme==="dark"||theme==="black"?new Color(d,a):Color.dynamic(new Color(l,a),new Color(d,a));
   return {bg:dyn("#FFFFFF",theme==="black"?"#000000":"#171717"),end:dyn("#FFFFFF",theme==="black"?"#000000":"#202020"),
@@ -101,7 +103,7 @@ function symbol(w,name,size,color){
 }
 function heading(w,name,p,icon,size=12){
   const row=stack(w);row.centerAlignContent();
-  if(symbol(row,icon,size+2,p.ink))row.addSpacer(5);
+  if(symbol(row,icon,size+3,icon==="sparkle"?p.accent:p.ink))row.addSpacer(5);
   line(row,name,size,p.ink,"semibold");return row;
 }
 function pill(w,label,p,tone,bg,size=11){
@@ -155,6 +157,7 @@ function chart(w,history,p,tone,trend){
     }
     const path=new Path();seg.forEach((q,i)=>{const pt=new Point(q.x,q.y);i?path.addLine(pt):path.move(pt);});
     d.addPath(path);d.setStrokeColor(tone);d.setLineWidth(2);d.strokePath();
+    if(seg===segments[segments.length-1]&&typeof d.fillEllipse==="function"&&typeof d.strokeEllipse==="function"){const q=seg[seg.length-1],dot=new Rect(q.x-3,q.y-3,6,6);d.setFillColor(tone);d.fillEllipse(dot);d.setStrokeColor(p.white);d.setLineWidth(1.2);d.strokeEllipse(dot);}
   }
   const img=w.addImage(d.getImage());img.imageSize=new Size(W,H);
 }
@@ -172,7 +175,7 @@ function refreshURL(){
   const base=URLScheme.forRunningScript();return base+(base.includes('?')?'&':'?')+'refresh=1&mode='+encodeURIComponent(mode)+'&family='+encodeURIComponent(family)+'&appearance='+encodeURIComponent(appearance||'');
 }
 function syncFooter(w,result,p){
-  const a=stack(w);a.centerAlignContent();if(mode==="compromisos"||mode==="wallet"||mode==="intelligence")a.addSpacer();
+  const a=stack(w);a.centerAlignContent();if(!p.glass&&(mode==="compromisos"||mode==="wallet"||mode==="intelligence"))a.addSpacer();
   // Execution time is not a publication timestamp. A successful read can be newer than the data.
   const stamp=result.data?.updated_at;
   const date=stamp?new Date(stamp):null;
@@ -213,7 +216,7 @@ function commitments(w,s,p){
     const row=stack(w);row.spacing=gap;
     for(const [key,label,icon,target] of groups.slice(i,i+2)){
       const v=data.categories[key]||{},a=panel(row,p,p.cell(),Math.floor((width-gap)/2),small?(narrow()?30:33):family==="large"?76:45);
-      a.borderWidth=.5;a.cornerRadius=small?8:11;
+      a.borderWidth=p.glass?.7:.5;a.cornerRadius=small?9:13;
       if(small){
         a.layoutVertically();a.setPadding(3,4,3,4);
         const top=stack(a);top.centerAlignContent();line(top,label,8,p.ink,"semibold");top.addSpacer();
@@ -222,7 +225,7 @@ function commitments(w,s,p){
         a.addSpacer(1);line(a,money(v.amount),11,p.ink,"bold");
       }else{
         a.url=route(target);a.setPadding(5,7,5,7);
-        if(symbol(a,icon,19,p.ink))a.addSpacer(6);
+        if(symbol(a,icon,19,v.overdue>0&&key==="recurring"?p.red:p.ink))a.addSpacer(6);
         const col=stack(a,true);line(col,label,10,p.ink,"semibold");col.addSpacer(1);line(col,money(v.amount),15,p.ink,"bold");
         a.addSpacer();const badge=stack(a);badge.size=new Size(21,21);badge.cornerRadius=6;badge.backgroundColor=v.overdue>0?p.red:p.badge;badge.centerAlignContent();badge.addSpacer();
         line(badge,numeric(v.overdue)?v.overdue:"—",11,v.overdue>0?p.white:p.ink,"bold");badge.addSpacer();
@@ -245,8 +248,8 @@ function upcoming(w,s,p){
     const iconName=x.kind==="card"?"creditcard":x.kind==="loan"?"cylinder.split.1x2":x.kind==="personal"?"person.2":/music|spotify/i.test(x.name||"")?"music.note":"calendar";
     let iconWidth=0;
     if(typeof SFSymbol!=="undefined"){
-      const tile=stack(row);tile.size=new Size(small?19:24,small?19:24);tile.backgroundColor=p.cell();tile.cornerRadius=6;tile.centerAlignContent();tile.addSpacer();
-      symbol(tile,iconName,small?12:15,p.ink);tile.addSpacer();row.addSpacer(4);iconWidth=small?23:28;
+      const tile=stack(row);tile.size=new Size(small?19:24,small?19:24);tile.backgroundColor=p.glass?(iconName==="music.note"?new Color("#D92B52"):iconName==="creditcard"?new Color("#167BE7"):p.cell()):p.cell();tile.cornerRadius=6;tile.centerAlignContent();tile.addSpacer();
+      symbol(tile,iconName,small?12:15,p.glass?p.white:p.ink);tile.addSpacer();row.addSpacer(4);iconWidth=small?23:28;
     }
     const name=stack(row,true);name.size=new Size(Math.max(25,width-amountWidth-dateWidth-iconWidth-(small?4:12)),0);
     const display=small?String(x.name||"Pago").replace(/\bVisa Titanium Popular\b/i,"Visa Titanium"):String(x.name||"Pago");
@@ -283,18 +286,20 @@ function nextQuote(result){
 function renderQuote(w,result,p){
   const quote=nextQuote(result);
   w.addSpacer();
-  const mark=line(w,"“",38,p.muted,"bold");mark.centerAlignText();
-  w.addSpacer(2);
+  if(p.glass){heading(w,"Frases",p,"quote.opening",13);w.addSpacer(8);}else{const mark=line(w,"“",38,p.muted,"bold");mark.centerAlignText();w.addSpacer(2);}
   const text=quote||result.error||"Catálogo no disponible";
   const size=family==="small"?(text.length>150?12:text.length>90?14:19):text.length>180?19:25;
-  const t=line(w,text,size,p.ink,"semibold",family==="small"?7:6);t.centerAlignText();
+  const t=line(w,text,size,p.ink,"semibold",family==="small"?7:6);if(!p.glass)t.centerAlignText();
   if(quote&&typeof Font.italicSystemFont==="function")t.font=Font.italicSystemFont(size);
   w.addSpacer();w.url=refreshURL()||null;
 }
 function render(result){
   const w=new ListWidget(),s=result.data?.snapshot,p=colors(s);w.backgroundColor=p.bg;const pad=dimensions().padding;w.setPadding(10,pad,10,pad);w.spacing=0;
-  if(appearance==="transparent"){w.backgroundColor=new Color("#000000",0);if("backgroundStyle" in w)w.backgroundStyle="transparent";}
-  else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
+  if(p.glass&&"backgroundStyle" in w){
+    // Native system glass; iOS owns wallpaper blur and outer highlights.
+    w.backgroundStyle="transparent";
+    w.backgroundColor=new Color("#000000",0);
+  }else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
   w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=new Date(now()+REFRESH_INTERVAL);
   if(!TYPES.includes(mode)){line(w,"Parámetro inválido",17,p.ink,"bold",2);line(w,TYPES.join(" · "),10,p.muted,"normal",4);return w;}
   if(mode==="frases"){renderQuote(w,result,p);return w;}
@@ -309,8 +314,7 @@ function render(result){
     if(numeric(trend)){
       const direction=trend<0?"↓ ":trend>0?"↑ ":"";
       const value=numeric(comparison.variation)?change(comparison.variation):(trend>0?"+":"")+money(trend);
-      const badge=pill(w,direction+value,p,trend===0?p.ink:p.white,trend<0?p.red:trend>0?new Color("#087E54"):p.badge,small?10:12);
-      line(w,"vs. mes anterior",8,p.muted);
+      const row=stack(w);row.centerAlignContent();line(row,direction+value,small?11:14,tone,"bold");row.addSpacer(4);line(row,"· Mes",8,p.muted);
     }else line(w,"Sin base comparable",10,p.muted);
     w.addSpacer(3);chart(w,a.history,p,tone,trend);
   }else if(mode==="wallet"){
@@ -331,7 +335,7 @@ function render(result){
       line(w,split?split[1]:title,small?17:22,p.ink,"bold",small?3:2);
       if(split){w.addSpacer(2);line(w,"Total: "+split[2],small?11:13,p.muted,"semibold");}
       else if(a.explanation&&a.explanation!==a.title){w.addSpacer(3);line(w,a.explanation,small?10:12,p.muted,"normal",2);}
-      if(a.action){w.addSpacer();const action=stack(w);action.centerAlignContent();action.backgroundColor=a.priority==="critical"?p.redBg:a.priority==="attention"?p.amberBg:a.priority==="recognition"?p.greenBg:p.accentBg;action.cornerRadius=12;action.setPadding(7,5,7,5);action.addSpacer();line(action,a.action+" ›",11,tone,"bold",2);action.addSpacer();if(!small)action.url=route(a.target);}
+      if(a.action){w.addSpacer();const action=stack(w);action.centerAlignContent();action.backgroundColor=a.priority==="critical"?p.redBg:a.priority==="attention"?p.amberBg:a.priority==="recognition"?p.greenBg:p.accentBg;action.cornerRadius=15;action.borderWidth=p.glass?.7:0;action.borderColor=p.edge;action.setPadding(7,5,7,5);action.addSpacer();if(p.glass&&symbol(action,"location.fill",11,p.ink))action.addSpacer(4);line(action,a.action+" ›",11,p.glass?p.ink:tone,"bold",2);action.addSpacer();if(!small)action.url=route(a.target);}
     }
   }else if(mode==="compromisos")commitments(w,s,p);
   else if(mode==="proximos_pagos")upcoming(w,s,p);
@@ -347,7 +351,7 @@ async function main(){
   if(!config.runsInWidget&&direct?.refresh==="1"){
     if(TYPES.includes(direct.mode))mode=direct.mode;
     if(["small","medium","large"].includes(direct.family))family=direct.family;
-    appearance=["transparent","light","dark","black"].includes(direct.appearance)?direct.appearance:undefined;
+    appearance=["glass","transparent","light","dark","black"].includes(direct.appearance)?direct.appearance:undefined;
     const w=render(await getSnapshot(true));Script.setWidget(w);
     if(family==="large")await w.presentLarge();else if(family==="medium")await w.presentMedium();else await w.presentSmall();
     return;
