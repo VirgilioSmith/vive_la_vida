@@ -7,6 +7,7 @@ const APP = "__VIVER_APP__";
 const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
 const QUOTES="viver.widgets.quotes.v1";
+const LOCAL_QUOTES = []; // Filled by the viver installer from the existing catalogue.
 const REFRESH_INTERVAL=60000, SHARED_WINDOW=15000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
@@ -206,7 +207,7 @@ function nextQuote(result){
   try{if(Keychain.contains(QUOTES))state=JSON.parse(Keychain.get(QUOTES));}catch(_){}
   const incoming=result.data?.snapshot?.frases;
   if(Array.isArray(incoming)){
-    const items=[...new Set(incoming.map(f=>typeof f==="string"?f:f?.text).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
+    const items=[...new Set([...LOCAL_QUOTES,...incoming].map(f=>typeof f==="string"?f:f?.text).filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim()))];
     if(items.length){state.items=items;state.expires=Date.parse(result.data.expires_at);}
   }
   if(!Array.isArray(state.items)||!state.items.length||!(state.expires>now()))return null;
