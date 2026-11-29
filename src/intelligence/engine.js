@@ -641,6 +641,8 @@
   if(!s)return answer('Intelligence no está disponible','No se pudo consultar el análisis local. Intenta nuevamente.');
   if(!q)return answer('¿Qué quieres consultar?','Escribe una pregunta sobre tus finanzas.');
   const contains=(pattern)=>pattern.test(q);
+  if(contains(/\b(?:usd|dop|dolares?|pesos?)\b|(?:rd|us)\$/))return answer('Consulta por moneda','Este análisis utiliza los importes consolidados de Intelligence. Para consultar una moneda individual, abre el registro o el producto correspondiente.');
+  if(contains(/\b(?:ayer|anteayer|semanas?|quincenas?|trimestres?|semestres?|anual(?:es)?|anos?)\b/))return answer('Precisa el período','La búsqueda puede comparar cierres mensuales. Indica los meses que quieres consultar.');
   const recommendation=contains(/\b(recomiend\w*|conviene|deberia|patrones?|anomalias?|riesgos?|oportunidades?|mejorar|por que|explica)\b/);
   const metrics=[['expense',/\b(gaste|gasto[s]?|egreso[s]?|consumo[s]?)\b/,'Gastos','expenses'],['income',/\b(ingres\w*|cobre|gan[ea]\w*)\b/,'Ingresos','income'],['net',/\b(ahorro|resultado neto|flujo neto)\b/,'Resultado neto','flow'],['liquid',/\b(liquidez|dinero disponible|fondos disponibles)\b/,'Liquidez','accounts'],['netWorth',/\b(patrimonio|patrimonio neto)\b/,'Patrimonio neto','overview'],['debt',/\b(deuda[s]?|endeudamiento|debo)\b/,'Deuda','banks']];
   const follow=contains(/^(?:y\s+|entonces\s+|ahora\s+)/);
@@ -665,7 +667,7 @@
   if(recommendation){
    if(specific&&!names.length)return answer('Identifica el producto','Escribe el nombre exacto de la tarjeta, cuenta, préstamo o servicio para delimitar el análisis.');
    const all=(result.all||result.findings||[]).filter(f=>f.kind!=='projection'||!contains(/\b(real|actual)\b/));
-   const found=all.filter(f=>!String(f.rule||'').startsWith('ctx.')&&(!scope.length||scope.some(m=>(f.modules||[]).includes(m)))&&(!names.length||names.some(e=>f.entity?.kind===e.entityKind&&String(f.entity?.id)===String(e.entityId))));
+   const found=all.filter(f=>!String(f.rule||'').startsWith('ctx.')&&(!explicitPeriod||f.period===requested)&&(!scope.length||scope.some(m=>(f.modules||[]).includes(m)))&&(!names.length||names.some(e=>f.entity?.kind===e.entityKind&&String(f.entity?.id)===String(e.entityId))));
    if(!found.length)return answer('Sin hallazgos suficientes','Intelligence no dispone de una conclusión fundamentada para esta consulta. Revisa los registros o precisa el producto.');
    const chosen=found;
    return answer('Análisis de Intelligence',chosen.map(f=>[f.title,f.explanation,...(f.evidence||[]).map(e=>e.label+': '+e.value+' ('+e.source+')'),'Período: '+f.period+' · '+(KIND[f.kind]||'Observado')+' · confianza '+Narrative.confidenceLabel(f.confidence)].join('\n')).join('\n\n'),chosen.filter(f=>f.action?.target).map(f=>action(f.action.label,f.action.target,f.entity?.id,f.entity?.kind)),ctx);
@@ -673,6 +675,7 @@
   if(!metric||metricHits.length>1)return answer('Precisa tu consulta','Puedo consultar gastos, ingresos, resultado neto, liquidez, patrimonio, deuda o hallazgos de Intelligence. Indica una métrica y, si aplica, un período.');
   if(!result.meta?.quality?.hasFx&&s.hasUsd&&!s.fx)return answer('Falta una tasa de cambio','No es seguro consolidar pesos y dólares sin una tasa de cambio válida.');
   const [key,,label,target]=metric;
+  if(['expense','income','net'].includes(key)&&contains(/\bhoy\b/))return answer('Precisa el período','Para este cálculo se utilizan registros mensuales. Para consultar los movimientos de hoy, abre Movimientos.',[action('Ver movimientos','register')]);
   if(['liquid','netWorth','debt'].includes(key)){
    if(specific||scope.length||compare||explicitPeriod)return answer('Consulta más específica','El snapshot contiene la posición consolidada actual; no utilizaré esa cifra como saldo de un producto ni como posición histórica. Consulta el producto o período en su vista de origen.');
    const val=s.position?.[key==='netWorth'?'net':key];

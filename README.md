@@ -1,4 +1,4 @@
-# viver
+# viver 1.1
 
 PWA de finanzas personales en español (RD$ y US$). Sitio estático publicado en **GitHub Pages**; los datos viven en el dispositivo y se sincronizan con **un único proyecto Supabase (plan Free)**.
 

@@ -6,8 +6,7 @@ const PUBLIC_KEY = "__VIVER_PUBLIC_KEY__";
 const APP = "__VIVER_APP__";
 const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
-const MINUTE=60000, FINANCE_INTERVAL=15*MINUTE, SHARED_WINDOW=60*1000, OFFLINE_LIMIT=15*MINUTE;
-const nextDay=()=>new Date(Date.parse(day()+"T04:00:00Z")+86400000);
+const REFRESH_INTERVAL=60000, SHARED_WINDOW=60000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
 let [mode,appearance] = String(args.widgetParameter || "patrimonio").trim().toLowerCase().split("|").map(x=>x.trim());
@@ -151,11 +150,10 @@ function render(result){
   const w=new ListWidget(),s=result.data?.snapshot,p=colors(s);w.backgroundColor=p.bg;w.setPadding(10,12,10,12);w.spacing=0;
   if(appearance==="transparent"){try{w.backgroundStyle="transparent";}catch(_){}}
   else if(typeof LinearGradient!=="undefined"){const g=new LinearGradient();g.colors=[p.bg,p.end];g.locations=[0,1];w.backgroundGradient=g;}
-  w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=mode==="frases"?nextDay():new Date(now()+FINANCE_INTERVAL);
+  w.url=route(({patrimonio:"patrimony",wallet:"wallet",compromisos:"payments",proximos_pagos:"payments"})[mode]||"overview");w.refreshAfterDate=new Date(now()+REFRESH_INTERVAL);
   if(!TYPES.includes(mode)){line(w,"Parámetro inválido",17,p.ink,"bold",2);line(w,TYPES.join(" · "),10,p.muted,"normal",4);return w;}
   if(!s){line(w,TITLES[mode],12,p.muted,"semibold");w.addSpacer(4);line(w,result.error||"No disponible",15,p.ink,"bold",3);return w;}
   const age=now()-Date.parse(result.data.updated_at),stale=age>48*3600000;
-  const delayed=age>=FINANCE_INTERVAL||s.date!==day();
   const isPayments=mode==="compromisos"||mode==="proximos_pagos",small=family==="small";
   if(isPayments&&small){line(w,TITLES[mode],13,p.ink,"bold",2);w.addSpacer();line(w,"Usa el tamaño mediano",13,p.muted,"semibold",3);return w;}
   if(mode!=="frases"&&(stale||(isPayments&&s.date!==day()))){line(w,TITLES[mode],13,p.ink,"bold");w.addSpacer();line(w,"Actualización pendiente",15,p.ink,"bold",2);line(w,"Abre la app para actualizar.",10,p.muted,"normal",2);return w;}
@@ -180,10 +178,7 @@ function render(result){
   else{
     const a=(s.frases||[]).find(f=>f.date===day());w.addSpacer();const t=line(w,a?"«"+a.text+"»":"Abre la app para renovar la frase.",small?17:25,p.ink,"semibold",small?6:6);t.centerAlignText();w.addSpacer();
   }
-  if(mode!=="frases"&&(result.offline||delayed)){
-    w.addSpacer(2);const footer=stack(w);line(footer,result.offline?"Sin conexión · último corte":"Corte desactualizado",9,p.amber,"semibold");
-    if(typeof footer.setAction==="function")footer.setAction("Actualizar",{id:"refresh"});
-  }
+  if(result.offline&&mode!=="frases"&&!isPayments){w.addSpacer(2);line(w,"Sin conexión",9,p.muted);}
   return w;
 }
 async function main(){
@@ -195,6 +190,6 @@ async function main(){
     const selector=new Alert();selector.title="Vista previa";for(const type of TYPES)selector.addAction(TITLES[type]);selector.addCancelAction("Cancelar");const picked=await selector.presentSheet();if(picked<0)return;
     mode=TYPES[picked];family=["compromisos","proximos_pagos"].includes(mode)?"medium":"small";const w=render(await getSnapshot(choice===2));if(family==="medium")await w.presentMedium();else await w.presentSmall();return;
   }
-  Script.setWidget(render(await getSnapshot(args.widgetAction?.id==="refresh")));
+  Script.setWidget(render(await getSnapshot()));
 }
 await main();Script.complete();

@@ -3,11 +3,11 @@
 (()=>{'use strict';
  window.ViverIOSWidgets={create(ctx,snapshot){
   const PREFIX='viver.ios-widgets.enabled.';
-  let uid=null,enabled=false,busy=false,lastAttempt=0,lastKey='',timer=0,code='',message='',script='',statusLoaded=false;
+  let uid=null,enabled=false,busy=false,lastAttempt=0,lastKey='',pending=false,timer=0,code='',message='',script='',statusLoaded=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function account(){
    const c=ctx();
-   if(c.uid!==uid){clearTimeout(timer);uid=c.uid;enabled=false;lastAttempt=0;lastKey='';code='';message='';script='';statusLoaded=false;
+   if(c.uid!==uid){clearTimeout(timer);timer=0;pending=false;uid=c.uid;enabled=false;lastAttempt=0;lastKey='';code='';message='';script='';statusLoaded=false;
     if(uid)try{enabled=localStorage.getItem(PREFIX+uid)==='1';}catch(_){}}
    return c;
   }
@@ -28,7 +28,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=3',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=4',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
@@ -52,19 +52,21 @@
   async function publish(force=false){
    const c=state();if(!clean(c)||!enabled||busy||document.hidden)return;
    const key=c.revision+'|'+c.day+'|'+c.theme;
-   if(!force&&(Date.now()-lastAttempt<60000||key===lastKey&&Date.now()-lastAttempt<15*60000))return;
+   if(!force&&key===lastKey)return;
    lastAttempt=Date.now();busy=true;
    try{const payload=await projection(c);const ok=await rpc(c,'viver_widget_publish',{p_snapshot:payload,p_revision:c.revision});
     if(account().uid!==c.uid)return;
     if(ok===true){lastKey=key;message='Último corte publicado correctamente.';}
     else {statusLoaded=false;message='No se actualizó el corte. Comprueba la conexión en Ajustes.';setEnabled(false);}
    }catch(_){message='No se pudo actualizar el corte. Se conserva el último confirmado.';}
-   finally{busy=false;update();}
+   finally{busy=false;update();if(pending){pending=false;schedule();}}
   }
   function schedule(){
-   const c=account();
-   if(!c.ready||!enabled||document.hidden||timer)return;
-   timer=setTimeout(()=>{timer=0;void publish();},1500);
+   const c=state();
+   if(!clean(c)||!enabled||document.hidden||timer||c.revision+'|'+c.day+'|'+c.theme===lastKey)return;
+   if(busy){pending=true;return;}
+   const delay=Math.max(1500,60000-(Date.now()-lastAttempt));
+   timer=setTimeout(()=>{timer=0;void publish();},delay);
   }
   async function copy(value,fallback){
    if(!value)throw Error('Todavía no está disponible');
@@ -97,10 +99,10 @@
     }else if(act==='copy-code'){await copy(code,document.querySelector('[data-vios-code-box] input'));}
     else if(act==='copy-script'){await loadScript(c);await copy(script,document.querySelector('[data-vios-script-box]'));}
    }catch(err){message=err.message||'No se pudo completar la operación.';}
-   finally{busy=false;update();}
+   finally{busy=false;update();if(pending){pending=false;schedule();}}
   }
   document.addEventListener('click',action,true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=0;code='';update();}else schedule();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=0;pending=false;code='';update();}else schedule();});
   window.addEventListener('online',schedule);
   return {
    panel(){
@@ -113,7 +115,7 @@
     '<div data-vios-code-box '+(!code?'hidden':'')+'><label class="filter-label">Código privado de conexión</label><input class="field" type="password" autocomplete="off" readonly value="'+esc(code)+'"><button type="button" class="btn soft" data-vios="copy-code">Copiar código</button></div>'+
     '<div class="mini-divider"></div><h3>Instalación</h3><ol><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> desde App Store.</li><li>Copia el script y crea un script nuevo llamado viver.</li><li>Ejecuta el script y selecciona Conectar. Pega el código de acceso.</li><li>En la pantalla de inicio, añade un widget de Scriptable y selecciona el script viver.</li><li>En Parámetro escribe <b>patrimonio</b>, <b>wallet</b>, <b>intelligence</b>, <b>frases</b>, <b>compromisos</b> o <b>proximos_pagos</b>. Usa tamaño mediano para los dos últimos. Repite para cada widget.</li></ol>'+
     '<button type="button" class="btn soft" data-vios="copy-script">Copiar script JavaScript</button><details><summary>Ver script</summary><textarea class="field" rows="5" readonly data-vios-script-box>'+esc(script)+'</textarea></details>'+
-    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Añade <code>|transparent</code> al parámetro para la transparencia nativa en iOS 27.2 o posterior con Scriptable compatible. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste el script anterior, reemplázalo con esta versión y conserva el código de conexión. El código vence a los 90 días. Abre viver para publicar los datos confirmados. Los cinco widgets financieros solicitan actualizarse cada 15 minutos y Frases al comenzar el día (hora dominicana); iOS decide cuándo ejecutarlos. En Scriptable, ejecuta viver y selecciona Actualizar ahora para consultar sin caché. Un corte desactualizado o sin conexión se indica discretamente. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
+    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Añade <code>|transparent</code> al parámetro para la transparencia nativa en iOS 27.2 o posterior con Scriptable compatible. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste el script anterior, reemplázalo con esta versión y conserva el código de conexión. El código vence a los 90 días. Abre viver para publicar los datos confirmados. Los seis widgets solicitan actualizarse a partir de 60 segundos; iOS decide cuándo ejecutarlos. En Scriptable, ejecuta viver y selecciona Actualizar ahora para consultar sin caché. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
    },
    schedule,
    onRender(){if(!document.querySelector('[data-vios-panel]')){code='';statusLoaded=false;}else queueMicrotask(update);schedule();}

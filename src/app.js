@@ -14121,11 +14121,12 @@ function v71SearchClose(restoreFocus=true){document.getElementById('v71-search-o
  async function vSearchIntelAsk(mode){
   const mobile=mode==='mobile',input=document.getElementById(mobile?'v154-mobile-search-input':'v71-search-input'),target=document.getElementById(mobile?'v154-mobile-search-results':'v71-search-results');
   if(!input||!target)return;
-  const q=input.value.trim(),session=vSearchIntelSessions[mode],turn=++session.turn;
+  const q=input.value.trim(),session=vSearchIntelSessions[mode],turn=++session.turn,uid=f33User?.id||null;
+  if(session.uid!==uid){session.uid=uid;session.context=null}
   if(!q)return;
   let panel=target.querySelector('[data-intel-search]');if(!panel){panel=document.createElement('div');panel.className='v154-result-group';panel.dataset.intelSearch='';target.prepend(panel)}
   panel.setAttribute('aria-live','polite');panel.textContent='Consultando Intelligence…';
-  const current=()=>session.turn===turn&&input.isConnected&&panel.isConnected&&input.value.trim()===q;
+  const current=()=>session.turn===turn&&(f33User?.id||null)===uid&&input.isConnected&&panel.isConnected&&input.value.trim()===q;
   try{
    await vIntelEnsure();if(!current())return;
    const engine=window.ViveIntelligence;if(!engine?.query)throw Error('Motor no disponible');
@@ -20705,7 +20706,7 @@ function vIntelEnsure(){
  vIntelLoading=new Promise(done=>{
   try{const css=document.createElement('link');css.rel='stylesheet';css.href='./src/intelligence/intelligence.css?v=18';document.head.appendChild(css)}catch(_){}
   const load=src=>new Promise((ok,ko)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=ko;document.head.appendChild(el)});
-  load('./src/intelligence/engine.js?v=13').then(()=>load('./src/intelligence/stats.js?v=2')).then(()=>load('./src/intelligence/strategy.js?v=6')).then(()=>load('./src/intelligence/discovery.js?v=11')).then(()=>load('./src/intelligence/ui.js?v=34')).then(()=>done()).catch(()=>done());
+  load('./src/intelligence/engine.js?v=14').then(()=>load('./src/intelligence/stats.js?v=2')).then(()=>load('./src/intelligence/strategy.js?v=6')).then(()=>load('./src/intelligence/discovery.js?v=11')).then(()=>load('./src/intelligence/ui.js?v=34')).then(()=>done()).catch(()=>done());
  });
  return vIntelLoading;
 }

@@ -14,4 +14,7 @@ const api=require('../src/intelligence/engine.js');
  assert.match(ask('¿Cuál es mi patrimonio?',r).detail,/−RD\$50\.00/);
  assert.equal(ask('¿Cuánto gasté?',null).title,'Intelligence no está disponible');
  assert.equal(ask('¿Cuánto debo en mi tarjeta?',r).title,'Consulta más específica');
-console.log('11 pruebas de búsqueda Intelligence: OK');
+ assert.equal(ask('¿Cuánto gasté ayer?',r).title,'Precisa el período');
+ assert.equal(ask('¿Cuánto gasté en USD?',r).title,'Consulta por moneda');
+ assert.equal(ask('¿Qué recomiendas sobre tarjetas en octubre?',r).title,'Sin hallazgos suficientes');
+console.log('14 pruebas de búsqueda Intelligence: OK');
