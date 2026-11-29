@@ -11,7 +11,7 @@ function environment(mode,options={}){
  let requests=0,images=0,fills=0,w;const stacks=[],symbols=[];
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
-  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:[null,100000,110000,115000,120000,125000]},
+  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:options.history||[null,100000,110000,115000,120000,options.net??125000]},
   wallet:{available:options.available??46000,util:54},intelligence:options.intelligence||[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:options.phrases||[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
  class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
@@ -209,7 +209,7 @@ test('compromisos pequeño presenta los cuatro bloques y total',async()=>{
 });
 test('patrimonio negativo conserva el signo, porcentaje y gráfico',async()=>{
  const r=await environment('patrimonio',{net:-750053,variation:-103.6}).run();
- assert.match(r.labels,/−RD\$ 750,053 ↓ -103\.6%/);assert.equal(r.images,1);
+ assert.match(r.labels,/−RD\$ 750,053 ↓ −RD\$ 870,053/);assert.equal(r.images,1);
 });
 test('intelligence pequeño incluye contexto y acción',async()=>{
  const r=await environment('intelligence').run();
@@ -246,7 +246,7 @@ test('Patrimonio en modo claro tiene fondo blanco',async()=>{
 
 test('diseño 13: patrimonio usa icono y área de evolución sin cambiar los datos',async()=>{
  const r=await environment('patrimonio',{symbols:true,net:-750053,variation:-103.6}).run();
- assert.ok(r.symbols.includes('square.3.layers.3d'));assert.ok(r.fills>0);assert.match(r.labels,/−RD\$ 750,053 ↓ -103\.6%/);
+ assert.ok(r.symbols.includes('square.3.layers.3d'));assert.ok(r.fills>0);assert.match(r.labels,/−RD\$ 750,053 ↓ −RD\$ 870,053/);
 });
 test('diseño 13: compromisos medianos usan todo el ancho y cuatro superficies neutras',async()=>{
  for(const width of [320,375,390,414,430]){
@@ -266,4 +266,31 @@ test('diseño 13: intelligence separa importe del hallazgo y conserva acción',a
 test('diseño 13: próximos pagos muestra iconografía y cifras sin duplicaciones',async()=>{
  const r=await environment('proximos_pagos',{symbols:true}).run();
  assert.ok(r.symbols.includes('calendar'));assert.ok(r.symbols.includes('music.note'));assert.match(r.labels,/Netflix.*Spotify/);
+});
+
+test('patrimonio: compara mes actual con cierre anterior, no porcentaje congelado',async()=>{
+ const cases=[
+  {net:125000,history:[90000,100000,125000],expected:/↑ \+25\.0%/},
+  {net:75000,history:[90000,100000,75000],expected:/↓ -25\.0%/},
+  {net:0,history:[100000,0],expected:/↓ -100\.0%/},
+  {net:-50000,history:[100000,-50000],expected:/↓ −RD\$ 150,000/},
+  {net:-50000,history:[-100000,-50000],expected:/↑ \+RD\$ 50,000/},
+  {net:50000,history:[-100000,50000],expected:/↑ \+RD\$ 150,000/},
+  {net:10000,history:[0,10000],expected:/↑ \+RD\$ 10,000/},
+  {net:10000,history:[100000,null,10000],expected:/Sin base comparable/}
+ ];
+ for(const c of cases){
+  const r=await environment('patrimonio',{...c,variation:-103.6}).run();
+  assert.match(r.labels,c.expected);assert.doesNotMatch(r.labels,/-103\.6%/);
+ }
+});
+test('host y Scriptable aplican la misma regla de variación patrimonial',()=>{
+ const host=fs.readFileSync(path.join(__dirname,'../src/ios-widgets/host.js'),'utf8');
+ const extract=s=>{const start=s.indexOf('function patrimonyComparison('),end=s.indexOf('\n}',start);assert.ok(start>=0&&end>start);return new Function(s.slice(start,end+2)+';return patrimonyComparison')();};
+ const publish=extract(host),display=extract(source);
+ for(const net of [-500,0,500])for(const prior of [-1000,0,1000,null]){
+  const a={net,history:[prior,net],variation:123};
+  assert.deepEqual(publish(a),display(a));
+  assert.equal(display(a).variation,net>=0&&prior>0?100*(net-prior)/prior:null);
+ }
 });
