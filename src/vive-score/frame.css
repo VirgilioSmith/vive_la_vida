@@ -84,6 +84,8 @@ body.night .ccchip.on{color:#07110e}
 
 /* Fondo transparente: el marco hereda el fondo de la página de vive el hoy (el marco declara el mismo color-scheme que la app, «light dark»; si difirieran, el navegador pintaría un lienzo opaco). */
 html,body{background:transparent!important}
+/* Match the host iframe's supported color schemes explicitly. */
+html{color-scheme:light dark}
 
 /* Centro de control: secciones plegables, sin menú */
 .ccdet{border:1px solid var(--line);border-radius:22px;background:var(--paper);margin:0 0 12px;overflow:hidden}
