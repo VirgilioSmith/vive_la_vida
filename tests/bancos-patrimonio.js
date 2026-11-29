@@ -154,13 +154,19 @@ async function testBanks(browser,width,theme='light'){
    const el=document.querySelector('main.vBanksPc-world .v371-return-values');
    return !!el&&getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length===2;
   }),'Beneficios y retorno PC usa cuadrícula 2×2 sin cifras superpuestas.');
-  if(!mobile)assert.ok(await p.evaluate(()=>{
-   const subtitle=document.querySelector('main.vBanksPc-world .topbar .top-sub');
-   const line=document.querySelector('main.vBanksPc-world .topbar .top-title + .vi-strip');
-   const tiles=document.querySelector('main.vBanksPc-world .v371-return-tile');
-   /* Encabezado universal: sin subtítulo estático; la línea de Vive Intelligence va justo bajo el título */
-   return (!subtitle||getComputedStyle(subtitle).display==='none')&&!!line&&(!tiles||getComputedStyle(tiles).backgroundColor==='rgba(0, 0, 0, 0)');
-  }),'Bancos PC: sin subtítulo estático, línea de Vive Intelligence bajo el título y celdas de retorno transparentes.');
+  if(!mobile){
+   /* Intelligence carga de forma asíncrona: esperar el mismo contrato visual
+      que se comprueba en el resto del tablero, sin aceptar una línea ausente. */
+   await p.locator('main.vBanksPc-world .topbar .top-title + .vi-strip').waitFor({state:'visible',timeout:10000});
+   const header=await p.evaluate(()=>{
+    const subtitle=document.querySelector('main.vBanksPc-world .topbar .top-sub');
+    const tiles=[...document.querySelectorAll('main.vBanksPc-world .v371-return-tile')];
+    return {subtitleHidden:!subtitle||getComputedStyle(subtitle).display==='none'||subtitle.getBoundingClientRect().height===0,
+      tileBackgrounds:tiles.map(tile=>getComputedStyle(tile).backgroundColor)};
+   });
+   assert.ok(header.subtitleHidden,'Bancos PC: subtítulo estático oculto cuando Intelligence está presente.');
+   assert.ok(header.tileBackgrounds.length>0&&header.tileBackgrounds.every(bg=>bg==='rgba(0, 0, 0, 0)'),'Bancos PC: todas las celdas de retorno son transparentes: '+JSON.stringify(header.tileBackgrounds));
+  }
   if(mobile)assert.ok(await root.locator('.vBanks-mobile-tiles').evaluate(el=>{
    const cols=getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean);
    return cols.length===2&&[...el.querySelectorAll('strong')].every(x=>getComputedStyle(x).textOverflow!=='ellipsis'&&x.scrollWidth<=x.clientWidth+1);
