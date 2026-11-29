@@ -13,7 +13,7 @@ function environment(mode,options={}){
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
   date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:[null,100000,110000,115000,120000,125000]},
   wallet:{available:options.available??46000,util:54},intelligence:[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
-  frases:[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
+  frases:options.phrases||[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
  class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
  class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}}
  class Path{addLine(){}move(){}}
@@ -71,7 +71,7 @@ for(const family of ['small','medium','large'])for(const theme of ['light','dark
  });
 }
 test('la frase no muestra marca, fecha ni encabezado',async()=>{
- const result=await environment('frases').run();assert.match(result.labels,/^«El tiempo también es patrimonio\.» ↻ /);
+ const result=await environment('frases').run();assert.equal(result.labels,'“ El tiempo también es patrimonio.');
 });
 test('proyección de pagos usa obligaciones pendientes, no saldos totales',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
@@ -229,4 +229,16 @@ test('pagos pequeños alinean importes en una columna de ancho uniforme',async()
  assert.equal(columns.length,4);
  assert.equal(columns[1].width,columns[3].width);
  assert.equal(columns[0].width+columns[1].width+4,117);
+});
+
+test('Frases recorre el catálogo sin repetición consecutiva, incluso sin red',async()=>{
+ const phrases=[{text:'Primera'},{text:'Segunda'},{text:'Tercera'}];
+ const first=environment('frases',{phrases});assert.match((await first.run()).labels,/Primera/);
+ const second=await environment('frases',{storage:first.storage,phrases}).run();assert.match(second.labels,/Segunda/);
+ const cache=JSON.parse(first.storage.get('viver.widgets.snapshot.v1'));cache.received-=16*60000;first.storage.set('viver.widgets.snapshot.v1',JSON.stringify(cache));
+ const third=await environment('frases',{storage:first.storage,fail:true}).run();assert.match(third.labels,/Tercera/);
+ const fourth=await environment('frases',{storage:first.storage,fail:true}).run();assert.match(fourth.labels,/Primera/);
+});
+test('Patrimonio en modo claro tiene fondo blanco',async()=>{
+ const r=await environment('patrimonio|light').run();assert.equal(r.background.value,'#FFFFFF');
 });
