@@ -1,16 +1,7 @@
 /* viver · Configuración de widgets iOS. Publica únicamente una proyección
    derivada y opt-in. Sin listeners Realtime ni cambios al libro financiero. */
 (()=>{'use strict';
- function patrimonyComparison(a){
-  const isNumber=x=>typeof x==="number"&&Number.isFinite(x);
-  const history=Array.isArray(a?.history)?a.history:[];
-  const current=isNumber(a?.net)?a.net:null;
-  const previous=history.length>=2&&isNumber(history[history.length-2])?history[history.length-2]:null;
-  // Same comparability rule as Time Machine: current >= 0, reference > 0.
-  const delta=current!==null&&previous!==null?current-previous:null;
-  const variation=delta!==null&&current>=0&&previous>0?100*delta/previous:null;
-  return {net:current,previous,delta:isNumber(delta)?delta:null,variation:isNumber(variation)?variation:null};
-}
+ 
  window.ViverIOSWidgets={create(ctx,snapshot){
   const PREFIX='viver.ios-widgets.enabled.';
   let audit=null;
@@ -28,7 +19,7 @@
   async function rpc(c,name,params={}){
    const {data,error}=await c.client.rpc(name,params);if(error)throw Error(error.message||'Servicio no disponible');return data;
   }
-  function auditText(){if(!audit)return '';const fmt=v=>Number.isFinite(v)?new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'}).format(v):'No disponible';return 'Patrimonio · actual '+fmt(audit.net)+' · cierre anterior '+fmt(audit.previous)+' · cambio '+fmt(audit.delta)+(Number.isFinite(audit.variation)?' ('+audit.variation.toFixed(1)+' %)':' · porcentaje no comparable');}
+  function auditText(){if(!audit)return '';const fmt=v=>Number.isFinite(v)?new Intl.NumberFormat('es-DO',{style:'currency',currency:'DOP'}).format(v):'No disponible';return 'Patrimonio · actual '+fmt(audit.net)+' · referencia '+fmt(audit.previous)+(audit.comparisonDate?' ('+audit.comparisonDate+')':'')+' · cambio '+fmt(audit.delta)+(Number.isFinite(audit.variation)?' ('+audit.variation.toFixed(1)+' %)':' · sin base porcentual');}
   function update(){
    const el=document.querySelector('[data-vios-panel]');
    if(!el)return;el.querySelector('[data-vios-status]').textContent=message||(enabled?'Conexión habilitada':'Sin conexión configurada');
@@ -41,7 +32,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=15',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=16',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');
@@ -62,7 +53,6 @@
    const payload=await snapshot();
    const latest=state();
    if(!clean(latest)||latest.uid!==c.uid||latest.revision!==c.revision)throw Error('Los datos cambiaron durante el cálculo; vuelve a intentar.');
-   if(payload?.patrimonio){const {previous,delta,variation}=patrimonyComparison(payload.patrimonio);return {...payload,patrimonio:{...payload.patrimonio,previous,delta,variation}};}
    return payload;
   }
   function retry(){failures++;retryAt=Date.now()+Math.min(60000,3000*2**Math.min(failures-1,5));}
@@ -139,7 +129,7 @@
    panel(){
     account();
     queueMicrotask(refreshStatus);
-    return '<section class="panel section" data-vios-panel><div class="panel-head"><h3>Widgets de iOS · diseño 15 · Liquid Glass</h3></div>'+
+    return '<section class="panel section" data-vios-panel><div class="panel-head"><h3>Widgets de iOS · diseño 16 · Liquid Glass</h3></div>'+
     '<p class="form-note">Consulta Patrimonio, Wallet, Intelligence, Frases, Compromisos y Próximos pagos desde la pantalla de inicio de tu iPhone mediante Scriptable. Los widgets solo leen un resumen privado; no pueden cambiar saldos ni movimientos.</p>'+
     '<p role="status" data-vios-status>'+esc(message||(enabled?'Conexión habilitada':'Sin conexión configurada'))+'</p>'+
     '<p class="form-note" data-vios-audit '+(!audit?'hidden':'')+'>'+esc(auditText())+'</p>'+
@@ -147,7 +137,7 @@
     '<div data-vios-code-box '+(!code?'hidden':'')+'><label class="filter-label">Código privado de conexión</label><input class="field" type="password" autocomplete="off" readonly value="'+esc(code)+'"><button type="button" class="btn soft" data-vios="copy-code">Copiar código</button></div>'+
     '<div class="mini-divider"></div><h3>Instalación</h3><ol><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener noreferrer">Scriptable</a> desde App Store.</li><li>Copia el script y crea un script nuevo llamado viver.</li><li>Ejecuta el script y selecciona Conectar. Pega el código de acceso.</li><li>En la pantalla de inicio, añade un widget de Scriptable y selecciona el script viver.</li><li>En Parámetro escribe <b>patrimonio</b>, <b>wallet</b>, <b>intelligence</b>, <b>frases</b>, <b>compromisos</b> o <b>proximos_pagos</b>. Los seis widgets admiten tamaño pequeño, mediano o grande. Compromisos y Próximos pagos tienen una composición compacta para el tamaño pequeño. Repite para cada widget.</li></ol>'+
     '<button type="button" class="btn soft" data-vios="copy-script">Copiar script JavaScript</button><details><summary>Ver script</summary><textarea class="field" rows="5" readonly data-vios-script-box>'+esc(script)+'</textarea></details>'+
-    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Liquid Glass es el diseño predeterminado (transparencia nativa en iOS 27.2 o posterior con Scriptable compatible; fondo azul oscuro en versiones anteriores). Usa <code>|light</code> para blanco, <code>|dark</code> para oscuro o <code>|black</code> para negro. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste los widgets, reemplaza el contenido del script viver existente con el nuevo código (diseño 15); conserva tu conexión y los seis parámetros. Actualizar corte no reemplaza el JavaScript instalado en Scriptable. El código vence a los 90 días. Los datos confirmados se publican cuando viver sincroniza; Scriptable consulta el último corte del servidor. Frases rota el catálogo recibido incluso sin conexión. Los seis widgets solicitan actualizarse a partir de 60 segundos; iOS decide cuándo ejecutarlos. En los widgets pequeños, tocar el widget solicita una consulta sin caché en lugar de abrir viver. En los medianos y grandes, toca el indicador de sincronización; en versiones compatibles se actualiza el widget directamente. También puedes ejecutar viver en Scriptable y seleccionar Actualizar ahora. En versiones antiguas se abre una vista previa actualizada y iOS decide cuándo renovar la pantalla de inicio. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
+    '<p class="form-note">Compromisos incluye pagos pendientes hasta fin de mes y vencidos anteriores; Próximos pagos comprende hoy y los seis días siguientes. Liquid Glass es el diseño predeterminado (transparencia nativa en iOS 27.2 o posterior con Scriptable compatible; fondo azul oscuro en versiones anteriores). Usa <code>|light</code> para blanco, <code>|dark</code> para oscuro o <code>|black</code> para negro. Puedes agrupar los widgets del mismo tamaño en una pila inteligente. Si ya instalaste los widgets, reemplaza el contenido del script viver existente con el nuevo código (diseño 16); conserva tu conexión y los seis parámetros. Actualizar corte no reemplaza el JavaScript instalado en Scriptable. El código vence a los 90 días. Los datos confirmados se publican cuando viver sincroniza; Scriptable consulta el último corte del servidor. Frases rota el catálogo recibido incluso sin conexión. Los seis widgets solicitan actualizarse a partir de 60 segundos; iOS decide cuándo ejecutarlos. En los widgets pequeños, tocar el widget solicita una consulta sin caché en lugar de abrir viver. En los medianos y grandes, toca el indicador de sincronización; en versiones compatibles se actualiza el widget directamente. También puedes ejecutar viver en Scriptable y seleccionar Actualizar ahora. En versiones antiguas se abre una vista previa actualizada y iOS decide cuándo renovar la pantalla de inicio. No es información en tiempo real. Los importes pueden quedar visibles en la pantalla de inicio. Revocar impide futuras lecturas; iOS puede conservar temporalmente la última imagen.</p></section>';
    },
    schedule,
    onRender(){if(!document.querySelector('[data-vios-panel]')){code='';}else queueMicrotask(update);schedule();}

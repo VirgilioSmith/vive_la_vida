@@ -8,7 +8,7 @@ const TOKEN = "viver.widgets.token.v1";
 const CACHE = "viver.widgets.snapshot.v1";
 const QUOTES="viver.widgets.quotes.v1";
 const LOCAL_QUOTES = []; // Filled by the viver installer from the existing catalogue.
-const DESIGN_VERSION=15;
+const DESIGN_VERSION=16;
 const REFRESH_INTERVAL=60000, SHARED_WINDOW=15000, OFFLINE_LIMIT=15*60000;
 const TYPES = ["patrimonio","wallet","intelligence","frases","compromisos","proximos_pagos"];
 const TITLES = {patrimonio:"Patrimonio",wallet:"Wallet",intelligence:"Intelligence",frases:"Frases",compromisos:"Compromisos",proximos_pagos:"Próximos pagos"};
@@ -123,13 +123,14 @@ function money(x,currency="DOP"){
 function kpi(w,value,p,tone=p.ink,size=24){const valueText=money(value);const width=contentWidth();const fontSize=Math.min(size,Math.floor(width/(Math.max(7,valueText.length)*.48)));return line(w,valueText,Math.max(12,fontSize),tone,"bold");}
 function patrimonyComparison(a){
   const isNumber=x=>typeof x==="number"&&Number.isFinite(x);
-  const history=Array.isArray(a?.history)?a.history:[];
   const current=isNumber(a?.net)?a.net:null;
-  const previous=history.length>=2&&isNumber(history[history.length-2])?history[history.length-2]:null;
-  // Same comparability rule as Time Machine: current >= 0, reference > 0.
-  const delta=current!==null&&previous!==null?current-previous:null;
-  const variation=delta!==null&&current>=0&&previous>0?100*delta/previous:null;
-  return {net:current,previous,delta:isNumber(delta)?delta:null,variation:isNumber(variation)?variation:null};
+  // Only show the comparison actually published by the shared Inicio calculation.
+  // An old snapshot uses another accounting model: never infer its comparison from the chart.
+  if(a?.method!=="matriz-jobs-v1")return {net:current,previous:null,delta:null,variation:null,legacy:true};
+  const previous=isNumber(a.previous)?a.previous:null;
+  const delta=isNumber(a.delta)?a.delta:null;
+  const variation=isNumber(a.variation)?a.variation:null;
+  return {net:current,previous,delta,variation,label:a.comparisonLabel,date:a.comparisonDate};
 }
 function change(x){return numeric(x)?(x>0?"+":"")+x.toFixed(1)+"%":"Sin base comparable";}
 function chart(w,history,p,tone,trend){
@@ -314,8 +315,8 @@ function render(result){
     if(numeric(trend)){
       const direction=trend<0?"↓ ":trend>0?"↑ ":"";
       const value=numeric(comparison.variation)?change(comparison.variation):(trend>0?"+":"")+money(trend);
-      const row=stack(w);row.centerAlignContent();line(row,direction+value,small?11:14,tone,"bold");row.addSpacer(4);line(row,"· Mes",8,p.muted);
-    }else line(w,"Sin base comparable",10,p.muted);
+      const row=stack(w);row.centerAlignContent();line(row,direction+value,small?11:14,tone,"bold");row.addSpacer(4);line(row,comparison.label==="año anterior"?"· Año":"· Mes",8,p.muted);
+    }else line(w,comparison.legacy?"Actualiza corte en viver":"Sin base comparable",10,p.muted);
     w.addSpacer(3);chart(w,a.history,p,tone,trend);
   }else if(mode==="wallet"){
     const a=s.wallet||{};heading(w,"Crédito disponible",p,"wallet.pass",12);w.addSpacer(4);kpi(w,a.available,p,a.available<0?p.red:p.green,small?25:34);

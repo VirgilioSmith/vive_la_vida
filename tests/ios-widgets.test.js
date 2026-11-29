@@ -10,8 +10,11 @@ function environment(mode,options={}){
  const storage=options.storage||new Map([['viver.widgets.token.v1',token]]);
  let requests=0,images=0,fills=0,w;const stacks=[],symbols=[];
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
+ const net=options.net??125000,history=options.history||[null,100000,110000,115000,120000,net];
+ const previous=Object.hasOwn(options,'previous')?options.previous:history.at(-2),delta=Number.isFinite(previous)?net-previous:null;
+ const variation=Number.isFinite(delta)&&Math.abs(previous)>.005?100*delta/Math.abs(previous):null;
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
-  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:{net:options.net??125000,delta:5000,variation:options.variation??4.17,history:options.history||[null,100000,110000,115000,120000,options.net??125000]},
+  date,theme:options.theme||'system',accent:'#5555dd',patrimonio:options.patrimonio||{net,delta,variation,history,previous,method:'matriz-jobs-v1',comparisonLabel:options.comparisonLabel||'mes anterior'},
   wallet:{available:options.available??46000,util:54},intelligence:options.intelligence||[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:options.phrases||[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:options.payments||{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
  class Item{constructor(labels=[]){this.labels=labels;if(options.nativeGlass||mode.includes('|transparent'))this.backgroundStyle='default';}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){const a=new Item(this.labels);stacks.push(a);return a;}addSpacer(){}addImage(){images++;return{};}setPadding(...values){this.padding=values;}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
@@ -209,7 +212,7 @@ test('compromisos pequeño presenta los cuatro bloques y total',async()=>{
 });
 test('patrimonio negativo conserva el signo, porcentaje y gráfico',async()=>{
  const r=await environment('patrimonio',{net:-750053,variation:-103.6}).run();
- assert.match(r.labels,/−RD\$ 750,053 ↓ −RD\$ 870,053/);assert.equal(r.images,1);
+ assert.match(r.labels,/−RD\$ 750,053 ↓ -725\.0%/);assert.equal(r.images,1);
 });
 test('intelligence pequeño incluye contexto y acción',async()=>{
  const r=await environment('intelligence').run();
@@ -246,7 +249,7 @@ test('Patrimonio en modo claro tiene fondo blanco',async()=>{
 
 test('diseño 13: patrimonio usa icono y área de evolución sin cambiar los datos',async()=>{
  const r=await environment('patrimonio',{symbols:true,net:-750053,variation:-103.6}).run();
- assert.ok(r.symbols.includes('square.3.layers.3d'));assert.ok(r.fills>0);assert.match(r.labels,/−RD\$ 750,053 ↓ −RD\$ 870,053/);
+ assert.ok(r.symbols.includes('square.3.layers.3d'));assert.ok(r.fills>0);assert.match(r.labels,/−RD\$ 750,053 ↓ -725\.0%/);
 });
 test('diseño 13: compromisos medianos usan todo el ancho y cuatro superficies neutras',async()=>{
  for(const width of [320,375,390,414,430]){
@@ -268,31 +271,37 @@ test('diseño 13: próximos pagos muestra iconografía y cifras sin duplicacione
  assert.ok(r.symbols.includes('calendar'));assert.ok(r.symbols.includes('music.note'));assert.match(r.labels,/Netflix.*Spotify/);
 });
 
-test('patrimonio: compara mes actual con cierre anterior, no porcentaje congelado',async()=>{
+test('patrimonio muestra el porcentaje de Inicio incluso con base negativa',async()=>{
  const cases=[
   {net:125000,history:[90000,100000,125000],expected:/↑ \+25\.0%/},
   {net:75000,history:[90000,100000,75000],expected:/↓ -25\.0%/},
   {net:0,history:[100000,0],expected:/↓ -100\.0%/},
-  {net:-50000,history:[100000,-50000],expected:/↓ −RD\$ 150,000/},
-  {net:-50000,history:[-100000,-50000],expected:/↑ \+RD\$ 50,000/},
-  {net:50000,history:[-100000,50000],expected:/↑ \+RD\$ 150,000/},
+  {net:-50000,history:[100000,-50000],expected:/↓ -150\.0%/},
+  {net:-50000,history:[-100000,-50000],expected:/↑ \+50\.0%/},
+  {net:50000,history:[-100000,50000],expected:/↑ \+150\.0%/},
   {net:10000,history:[0,10000],expected:/↑ \+RD\$ 10,000/},
   {net:10000,history:[100000,null,10000],expected:/Sin base comparable/}
  ];
- for(const c of cases){
-  const r=await environment('patrimonio',{...c,variation:-103.6}).run();
-  assert.match(r.labels,c.expected);assert.doesNotMatch(r.labels,/-103\.6%/);
- }
+ for(const c of cases){const r=await environment('patrimonio',c).run();assert.match(r.labels,c.expected);}
 });
-test('host y Scriptable aplican la misma regla de variación patrimonial',()=>{
- const host=fs.readFileSync(path.join(__dirname,'../src/ios-widgets/host.js'),'utf8');
- const extract=s=>{const start=s.indexOf('function patrimonyComparison('),end=s.indexOf('\n}',start);assert.ok(start>=0&&end>start);return new Function(s.slice(start,end+2)+';return patrimonyComparison')();};
- const publish=extract(host),display=extract(source);
- for(const net of [-500,0,500])for(const prior of [-1000,0,1000,null]){
-  const a={net,history:[prior,net],variation:123};
-  assert.deepEqual(publish(a),display(a));
-  assert.equal(display(a).variation,net>=0&&prior>0?100*(net-prior)/prior:null);
- }
+test('widget usa comparación publicada y no deduce la base del gráfico',async()=>{
+ const r=await environment('patrimonio',{net:-180700,history:[-70000,-180700],previous:-100000}).run();
+ assert.match(r.labels,/↓ -80\.7% · Mes/);
+ const year=await environment('patrimonio',{net:-180700,history:[-70000,-180700],previous:-100000,comparisonLabel:'año anterior'}).run();
+ assert.match(year.labels,/↓ -80\.7% · Año/);
+ const old=await environment('patrimonio',{patrimonio:{net:-180700,history:[-70000,-180700],variation:-158}}).run();
+ assert.match(old.labels,/Actualiza corte en viver/);assert.doesNotMatch(old.labels,/-158/);
+});
+test('Inicio y snapshot iOS usan exactamente la misma función de patrimonio',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../src/app.js'),'utf8');
+ const start=app.indexOf('function v985PatrimonyMetrics(){'),end=app.indexOf('function v985SimplificationWidget(',start);
+ assert.ok(start>=0&&end>start);
+ assert.ok(app.slice(end,end+400).includes('v985PatrimonyMetrics()'));
+ const widget=app.slice(app.indexOf('async function vIOSWidgetSnapshot(){'));
+ assert.ok(widget.slice(0,400).includes('v985PatrimonyMetrics()'));
+ const helper=new Function('totalLiquid','totalCardDebt','totalLoanDebt','personalTotals','totalCertificates','today','dateObj','periodEnd','historicalPosition','v64PositionComparison',app.slice(start,end)+';return v985PatrimonyMetrics')(
+  ()=>19300,()=>100000,()=>100000,()=>({payable:0,receivable:0}),()=>0,()=> '2026-11-29',d=>new Date(d+'T12:00:00'),(y,m)=> y+'-'+String(m).padStart(2,'0')+'-28',()=>({net:-70000}),()=>({valid:true,prior:'2026-10-31',label:'mes anterior',position:{net:-100000}}));
+ const p=helper();assert.equal(p.net,-180700);assert.equal(p.previous,-100000);assert.equal(p.variation,-80.7);assert.equal(p.method,'matriz-jobs-v1');
 });
 
 test('Liquid Glass nativo predeterminado para los seis widgets, sin fondo artificial',async()=>{
@@ -305,7 +314,7 @@ test('Liquid Glass usa degradado legible si la transparencia nativa no existe',a
  const r=await environment('patrimonio').run();
  assert.equal(r.background.value,'#293F58');assert.deepEqual(Array.from(r.gradient.locations),[0,1]);
 });
-test('regresión patrimonial con base negativa, a partir de un caso representativo',async()=>{
- const r=await environment('patrimonio',{net:-750400,history:[-368300,-750400],variation:-103.7}).run();
- assert.match(r.labels,/↓ −RD\$ 382,100 · Mes/);assert.doesNotMatch(r.labels,/103\.7%/);
+test('regresión patrimonial con base negativa y caída superior al cien por ciento',async()=>{
+ const r=await environment('patrimonio',{net:-200000,history:[-90000,-200000],previous:-90000}).run();
+ assert.match(r.labels,/↓ -122\.2% · Mes/);
 });
