@@ -973,7 +973,7 @@ function v985SimplificationWidget(asKpi){
  const compact=v=>Math.abs(v)>=1e6?'RD$'+(v/1e6).toLocaleString('es-DO',{maximumFractionDigits:2})+'M':money(v);
  const stat=(ico,label,val)=>`<div class="v985-stat"><span class="v985-stat-ico">${v985Svg(V985_ICO[ico],22)}</span><div><small>${sanitize(label)}</small><strong title="${sanitize(money(val))}">${compact(val)}</strong></div></div>`;
  const head=(id,title,question,action)=>`<header class="v985-head"><h3 id="v985-${id}">${title}</h3><button type="button" class="v985-go" ${action} aria-label="Abrir ${title}">${v985Svg(V985_ICO.chev,16)}</button><p>${question}</p></header>`;
- const row=(ico,label,val,attrs)=>`<button type="button" class="v985-row-item" ${attrs}><span class="v985-row-ico">${v985Svg(V985_ICO[ico],20)}</span><span class="v985-row-lbl">${sanitize(label)}</span><strong>${money(val)}</strong></button>`;
+ const row=(ico,label,val,attrs)=>{const shortLabel=({Transferencias:"Transf.",Suscripciones:"Suscrip."})[label]||label;return `<button type="button" class="v985-row-item" ${attrs} title="${sanitize(label)}" aria-label="${sanitize(label+" "+money(val))}"><span class="v985-row-ico" aria-hidden="true">${v985Svg(V985_ICO[ico],20)}</span><span class="v985-row-lbl">${sanitize(shortLabel)}</span><strong>${money(val)}</strong></button>`;};
  const dotted=Math.round(paidShare);
  return `<section ${asKpi?'data-v1124-kpi="1"':'data-v105-widget="simplification"'} class="v985-matrix" aria-label="Matriz Jobs">
  <header class="v985-title"><h2>Matriz Jobs</h2></header>

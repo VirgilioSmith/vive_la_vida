@@ -262,13 +262,13 @@ html body #app#app#app#app .v985-card .v985-figure>strong{
 html body #app#app#app#app .v985-card .v985-stat strong{overflow:visible}
 html body #app#app#app#app .v985-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 html body #app#app#app#app .v985-row-item{
- grid-template-columns:16px minmax(0,1fr) fit-content(48%);
+ grid-template-columns:16px minmax(0,1fr) max-content;
  min-block-size:44px;gap:4px;padding:4px 0;
 }
 html body #app#app#app#app .v985-card .v985-row-lbl{
- white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:.75rem!important;
+ white-space:nowrap;overflow:visible;overflow-wrap:normal;min-inline-size:0;font-size:.75rem!important;
 }
-html body #app#app#app#app .v985-row-item>strong{justify-self:end;text-align:end;font-size:.75rem!important}
+html body #app#app#app#app .v985-row-item>strong{justify-self:end;text-align:end;font-size:.75rem!important;white-space:nowrap;overflow-wrap:normal}
 html body #app#app#app#app .v985-duo{flex-wrap:wrap}
 html body #app#app#app#app .v985-duo .v985-ring{margin-inline-start:auto}
 html body #app#app#app#app .v985-ring strong{color:var(--vx-text)}
