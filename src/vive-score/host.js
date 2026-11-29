@@ -1,4 +1,4 @@
-/* VIVE SCORE CRÉDITO · anfitrión (solo escritorio, experimental).
+/* viver SCORE CRÉDITO · anfitrión (solo escritorio, experimental).
    - Lleva la cuenta del número del ítem «Score» en la barra lateral.
    - Monta la página dentro de un iframe aislado (src/vive-score/frame.html) que mantiene su propio estado.
    - Entrega los datos de solo lectura (adapter.js) y guarda la persistencia experimental separada
@@ -10,7 +10,7 @@ const KEY='vive-score:v1',FRAME_SRC='./src/vive-score/frame.html?v=57';
 const newStore=()=>({v:1,startedOn:'2026-11',answers:null,overrides:{},observed:{},settings:null,audit:[],seals:[],declVersion:0,lastScore:null,lastPeriod:null});
 let store=null,frame=null,ready=false,height=Math.max(560,innerHeight-170),payloadSent=false;
 function load(){if(store)return store;try{const x=JSON.parse(localStorage.getItem(KEY)||'null');store=x&&x.v===1?{...newStore(),...x}:newStore()}catch(_){store=newStore()}return store}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){console.warn('VIVE SCORE: no se pudo guardar',e)}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){console.warn('viver SCORE: no se pudo guardar',e)}}
 const mobile=()=>window.innerWidth<=790;
 function env(){
  const cs=getComputedStyle(document.body),body=document.body.classList;
@@ -29,7 +29,7 @@ window.addEventListener('focus',queueRefresh);document.addEventListener('visibil
 setInterval(()=>{if(document.visibilityState==='visible'&&frame?.classList.contains('vs-on'))refreshIfChanged()},5000);
 function ensureFrame(){
  if(frame)return frame;
- frame=document.createElement('iframe');frame.className='vs-frame';frame.title='Vive Score';frame.setAttribute('aria-label','VIVE SCORE CRÉDITO');
+ frame=document.createElement('iframe');frame.className='vs-frame';frame.title='viver Score';frame.setAttribute('aria-label','viver SCORE CRÉDITO');
  frame.style.opacity='0';frame.style.transition='opacity .15s';frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox');frame.src=FRAME_SRC;document.body.appendChild(frame);return frame;
 }
 function slot(){return document.querySelector('[data-vs-slot]')}
@@ -60,7 +60,7 @@ window.addEventListener('message',e=>{
 });
 window.ViveScoreHost=Object.freeze({
  badge:()=>{const v=load().lastScore;return Number.isFinite(v)?v:'—'},
- pageHtml:()=>'<section class="vs-slot" data-vs-slot aria-label="Vive Score" style="height:'+height+'px"></section>',
+ pageHtml:()=>'<section class="vs-slot" data-vs-slot aria-label="viver Score" style="height:'+height+'px"></section>',
  /* Reversión de datos: borra SOLO la persistencia experimental. */
  reset:()=>{store=newStore();try{localStorage.removeItem(KEY)}catch(_){}post('init',{payload:window.ViveScoreAdapter?.read(),store,env:env()})}
 });

@@ -1,5 +1,5 @@
 /* ============================================================================
-   VIVE · INTELLIGENCE — motor contextual (sin DOM, sin red, sin temporizadores).
+   viver · INTELLIGENCE — motor contextual (sin DOM, sin red, sin temporizadores).
    Observa, relaciona, anticipa, explica y recomienda. NO ejecuta pagos, transferencias ni cambios.
 
    Entrada : «snapshot» normalizado por el puente de la app (todo en RD$ equivalente, con su origen).
@@ -95,7 +95,7 @@
  /* ----- CONTEXT (4) ----- */
  rule('ctx.empty','context',c=>{
   if(c.q.hasAny)return null;
-  return make(c,{rule:'ctx.empty',engine:'context',priority:'info',title:'Aún no hay movimientos para analizar',explanation:'Cuando registres tus primeros ingresos y gastos, VIVE Intelligence empezará a relacionarlos con tus cuentas, tarjetas y compromisos. No se estima nada sin datos.',confidence:1,action:go('Registrar un movimiento','register'),modules:['overview','register'],ttl:14});
+  return make(c,{rule:'ctx.empty',engine:'context',priority:'info',title:'Aún no hay movimientos para analizar',explanation:'Cuando registres tus primeros ingresos y gastos, viver Intelligence empezará a relacionarlos con tus cuentas, tarjetas y compromisos. No se estima nada sin datos.',confidence:1,action:go('Registrar un movimiento','register'),modules:['overview','register'],ttl:14});
  });
  rule('ctx.thin-history','context',c=>{
   if(!c.q.hasAny||c.q.months>=2)return null;
@@ -359,7 +359,7 @@
  });
  rule('opp.idle-cash','opportunity',c=>{
   if(!(c.avgExpense>0)||c.q.months<2)return null;const surplus=c.liquid-c.obligations30-c.avgExpense*9;if(surplus<Math.max(50000,c.avgExpense*2))return null;
-  return make(c,{rule:'opp.idle-cash',engine:'opportunity',priority:'opportunity',kind:'interpretation',confidence:.65,title:`Tienes unos ${fmt(surplus)} por encima de 9 meses de reserva`,explanation:'Mantener mucho efectivo sin destino puede restarle rendimiento. Evalúa certificados u otras opciones según tu horizonte; VIVE no ejecuta ninguna acción por ti.',evidence:[['Liquidez',fmt(c.liquid)],['9 meses de gastos',fmt(c.avgExpense*9)]],action:go('Ver patrimonio','patrimony'),modules:['overview','patrimony','banks'],magnitude:surplus,ttl:21,fingerprint:String(Math.round(surplus/10000))});
+  return make(c,{rule:'opp.idle-cash',engine:'opportunity',priority:'opportunity',kind:'interpretation',confidence:.65,title:`Tienes unos ${fmt(surplus)} por encima de 9 meses de reserva`,explanation:'Mantener mucho efectivo sin destino puede restarle rendimiento. Evalúa certificados u otras opciones según tu horizonte; viver no ejecuta ninguna acción por ti.',evidence:[['Liquidez',fmt(c.liquid)],['9 meses de gastos',fmt(c.avgExpense*9)]],action:go('Ver patrimonio','patrimony'),modules:['overview','patrimony','banks'],magnitude:surplus,ttl:21,fingerprint:String(Math.round(surplus/10000))});
  });
  rule('opp.certificate-maturity','opportunity',c=>{
   const m=(c.snap.certificates||[]).filter(x=>x.days>=0&&x.days<=30).sort((a,b)=>a.days-b.days)[0];if(!m)return null;

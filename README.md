@@ -1,4 +1,4 @@
-# vive el hoy · Finanzas 360 (VIVE V1)
+# viver
 
 PWA de finanzas personales en español (RD$ y US$). Sitio estático publicado en **GitHub Pages**; los datos viven en el dispositivo y se sincronizan con **un único proyecto Supabase (plan Free)**.
 
@@ -10,8 +10,8 @@ Ver de un vistazo cuánto tienes, cuánto debes y qué viene; registrar gastos, 
 index.html · manifest.webmanifest   entrada (sin Service Worker)
 src/app.js                          lógica y vistas
 src/*.css                           estilos (cascada por versión ?v=)
-src/intelligence/                   VIVE Intelligence (motor + interfaz, cálculo local)
-src/wrapped/                        VIVE Wrapped (historias de períodos cerrados, cálculo local)
+src/intelligence/                   viver Intelligence (motor + interfaz, cálculo local)
+src/wrapped/                        viver Wrapped (historias de períodos cerrados, cálculo local)
 src/liquid-glass.{css,js} · liquid-art.js   motor óptico y ilustraciones
 src/supabase-rpc-guard.js           guardián del motor de sincronización
 vendor/                             supabase-js (sin compilación)
@@ -32,7 +32,7 @@ node tests/regresion-visual.js # 72 capturas contra la línea base (--base para 
 
 ### Siempre en los dos motores: Chromium y WebKit (Safari/iPhone)
 
-VIVE se usa sobre todo en iPhone (Safari = WebKit). Todo cambio se prueba en **Chromium y en WebKit**:
+viver se usa sobre todo en iPhone (Safari = WebKit). Todo cambio se prueba en **Chromium y en WebKit**:
 
 ```bash
 node tests/arranque.js                          # Chromium: 17 escenarios de arranque
@@ -69,9 +69,9 @@ GitHub Pages desde `main`. Cada cambio de un archivo servido sube su `?v=` en `i
 * Base de datos: migraciones en `supabase/migrations`, cada una con su `*.down.sql` en `supabase/rollback`.
 * Los datos locales de un dispositivo con cambios sin sincronizar se guardan como copia de recuperación y se avisa al usuario.
 
-## Incidente de arranque (27-nov-2026): VIVE se quedaba cargando en iPhone
+## Incidente de arranque (27-nov-2026): viver se quedaba cargando en iPhone
 
-* **Causa raíz (reproducida en WebKit, el motor de Safari):** `src/liquid-glass.js` (commit `13e76ad`, 26-nov 20:19, «Vive Liquid Glass Engine v1») calculaba `lite` como `(…)||(…)||(navigator.connection&&…)`. En Safari `navigator.connection` no existe, así que `lite` valía `undefined` y `classList.toggle('vlg-lite', undefined)` **alternaba** la clase en cada llamada. `evaluate()` se ejecutaba desde un `MutationObserver` de las clases de `<html>`: cada alternancia volvía a dispararlo → bucle infinito de microtareas justo después de «listo» → página congelada sobre la pantalla «vive el hoy». En Chrome `navigator.connection` existe y no ocurría; por eso las pruebas (solo Chromium) no lo veían y los trabajos WebKit de CI nunca terminaban.
+* **Causa raíz (reproducida en WebKit, el motor de Safari):** `src/liquid-glass.js` (commit `13e76ad`, 26-nov 20:19, «viver Liquid Glass Engine v1») calculaba `lite` como `(…)||(…)||(navigator.connection&&…)`. En Safari `navigator.connection` no existe, así que `lite` valía `undefined` y `classList.toggle('vlg-lite', undefined)` **alternaba** la clase en cada llamada. `evaluate()` se ejecutaba desde un `MutationObserver` de las clases de `<html>`: cada alternancia volvía a dispararlo → bucle infinito de microtareas justo después de «listo» → página congelada sobre la pantalla «viver». En Chrome `navigator.connection` existe y no ocurría; por eso las pruebas (solo Chromium) no lo veían y los trabajos WebKit de CI nunca terminaban.
 * **Evidencia:** registros de Supabase del iPhone: lectura completa (12 páginas, revisión inicial y final con 200) y después nada; antes del 27-nov 11:55 Realtime llegaba a conectarse (se iniciaba antes del bucle), después ya no. En WebKit local, tres observadores (`liquid-glass.js:83`, `app.js:22333`, `vive-score/host.js:52`) superaban 100 000 llamadas en 10 s y la escritura venía de `evaluate@liquid-glass.js`.
 * **Corrección:** `lite` siempre booleano y las clases de `<html>` solo se escriben si cambian (`liquid-glass.js?v=5`). Con la corrección, WebKit abre en ~1,7 s con una cuenta de la misma forma que la real (≈12 000 valores, datos sintéticos) y 29 vistas no muestran congelación ni tormentas de mutaciones.
 * **Otras defensas del mismo incidente:** salida del arranque sin depender de animaciones (`8840a4a`); reintento de páginas cuyo cuerpo Safari no logra descargar («TypeError: Load failed», `771c209`); 8 s por intento de lectura, 45 s de carga y vigilante a 60 s (`94dd578`); etapas del arranque visibles en el error (`3b8d814`).
@@ -90,7 +90,7 @@ La línea temporal muestra aperturas registradas, liquidaciones de capital verif
 
 Pruebas de calendario y narración con `node tests/wrapped-unit.js`. Los recorridos cruzados, las monedas y los cortes se prueban con `node tests/time-machine.js`. La matriz de CI ejecuta ambos recorridos de navegador en Chromium y WebKit.
 
-### VIVE Originals
+### viver Originals
 
 Wrapped conserva los cinco estrenos programados y añade una edición especial sin calendario. Intelligence la admite tras verificar una liquidación de capital con abonos registrados en al menos seis meses distintos y principal original de RD$50.000 o US$1.000 como mínimo. Tras abrirla, la edición pasa al archivo en ese navegador.
 

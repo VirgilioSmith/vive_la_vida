@@ -1,21 +1,21 @@
-# Reglas permanentes de VIVE V1
+# Reglas permanentes de viver V1
 
-**VIVE V1 — una sola verdad.** Menos es más. Siempre.
+**viver V1 — una sola verdad.** Menos es más. Siempre.
 
 1. **Una sola rama permanente: `main`.** GitHub debe tener **exactamente una rama: `main`**. Todo se integra y se publica desde `main`. Prohibido crear o conservar ramas de cualquier tipo (respaldo, desarrollo, experimentación, correcciones, versiones anteriores) y prohibido crear respaldos dentro del repositorio: la historia de Git en `main` es el único respaldo. Una rama de trabajo, si fuese imprescindible, se fusiona y se borra el mismo día. Al terminar cada tarea se verifica con `git ls-remote --heads origin` que solo queda `main`.
-2. **Una sola versión oficial: VIVE V1.** Un solo repositorio, **un solo despliegue (GitHub Pages)** y **un solo proyecto Supabase (plan Free)**. Prohibido Netlify/Vercel/Firebase u otra publicación, y cualquier servicio de pago.
+2. **Una sola versión oficial: viver V1.** Un solo repositorio, **un solo despliegue (GitHub Pages)** y **un solo proyecto Supabase (plan Free)**. Prohibido Netlify/Vercel/Firebase u otra publicación, y cualquier servicio de pago.
 3. **Un solo motor de sincronización:** la RPC `finance_apply_changes` + `v405Commit` + `supabase-rpc-guard.js`. **Cero reintentos infinitos** (todo reintento tiene tope y retroceso) y **cero versiones obsoletas autorizadas para escribir** (`app_policy.min_client_version`).
 4. **Datos financieros intocables:** nunca borrar ni reescribir datos del usuario; todo cambio de base de datos lleva rollback y se prueba antes de aplicarse; ninguna operación sin aprobación expresa del titular modifica producción.
 5. **Documentación mínima:** solo `README.md` y `AGENTS.md`. Prohibido crear informes, auditorías o historiales en el repositorio (la historia de Git es el historial).
 6. **Limpieza obligatoria después de cada implementación:** sin código muerto, archivos duplicados, dependencias sin uso, workflows redundantes, cachés ni Service Workers; subir el `?v=` de lo cambiado.
 7. **Prohibido introducir complejidad sin justificación** (una línea de motivo en el commit). Sin funcionalidades nuevas durante estabilización.
-8. **Verificación real en Chromium Y WebKit (motor de Safari/iPhone):** pruebas con Playwright en PC y móvil en **los dos motores**; un cambio no está «hecho» si solo se probó en Chromium. Mínimo antes de publicar: `node tests/arranque.js` y `ARRANQUE_BROWSER=webkit node tests/arranque.js` (ambos OK) y revisión visual en WebKit de lo cambiado. No declarar nada «hecho» sin evidencia; informar con honestidad lo verificado y lo no verificado (WebKit de escritorio no es idéntico a un iPhone real). Incidente 27-nov: un bucle que solo ocurría en Safari bloqueó VIVE en iPhone y las pruebas en Chromium no lo vieron.
+8. **Verificación real en Chromium Y WebKit (motor de Safari/iPhone):** pruebas con Playwright en PC y móvil en **los dos motores**; un cambio no está «hecho» si solo se probó en Chromium. Mínimo antes de publicar: `node tests/arranque.js` y `ARRANQUE_BROWSER=webkit node tests/arranque.js` (ambos OK) y revisión visual en WebKit de lo cambiado. No declarar nada «hecho» sin evidencia; informar con honestidad lo verificado y lo no verificado (WebKit de escritorio no es idéntico a un iPhone real). Incidente 27-nov: un bucle que solo ocurría en Safari bloqueó viver en iPhone y las pruebas en Chromium no lo vieron.
 9. **Privacidad:** los datos financieros nunca salen de Supabase ni se envían a terceros; las pruebas usan datos simulados.
 10. **Commits** terminan con los *trailers* de coautoría y sesión definidos por la herramienta que los crea.
 
-## VIVE Intelligence — Fortalecimiento integral del motor de inteligencia
+## viver Intelligence — Fortalecimiento integral del motor de inteligencia
 
-**Marco estratégico permanente y obligatorio para toda intervención en VIVE Intelligence.** Conocimiento global. Análisis profundo. Inteligencia contextual. Comunicación relevante. Evolucionar en profundidad, no en cantidad de módulos. Conservar íntegramente la implementación original, sus capacidades, reglas, premisas, arquitectura y experiencia visual; no sustituirla ni simplificarla. Las siguientes dimensiones constituyen objetivos de evolución y criterios de aceptación, no una declaración de que ya estén implementadas.
+**Marco estratégico permanente y obligatorio para toda intervención en viver Intelligence.** Conocimiento global. Análisis profundo. Inteligencia contextual. Comunicación relevante. Evolucionar en profundidad, no en cantidad de módulos. Conservar íntegramente la implementación original, sus capacidades, reglas, premisas, arquitectura y experiencia visual; no sustituirla ni simplificarla. Las siguientes dimensiones constituyen objetivos de evolución y criterios de aceptación, no una declaración de que ya estén implementadas.
 
 ### 01. Optimización financiera permanente
 Analizar continuamente las alternativas disponibles: qué tarjeta conviene utilizar según consumo, beneficios, disponibilidad y fechas de corte; desde cuál cuenta pagar; qué deuda priorizar; beneficios desaprovechados; productos que pierden rentabilidad; y cómo optimizar liquidez sin comprometer obligaciones futuras. Maximizar el valor de los productos financieros existentes.
@@ -64,10 +64,10 @@ Integrar todas las capacidades en el motor centralizado existente; evitar motore
 
 ### 16. Premisas obligatorias de implementación
 - Preservar íntegramente las capacidades existentes y la experiencia visual original, incluido el scrolling vertical de múltiples insights. Delimitar contexto no significa reducir profundidad ni cantidad de información relevante.
-- Aplicar inteligencia exclusivamente sobre funcionalidades y datos reales existentes de VIVE (finanzas y Frases según su contexto). No inventar datos, módulos, metas, vehículos ni otras funcionalidades inexistentes. No crear nuevas pestañas ni módulos.
+- Aplicar inteligencia exclusivamente sobre funcionalidades y datos reales existentes de viver (finanzas y Frases según su contexto). No inventar datos, módulos, metas, vehículos ni otras funcionalidades inexistentes. No crear nuevas pestañas ni módulos.
 - No sustituir profundidad analítica por indicadores repetidos o mensajes genéricos. No ejecutar modificaciones financieras sin autorización.
 - Optimizar consultas, procesamiento, caché e invalidación de resultados; evitar saturar Supabase con procesos redundantes o listeners permanentes.
 - Mantener consistencia en móvil y Web PC. Auditar la implementación integral, verificar preservación de las capacidades originales, validar en Chromium y WebKit conforme a las reglas permanentes y publicar cambios definitivos directamente en `main`.
-- VIVE Intelligence comprende el presente, relaciona, anticipa y recomienda; VIVE Wrapped interpreta la evolución y la convierte en historias; Notificaciones comunica aquello que requiere atención oportuna. No duplicar motores ni confundir sus responsabilidades.
+- viver Intelligence comprende el presente, relaciona, anticipa y recomienda; viver Wrapped interpreta la evolución y la convierte en historias; Notificaciones comunica aquello que requiere atención oportuna. No duplicar motores ni confundir sus responsabilidades.
 
-**Objetivo definitivo:** hacer VIVE Intelligence significativamente más inteligente dentro de las funcionalidades que ya existen, no construir más funcionalidades.
+**Objetivo definitivo:** hacer viver Intelligence significativamente más inteligente dentro de las funcionalidades que ya existen, no construir más funcionalidades.

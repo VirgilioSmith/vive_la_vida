@@ -1,4 +1,4 @@
-/* VIVE · Momentos — interfaz inmersiva (cápsula → pantalla completa). Todo local: sin red, sin Realtime, sin sondeos.
+/* viver · Momentos — interfaz inmersiva (cápsula → pantalla completa). Todo local: sin red, sin Realtime, sin sondeos.
    Requiere window.ViveMomentosEngine y window.ViveMomentosHost = {snapshot(), go(id), icon(nombre)} (lo registra app.js). */
 (function(){
  'use strict';
@@ -77,7 +77,7 @@
   const m=S.pb.current(),t=E.THEMES[m.theme]||E.THEMES.calm,st=S.dlg.style;
   st.setProperty('--vmo-a',t[0]);st.setProperty('--vmo-b',t[1]);st.setProperty('--vmo-c',t[2]);
   $('#vmoSymbol').setAttribute('d',t[3]);const im=$('#vmoImg');if(t[5]){if(im.getAttribute('src')!==t[5])im.setAttribute('src',t[5]);im.hidden=false}else im.hidden=true;S.dlg.classList.toggle('vmo-has-img',!!t[5]);themeColor(t[6]||t[1]);
-  $('#vmoCat').textContent=E.LABELS[m.mode]||'VIVE';$('#vmoTitle').textContent=m.title;$('#vmoText').textContent=m.text;
+  $('#vmoCat').textContent=E.LABELS[m.mode]||'viver';$('#vmoTitle').textContent=m.title;$('#vmoText').textContent=m.text;
   $('#vmoCount').textContent=S.pb.state.queue.length?`${S.pb.state.idx+1} de ${S.pb.state.queue.length}`:'0 momentos';
   $('#vmoDur').textContent=m.hold?'Manual':fmt(m.seconds);
   const act=$('.vmo-action');act.hidden=!m.action;act.textContent=m.action?m.action.label:'';

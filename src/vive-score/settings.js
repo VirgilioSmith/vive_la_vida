@@ -1,6 +1,6 @@
 'use strict';
-/* VIVE SCORE CRÉDITO · «Configuración y antecedentes».
-   Muestra de dónde sale cada dato, permite completar fechas faltantes (solo dentro de VIVE SCORE),
+/* viver SCORE CRÉDITO · «Configuración y antecedentes».
+   Muestra de dónde sale cada dato, permite completar fechas faltantes (solo dentro de viver SCORE),
    editar los antecedentes con trazabilidad y retirar el experimento sin tocar el resto de la app. */
 function provenance(s){
  const A=ST.answers||{},prods=s.cards.concat(s.loans),lateN=A.late?.answer==='yes'?(A.late.events||[]).length:0;
@@ -19,14 +19,14 @@ function provenance(s){
 }
 function instrumentRows(s){
  const seen=new Set(),all=[...s.cards.map(c=>({...c,k:'Tarjeta'})),...s.loans.map(l=>({...l,k:'Préstamo'}))].filter(p=>{const key=p.k+':'+(p.productId||p.id);if(seen.has(key))return false;seen.add(key);return true});
- if(!all.length)return '<p class="muted">Aún no hay tarjetas ni préstamos registrados en vive el hoy.</p>';
+ if(!all.length)return '<p class="muted">Aún no hay tarjetas ni préstamos registrados en viver.</p>';
  const now=new Date().getFullYear(),years=[];for(let a=now;a>=now-40;a--)years.push(a);
- const lock=p=>p.openedSource==='app'?'disabled title="La fecha viene de Editar en vive el hoy"':'';
+ const lock=p=>p.openedSource==='app'?'disabled title="La fecha viene de Editar en viver"':'';
  return `<div class="tblscroll"><table class="tbl"><thead><tr><th>Producto</th><th>Apertura (mes y año)</th><th>Procedencia del dato</th><th>Documento</th></tr></thead><tbody>${all.map(p=>{const id=p.productId||p.id,m=validPeriod(p.opened)?p.opened.slice(5):'',y=validPeriod(p.opened)?p.opened.slice(0,4):'';return `<tr><td><b>${safe(p.name.replace(/ · (DOP|USD)$/,''))}</b><div class="muted xs">${p.k}${p.bank?' · '+safe(p.bank):''}</div></td><td><div class="qmyrow"><select class="formSelect" ${lock(p)} data-ov="${safe(id)}|m" aria-label="Mes de apertura de ${safe(p.name)}"><option value="">Mes</option>${MONTH_NAMES.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${m===v?'selected':''}>${n[0].toUpperCase()+n.slice(1)}</option>`}).join('')}</select><select class="formSelect" ${lock(p)} data-ov="${safe(id)}|y" aria-label="Año de apertura de ${safe(p.name)}"><option value="">Año</option>${years.map(a=>`<option value="${a}" ${String(a)===y?'selected':''}>${a}</option>`).join('')}</select></div><div class="muted xs">${p.openedSource==='app'?'Fecha registrada en la app (manda sobre lo que completes aquí)':p.openedSource==='usuario'?'Completada por ti':'Falta la fecha'}</div></td><td><select class="formSelect" data-evidence-source="${safe(p.id)}" aria-label="Procedencia de ${safe(p.name)}">${Object.entries(V5_SOURCE_LABELS).map(([k,v])=>`<option value="${k}" ${p.source===k?'selected':''}>${safe(v)}</option>`).join('')}</select></td><td><label class="qcheck"><input type="checkbox" data-evidence-checked="${safe(p.id)}" ${p.evidenceVerified?'checked':''}><span>Documento revisado</span></label></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function limitHistory(){
  const ev=((ST.answers?.limit?.answer==='yes'?ST.answers.limit.events:[])||[]).slice().sort((a,b)=>String(b.at||b.period).localeCompare(String(a.at||a.period)));
- if(!ev.length)return '<p class="muted">Todavía no hay cambios de límite. Si editas el límite de una tarjeta en vive el hoy, el cambio se registra solo con su fecha.</p>';
+ if(!ev.length)return '<p class="muted">Todavía no hay cambios de límite. Si editas el límite de una tarjeta en viver, el cambio se registra solo con su fecha.</p>';
  return `<div class="metricList">${ev.map(e=>`<div class="metricLine"><span><b>${safe(e.productLabel||'Tarjeta')} · ${safe(e.currency||'')}</b><div class="muted xs">${e.detected?'Detectado en la app'+(e.at?' · '+safe(e.at.slice(0,10)+' '+e.at.slice(11,16)+' UTC'):''):'Declarado'} · ${safe(myLabel(e.period))}</div></span><span style="text-align:right">${Number(e.prev||0).toLocaleString('es-DO')} → ${Number(e.next||0).toLocaleString('es-DO')}<div>${e.kind==='decrease'?'<span class="badge">Reducción</span>':`<button class="smallbtn" data-limit-kind="${safe(e.id)}">${e.kind==='requested'?'Solicitado por mí':'Automático'} ⇄</button>`}</div></span></div>`).join('')}</div><p class="xs muted">Los aumentos automáticos no restan puntos; marca «Solicitado por mí» solo si tú lo pediste al banco.</p>`;
 }
 function recentAuto(s){
@@ -37,7 +37,7 @@ function recentAuto(s){
 /* Antecedentes: estado de calibración, trazabilidad y procedencia de cada dato. */
 function antecedentesView(){
  const s=current();
- return `<div class="card"><div class="caps">CRÉDITOS RECIENTES · DETECTADOS SOLOS</div><h2 style="margin:7px 0 4px">${s.new0to6} en los últimos 6 meses</h2><p class="muted sm">Se leen de la fecha de apertura de cada tarjeta y préstamo en vive el hoy.</p>${recentAuto(s)}</div>
+ return `<div class="card"><div class="caps">CRÉDITOS RECIENTES · DETECTADOS SOLOS</div><h2 style="margin:7px 0 4px">${s.new0to6} en los últimos 6 meses</h2><p class="muted sm">Se leen de la fecha de apertura de cada tarjeta y préstamo en viver.</p>${recentAuto(s)}</div>
  <div class="card" style="margin-top:12px"><div class="caps">HISTORIAL DE LÍMITES · AUTOMÁTICO</div>${limitHistory()}</div>
  <div class="card" style="margin-top:12px"><div class="caps">¿DE DÓNDE SALE CADA DATO?</div><div class="metricList">${provenance(s)}</div></div>`;
 }
@@ -48,20 +48,20 @@ function cancelledView(s){
  const app=[...s.cards,...s.loans,...(s.unrated||[])].filter(x=>x.status==='closed');
  const mine=ST.cancelled||[];
  const row=(n,sub,right,btn)=>`<div class="metricLine"><span><b>${safe(n)}</b><div class="muted xs">${sub}</div></span><span style="text-align:right">${right}${btn?`<div>${btn}</div>`:''}</span></div>`;
- return `<div class="card" style="margin-top:12px"><div class="caps">PRODUCTOS CANCELADOS · HISTORIAL</div><p class="muted sm" style="margin:6px 0 10px">Los cancelados en buen estado siguen sumando años a tu historial y a la edad promedio (como en un buró). Los de vive el hoy se leen solos; aquí agregas los de antes.</p>
- ${app.length||mine.length?`<div class="metricList">${app.map(x=>row(x.name.replace(/ · (DOP|USD)$/,''),'Cerrado · leído de vive el hoy',safe(validPeriod(x.opened)?'abierto '+myLabel(x.opened):'sin fecha de apertura'),'')).join('')}${mine.map(x=>row(x.inst||'Producto',`${x.kind==='loan'?'Préstamo':'Tarjeta'}${x.limit?' · '+safe(x.limit):''} · ${x.seed?'reporte de crédito':'declarado'}${x.vector?' · últimos 12 meses '+safe(x.vector):''}`,`<div>abierto ${safe(myLabel(x.opened))}</div><div>${x.state==='saldado'?'saldado':x.state==='castigado'?'castigado':'cancelado'} ${safe(myLabel(x.closed))}</div><div><span class="${(x.maxLate||0)>0?'neg':'pos'}">${(x.maxLate||0)>0?'Atraso '+(['','30','60','90','120+'][Math.min(4,x.maxLate)])+' días':'Sin atrasos'}</span></div>`,`<button class="smallbtn" data-cancel-del="${safe(x.id)}">Quitar</button>`)).join('')}</div>`:'<p class="muted">Todavía no hay productos cancelados.</p>'}
+ return `<div class="card" style="margin-top:12px"><div class="caps">PRODUCTOS CANCELADOS · HISTORIAL</div><p class="muted sm" style="margin:6px 0 10px">Los cancelados en buen estado siguen sumando años a tu historial y a la edad promedio (como en un buró). Los de viver se leen solos; aquí agregas los de antes.</p>
+ ${app.length||mine.length?`<div class="metricList">${app.map(x=>row(x.name.replace(/ · (DOP|USD)$/,''),'Cerrado · leído de viver',safe(validPeriod(x.opened)?'abierto '+myLabel(x.opened):'sin fecha de apertura'),'')).join('')}${mine.map(x=>row(x.inst||'Producto',`${x.kind==='loan'?'Préstamo':'Tarjeta'}${x.limit?' · '+safe(x.limit):''} · ${x.seed?'reporte de crédito':'declarado'}${x.vector?' · últimos 12 meses '+safe(x.vector):''}`,`<div>abierto ${safe(myLabel(x.opened))}</div><div>${x.state==='saldado'?'saldado':x.state==='castigado'?'castigado':'cancelado'} ${safe(myLabel(x.closed))}</div><div><span class="${(x.maxLate||0)>0?'neg':'pos'}">${(x.maxLate||0)>0?'Atraso '+(['','30','60','90','120+'][Math.min(4,x.maxLate)])+' días':'Sin atrasos'}</span></div>`,`<button class="smallbtn" data-cancel-del="${safe(x.id)}">Quitar</button>`)).join('')}</div>`:'<p class="muted">Todavía no hay productos cancelados.</p>'}
  <div class="qmyrow" style="flex-wrap:wrap;gap:8px;margin-top:14px"><input class="formInput" id="cx-inst" placeholder="Institución o producto" aria-label="Institución o producto" style="max-width:220px"><select class="formSelect" id="cx-kind" aria-label="Tipo"><option value="card">Tarjeta</option><option value="loan">Préstamo</option></select><span class="xs muted">Apertura</span>${mSel('cx-o')}${ySel('cx-o')}<span class="xs muted">Cierre</span>${mSel('cx-c')}${ySel('cx-c')}<select class="formSelect" id="cx-state" aria-label="Estado final"><option value="cancelado sin saldo">Cancelado sin saldo</option><option value="saldado">Saldado (completado)</option><option value="castigado">Castigado (no suma)</option></select><select class="formSelect" id="cx-late" aria-label="Atraso"><option value="0">Sin atrasos</option><option value="1">Atraso 30 días</option><option value="2">Atraso 60 días</option><option value="3">Atraso 90 días</option><option value="4">Atraso 120+ días</option></select><button class="smallbtn" data-cancel-add="1">+ Agregar</button></div></div>`;
 }
 function lateConfirmView(s){
  const rows=[...s.cards,...s.loans].filter(x=>x.status!=='closed'&&(Number(x.daysPastDue)>0||x.lateDismissed));
  if(!rows.length)return '';
  const line=x=>{const k=lateKey({...x,daysPastDue:Number(x.daysPastDue)||0},PAYLOAD?.today),dis=!!x.lateDismissed;
-  return `<div class="metricLine"><span><b>${safe(x.name)}</b><div class="muted xs">${dis?'Marcado como «no es mora» (pagado y sin conciliar en la app)':'vive el hoy lo deduce de un vencimiento sin pago registrado: '+x.daysPastDue+' día(s)'}</div></span><span>${dis?`<button class="smallbtn" data-late-restore="${safe(x.__lateKey||'')}" data-late-pid="${safe(x.productId||x.id)}">Volver a contar</button>`:`<button class="smallbtn" data-late-dismiss="${safe(k)}">No es mora · ya pagué</button>`}</span></div>`};
+  return `<div class="metricLine"><span><b>${safe(x.name)}</b><div class="muted xs">${dis?'Marcado como «no es mora» (pagado y sin conciliar en la app)':'viver lo deduce de un vencimiento sin pago registrado: '+x.daysPastDue+' día(s)'}</div></span><span>${dis?`<button class="smallbtn" data-late-restore="${safe(x.__lateKey||'')}" data-late-pid="${safe(x.productId||x.id)}">Volver a contar</button>`:`<button class="smallbtn" data-late-dismiss="${safe(k)}">No es mora · ya pagué</button>`}</span></div>`};
  return `<div class="card" style="margin-top:12px"><div class="caps">ATRASOS DETECTADOS · CONFIRMACIÓN</div><p class="muted sm" style="margin:6px 0 10px">El atraso vigente se deduce de vencimientos sin pago registrado, no de un reporte bancario. Si ya lo pagaste y solo falta conciliarlo en la app, márcalo para que no cuente como mora. La marca es de ese vencimiento: si aparece otro atraso, vuelve a contar.</p><div class="metricList">${rows.map(line).join('')}</div></div>`;
 }
 function configuracionView(){
  const s=current();
- return `<p class="muted sm" style="margin:0 0 12px">Se leen de vive el hoy y nunca se modifican. Solo completas el mes y año de apertura cuando la app no lo tiene.</p>${instrumentRows(s)}${lateConfirmView(s)}${cancelledView(s)}`;
+ return `<p class="muted sm" style="margin:0 0 12px">Se leen de viver y nunca se modifican. Solo completas el mes y año de apertura cuando la app no lo tiene.</p>${instrumentRows(s)}${lateConfirmView(s)}${cancelledView(s)}`;
 }
 /* Centro de control: una sola página, sin menú. Cada apartado es una sección plegable; los datos no se repiten. */
 const CC_SECTIONS=[['antecedentes','Antecedentes y procedencia'],['productos','Productos y cancelados'],['cortes','Cortes guardados'],['auditoria','Auditoría y pruebas'],['variables','Variables'],['metodologia','Metodología']];
@@ -101,7 +101,7 @@ document.addEventListener('change',e=>{
  const t=e.target;if(!t.dataset?.ov)return;
  const [id,part]=t.dataset.ov.split('|'),cur=ST.overrides[id]?.opened||'';
  let m=part==='m'?t.value:(cur?cur.slice(5):t.closest('tr').querySelector('[data-ov$="|m"]').value),y=part==='y'?t.value:(cur?cur.slice(0,4):t.closest('tr').querySelector('[data-ov$="|y"]').value);
- if(m&&y){setOverride(id,{opened:`${y}-${m}`});auditLog(`Completó la apertura de ${id} (${y}-${m}) dentro de VIVE SCORE`);rebuildDB();render()}
+ if(m&&y){setOverride(id,{opened:`${y}-${m}`});auditLog(`Completó la apertura de ${id} (${y}-${m}) dentro de viver SCORE`);rebuildDB();render()}
 });
 document.addEventListener('click',e=>{
  const ld=e.target.closest('[data-late-dismiss]'),lr=e.target.closest('[data-late-restore]');
