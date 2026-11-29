@@ -8,24 +8,24 @@ const source=fs.readFileSync(path.join(__dirname,'../src/ios-widgets/scriptable.
 const token='a'.repeat(64);
 function environment(mode,options={}){
  const storage=options.storage||new Map([['viver.widgets.token.v1',token]]);
- let requests=0,w;
+ let requests=0,images=0,w;
  const date=new Date(Date.now()-4*3600000).toISOString().slice(0,10);
  const data={version:1,updated_at:new Date(Date.now()-(options.age||0)).toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),snapshot:{
   date,theme:'system',accent:'#5555dd',patrimonio:{net:125000,delta:5000,variation:4.17,history:[null,100000,110000,115000,120000,125000]},
   wallet:{available:options.available??46000,util:54},intelligence:[{title:'Revisa el próximo pago',priority:'attention',explanation:'Vencimiento registrado',action:'Ver pagos',expires:date}],
   frases:[{date,text:'El tiempo también es patrimonio.'}],compromisos:{total:2594,categories:{card:{amount:0,overdue:0},loan:{amount:0,overdue:0},recurring:{amount:2594,overdue:4},personal:{amount:0,overdue:0}}},proximos_pagos:{total:988,count:2,items:[{name:'Netflix',date,amount:599,currency:'DOP'},{name:'Spotify',date,amount:389,currency:'DOP'}]}}};
- class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){return new Item(this.labels);}addSpacer(){}addImage(){return{};}setPadding(){}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}}
+ class Item{constructor(labels=[]){this.labels=labels;}addText(x){this.labels.push(x);return{centerAlignText(){},rightAlignText(){}};}addStack(){return new Item(this.labels);}addSpacer(){}addImage(){images++;return{};}setPadding(){}layoutVertically(){}layoutHorizontally(){}centerAlignContent(){}presentSmall(){w=this;}presentMedium(){w=this;}presentLarge(){w=this;}}
  class Draw{addPath(){}setStrokeColor(){}setLineWidth(){}strokePath(){}getImage(){return{};}setFillColor(){}fillRect(){}}
  class Path{addLine(){}move(){}}
- class Color{constructor(x){this.value=x;}static dynamic(l,d){return l;}}
+ class Color{constructor(x,alpha=1){this.value=x;this.alpha=alpha;}static dynamic(l,d){return l;}}
  class Request{constructor(url){assert.equal(url,'https://test.supabase.co/rest/v1/rpc/viver_widget_read');}
   async loadString(){requests++;assert.equal(this.method,'POST');assert.equal(JSON.parse(this.body).p_token,token);assert.ok(!this.headers.Authorization);
    this.response={statusCode:options.status||200};if(options.fail)throw Error('offline');return JSON.stringify(options.invalid?null:data);}}
  class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}presentAlert(){return 2;}presentSheet(){return 1;}}
  const context={args:{widgetParameter:mode},config:{runsInWidget:!options.manual,widgetFamily:options.family||'small'},Keychain:{contains:k=>storage.has(k),get:k=>storage.get(k),set:(k,v)=>storage.set(k,v),remove:k=>storage.delete(k)},
-  ListWidget:Item,DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{},Rect:class{},Point:class{},Request,
+  ListWidget:class extends Item{constructor(){super();if(options.nativeTransparency)this.backgroundStyle="default";}},DrawContext:Draw,Path,Color,Font:{systemFont:x=>x,boldSystemFont:x=>x,semiboldSystemFont:x=>x},Size:class{},Rect:class{},Point:class{},Request,
   Script:{setWidget:x=>{w=x;},complete(){}},Alert,Date,Intl};
- return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,url:w.url,backgroundStyle:w.backgroundStyle,refreshAfterDate:w.refreshAfterDate};}};
+ return {storage,async run(){await vm.runInNewContext('(async()=>{'+source+'})()',context);return {labels:w.labels.join(' '),requests,images,url:w.url,background:w.backgroundColor,backgroundStyle:w.backgroundStyle,refreshAfterDate:w.refreshAfterDate};}};
 }
 for(const [mode,expected] of [['patrimonio','Patrimonio neto'],['wallet','Crédito disponible'],['intelligence','Revisa el próximo pago'],['frases','El tiempo también es patrimonio.']]){
  test('widget '+mode,async()=>{const result=await environment(mode).run();assert.match(result.labels,new RegExp(expected.replace('.','\\.')));assert.equal(result.requests,1);});
@@ -52,10 +52,30 @@ test('próximos pagos muestra agenda y próximo pago',async()=>{
  const result=await environment('proximos_pagos',{family:'medium'}).run();
  assert.match(result.labels,/Próximos pagos/);assert.match(result.labels,/Netflix/);assert.match(result.labels,/Spotify/);assert.match(result.labels,/988/);
 });
-test('tamaño pequeño orienta a mediano y transparencia es opt-in',async()=>{
- const result=await environment('compromisos|transparent').run();
- assert.match(result.labels,/tamaño mediano/);assert.equal(result.backgroundStyle,'transparent');
+test('Compromisos pequeño conserva importes y vencimientos',async()=>{
+ const result=await environment('compromisos').run();
+ assert.match(result.labels,/2,594/);assert.match(result.labels,/4 vencidos/);assert.match(result.url,/open=payments/);
 });
+test('transparencia compatible y alternativa con alfa',async()=>{
+ const native=await environment('wallet|transparent',{nativeTransparency:true}).run();
+ assert.equal(native.backgroundStyle,'transparent');
+ const fallback=await environment('wallet|transparent').run();
+ assert.equal(fallback.backgroundStyle,undefined);assert.equal(fallback.background.alpha,0);
+});
+for(const family of ['small','medium','large'])for(const appearance of ['light','dark','black','transparent','tinted']){
+ test('seis widgets en '+family+' / '+appearance,async()=>{
+  for(const mode of ['patrimonio','wallet','intelligence','frases','compromisos','proximos_pagos']){
+   const result=await environment(mode+'|'+appearance,{family}).run();
+   assert.equal(result.requests,1,mode);
+   assert.ok(result.labels.length>0,mode);
+   assert.doesNotMatch(result.labels,/undefined|NaN|tamaño mediano/);
+   assert.equal(result.images,mode==='patrimonio'?1:0,mode);
+   assert.ok(result.refreshAfterDate.getTime()-Date.now()<=60000);
+   if(appearance==='black')assert.equal(result.background.value,'#000000');
+   if(appearance==='transparent')assert.equal(result.background.alpha,0);
+  }
+ });
+}
 test('la frase no muestra marca, fecha ni encabezado',async()=>{
  const result=await environment('frases').run();assert.equal(result.labels,'«El tiempo también es patrimonio.»');
 });
