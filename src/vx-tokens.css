@@ -36,6 +36,7 @@
  --vx-glow:0 0 0 1px var(--vx-accent-line),0 8px 24px color-mix(in srgb,var(--vx-accent) 16%,transparent);
  --vx-refract:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 45%,transparent 62%);
  /* 5 · Dimensiones */
+ --vx-desktop-gutter:clamp(16px,1.65vw,28px);
  --vx-gutter:24px; --vx-gap-section:20px; --vx-gap-card:14px; --vx-pad:18px; --vx-pad-sm:12px;
  --vx-h-control:40px; --vx-h-btn:40px; --vx-h-select:40px; --vx-h-pill:32px;
  --vx-icon-sm:16px; --vx-icon:20px; --vx-icon-lg:24px; --vx-icon-stroke:1.75;

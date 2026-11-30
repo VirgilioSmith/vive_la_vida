@@ -30721,7 +30721,7 @@ html body.theme-black #app .v431-explore .v431-tile-featured{
 }
 /* ==== v439-macos-config-layout ==== */
 @media(min-width:791px){
- #app .v439-macos-settings{max-width:1500px!important;margin:0 auto!important;padding:clamp(14px,2vw,28px)!important;display:block!important;min-width:0!important}
+ #app .v439-macos-settings{margin-block:0!important;padding:clamp(14px,2vw,28px) 0!important;display:block!important;min-width:0!important}
  #app .v439-mac-top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 23px;padding:0 4px}
  #app .v439-mac-top h1{font-size:clamp(30px,2.7vw,42px);font-weight:700;line-height:1.05;letter-spacing:-.055em;margin:7px 0 8px;color:#1b2d4b}
  #app .v439-mac-top p{font-size:13px;line-height:1.4;color:#6c7e99;margin:0}
@@ -44495,7 +44495,6 @@ body:is(.theme-black,.theme-dark) #modal-root form.v940-income-capture .v940-int
 /* 1 · Tokens fluidos ------------------------------------------------------ */
 :root{
  --rx-tap:44px;
- --rx-content-max:1800px;
  --rx-safe-l:env(safe-area-inset-left,0px);
  --rx-safe-r:env(safe-area-inset-right,0px);
 }
@@ -44576,12 +44575,15 @@ html body #app .v317-heat-grid>*{min-width:0;max-width:100%}
 
 /* 4 · Escritorio (≥791px) ------------------------------------------------- */
 @media (min-width:791px){
- /* Pantallas muy anchas: el área de contenido se centra con un ancho máximo equilibrado.
-    Se resuelve con el relleno de <main> (no con cada bloque) para que cabecera, pestañas
-    y tarjetas mantengan exactamente la misma alineación entre sí. */
-}
-@media (min-width:1960px){
- html body #app main.main{padding-left:max(29px,calc((100vw - 86px - var(--rx-content-max)) / 2))!important;padding-right:max(29px,calc((100vw - 86px - var(--rx-content-max)) / 2))!important}
+ /* Wallet y Bancos conservan sus reglas aprobadas. El resto comparte su espacio exterior. */
+ html body #app#app main.main:not(.vWalletPc-world,.vBanksPc-world){
+  padding-inline:var(--vx-desktop-gutter)!important;
+ }
+ html body #app#app .main.world-pressure #page > .v361-pressure-compact{
+  max-width:none!important;
+  padding-inline:0!important;
+ }
+ html body #app#app .main.world-mobilehub #page > .v410-explore{max-width:none!important}
 }
 
 /* 5 · Móvil y tablet (≤790px) -------------------------------------------- */
@@ -49909,9 +49911,6 @@ html body #app#app .main.world-recurring #page,html body #app#app .main.world-bu
 html body #app#app .main.world-recurring #page .v1170-tools,html body #app#app .main.world-budget #page .v1170-tools{top:-60px!important}
 html body #app#app .main.world-income #page :is(.v58-range,.ff-month-filter,label[class*=month],[class*=month-filter]){}
 }
-@media(min-width:791px){
-html body #app#app .main.world-overview #page{margin-left:9px!important;margin-right:8px!important;width:1278px!important;max-width:calc(100% - 17px)!important}
-}
 
 /* V1267 · Préstamo: pestañas solo en web PC; logos sin fondo; botones con acento */
 html body #app#app .bank-photo-mark:has(img){background:transparent!important;box-shadow:none!important;border:0!important}
@@ -49920,9 +49919,6 @@ html body #app#app .v1265-logo,html body #app#app .v239-logo-bank{background:tra
 html body #app#app :is(.v1246,.v1265-loan,.loan-workspace) .btn:is(.ghost,.soft,.sm):not(.loan-primary){background:color-mix(in srgb,var(--v424-accent-strong) 12%,transparent)!important;color:var(--vx-accent-ink)!important;-webkit-text-fill-color:var(--v424-accent-strong)!important;border:1px solid color-mix(in srgb,var(--v424-accent-strong) 28%,transparent)!important;font-weight:700}
 html body #app#app :is(.v1246,.v1265-loan,.loan-workspace) .btn.loan-primary,html body #app#app :is(.v1246,.v1265-loan) .loan-primary{background:var(--v424-accent-strong)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:transparent!important}
 html body #app#app .loan-workspace :is(.loan-back,.loan-link,.loan-right-panel a,.loan-right-panel button:not(.btn)){color:var(--vx-accent-ink)!important;-webkit-text-fill-color:var(--v424-accent-strong)!important;font-weight:700;opacity:1}
-@media(min-width:791px){
-html body #app#app .main.world-overview #page{margin-left:9px!important;margin-right:0!important;width:auto!important;max-width:100%!important}
-}
 
 /* V1269 · Recuerda vivir */
 .v1269-remember{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px;overflow:hidden;border-radius:22px;padding:16px 18px;background:linear-gradient(110deg,color-mix(in srgb,var(--v424-accent-strong) 9%,#fff),color-mix(in srgb,var(--v424-accent-strong) 4%,#fff) 60%);border:1px solid color-mix(in srgb,var(--v424-accent-strong) 14%,transparent);color:#1b2b27}
