@@ -1215,7 +1215,6 @@ function mobileHome(){
  }).join('');
  return `<div class="vive-mobile-home vive-mobile-home-essential" data-mobile-experience="${vis?'vision':'claridad'}">
    <div class="vive-mobile-greeting v51-executive-greeting"><div class="v732-heading-line v1302-home-controls"><button type="button" class="v273-personalize-link" data-v273-open-personalization="1" aria-label="Personalizar estilo y secciones del Resumen"><span class="v309-personalize-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="8" height="8" rx="2"/><rect x="13.5" y="2.5" width="8" height="5.5" rx="1.6"/><rect x="2.5" y="13.5" width="8" height="8" rx="2"/><rect x="13.5" y="10.5" width="8" height="11" rx="2"/></svg></span>Personalizar</button><label class="v732-period"><span>${sanitize(dateObj((ui.month||today().slice(0,7))+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'}))}</span><input id="monthFilter" type="month" value="${sanitize(ui.month||today().slice(0,7))}" aria-label="Período de análisis"></label></div></div>
-   ${v360HomeLinks()}
    ${v242BalancePanel}
    ${v412PremiumMobileWidgets()}
    ${v105Config().visible.includes('applePayInbox')&&v5ApplePayPending().length?v7ApplePayMobileWidget():''}
@@ -7449,9 +7448,9 @@ function v394DecorateNavigation(){
  }
 }
 /* Fondo ambiental: el brillo del acento alterna de lado según la página (izquierda ↔ derecha). */
-function vAmbientSide(){const order=['overview','wallet','banks','mobilehub','mobilesearch'],i=order.indexOf(ui.page),n=i>=0?i:String(ui.page||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);const side=n%2?'right':'left';if(document.body&&document.body.dataset.viveSide!==side)document.body.dataset.viveSide=side;requestAnimationFrame(()=>vCrackPaint(document.body.dataset.viveSide||side))}
+function vAmbientSide(){const order=['overview','wallet','banks','mobilehub','mobilesearch'],i=order.indexOf(ui.page),n=i>=0?i:String(ui.page||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);const side=n%2?'right':'left';if(document.body&&document.body.dataset.viveSide!==side)document.body.dataset.viveSide=side}
 /* Grietas sutiles en el color del acento, del mismo lado del brillo. Se regeneran sólo si cambia el acento, el lado o el tema. */
-let vCrackKey='';
+let vCrackKey='',vCrackFrame=0;
 /* Desgaste del material (lado opuesto al acento): erosión mínima del borde, astillado muy fino y partículas que apenas se desprenden.
    Sin líneas ni grietas; el lado del acento queda limpio. Se genera sólo si cambia el acento, el lado o el tema. */
 function vCrackSvg(c,dark,side){
@@ -7476,8 +7475,17 @@ function vCrackSvg(c,dark,side){
  const t=side==='right'?'transform="translate(180 0) scale(-1 1)"':'';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 600"><defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="${dark?.16:.09}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><mask id="m"><rect width="180" height="600" fill="url(#v)"/></mask><filter id="s"><feGaussianBlur stdDeviation=".35"/></filter></defs><g ${t} mask="url(#m)"><rect x="0" y="40" width="34" height="480" fill="url(#e)"/><g fill="${c}" filter="url(#s)">${specks}${chips}</g><g stroke="#fff" stroke-opacity="${dark?.28:.55}">${hi}</g></g></svg>`;
 }
-function vCrackPaint(side){try{const b=document.body,cs=getComputedStyle(b),c=(cs.getPropertyValue('--lg-accent')||'#6d69f1').trim(),dark=b.classList.contains('theme-black')||b.classList.contains('theme-dark'),key=c+side+dark;if(key===vCrackKey)return;vCrackKey=key;
- const er=side==='left'?'right':'left';b.style.setProperty('--crack-img','url("data:image/svg+xml,'+encodeURIComponent(vCrackSvg(c,dark,er)).replace(/"/g,'%22')+'")');b.style.setProperty('--crack-pos',er+' top')}catch(_){}}
+function vCrackPaint(){
+ vCrackFrame=0;
+ const body=document.body,c=(getComputedStyle(body).getPropertyValue('--lg-accent')||'#6d69f1').trim();
+ const dark=body.classList.contains('theme-black')||body.classList.contains('theme-dark'),key=c+'|'+dark;
+ if(key===vCrackKey)return;
+ vCrackKey=key;
+ for(const side of ['left','right']){
+  const svg=encodeURIComponent(vCrackSvg(c,dark,side)).replace(/"/g,'%22');
+  body.style.setProperty('--crack-'+side,'url("data:image/svg+xml,'+svg+'")');
+ }
+}
 // Retain controls whose generated markup is identical on desktop updates.
 const vRenderChromeTemplates=new WeakMap();
 function vRenderKeepChrome(parent,template,selector,rail=false){
@@ -7499,24 +7507,14 @@ function vRenderKeepChrome(parent,template,selector,rail=false){
  if(keep){next.remove();return current}
  return null;
 }
-function render(){
- vAmbientSide();
- if(['vision','payments'].includes(ui.page))ui.page='patrimony';
- v394TrackPage();
- if(ui.page==='kpis')ui.page='overview'; // V357: vista retirada sin borrar los datos del catálogo
- // V238: remember the interactive control before replacing the rendered page.
- // Only filters/actions in the SAME module can reclaim focus: page transitions
- // and modal dialogs retain their own established focus management.
- const v238BeforeFocus=document.activeElement;
- const v238OldMain=document.querySelector('#app main.main');
- const v238OldPage=v238OldMain?.className.match(/\bworld-([\w-]+)\b/)?.[1];
- const v238FocusKeys=['data-act','data-id','data-view','data-mode','data-ccy','data-v42-filter','data-v206-tab','data-v56','data-v145-filter','data-v145-pay-filter','data-v58','data-v26-tab','data-v176-pay-view','data-v42-entity','data-v71-search-pick'];
- const v238Target=v238BeforeFocus instanceof HTMLElement && v238BeforeFocus.matches('button,[role="tab"],[role="button"]') && v238OldMain?.contains(v238BeforeFocus)
-  ?v238FocusKeys.filter(key=>v238BeforeFocus.hasAttribute(key)).map(key=>[key,v238BeforeFocus.getAttribute(key)]) : [];
- // Keep render-local financial calculations independent of the analysis revision.
- v99ResetRenderCache();
+let vRenderAppearanceSignature='';
+function vRenderAppearance(){
  if(!['light','black'].includes(db.settings.theme))db.settings.theme='black';
  db.settings.visualDesign='claridad';
+ const settings=db.settings;
+ const signature=JSON.stringify([settings.theme,settings.paletteChoice,settings.paletteHex,settings.backgroundChoice,settings.backgroundHex]);
+ if(signature===vRenderAppearanceSignature)return;
+ vRenderAppearanceSignature=signature;
  document.body.classList.toggle('theme-dark',['dark','black'].includes(db.settings.theme));
   document.body.classList.toggle('theme-black',db.settings.theme==='black');
   document.documentElement.style.colorScheme=db.settings.theme==='light'?'light':'dark';
@@ -7524,7 +7522,6 @@ function render(){
  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',db.settings.theme==='light'?'#f3f6fb':'#000000');
  document.body.classList.remove('vision-mode');
  document.body.dataset.visualDesign='claridad';
- document.body.classList.toggle('privacy-finanzas',privacyMode);
  document.body.dataset.menuLayout='rail';
  const choice=db.settings.paletteChoice||'original';
  document.body.dataset.vivePalette=choice;
@@ -7562,6 +7559,26 @@ function render(){
  document.body.dataset.viveBg=bgChoice;
  const backgrounds={original:'#d9e7fa',glacier:'#81cacc',sunset:'#e7a6b8'};
  document.body.style.setProperty('--vive-bg-color',bgChoice==='custom'&&hex.test(db.settings.backgroundHex||'')?db.settings.backgroundHex:(backgrounds[bgChoice]||backgrounds.original));
+ if(!vCrackFrame)vCrackFrame=requestAnimationFrame(vCrackPaint);
+}
+function render(){
+ vAmbientSide();
+ if(['vision','payments'].includes(ui.page))ui.page='patrimony';
+ v394TrackPage();
+ if(ui.page==='kpis')ui.page='overview'; // V357: vista retirada sin borrar los datos del catálogo
+ // V238: remember the interactive control before replacing the rendered page.
+ // Only filters/actions in the SAME module can reclaim focus: page transitions
+ // and modal dialogs retain their own established focus management.
+ const v238BeforeFocus=document.activeElement;
+ const v238OldMain=document.querySelector('#app main.main');
+ const v238OldPage=v238OldMain?.className.match(/\bworld-([\w-]+)\b/)?.[1];
+ const v238FocusKeys=['data-act','data-id','data-view','data-mode','data-ccy','data-v42-filter','data-v206-tab','data-v56','data-v145-filter','data-v145-pay-filter','data-v58','data-v26-tab','data-v176-pay-view','data-v42-entity','data-v71-search-pick'];
+ const v238Target=v238BeforeFocus instanceof HTMLElement && v238BeforeFocus.matches('button,[role="tab"],[role="button"]') && v238OldMain?.contains(v238BeforeFocus)
+  ?v238FocusKeys.filter(key=>v238BeforeFocus.hasAttribute(key)).map(key=>[key,v238BeforeFocus.getAttribute(key)]) : [];
+ // Keep render-local financial calculations independent of the analysis revision.
+ v99ResetRenderCache();
+ vRenderAppearance();
+ document.body.classList.toggle('privacy-finanzas',privacyMode);
  if(isMobileViewport())v250DockGlassApply(db.settings.mobileDockGlassLevel ?? 50);
  else v443NavApply(db.settings.webNavGlassLevel ?? 0);
  window.ViveGlass?.apply(vGlassGet());
@@ -7597,7 +7614,6 @@ function render(){
   v402Paint();
  f04MarkMoney(document.getElementById('app'));
  v394DecorateNavigation();
- if(ui.page==='overview'){const overviewMain=document.querySelector('#app main.main');if(overviewMain&&!overviewMain.querySelector('.v360-home-links'))overviewMain.insertAdjacentHTML('afterbegin',v360HomeLinks());}
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
   v40Decorate();
@@ -7609,7 +7625,6 @@ function render(){
    const match=[...candidates].find(el=>v238Target.every(([key,value])=>el.getAttribute(key)===value));
    if(match && match.getClientRects().length)match.focus({preventScroll:true});
   }
-  window.v192ScheduleSummaryFit?.();
 
  }
 
@@ -15919,6 +15934,7 @@ function v250DockGlassValue(raw){
 }
 function v250DockGlassApply(raw){
  const n=v250DockGlassValue(raw), ratio=n/100, style=document.documentElement.style;
+ if(style.getPropertyValue('--v250-glass-meter')===n+'%')return n;
  style.setProperty('--v250-dock-opacity',(0.12+0.50*ratio).toFixed(3));
  style.setProperty('--v250-dock-dark-opacity',(0.28+0.57*ratio).toFixed(3));
  style.setProperty('--v250-dock-blur',(12+40*ratio).toFixed(1)+'px');
@@ -15997,6 +16013,7 @@ function v443NavTone(n){
 }
 function v443NavApply(raw){
  const n=v443NavLevel(raw),ratio=n/100,style=document.documentElement.style;
+ if(style.getPropertyValue('--v443-nav-level')===String(n))return n;
  document.documentElement.dataset.v443NavIntensity=n===0?'off':n<=28?'soft':n<=58?'medium':'strong';
  style.setProperty('--v443-nav-level',String(n));
  style.setProperty('--v443-nav-preview-alpha',(0.09+0.32*ratio).toFixed(3));
@@ -16731,11 +16748,6 @@ function v318N(n){return Math.max(0,Number.isFinite(n)?n:0)}
 function v318Pct(n){return Number.isFinite(n)?new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(n)+'%':'Sin datos'}
 function v318Tip(name,...facts){return `data-chart-tip="${sanitize([name,...facts].join('|'))}" tabindex="0"`}
 
-/* V360 — Inicio: enlaces de acceso directo sin alterar Visión global. */
-function v360HomeLinks(){
- if(isMobileViewport())return ''; // V370: ocultar ÚNICAMENTE los tres accesos de Inicio en móvil.
- return `<nav class="v360-home-links" aria-label="Inicio: accesos directos"><button type="button" class="active" aria-current="page" data-act="navigate" data-id="overview">${icon('home')}Inicio</button><button type="button" data-act="navigate" data-id="recurring">${icon('cycle')}Suscripciones</button><button type="button" data-act="navigate" data-id="personal">${icon('wallet')}Entre personas</button></nav>`;
-}
 /* V362: month selection uses the SAME forecast events and pressure levels as the small widget. */
 let v362PressureMonthOffset=0;
 function v360PressurePage(){
@@ -20884,7 +20896,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=14','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=35'];
+ const files=['engine.js?v=14','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=36'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }
@@ -21268,67 +21280,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('.v162-brand-men
     return false;
   };
 
-  let frame=0;
-  function fitSummary(){
-    const board=document.querySelector('.main.world-overview .ff-dashboard.summary-space');
-    if(!board)return;
-    board.style.removeProperty('zoom');
-    board.style.removeProperty('width');
-    board.style.removeProperty('max-width');
-    const wide=window.matchMedia('(min-width:980px) and (min-height:660px)').matches;
-    board.style.removeProperty('--v194-summary-height');
-    board.style.removeProperty('height');
-    board.style.removeProperty('min-height');
-    board.style.removeProperty('overflow');
-    // V290: Budget adds useful content to desktop Overview. The old fullscreen
-    // fitter forced three short rows with inline !important and clipped the
-    // fourth payment item. Yield to the CSS grid's natural height for V290.
-    if(board.querySelector('.v290-budget-web')){
-      const summaryMain=board.closest('.main.world-overview');
-      if(summaryMain){
-        for(const p of ['height','min-height','overflow-y']) summaryMain.style.removeProperty(p);
-      }
-      const budgetGrid=board.querySelector('.ff-dashboard-grid.v105-grid');
-      if(budgetGrid){
-        for(const p of ['height','min-height','grid-template-rows','zoom','width']) budgetGrid.style.removeProperty(p);
-        for(const child of budgetGrid.children) child.style.removeProperty('min-height');
-      }
-      return; // Natural vertical scrolling prevents any hidden financial item.
-    }
-    if(!wide)return; // readable natural scroll on tablet and mobile
-    const top=board.getBoundingClientRect().top;
-    if(top<0)return;
-    const space=Math.floor(window.innerHeight-top-14);
-    // Never widen the page or distort circles; compute height from real remaining space.
-    // For a very short viewport permit scrolling rather than clipping a financial figure.
-    const available=Math.max(490,space),grid=board.querySelector('.ff-dashboard-grid.v105-grid');
-    board.style.setProperty('height',available+'px','important');
-    board.style.setProperty('min-height','0','important');
-    board.style.setProperty('overflow','hidden','important');
-    const summaryMain=board.closest('.main.world-overview');
-    if(summaryMain){summaryMain.style.setProperty('height','100dvh','important');summaryMain.style.setProperty('min-height','0','important');summaryMain.style.setProperty('overflow-y','hidden','important');}
-    board.style.setProperty('--v194-summary-height',available+'px');
-    if(grid){
-      grid.style.removeProperty('zoom');
-      grid.style.removeProperty('width');
-      grid.style.setProperty('height',Math.max(445,available-48)+'px','important');
-      grid.style.setProperty('min-height','0','important');
-      grid.style.setProperty('grid-template-rows','minmax(0,1.37fr) minmax(0,.96fr) minmax(0,1.03fr)','important');
-      for(const child of grid.children)child.style.setProperty('min-height','0','important');
-      // Mantener tipografía y controles a escala real (sin zoom global).
-      grid.style.setProperty('zoom','1','important');
-      grid.style.setProperty('width','100%','important');
-    }
-  }
-  window.v192ScheduleSummaryFit=function(){
-    cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(fitSummary);
-  };
-  window.addEventListener('resize',window.v192ScheduleSummaryFit,{passive:true});
-  window.visualViewport?.addEventListener('resize',window.v192ScheduleSummaryFit,{passive:true});
-  window.addEventListener('orientationchange',window.v192ScheduleSummaryFit,{passive:true});
-  document.fonts?.ready?.then(window.v192ScheduleSummaryFit).catch(()=>{});
-  window.v192ScheduleSummaryFit();
+
 })();
 ;
 /* ==== script: vive-v197-budget-toggle ==== */

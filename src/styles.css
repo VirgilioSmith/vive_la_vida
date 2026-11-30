@@ -9817,10 +9817,6 @@ body:is(.theme-black,.theme-dark) .v361-pressure-sheet footer button{background:
 @media(min-width:791px){
  main.main:is(.world-income,.world-expenses,.world-budget,.world-register) > .module-switch-shell{display:block!important;position:sticky!important;top:0!important;z-index:130!important}
  /* Inicio, relaciones y suscripciones recuperan accesos visibles también en web. */
- .v360-home-links{display:flex!important;flex-wrap:wrap!important;gap:10px;margin:4px 0 14px}
- .v360-home-links button{display:flex;align-items:center;gap:8px;padding:10px 15px;border-radius:14px;cursor:pointer;background:var(--card,#fff);color:var(--text,#17243a);border:1px solid var(--border,#d8e1ed);font-weight:700}
- .v360-home-links button svg{width:18px;height:18px}
- body.theme-black .v360-home-links button{background:#111!important;color:#fff!important;border-color:#303030!important}
 }
 /* Balance compacto: mantiene visible el valor, sin explicaciones debajo. */
 @media(min-width:791px){
@@ -9841,8 +9837,6 @@ main.main.world-register > .module-switch-shell .module-switch-tabs{display:grid
 main.main.world-register > .module-switch-shell .module-switch-tab{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;justify-content:center!important;overflow:hidden!important;padding:9px 3px!important;text-align:center!important}
 main.main.world-register > .module-switch-shell .module-switch-tab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,1.6vw,12px)!important}
 /* Direct shortcuts from Inicio: do not let mobile/desktop style rules hide these. */
-body #app main.main .v360-home-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(6px,1vw,13px)!important;width:100%!important;max-width:100%!important;margin:4px 0 14px!important;box-sizing:border-box!important}
-body #app main.main .v360-home-links button{min-width:0!important;max-width:100%;display:flex!important;align-items:center;justify-content:center;gap:7px;white-space:normal!important;overflow-wrap:anywhere;cursor:pointer}
 /* Compact monthly view, a true seven-column grid; no standalone detail panel. */
 .v362-pressure-month{max-width:1450px!important;margin:0 auto!important;padding:clamp(3px,.75vw,10px)!important}
 .v362-pressure-month .v360-pressure-calendar{padding:clamp(9px,1.3vw,18px)!important;margin:0!important}
@@ -13249,10 +13243,6 @@ body:has(.modal-layer) .v36-notifications {
  .vive-mobile-dock .vive-mobile-dock-item{min-width:0!important;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:56px;padding:5px 2px!important}
  .vive-mobile-dock-icon,.vive-mobile-dock-label{flex-shrink:0}
  .vive-mobile-dock-label{text-align:center}
- .v360-home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
- .v360-home-links button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 4px;border-radius:15px;border:1px solid #8b9bb037;background:var(--card, #f8fafc);color:var(--text,#14253b);font-weight:700;font-size:12px;line-height:1.16}
- .v360-home-links button svg{width:17px;height:17px}
- .v360-home-links button.active{border-color:currentColor}
  .v105-mobile-due{display:grid!important;grid-template-columns:31px minmax(0,1fr) auto auto;gap:7px!important;align-items:center!important}
  .v105-mobile-due>.v360-due-symbol{display:grid;place-items:center;width:29px;height:29px;border:1px solid currentColor;border-radius:11px;opacity:.78}
  .v105-mobile-due>.v360-due-symbol svg{width:15px;height:15px}
@@ -13260,7 +13250,6 @@ body:has(.modal-layer) .v36-notifications {
  .v105-mobile-due>div strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 }
 @media(min-width:791px){
- .v360-home-links{display:none}
  /* Tres círculos desktop: mantener valores y comportamiento, corregir legibilidad. */
  .v152-position-reference .ff-bubbles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.25vw,17px);align-items:stretch}
  .v152-position-reference .ff-bubble{min-width:0;min-height:116px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:clamp(10px,1.5vw,19px);border:1px solid var(--border,#cbd5e1);background:var(--card,#fff);border-radius:21px;color:var(--text,#17243a);overflow-wrap:anywhere}
@@ -13284,7 +13273,6 @@ body:has(.modal-layer) .v36-notifications {
 .v360-pressure-empty{padding:12px 0;color:var(--muted,#64748b)}
 .theme-black .v360-pressure-page,.theme-dark .v360-pressure-page{color:#f7f7f7!important}
 .theme-black :is(.v360-pressure-calendar,.v360-pressure-details),.theme-dark :is(.v360-pressure-calendar,.v360-pressure-details){background:#0c0c0c!important;border-color:#333!important;color:#f7f7f7!important}
-.theme-black .v360-home-links button,.theme-dark .v360-home-links button{background:#101010!important;border-color:#333!important;color:#f1f1f1!important}
 /* Acciones de exportación/revisión manual fuera de la interfaz, sin destruir las copias locales. */
 [data-f34="backup"],[data-f34="reloadCloud"],[data-f34="retryCloud"],[data-f33="recover"],[data-f33="exportPending"],[data-f33="discardPending"],[data-act="export"],[data-f33="export"]{display:none!important}
 /* Contraste de modo Claro móvil sin alterar color semántico de los importes. */

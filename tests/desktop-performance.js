@@ -61,6 +61,16 @@ process.env.EXTRA_T='monthly:(year,month)=>monthlyTotals(year,month),monthlyRaw:
 
   await p.setViewportSize({width:1024,height:650});
   await p.evaluate(()=>window.__T.go('overview'));
+  assert.equal(await p.getByRole('navigation',{name:'Inicio: accesos directos'}).count(),0);
+  const summaryTabs=p.getByRole('tablist',{name:'Vistas del resumen'});
+  for(const label of ['Resumen','Analítica avanzada','Patrimonio','Suscripciones','Entre personas']){
+   assert.equal(await summaryTabs.getByRole('tab',{name:label,exact:true}).count(),1);
+  }
+  await summaryTabs.getByRole('tab',{name:'Suscripciones',exact:true}).click();
+  await p.locator('main.world-recurring').waitFor({state:'visible'});
+  await summaryTabs.getByRole('tab',{name:'Entre personas',exact:true}).click();
+  await p.locator('main.world-personal').waitFor({state:'visible'});
+  await summaryTabs.getByRole('tab',{name:'Resumen',exact:true}).click();
   const heading=p.locator('.ff-obligations .v82-total-top>small');
   assert.ok(await heading.evaluate(el=>{
    const height=el.getBoundingClientRect().height;

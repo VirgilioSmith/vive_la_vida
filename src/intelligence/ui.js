@@ -126,10 +126,14 @@
   stage=stage|0;
   try{
    if(retry&&stage===0){retry.forEach(clearTimeout);retry=null}
-   if(rot){clearInterval(rot);rot=null}
-   document.querySelectorAll('.vi-strip').forEach(n=>n.remove());
-   document.querySelectorAll('.vi-sub-off').forEach(n=>n.classList.remove('vi-sub-off'));
-   const b=B();if(!b)return;const mods=MAP[b.page()];if(!mods)return;
+   const mounted=document.querySelector('.vi-strip');
+   const clear=()=>{
+    if(rot){clearInterval(rot);rot=null}
+    mounted?.remove();
+    document.querySelectorAll('.vi-sub-off').forEach(n=>n.classList.remove('vi-sub-off'));
+   };
+   const b=B(),mods=b&&MAP[b.page()];
+   if(!mods){clear();return}
    const annual=b.page()==='advanced';
    const list=forModule(annual?null:b.run(),mods);
    let d=null;if(!annual)try{d=B().discover()}catch(_){}
@@ -137,7 +141,10 @@
    /* No importar hallazgos globales a una vista local sin evidencia propia. */
    const seen=new Set(),items=[];
    for(const c of all){const t=c.item.title;if(!t||seen.has(t))continue;seen.add(t);items.push({title:t,priority:c.item.priority||'info'})}
-   if(!items.length)return;
+   if(!items.length){clear();return}
+   if(mounted&&!mounted.dataset.viFb&&mounted.dataset.viModule===mods[0]&&mounted.__items?.length===items.length
+    &&items.every((item,index)=>item.title===mounted.__items[index].title&&item.priority===mounted.__items[index].priority))return;
+   clear();
    const el=strip(items,items.length,mods);
    const placed=el&&place(el,stage>=4);
    if(placed)rotate(el);

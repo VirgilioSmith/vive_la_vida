@@ -49,18 +49,18 @@
    for(const el of scope.querySelectorAll(ALL))candidates.add(el);
   }
   const marks=new Map();
+  const desktop=mq('(min-width:791px)');
   for(const el of candidates){
    if(el.hasAttribute('data-vlg')||el.hasAttribute('data-vlg-skip'))continue;
    if(!free(getComputedStyle(el,'::after').content)){marks.set(el,null);continue}
    const aft=!free(getComputedStyle(el,'::before').content);
    const kind=el.matches(FLOAT)||el.matches(CTRL)?'refract press':el.matches(SHEET)?'sheet':el.matches(TILES)?'panel press':'panel';
-   marks.set(el,{kind,value:kind+(aft?' aft':'')});
+   // The desktop rail intentionally suppresses both pseudo-elements in styles.css.
+   const bare=desktop&&el.matches('body[data-menu-layout=rail] #app .sidebar.rail-sidebar');
+   marks.set(el,kind+(bare?' bare':aft?' aft':''));
   }
   // Batch writes between style reads to avoid a restyle for each new surface.
-  for(const [el,mark] of marks){if(mark)el.setAttribute('data-vlg',mark.value);else el.setAttribute('data-vlg-skip','1')}
-  const bare=[];
-  for(const [el,mark] of marks)if(mark&&getComputedStyle(el,'::after').content!=='""')bare.push([el,mark.kind]);
-  for(const [el,kind] of bare)el.setAttribute('data-vlg',kind+' bare');
+  for(const [el,mark] of marks){if(mark)el.setAttribute('data-vlg',mark);else el.setAttribute('data-vlg-skip','1')}
  }
  let pend=new Set(),mraf=0;
  function flush(){
