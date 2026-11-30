@@ -23,6 +23,32 @@ const open=require('./harness');
      await input.press('ArrowDown');
      assert.equal(await input.getAttribute('aria-activedescendant'),await options.nth(2).getAttribute('id'));
      assert.equal(await options.nth(1).getAttribute('aria-selected'),'false');
+     const close=p.getByRole('button',{name:'Cerrar buscador'});
+     await close.focus();
+     await close.press('ArrowDown');
+     assert.equal(await input.getAttribute('aria-activedescendant'),await options.nth(2).getAttribute('id'));
+     await input.focus();
+     await input.press('Shift+Tab');
+     assert.equal(await p.evaluate(()=>document.activeElement.id),await options.last().getAttribute('id'));
+
+     await input.fill('a');
+     await p.waitForFunction(()=>document.querySelectorAll('#v71-search-results [role=listbox]').length>1);
+     const visualOrder=await options.evaluateAll(items=>items.map(item=>item.id));
+     assert.deepEqual(visualOrder,visualOrder.map((_,i)=>'v149-result-'+i));
+
+     // A question can also match a record. Explicit keyboard selection takes priority.
+     await p.evaluate(()=>{
+      const db=window.__T.dbg();
+      db.banks.push({id:'keyboard-bank',name:'Comparar ingresos especiales',archived:false});
+      window.__T.inv();
+     });
+     await input.fill('Comparar ingresos especiales');
+     await options.first().waitFor({timeout:4000});
+     await input.press('ArrowDown');
+     await input.press('Enter');
+     await input.waitFor({state:'detached',timeout:4000});
+     await p.keyboard.press('Control+k');
+
     }
     await input.fill('¿Cuánto gasté este mes?');
     await panel.getByRole('heading',{name:'Gastos',exact:true}).waitFor({timeout:8000});

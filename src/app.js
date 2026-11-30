@@ -14144,7 +14144,7 @@ function v71SearchEntries(){
  for(const kind of ['gasto','ingreso'])for(const cat of (kind==='gasto'?EXP:INC)||[]){out.push({kind:'category',page:'categories',id:cat,group:'category',title:cat,sub:'Categoría de '+(kind==='gasto'?'egresos':'ingresos'),ico:'chart'})}
  return out;
 }
-let v149SearchRecent=[],v149SearchSelected=0,v150SearchReturnFocus=null;
+let v149SearchRecent=[],v149SearchSelected=0,v149SearchNavigated=false,v150SearchReturnFocus=null;
 function v149SearchResultMarkup(x,i){
  return `<button type="button" id="v149-result-${i}" class="v71-search-result" role="option" aria-selected="${i===v149SearchSelected}" data-v71-search-pick="${i}"><span class="v71-search-ico">${icon(x.ico||'search')}</span><span class="v71-search-copy"><strong>${sanitize(x.title||'Registro')}</strong><small>${sanitize(x.sub||'')}</small></span>${x.meta?`<small class="v149-search-meta">${sanitize(x.meta)}</small>`:''}<span class="v71-search-arrow">›</span></button>`;
 }
@@ -14168,10 +14168,14 @@ function v71SearchView(query){
   const suggested=['overview','cards','payments','recurring','register','advanced','accounts','income'].map(page=>data.find(x=>x.kind==='section'&&x.page===page)).filter(Boolean);
   matches=[...recent,...suggested.filter(x=>!recent.includes(x))].slice(0,12);
  }
- window.v71VisibleSearchResults=matches;v149SearchSelected=0;
+ v149SearchSelected=0;v149SearchNavigated=false;
+ window.v71VisibleSearchResults=[];
  if(!matches.length){document.getElementById('v71-search-input')?.removeAttribute('aria-activedescendant');target.innerHTML=vSearchIntelPrompt(query,'desktop')+`<div class="v149-spotlight-empty">${icon('search')}<b>Sin resultados</b><span>Prueba por nombre de banco, categoría, servicio, tarjeta o movimiento.</span></div>`;vSearchIntelSchedule('desktop');return}
- const groups=new Map();matches.forEach((x,i)=>{const group=x.kind==='section'?'section':x.group||x.kind;if(!groups.has(group))groups.set(group,[]);groups.get(group).push({x,i})});
- let markup='';for(const [key,entries] of groups){markup+=`<div class="v71-search-section">${!q&&key==='section'?'Accesos recomendados':key==='section'?'Módulos':(V149_SEARCH_LABELS[key]||'Resultados')}</div><div role="listbox" aria-label="${V149_SEARCH_LABELS[key]||'Resultados'}">${entries.map(({x,i})=>v149SearchResultMarkup(x,i)).join('')}</div>`}
+ const groups=new Map();for(const item of matches){const group=item.kind==='section'?'section':item.group||item.kind;if(!groups.has(group))groups.set(group,[]);groups.get(group).push(item)}
+ let markup='';for(const [key,entries] of groups){
+  const results=entries.map(item=>v149SearchResultMarkup(item,window.v71VisibleSearchResults.push(item)-1)).join('');
+  markup+=`<div class="v71-search-section">${!q&&key==='section'?'Accesos recomendados':key==='section'?'Módulos':(V149_SEARCH_LABELS[key]||'Resultados')}</div><div role="listbox" aria-label="${V149_SEARCH_LABELS[key]||'Resultados'}">${results}</div>`;
+ }
  target.innerHTML=vSearchIntelPrompt(query,'desktop')+markup;vSearchIntelSchedule('desktop');const input=document.getElementById('v71-search-input');if(input)input.setAttribute('aria-activedescendant','v149-result-0');
 }
 let v149SearchFrame=0;
@@ -14365,9 +14369,20 @@ function v149SearchMove(delta){
 }
 document.addEventListener('keydown',e=>{
  const overlay=document.getElementById('v71-search-overlay');if(!overlay)return;
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();v149FlushSearch();v149SearchMove(e.key==='ArrowDown'?1:-1)}
- else if(e.key==='Enter'&&['v71-search-input'].includes(e.target?.id)){e.preventDefault();e.stopImmediatePropagation();v149FlushSearch();if(vSearchIntent(e.target.value).kind!=='records')vSearchIntelAsk('desktop');else v71SearchPick(window.v71VisibleSearchResults?.[v149SearchSelected]);}
- else if(e.key==='Tab'){
+ if(e.target?.id==='v71-search-input'&&!e.isComposing){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   v149FlushSearch();
+   if(!window.v71VisibleSearchResults?.length)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   v149SearchNavigated=true;
+   v149SearchMove(e.key==='ArrowDown'?1:-1);
+  }else if(e.key==='Enter'){
+   e.preventDefault();e.stopImmediatePropagation();v149FlushSearch();
+   if(!v149SearchNavigated&&vSearchIntent(e.target.value).kind!=='records')vSearchIntelAsk('desktop');
+   else v71SearchPick(window.v71VisibleSearchResults?.[v149SearchSelected]);
+  }
+ }
+ if(e.key==='Tab'){
   const controls=[...overlay.querySelectorAll('input,button')].filter(el=>el.getClientRects().length>0);
   if(controls.length&&(e.shiftKey&&document.activeElement===controls[0]||!e.shiftKey&&document.activeElement===controls[controls.length-1])){e.preventDefault();(e.shiftKey?controls[controls.length-1]:controls[0]).focus()}
  }
