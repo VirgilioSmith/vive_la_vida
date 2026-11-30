@@ -10475,7 +10475,7 @@ const V_EXP_METHOD_MAP={'Tarjetas de crédito':'Tarjetas de crédito','Cuentas y
 const V_EXP_MEMO=new Map();
 function vExpMonth(m){
  let sig=0;for(const t of db.transactions||[]){const ps=t.payrollSnapshot;if(ps&&String(t.date||'').startsWith(m))sig+=num(t.amount)+num(ps.afp)*3+num(ps.sfs)*5+num(ps.isr)*7+num(ps.generalOther)*11+(ps.companyItems||[]).reduce((a,c)=>a+num(c.amount)*13+num(c.interest)*17,0)}
- const key=m+'|'+(db.transactions||[]).length+'|'+(db.incomeSchedules||[]).length+'|'+sig;
+ const key=m+'|'+(window.__viveIntelRev||0)+'|'+(db.transactions||[]).length+'|'+(db.incomeSchedules||[]).length+'|'+sig;
  if(V_EXP_MEMO.has(key))return V_EXP_MEMO.get(key);
  const t=monthlyTotals(Number(m.slice(0,4)),Number(m.slice(5,7)));
  const by={...t.expenseBy},sub={...t.expenseSubBy},payFixed={},paySubs={};let pay=0,prev=0,cap=0;
@@ -10581,7 +10581,7 @@ function vFlowPill(){
  return `<div class="vexp-seg" role="group" aria-label="Alcance temporal">${[['month','Mes'],['year','Año'],['all','Histórico']].map(([k,l])=>`<button type="button" data-act="expenseRange" data-id="${k}" aria-pressed="${mode===k}" class="${mode===k?'is-on':''}">${l}</button>`).join('')}</div>`;
 }
 function vFlowScopeLabel(S){return S.mode==='all'?'Desde '+vExpFmtMonth(S.firstTx):S.mode==='year'?'Enero – '+(S.months.length?MON[S.months.length-1]:'—')+' '+S.y:vExpFmtMonth(S.picked)}
-function vFlowMobileTitle(t,sub){return isMobileViewport()?`<header class="vflow-title"><h1>${t}</h1><p>${sub}</p></header>`:''}
+function vFlowMobileTitle(t,sub){return isMobileViewport()?`<header class="vflow-title"><h1 data-vi-title>${t}</h1><p>${sub}</p></header>`:''}
 function vFlowTop(active){const S=vExpScope();return `<div class="vflow-head">${vFlowTabs(active)}<div class="vflow-period">${vFlowPill()}<span class="vexp-scope">${vFlowScopeLabel(S)}</span></div></div>`}
 function vFlowSeries(){
  const S=vExpScope(),thisY=nowYear(),thisM=nowMonth();
@@ -10608,8 +10608,12 @@ function vFlowChart(series,mode){
  const legend=`<div class="vflow-legend"><span><i class="is-inc"></i>Ingresos</span><span><i class="is-exp"></i>Egresos</span><span><i class="is-net"></i>Resultado (neto)</span></div>`;
  return `<svg class="vexp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ingresos, egresos y resultado">${grid}${body}${xl}</svg>${legend}`;
 }
+function vFlowTotals(months){
+ return {income:months.reduce((sum,m)=>sum+vFlowIncomeMonth(m),0),
+  expense:months.reduce((sum,m)=>sum+vExpMonth(m).total,0)};
+}
 function vFlowPage(){
- const S=vExpScope(),cur=S.months.reduce((a,m)=>a+vFlowIncomeMonth(m),0),exp=S.months.reduce((a,m)=>a+vExpMonth(m).total,0),net=cur-exp;
+ const S=vExpScope(),{income:cur,expense:exp}=vFlowTotals(S.months),net=cur-exp;
  const pInc=S.prior?S.prior.reduce((a,m)=>a+vFlowIncomeMonth(m),0):null,pExp=S.prior?S.prior.reduce((a,m)=>a+vExpMonth(m).total,0):null,pNet=pInc===null?null:pInc-pExp;
  const pl=S.mode==='month'?'vs. '+vExpFmtMonth(S.prior[0]).toLowerCase():S.mode==='year'?'vs. mismo tramo '+(S.y-1):'';
  const rate=cur>.005?net/cur*100:null,pRate=pInc!==null&&pInc>.005?pNet/pInc*100:null;
@@ -10651,7 +10655,7 @@ function vIncAmount(t){
  return fx(num(t.amount),t.currency);
 }
 function vIncMonth(m){
- const key=m+'|'+(db.transactions||[]).length;if(V_INC_MEMO.has(key))return V_INC_MEMO.get(key);
+ const key=m+'|'+(window.__viveIntelRev||0)+'|'+(db.transactions||[]).length;if(V_INC_MEMO.has(key))return V_INC_MEMO.get(key);
  const out={formal:0,informal:0,other:0,interest:0,benefits:0,total:0,txs:[]};
  for(const t of db.transactions||[]){if(!String(t.date||'').startsWith(m)||!['income','card_reward','bank_reward','personal_settlement'].includes(t.type))continue;
   const a=vIncAmount(t);if(a<=0)continue;const c=vIncClass(t);out[c]+=a;out.total+=a;out.txs.push({t,c,a})}
@@ -10737,7 +10741,7 @@ function vIncomePc(){
  const S=vExpScope(),d=vIncAgg(S.months),exp=vIncExpected();
  const early=(db.incomeSchedules||[]).some(x=>x.active!==false);
  return `<div class="vexp vinc" aria-label="Ingresos">${vFlowTop('income')}
-  <header class="vinc-title"><div><h1>Ingresos</h1></div><div class="vinc-hact"><button type="button" class="btn soft" data-v40-action="addIncome">+ Agregar fuente</button>${early?`<button type="button" class="btn soft" data-v1129-start="1">Registrar cobro anticipado</button>`:''}</div></header>
+  <header class="vinc-title"><div><h1 data-vi-title>Ingresos</h1></div><div class="vinc-hact"><button type="button" class="btn soft" data-v40-action="addIncome">+ Agregar fuente</button>${early?`<button type="button" class="btn soft" data-v1129-start="1">Registrar cobro anticipado</button>`:''}</div></header>
   ${vIncSummary(S,d,exp)}</div>`;
 }
 window.addEventListener('popstate',()=>{const want=(history.state&&history.state.incDetail)||null;if(ui.page==='income'&&(ui.incDetail||null)!==want){ui.incDetail=want;render()}});
@@ -20896,7 +20900,16 @@ function vIntelForMomentos(){
   return d.discoveries.filter(h=>!h.repeat&&!(crit&&h.valence==='positive')).slice(0,2).map(h=>({id:h.key,kicker:h.kicker,text:h.summary,valence:h.valence,go:(h.action&&h.action.target)||'overview',label:(h.action&&h.action.label)||'Ver más'}));
  }catch(_){return []}
 }
-window.__viveIntel=Object.freeze({annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+function vIntelStatement(){
+ const page=ui.page;
+ if(page!=='flow'&&page!=='income')return null;
+ const scope=vExpScope(),period=vFlowScopeLabel(scope);
+ if(page==='flow')return {page,period,...vFlowTotals(scope.months)};
+ if(ui.incDetail)return null;
+ const data=vIncAgg(scope.months);
+ return {page,period,income:data.total,sources:Object.entries(V_INC_NAMES).map(([key,label])=>[label,data[key]])};
+}
+window.__viveIntel=Object.freeze({statement:vIntelStatement,annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
@@ -20911,7 +20924,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=14','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=36'];
+ const files=['engine.js?v=15','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

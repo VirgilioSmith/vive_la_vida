@@ -704,7 +704,31 @@
   return answer(label+(category?' · '+category:''),money(value(m))+' · '+requested+(m.partial?' (acumulado hasta '+s.today+')':' (mes completo)')+' · datos registrados, equivalente en RD$.',[action('Ver origen',target)],ctx);
  }
 
- const api={VERSION,analyze,query,originalEvents,originalScenario,rules:RULES.map(r=>({id:r.id,engine:r.engine})),PRIORITY,KIND,
+ function statementFindings(scope){
+  const {page,period,income,expense,sources}=scope;
+  if(!Number.isFinite(income))return [];
+  const fact=(key,title,explanation,evidence,priority='info')=>({
+   id:key,key,rule:'statement.'+key,engine:'financial',kind:'fact',priority,confidence:1,period,
+   title,explanation,modules:[page],evidence:evidence.map(([label,value])=>({label,value,source:period}))
+  });
+  if(page==='flow'){
+   if(!Number.isFinite(expense)||(!income&&!expense))return [];
+   const net=income-expense;
+   const title=net<-.005?'Los egresos superaron los ingresos por '+fmt(-net):
+    net>.005?'Los ingresos superaron los egresos por '+fmt(net):'Ingresos y egresos quedaron equilibrados';
+   return [fact('flow-net',title,'Flujo efectivo registrado · '+period+'.',
+    [['Ingresos',fmt(income)],['Egresos',fmt(expense)],['Resultado neto',fmt(net)]],net<-.005?'attention':'info')];
+  }
+  if(!(income>0))return [];
+  const top=[...sources].sort((a,b)=>b[1]-a[1])[0];
+  if(!top||!(top[1]>0))return [];
+  const [label,amount]=top,share=fmtP(100*amount/income,1);
+  return [fact('income-composition',label+' representa el '+share+' de tus ingresos',
+   'Composición de los ingresos recibidos · '+period+'.',
+   [[label,fmt(amount)],['Total recibido',fmt(income)]])];
+ }
+
+ const api={VERSION,analyze,query,statementFindings,originalEvents,originalScenario,rules:RULES.map(r=>({id:r.id,engine:r.engine})),PRIORITY,KIND,
   engines:{context:Context,decision:Decision,learning:Learning,priority:Priority,narrative:Narrative},
   _util:{median,stdev,avg,pct,fmt,diffDays,addDays}};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ViveIntelligence=api;

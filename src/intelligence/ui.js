@@ -26,6 +26,10 @@
    evidence:[{label:category,value:money(amount),source:'Detalle anual por categoría'},{label:'Concentración',value:share,source:'Detalle anual por categoría'}],
    priority:'info',kind:'fact',confidence:1,modules:['analytics'],action:{label:'Revisar presupuesto',target:'budget'}};
  }
+ function localFindings(){
+  const scope=B().statement?.();
+  return scope?window.ViveIntelligence.statementFindings(scope):null;
+ }
  function forModule(res,mods){
   if(B().page()==='advanced'){const finding=annualFinding();return finding?[finding]:[]}
   const ent=activeEntity(),strat=STRATEGIC.has(B().page()),engine=window.ViveIntelligence.engines;
@@ -67,6 +71,8 @@
   const wide=!window.matchMedia('(max-width:790px)').matches;
   if(wide){const intro=document.querySelector('.topbar .topbar-intro'),t=intro&&intro.querySelector('.top-title');
    if(t){hideSubs(intro);t.after(el);return true}}
+  const ownTitle=page?.querySelector('[data-vi-title]');
+  if(ownTitle){hideSubs(ownTitle.parentElement);ownTitle.after(el);return true}
   if(home&&!wide){const g=home.querySelector('.vive-mobile-greeting');if(g&&g.nextSibling)home.insertBefore(el,g.nextSibling);else home.prepend(el);return true}
   const main=document.querySelector('#app main.main');
   const vis=e=>!e.closest('.topbar,[hidden],.modal,#modal-root')&&(!e.checkVisibility||e.checkVisibility({checkVisibilityCSS:true}));
@@ -134,9 +140,9 @@
    };
    const b=B(),mods=b&&MAP[b.page()];
    if(!mods){clear();return}
-   const annual=b.page()==='advanced';
-   const list=forModule(annual?null:b.run(),mods);
-   let d=null;if(!annual)try{d=B().discover()}catch(_){}
+   const local=localFindings(),annual=b.page()==='advanced';
+   const list=local??forModule(annual?null:b.run(),mods);
+   let d=null;if(!annual&&!local)try{d=B().discover()}catch(_){}
    let all=rankAll(b.page(),list,d,mods);
    /* No importar hallazgos globales a una vista local sin evidencia propia. */
    const seen=new Set(),items=[];
@@ -159,9 +165,9 @@
   return `<article class="vi-card vi-p-${f.priority}" data-vi-id="${esc(f.id)}" data-vi-key="${esc(f.key)}">
    <header><span class="vi-ico" aria-hidden="true">${ICON[f.priority]}</span><div><h4>${esc(f.title)}</h4><div class="vi-tags"><span class="vi-kind vi-k-${f.kind}">${esc(kind)}</span><span class="vi-conf">Confianza ${esc(conf.toLowerCase())}</span></div></div></header>
    <p>${esc(f.explanation)}</p>${ev}
-   ${f.rule==='annual.expense-reading'?'':`<div class="vi-why" hidden>${esc(window.ViveIntelligence.engines.narrative.why(f))}</div>`}
+   ${(f.rule==='annual.expense-reading'||f.rule.startsWith('statement.'))?'':`<div class="vi-why" hidden>${esc(window.ViveIntelligence.engines.narrative.why(f))}</div>`}
    <footer>${f.action?`<button type="button" class="vi-act" data-vi="go" data-target="${esc(f.action.target)}">${esc(f.action.label)} <span aria-hidden="true">→</span></button>`:'<span></span>'}
-    ${f.rule==='annual.expense-reading'?'':`<details class="vi-opts"><summary aria-label="Opciones del hallazgo">Opciones</summary><div role="menu">
+    ${(f.rule==='annual.expense-reading'||f.rule.startsWith('statement.'))?'':`<details class="vi-opts"><summary aria-label="Opciones del hallazgo">Opciones</summary><div role="menu">
      <button type="button" role="menuitem" data-vi="fb" data-a="useful">Me resulta útil</button>
      <button type="button" role="menuitem" data-vi="fb" data-a="not_interested">No me interesa</button>
      <button type="button" role="menuitem" data-vi="fb" data-a="resolved">Ya lo resolví</button>
@@ -228,9 +234,9 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
    <h5>Retroalimentación recibida</h5><p>${fbCount?`${fbCount} respuestas recientes; ajustan el peso de cada motor (${Object.entries(m.w).map(([k,v])=>k+' ×'+v).join(', ')||'sin cambios'}).`:'Aún no has dado retroalimentación.'}</p>
    <div class="vi-know-actions"><button type="button" class="vi-chip" data-vi="dexport">Exportar mi conocimiento</button><button type="button" class="vi-chip vi-danger" data-vi="dforgetall">Borrar todo lo aprendido</button></div></div></details>`;
  }
- function sheetHTML(res,mods){
-  const activeMods=mods||MAP[B().page()]||[];const mine=forModule(res,activeMods);const ordered=[...mine];
-  let disc=null;if(B().page()!=='advanced')try{disc=B().discover()}catch(e){console.warn('[Intelligence] discover',e)}
+ function sheetHTML(res,mods,local){
+  const activeMods=mods||MAP[B().page()]||[];const mine=local??forModule(res,activeMods);const ordered=[...mine];
+  let disc=null;if(B().page()!=='advanced'&&!local)try{disc=B().discover()}catch(e){console.warn('[Intelligence] discover',e)}
   try{const pk=mods?rank(B().page(),mine,disc,mods):null;if(pk&&!pk.disc){const i=ordered.indexOf(pk.item);if(i>0){ordered.splice(i,1);ordered.unshift(pk.item)}}}catch(_){}
   const by=p=>ordered.filter(f=>f.priority===p);
   const lensList=lensFor(B().page(),disc),global=STRATEGIC.has(B().page()),ent=activeEntity();const gl=(disc?disc.discoveries:[]).filter(h=>!h.repeat&&!lensList.some(l=>l.key===h.key)&&(global||((h.modules||[]).some(m=>activeMods.includes(m))&&(!ent||belongs(h,ent)))));const dlist=global?[...gl,...lensList]:[...lensList,...gl];
@@ -244,8 +250,8 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
  }
 
  function openSheet(mods){
-  closeSheet();const b=B();if(!b)return;const res=b.page()==='advanced'?null:b.run();
-  const wrap=document.createElement('div');wrap.innerHTML=sheetHTML(res,mods);open=wrap.firstElementChild;document.body.appendChild(open);
+  closeSheet();const b=B();if(!b)return;const local=localFindings();const res=b.page()==='advanced'||local!==null?null:b.run();
+  const wrap=document.createElement('div');wrap.innerHTML=sheetHTML(res,mods,local);open=wrap.firstElementChild;document.body.appendChild(open);
   document.documentElement.classList.add('vi-open');
   requestAnimationFrame(()=>{open&&open.classList.add('is-in');open&&open.querySelector('.vi-back')?.focus()});
  }
