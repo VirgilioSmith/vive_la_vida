@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const open=require('./harness');
+process.env.EXTRA_T='monthly:(year,month)=>monthlyTotals(year,month),monthlyRaw:(year,month)=>v102MonthlyTotalsRaw(year,month)';
 
 (async()=>{
  const browser=await chromium.launch();
@@ -12,6 +13,8 @@ const open=require('./harness');
   await p.waitForFunction(()=>window.ViveIntelUI&&window.ViveDiscovery);
   const result=await p.evaluate(()=>{
    const t=window.__T, intel=window.__viveIntel;
+   const [year,month]=t.fn.today().slice(0,7).split('-').map(Number);
+   const financialParity=JSON.stringify(t.monthly(year,month))===JSON.stringify(t.monthlyRaw(year,month));
    t.go('banks');
    t.go('banks'); // Generate the initial desktop header and rail templates.
    const header=document.querySelector('.topbar'),rail=document.querySelector('.rail-sidebar');
@@ -19,13 +22,27 @@ const open=require('./harness');
    t.go('banks');
    const stableChrome=header===document.querySelector('.topbar')&&rail===document.querySelector('.rail-sidebar');
    t.go('wallet');
+   const reusedRail=rail===document.querySelector('.rail-sidebar')&&document.querySelector('.rail-sidebar [data-id="wallet"]').getAttribute('aria-current')==='page';
    const reused=intel.run()===saved&&window.__viveIntelRev===before;
    t.dbg().accounts.push({id:'test-perf-new',name:'Cuenta de prueba',kind:'savings',currency:'DOP',opened:t.fn.today(),opening:9000});
    t.inv();
    const latest=intel.run(),fresh=latest!==saved&&latest.snapshot.accounts.some(account=>account.id==='test-perf-new');
-   return {stableChrome,reused,fresh,desktopHasDock:!!document.querySelector('.vive-mobile-dock')};
+   return {financialParity,stableChrome,reusedRail,reused,fresh,desktopHasDock:!!document.querySelector('.vive-mobile-dock')};
   });
-  assert.deepEqual(result,{stableChrome:true,reused:true,fresh:true,desktopHasDock:false});
+  assert.deepEqual(result,{financialParity:true,stableChrome:true,reusedRail:true,reused:true,fresh:true,desktopHasDock:false});
+
+  // Advanced analytics uses its own selected-year data under the page title.
+  await p.evaluate(()=>window.__T.go('advanced'));
+  const annualStrip=p.locator('.topbar-intro .top-title + .vi-strip');
+  await annualStrip.waitFor({state:'visible'});
+  assert.match(await annualStrip.innerText(),/mayor gasto registrado en/);
+  await annualStrip.click();
+  await p.getByRole('dialog',{name:'viver Intelligence'}).getByText('Concentración',{exact:true}).waitFor();
+  await p.keyboard.press('Escape');
+  await p.evaluate(()=>{const t=window.__T;t.ui().year=1990;t.go('advanced')});
+  assert.equal(await annualStrip.count(),0);
+  assert.equal(await p.locator('.topbar-intro .top-sub').count(),0);
+  await p.evaluate(()=>window.__T.go('wallet'));
 
   // Spotlight must read the current document even after closing and reopening.
   await p.keyboard.press('Control+k');
@@ -42,6 +59,13 @@ const open=require('./harness');
   await p.getByRole('option').filter({hasText:'Cuenta renovada'}).waitFor();
   await p.keyboard.press('Escape');
 
+  await p.setViewportSize({width:1024,height:650});
+  await p.evaluate(()=>window.__T.go('overview'));
+  const heading=p.locator('.ff-obligations .v82-total-top>small');
+  assert.ok(await heading.evaluate(el=>{
+   const height=el.getBoundingClientRect().height;
+   return height<=parseFloat(getComputedStyle(el).lineHeight)*2+1&&el.scrollWidth<=el.clientWidth+1;
+  }),'El total programado de Resumen conserva hasta dos líneas en escritorio estrecho.');
   await p.setViewportSize({width:390,height:844});
   await p.locator('.vive-mobile-dock').waitFor({state:'visible'});
   await p.setViewportSize({width:1440,height:900});

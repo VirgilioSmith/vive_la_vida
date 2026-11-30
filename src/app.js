@@ -1945,7 +1945,7 @@ function main(){
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
  h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
-  <header class="topbar"><div class="topbar-intro">${db.settings.visualDesign==='vision'&&ui.page==='overview'?`<div class="v363-vision-identity"><span class="v363-vision-brand">viver</span><label class="vision-global-search"><svg class="vision-search-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.5 15.5 4.9 4.9"/></svg><input id="visionQuickSearch" type="search" placeholder="Buscar movimientos o categorías" aria-label="Buscar movimientos o categorías"></label></div>`:`<h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1><p class="top-sub">${h[1]}</p>`}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><span class="date-chip v146-header-date">${prettyDate(today())}</span>${v402SyncButton()}${(desktopWallet||desktopBanks)?`<button type="button" class="btn ghost v165-search-icon ${desktopWallet?'vWalletPc-search':'vBanksPc-search'}" data-v71-search-open="1" aria-label="${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados':'Buscar movimientos, tarjetas o comercios'}">${icon('search')}<span>${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados...':'Buscar movimientos, tarjetas o comercios...'}</span></button>`:v165SearchAction()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button type="button" class="v936-web-settings" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button><button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
+  <header class="topbar"><div class="topbar-intro">${db.settings.visualDesign==='vision'&&ui.page==='overview'?`<div class="v363-vision-identity"><span class="v363-vision-brand">viver</span><label class="vision-global-search"><svg class="vision-search-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.5 15.5 4.9 4.9"/></svg><input id="visionQuickSearch" type="search" placeholder="Buscar movimientos o categorías" aria-label="Buscar movimientos o categorías"></label></div>`:`<h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}`}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><span class="date-chip v146-header-date">${prettyDate(today())}</span>${v402SyncButton()}${(desktopWallet||desktopBanks)?`<button type="button" class="btn ghost v165-search-icon ${desktopWallet?'vWalletPc-search':'vBanksPc-search'}" data-v71-search-open="1" aria-label="${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados':'Buscar movimientos, tarjetas o comercios'}">${icon('search')}<span>${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados...':'Buscar movimientos, tarjetas o comercios...'}</span></button>`:v165SearchAction()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button type="button" class="v936-web-settings" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button><button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
  
  ${bankView||ui.page==='wallet'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='mobilesearch'?v154MobileSearchPage():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
@@ -1960,8 +1960,9 @@ function glassTrend(year){const data=Array.from({length:12},(_,i)=>monthlyTotals
 
 
 /* V357 · Sólo presentación de tablas de Analítica. No modifica datos ni sumas. */
+const v357CompactFormatters=[0,1,2].map(maximumFractionDigits=>new Intl.NumberFormat('es-DO',{maximumFractionDigits}));
 function v357AdvancedNumber(value){
- const n=Number(value)||0, a=Math.abs(n), fmt=(x,d)=>new Intl.NumberFormat('es-DO',{maximumFractionDigits:d,minimumFractionDigits:0}).format(x);
+ const n=Number(value)||0, a=Math.abs(n), fmt=(x,d)=>v357CompactFormatters[d].format(x);
  let short=a>=1e9?fmt(a/1e9,1)+'B':a>=1e6?fmt(a/1e6,1)+'M':a>=1e3?fmt(a/1e3,1)+'K':fmt(a,a<100?2:0);
  if(n<0&&a>0)short='−'+short;
  const full=money(n,'DOP',2);
@@ -5247,13 +5248,18 @@ function cardForm(id,preBank){
 
 function certificateForm(id,preBank){if(!ensureBanks())return;let c=certificate(id)||{},o={name:'',bankId:preBank||'',currency:'DOP',principal:0,rate:0,startDate:today(),maturityDate:plusMonths(today(),12),taxPct:0,payoutFrequency:'maturity',capitalMode:'already',note:'',...c};modal(id?'Editar certificado':'Nuevo certificado financiero',`${formItem('name','Nombre del certificado',o.name,'text','required maxlength="80"')}${formSelect('bankId','Banco emisor',v40FinancialOpts(),preBank||o.bankId,'required')}${formSelect('currency','Moneda',['DOP','USD'],o.currency)}${formItem('principal','Capital original',o.principal,'number','min="0.01" step="0.01" required')}${formSelect('capitalMode','Situación del capital',[['already','Ya estaba constituido y descontado de mis cuentas'],['pending','Todavía debo trasladarlo desde una cuenta']],o.capitalMode||'already')}${formItem('rate','Tasa anual nominal (%)',o.rate,'number','min="0" max="100" step="0.001" required')}${formItem('startDate','Fecha de constitución',o.startDate,'date','required')}${formItem('maturityDate','Fecha de vencimiento',o.maturityDate,'date','required')}${formSelect('payoutFrequency','Pago de interés',[['monthly','Mensual'],['quarterly','Trimestral'],['maturity','Al vencimiento'],['other','Según contrato']],o.payoutFrequency)}${formItem('taxPct','Retención aplicada a intereses (%)',o.taxPct,'number','min="0" max="100" step="0.01"')}${formItem('acquiredOn','Mes y año en que lo adquiriste (antigüedad)',String(o.acquiredOn||'').slice(0,7),'month','max="'+today().slice(0,7)+'"')}${formItem('note','Referencia opcional',o.note||'','text','maxlength="140"')}${para('El saldo invertido se registra como activo distinto del efectivo. Para disminuir una cuenta al constituirlo, usa «Constitución» después de crearlo. Nunca registres de nuevo la salida si ya está reflejada en el saldo inicial.')}`,'certificateForm',true);document.getElementById('certificateForm').dataset.id=id||'';queueMicrotask(()=>window.v385CertificateSetup?.())}
 function certificateTransfer(kind,id){let c=certificate(id);if(!c)return;let ac=db.accounts.filter(a=>!a.archived&&a.currency===c.currency);if(!ac.length){toast('Primero crea una cuenta bancaria en '+c.currency);return}if(kind==='certificate_funding'&&c.capitalMode!=='pending'){toast('Capital ya constituido: no lo descuentes dos veces de la cuenta.');return}let already=db.transactions.filter(t=>t.type==='certificate_funding'&&t.certificateId===c.id).reduce((x,t)=>x+num(t.amount),0);let amount=kind==='certificate_funding'?Math.max(0,num(c.principal)-already):certificateCapital(c);transactionForm({type:kind,certificateId:id,accountId:ac[0].id,currency:c.currency,amount:amount,note:kind==='certificate_funding'?'Constitución de certificado':'Rescate de capital del certificado'})}
-function annualExpenseInsight(monthly){
+function annualExpenseReading(monthly){
  const cat={};monthly.forEach(m=>Object.entries(m.expenseBy||{}).forEach(([name,amount])=>cat[name]=(cat[name]||0)+num(amount)));
  const list=Object.entries(cat).filter(([,value])=>value>0).sort((a,b)=>b[1]-a[1]);
  const total=list.reduce((sum,[,value])=>sum+value,0);
- if(!list.length||total<=0)return '';
+ if(!list.length||total<=0)return null;
  const primary=list[0];const top3=list.slice(0,3).reduce((sum,[,value])=>sum+value,0);const share=100*top3/total;
- return `<aside class="annual-focus-insight" aria-label="Lectura ejecutiva del gasto"><span class="annual-focus-icon">${icon('chart')}</span><div><strong>Lectura rápida del gasto</strong><p>La categoría de mayor importe es <b>${sanitize(primary[0])}</b> (${money(primary[1])}). Tus tres categorías principales concentran <b>${share.toFixed(1)}%</b> de los egresos registrados en el período.</p></div><button class="btn sm ghost" data-act="navigate" data-id="budget">Revisar presupuesto ↗</button></aside>`;
+ return {primary,share,count:Math.min(3,list.length)};
+}
+function annualExpenseInsight(reading){
+ if(!reading)return '';
+ const {primary,share,count}=reading;
+ return `<aside class="annual-focus-insight" aria-label="Lectura ejecutiva del gasto"><span class="annual-focus-icon">${icon('chart')}</span><div><strong>Lectura rápida del gasto</strong><p>La categoría de mayor importe es <b>${sanitize(primary[0])}</b> (${money(primary[1])}). ${count===1?'Esta categoría concentra':'Tus '+count+' categorías principales concentran'} <b>${share.toFixed(1)}%</b> de los egresos registrados en el período.</p></div><button class="btn sm ghost" data-act="navigate" data-id="budget">Revisar presupuesto ↗</button></aside>`;
 }
 function annualGap(current,prior,priorYear,incomeIsGood=true){
  const delta=rnd(current-prior),percentage=Math.abs(prior)>.005?delta/Math.abs(prior)*100:null;
@@ -5263,6 +5269,7 @@ function annualGap(current,prior,priorYear,incomeIsGood=true){
  return `<small class="advanced-gap ${tone}" tabindex="0" data-chart-tip="Comparación vs. ${priorYear}|Año seleccionado: ${money(current)}|Año ${priorYear}: ${money(prior)}|Diferencia: ${amountLabel}|Cambio: ${pctLabel}"><span class="comparison-year">vs. ${priorYear}</span>${percentage===null?'<span class="comparison-nobase">Sin referencia</span>':comparisonInline(percentage,delta)}</small>`;
 }
 
+let vAdvancedExpenseReading=null;
 function advanced(){
  const y=ui.year,monthly=Array.from({length:12},(_,i)=>monthlyTotals(y,i+1));
  const observed=y===nowYear()?nowMonth():y<nowYear()?12:0;
@@ -5273,6 +5280,7 @@ function advanced(){
  const esc1234=t=>String(t).replace(/^./,x=>x.toUpperCase());
  const ending=observed?Number(monthly[observed-1].ending)||0:0,priorEnding=observed?(()=>{try{const v=monthlyTotals(y-1,observed).ending;return Number.isFinite(Number(v))?Number(v):null}catch(_){return null}})():null;
  const indicator=(label,value,earlier,favorable,tone)=>`<div class="advanced-stat v16-annual-clean ${tone}"><span>${label}</span><strong>${money(value)}</strong>${observed?annualGap(value,earlier,y-1,favorable):'<small class="advanced-gap neutral">Sin meses registrados</small>'}</div>`;
+ vAdvancedExpenseReading=annualExpenseReading(valid);
  const period=observed===12?'Enero–diciembre':observed>0?`Enero–${new Date(y,observed-1,1).toLocaleDateString('es-DO',{month:'long'})}`:'Sin meses cerrados';
  return `<div class="v142-advanced" id="v142Advanced">
   <header class="advanced-hero v142-advanced-hero"><div><span class="hero-eyebrow">ANALÍTICA AVANZADA · ${y}</span><h2>Tu año, con otra perspectiva.</h2><p>Ingresos, egresos y neto. Comparación ${period.toLowerCase()} ${y} frente al mismo tramo de ${y-1}.</p></div><button class="btn light" data-act="advancedCsv">Exportar Excel ${icon('download')}</button></header>
@@ -5281,7 +5289,7 @@ function advanced(){
   ${compactAnnualSummary({inAdvanced:true})}
   <div class="v142-advanced-section-title v142-advanced-table-heading"><div><span>02 / DETALLE POR CATEGORÍA</span><h3>De dónde viene y adónde va el dinero</h3><p>12 meses visibles en escritorio · K = miles, M = millones · cifra exacta al señalar una celda.</p></div></div>
   ${annualSplitTables()}
-  ${annualExpenseInsight(valid)}
+  ${annualExpenseInsight(vAdvancedExpenseReading)}
   <p class="footnote v14-comparison-foot">Comparación: ${period.toLowerCase()} de ${y} frente al mismo período de ${y-1}. El pago de capital no vuelve a contabilizarse como gasto. Si ${y-1} no tiene datos registrados, se indica «Sin base».</p>
  </div>`;
 }
@@ -7472,12 +7480,23 @@ function vCrackPaint(side){try{const b=document.body,cs=getComputedStyle(b),c=(c
  const er=side==='left'?'right':'left';b.style.setProperty('--crack-img','url("data:image/svg+xml,'+encodeURIComponent(vCrackSvg(c,dark,er)).replace(/"/g,'%22')+'")');b.style.setProperty('--crack-pos',er+' top')}catch(_){}}
 // Retain controls whose generated markup is identical on desktop updates.
 const vRenderChromeTemplates=new WeakMap();
-function vRenderKeepChrome(parent,template,selector){
+function vRenderKeepChrome(parent,template,selector,rail=false){
  const current=parent.querySelector(selector),next=template.querySelector(selector);
  if(!next)return null;
+ const navButtons=rail?[...next.querySelectorAll('[data-act="navigate"]')]:[];
+ const active=new Set(navButtons.filter(button=>button.classList.contains('active')).map(button=>button.dataset.id));
+ for(const button of navButtons){button.classList.remove('active');button.className=button.className.trim();button.removeAttribute('aria-current')}
  const markup=next.outerHTML;
- if(current&&vRenderChromeTemplates.get(current)===markup){next.remove();return current}
+ const keep=current&&vRenderChromeTemplates.get(current)===markup;
  vRenderChromeTemplates.set(next,markup);
+ const targetButtons=keep&&rail?current.querySelectorAll('[data-act="navigate"]'):navButtons;
+ for(const button of targetButtons){
+  const selected=active.has(button.dataset.id);
+  if(button.classList.contains('active')!==selected)button.classList.toggle('active',selected);
+  if(selected&&button.getAttribute('aria-current')!=='page')button.setAttribute('aria-current','page');
+  if(!selected&&button.hasAttribute('aria-current'))button.removeAttribute('aria-current');
+ }
+ if(keep){next.remove();return current}
  return null;
 }
 function render(){
@@ -7560,7 +7579,7 @@ function render(){
     if(oldMain&&newMain){
      // Only retain chrome on the same view; the heading owns contextual Intelligence.
      const samePage=v238OldPage===ui.page;
-     const rail=samePage?vRenderKeepChrome(shell,updated,':scope > .rail-sidebar'):null;
+     const rail=vRenderKeepChrome(shell,updated,':scope > .rail-sidebar',true);
      const header=samePage?vRenderKeepChrome(oldMain,newMain,':scope > .topbar'):null;
      for(const node of [...shell.childNodes])if(node!==oldMain&&node!==rail)node.remove();
      while(updated.firstChild!==newMain)shell.insertBefore(updated.firstChild,oldMain);
@@ -12324,10 +12343,23 @@ function loanAccounting(l){
  if(!v102Known(db.loans,l))return v102LoanAccountingRaw(l);
  return v99Memo('loan:'+l.id+':'+today(),()=>v102LoanAccountingRaw(l));
 }
+function vMonthlyTransactionBuckets(){return v99Memo('transactions:monthly',()=>{
+ const buckets=new Map();
+ for(const row of db.transactions){
+  if(typeof row.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.date))return null;
+  const key=row.date.slice(0,7);
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(row);
+ }
+ return buckets;
+})}
 function monthlyTotals(year,month){
  const y=Number(year),m=Number(month);
  if(!Number.isInteger(y)||!Number.isInteger(m)||m<1||m>12)return v102MonthlyTotalsRaw(year,month);
- return v99Memo('monthly:'+y+'-'+m,()=>v102MonthlyTotalsRaw(y,m));
+ return v99Memo('monthly:'+y+'-'+m,()=>{
+  const buckets=y>=1000&&y<=9999?vMonthlyTransactionBuckets():null;
+  return v102MonthlyTotalsRaw(y,m,buckets?(buckets.get(y+'-'+String(m).padStart(2,'0'))||[]):db.transactions);
+ });
 }
 function upcoming(){return v99Memo('upcoming:'+today(),()=>v102UpcomingRaw())}
 function v82ForecastMonth(){return v99Memo('forecast:'+today(),()=>v102ForecastMonthRaw())}
@@ -20837,7 +20869,7 @@ function vIntelForMomentos(){
   return d.discoveries.filter(h=>!h.repeat&&!(crit&&h.valence==='positive')).slice(0,2).map(h=>({id:h.key,kicker:h.kicker,text:h.summary,valence:h.valence,go:(h.action&&h.action.target)||'overview',label:(h.action&&h.action.label)||'Ver más'}));
  }catch(_){return []}
 }
-window.__viveIntel=Object.freeze({state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+window.__viveIntel=Object.freeze({annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
@@ -20852,7 +20884,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=14','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=34'];
+ const files=['engine.js?v=14','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=35'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

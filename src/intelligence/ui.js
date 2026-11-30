@@ -16,7 +16,18 @@
 
  function activeEntity(){try{return B().entity?.()||null}catch(_){return null}}
  function belongs(f,ent){return !!f.entity&&f.entity.kind===ent.kind&&String(f.entity.id)===String(ent.id)}
+ function annualFinding(){
+  const context=B().annualExpense?.(),reading=context?.reading;
+  if(!reading)return null;
+  const [category,amount]=reading.primary,share=reading.share.toFixed(1)+' %';
+  return {id:'annual-expense-'+context.year,key:'annual-expense-'+context.year,rule:'annual.expense-reading',engine:'financial',
+   title:category+' concentra el mayor gasto registrado en '+context.year,
+   explanation:(reading.count===1?'Esta categoría reúne ':'Las '+reading.count+' categorías de mayor importe reúnen ')+share+' de los egresos del período mostrado.',
+   evidence:[{label:category,value:money(amount),source:'Detalle anual por categoría'},{label:'Concentración',value:share,source:'Detalle anual por categoría'}],
+   priority:'info',kind:'fact',confidence:1,modules:['analytics'],action:{label:'Revisar presupuesto',target:'budget'}};
+ }
  function forModule(res,mods){
+  if(B().page()==='advanced'){const finding=annualFinding();return finding?[finding]:[]}
   const ent=activeEntity(),strat=STRATEGIC.has(B().page()),engine=window.ViveIntelligence.engines;
   const all=engine.priority.select(res.all||res.findings,engine.learning.normalize(B().state?.()),res.meta.today,{exhaustive:true});
   if(strat)return all;
@@ -119,8 +130,9 @@
    document.querySelectorAll('.vi-strip').forEach(n=>n.remove());
    document.querySelectorAll('.vi-sub-off').forEach(n=>n.classList.remove('vi-sub-off'));
    const b=B();if(!b)return;const mods=MAP[b.page()];if(!mods)return;
-   const res=b.run();const list=forModule(res,mods);
-   let d=null;try{d=B().discover()}catch(_){}
+   const annual=b.page()==='advanced';
+   const list=forModule(annual?null:b.run(),mods);
+   let d=null;if(!annual)try{d=B().discover()}catch(_){}
    let all=rankAll(b.page(),list,d,mods);
    /* No importar hallazgos globales a una vista local sin evidencia propia. */
    const seen=new Set(),items=[];
@@ -140,15 +152,15 @@
   return `<article class="vi-card vi-p-${f.priority}" data-vi-id="${esc(f.id)}" data-vi-key="${esc(f.key)}">
    <header><span class="vi-ico" aria-hidden="true">${ICON[f.priority]}</span><div><h4>${esc(f.title)}</h4><div class="vi-tags"><span class="vi-kind vi-k-${f.kind}">${esc(kind)}</span><span class="vi-conf">Confianza ${esc(conf.toLowerCase())}</span></div></div></header>
    <p>${esc(f.explanation)}</p>${ev}
-   <div class="vi-why" hidden>${esc(window.ViveIntelligence.engines.narrative.why(f))}</div>
+   ${f.rule==='annual.expense-reading'?'':`<div class="vi-why" hidden>${esc(window.ViveIntelligence.engines.narrative.why(f))}</div>`}
    <footer>${f.action?`<button type="button" class="vi-act" data-vi="go" data-target="${esc(f.action.target)}">${esc(f.action.label)} <span aria-hidden="true">→</span></button>`:'<span></span>'}
-    <details class="vi-opts"><summary aria-label="Opciones del hallazgo">Opciones</summary><div role="menu">
+    ${f.rule==='annual.expense-reading'?'':`<details class="vi-opts"><summary aria-label="Opciones del hallazgo">Opciones</summary><div role="menu">
      <button type="button" role="menuitem" data-vi="fb" data-a="useful">Me resulta útil</button>
      <button type="button" role="menuitem" data-vi="fb" data-a="not_interested">No me interesa</button>
      <button type="button" role="menuitem" data-vi="fb" data-a="resolved">Ya lo resolví</button>
      <button type="button" role="menuitem" data-vi="fb" data-a="less">Mostrar menos</button>
      <button type="button" role="menuitem" data-vi="why">¿Por qué estoy viendo esto?</button>
-    </div></details></footer></article>`;
+    </div></details>`}</footer></article>`;
  }
 
 
@@ -211,15 +223,13 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
  }
  function sheetHTML(res,mods){
   const activeMods=mods||MAP[B().page()]||[];const mine=forModule(res,activeMods);const ordered=[...mine];
-  let disc=null;try{disc=B().discover()}catch(e){console.warn('[Intelligence] discover',e)}
+  let disc=null;if(B().page()!=='advanced')try{disc=B().discover()}catch(e){console.warn('[Intelligence] discover',e)}
   try{const pk=mods?rank(B().page(),mine,disc,mods):null;if(pk&&!pk.disc){const i=ordered.indexOf(pk.item);if(i>0){ordered.splice(i,1);ordered.unshift(pk.item)}}}catch(_){}
   const by=p=>ordered.filter(f=>f.priority===p);
   const lensList=lensFor(B().page(),disc),global=STRATEGIC.has(B().page()),ent=activeEntity();const gl=(disc?disc.discoveries:[]).filter(h=>!h.repeat&&!lensList.some(l=>l.key===h.key)&&(global||((h.modules||[]).some(m=>activeMods.includes(m))&&(!ent||belongs(h,ent)))));const dlist=global?[...gl,...lensList]:[...lensList,...gl];
   const dsec=dlist.length?`<section class="vi-group"><h3>Descubrimientos<span>${dlist.length}</span></h3>${dlist.map(discCard).join('')}</section>`:'';
   const body=GROUPS.map(([p,l])=>{const a=by(p);const g=a.length?`<section class="vi-group"><h3>${l}<span>${a.length}</span></h3>${a.map(card).join('')}</section>`:'';return (p==='attention'&&(!lensList.length||STRATEGIC.has(B().page()))?g+dsec:g)}).join('').replace(/^$/,'')||(dsec||'<p class="vi-empty">Por ahora no hay nada que destacar. viver Intelligence sigue aprendiendo en silencio y vuelve a evaluar cuando registres o cambies información.</p>');
   const bodyFinal=((lensList.length&&!STRATEGIC.has(B().page()))||!/Descubrimientos<span>/.test(body))&&dsec?dsec+body:body;   /* en Inicio lo urgente va primero; en cada módulo, lo propio del módulo */
-  const q=res.meta.quality||{};
-  const life=B().prefs().life;
   return `<div class="vi-layer" data-vi="backdrop"><section class="vi-sheet" role="dialog" aria-modal="true" aria-labelledby="vi-title">
    <header class="vi-head"><button type="button" class="vi-back" data-vi="close" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div><h2 id="vi-title">${spark}viver Intelligence</h2><p>Observa, relaciona, anticipa y recomienda. No ejecuta pagos ni cambios.</p></div></header>
    <div class="vi-body">${bodyFinal}</div>
@@ -227,7 +237,7 @@ const plainLabel=l=>String(l).replace(/^z robustos?$/i,'Distancia a lo habitual'
  }
 
  function openSheet(mods){
-  closeSheet();const b=B();if(!b)return;const res=b.run();
+  closeSheet();const b=B();if(!b)return;const res=b.page()==='advanced'?null:b.run();
   const wrap=document.createElement('div');wrap.innerHTML=sheetHTML(res,mods);open=wrap.firstElementChild;document.body.appendChild(open);
   document.documentElement.classList.add('vi-open');
   requestAnimationFrame(()=>{open&&open.classList.add('is-in');open&&open.querySelector('.vi-back')?.focus()});

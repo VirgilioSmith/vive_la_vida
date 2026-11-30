@@ -25816,6 +25816,8 @@ body.theme-black .v296-nav a,body.theme-dark .v296-nav a{background:#202938;bord
   #app .main.world-overview #page .ff-dashboard.summary-space .ff-obligations
   .ff-obligation-total .v82-total-top {flex-wrap:wrap!important;}
   #app .main.world-overview #page .ff-dashboard.summary-space .ff-obligations
+  .ff-obligation-total .v82-total-top>small {flex:0 0 auto!important;max-width:100%!important;}
+  #app .main.world-overview #page .ff-dashboard.summary-space .ff-obligations
   .ff-obligation-total .v82-total-top .v82-burden.v85-summary-burden {margin-left:auto!important;}
 }
 /* ==== vive-v304-porcentajes-vision-global ==== */
