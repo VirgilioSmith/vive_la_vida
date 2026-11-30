@@ -15955,13 +15955,13 @@ function v250DockGlassPanel(){
 }
 /* viver Glass Engine · panel de personalización global (Apariencia). Guarda UNA vez al soltar el control. */
 /* Preferencias planas en db.settings (compatibles con la tabla relacional existente). */
-function vGlassGet(){const st=db.settings||{},D=window.ViveGlass?.DEFAULTS||{};return {intensity:st.glassIntensity??D.intensity,accent:st.glassAccent??D.accent,light:st.glassLight??D.light,reduceTransparency:st.glassReduceTransparency===true,reduceMotion:st.glassReduceMotion===true}}
+function vGlassGet(){const st=db.settings||{},D=window.ViveGlass?.DEFAULTS||{};return {intensity:Math.min(window.ViveGlass?.LIMITS?.intensity??100,Math.max(0,st.glassIntensity??D.intensity??100)),accent:st.glassAccent??D.accent,light:st.glassLight??D.light,reduceTransparency:st.glassReduceTransparency===true,reduceMotion:st.glassReduceMotion===true}}
 function vGlassSet(g){const st=db.settings;st.glassIntensity=g.intensity;st.glassAccent=g.accent;st.glassLight=g.light;st.glassReduceTransparency=!!g.reduceTransparency;st.glassReduceMotion=!!g.reduceMotion}
 function vGlassPanel(){
  const g=vGlassGet();
- const row=(id,label,hint,val)=>`<label class="vg-pref" for="vg-${id}"><span><strong>${label}</strong><small>${hint}</small></span><output id="vg-${id}-out" for="vg-${id}">${val}%</output><input id="vg-${id}" data-vg-pref="${id}" type="range" min="0" max="${window.ViveGlass?.LIMITS?.[id]??(id==='intensity'?400:160)}" step="5" value="${val}" aria-label="${label}"></label>`;
+ const row=(id,label,hint,val)=>`<label class="vg-pref" for="vg-${id}"><span><strong>${label}</strong><small>${hint}</small></span><output id="vg-${id}-out" for="vg-${id}">${val}%</output><input id="vg-${id}" data-vg-pref="${id}" type="range" min="0" max="${window.ViveGlass?.LIMITS?.[id]??(id==='intensity'?100:160)}" step="5" value="${val}" aria-label="${label}"></label>`;
  return `<section class="vg-prefs panel" aria-labelledby="vg-prefs-title"><div class="v250-dock-head"><div><span class="v250-dock-kicker">MATERIAL UNIVERSAL</span><h3 id="vg-prefs-title">Liquid Glass de toda la app</h3><p>Se aplica a todas las pantallas al instante y se guarda al soltar el control.</p></div></div>
- ${row('intensity','Intensidad del cristal','Transparencia y cuerpo del material',g.intensity)}
+ ${row('intensity','Intensidad del cristal','100 % deja ver más el fondo, con cristal sutil',g.intensity)}
  ${row('accent','Intensidad del acento','Cuánto color toma el material',g.accent)}
  ${row('light','Intensidad de iluminación','Reflejos y bordes luminosos',g.light)}
  <label class="vg-check"><input type="checkbox" data-vg-pref="reduceTransparency" ${g.reduceTransparency?'checked':''}><span><strong>Reducir transparencia</strong><small>Superficies casi opacas y sin desenfoque</small></span></label>

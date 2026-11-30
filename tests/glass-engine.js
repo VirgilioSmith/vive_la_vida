@@ -41,7 +41,14 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
    if(sf&&sb){const eff=over(sb,base0);check(`[${theme}] ${c} segmentado seleccionado legible ≥ 3`,ratio(sf.rgb,eff)>=3,ratio(sf.rgb,eff).toFixed(2))}
   }
   // 5 · intensidades
-  for(const k of [0,100,160,400]){await p.evaluate(k=>ViveGlass.apply({intensity:k,accent:100,light:100}),k);const v=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--vg-k').trim());check(`[${theme}] intensidad ${k}% → --vg-k=${(k/100).toFixed(3)}`,v===(k/100).toFixed(3),v)}
+  for(const k of [0,50,100,400]){
+   const result=await p.evaluate(k=>{
+    const value=ViveGlass.apply({intensity:k});
+    return {intensity:value.intensity,fill:document.documentElement.style.getPropertyValue('--vg-k')};
+   },k);
+   const expected=Math.min(k,100);
+   check(`[${theme}] intensidad ${k}% → ${expected}% con relleno más sutil`,result.intensity===expected&&result.fill===(1-expected*.0055).toFixed(3),result);
+  }
   await p.evaluate(()=>ViveGlass.restore());
   // 6 · reducir transparencia / movimiento
   await p.evaluate(()=>ViveGlass.apply({reduceTransparency:true,reduceMotion:true}));
@@ -62,6 +69,21 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
  for(const theme of ['light','black']){const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));await p.goto(base+'/glass-catalog.html');if(theme==='black')await p.click('#t-black');await p.waitForTimeout(300);
   check(`[móvil ${theme}] sin desbordamiento horizontal (390)`,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),await p.evaluate(()=>document.documentElement.scrollWidth));
   const bf=await p.evaluate(()=>getComputedStyle(document.querySelector('.lv.vg-l4')).backdropFilter);check(`[móvil ${theme}] desenfoque reducido en táctil (≤ 20px)`,/blur\((\d+(\.\d+)?)px/.test(bf)&&parseFloat(bf.match(/blur\((\d+(\.\d+)?)px/)[1])<=20,bf);await p.close()}
+ // Resumen PC has its own glass surfaces; verify the slider reaches their actual paint.
+ {const open=require('./harness.js');
+  const {p,ctx}=await open(b,1440,900);
+  const fills=await p.evaluate(()=>{
+   const panel=document.querySelector('.ff-obligation-total');
+   const read=()=>getComputedStyle(panel).backgroundColor;
+   ViveGlass.apply({intensity:0});const dense=read();
+   ViveGlass.apply({intensity:100});const clear=read();
+   ViveGlass.apply({intensity:100,reduceTransparency:true});
+   return {dense,clear,reduced:read()};
+  });
+  check('[Resumen PC] el 100 % muestra más fondo y Reducir transparencia restaura el relleno',
+   (parse(fills.clear)?.a??1)<(parse(fills.dense)?.a??1)&&fills.reduced===fills.dense,fills);
+  await ctx.close();
+ }
  // integración en la app (Supabase simulado)
  {const open=require('./harness.js');const {chromium:c2}=require('playwright');
   process.env.ROOT=ROOT;
@@ -75,7 +97,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   let net=0;p.on('request',r=>{if(/supabase\.co/.test(r.url()))net++});
   await p.evaluate(()=>document.getElementById('modal-root').innerHTML='');
   await p.evaluate(()=>{ViveGlass.apply({intensity:40,accent:60,light:140});});
-  const kv=await p.evaluate(()=>[...['--vg-k','--vg-ak','--vg-lk']].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()).join(','));check('[app] preferencias aplicadas al instante (0,4/0,6/1,4)',kv==='0.400,0.600,1.400',kv);
+  const kv=await p.evaluate(()=>[...['--vg-k','--vg-ak','--vg-lk']].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()).join(','));check('[app] preferencias aplicadas al instante (0,78/0,6/1,4)',kv==='0.780,0.600,1.400',kv);
   await p.waitForTimeout(600);check('[app] aplicar preferencias no genera peticiones a Supabase',net===0,net);
  }
  check('sin errores de JavaScript',errs.length===0,errs.slice(0,3));

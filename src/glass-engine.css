@@ -8,7 +8,7 @@
      03 cristal interactivo · 04 cristal flotante · 05 cristal prioritario
 
    Controles globales (los escribe glass-engine.js sobre <html>)
-     --vg-k      intensidad general del cristal (0 … 4, defecto 1)
+     --vg-k      intensidad general del cristal (.45 … 1, defecto .45; más intensidad deja ver más fondo)
      --vg-ak     intensidad del acento en el material (0 … 1.6)
      --vg-lk     intensidad de iluminación (0 … 1.6)
      .vg-reduce-transparency / prefers-reduced-transparency → superficies casi opacas, sin desenfoque
@@ -23,7 +23,7 @@
    ========================================================================== */
 
 /* ---------- 0 · Tokens por tema ---------------------------------------- */
-:root{--vg-k:1;--vg-ak:1;--vg-lk:1}
+:root{--vg-k:.45;--vg-ak:1;--vg-lk:1}
 :root,body{
  --vg-dense-add:.14;
  --vg-accent:var(--vx-accent,var(--ui-accent,var(--vive-theme-color,#6d69f1)));
@@ -163,6 +163,9 @@ body.theme-black .vg-segmented>[aria-pressed="true"],body.theme-dark .vg-segment
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  :is(.vg-l2,.vg-l3,.vg-l4,.vg-l5,.vg-nav,.vg-modal,.vg-sheet,.vg-popover,.vg-notification,.vg-strategic){background-color:color-mix(in srgb,var(--vg-base) 92%,transparent)}
 }
+/* Accessibility keeps its opaque material independently of the slider. */
+html.vg-reduce-transparency{--vg-k:1!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--vg-k:1!important}}
 html.vg-reduce-transparency body,html.vg-reduce-transparency body.theme-dark,html.vg-reduce-transparency body.theme-black{--vg-a1:.9;--vg-a2:.94;--vg-a3:.96;--vg-a4:.98;--vg-a5:.99;--vg-b2:0px;--vg-b3:0px;--vg-b4:0px;--vg-b5:0px}
 html.vg-reduce-transparency body.theme-dark,html.vg-reduce-transparency body.theme-black{--vg-tint-rgb:18,19,24}
 @media (prefers-reduced-transparency:reduce){

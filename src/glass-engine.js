@@ -6,7 +6,7 @@
 (()=>{
  'use strict';
  const KEY='vive.glass.prefs.v1';
- const LIMITS=Object.freeze({intensity:400,accent:160,light:160});
+ const LIMITS=Object.freeze({intensity:100,accent:160,light:160});
  const DEFAULTS=Object.freeze({intensity:100,accent:100,light:100,reduceTransparency:false,reduceMotion:false});
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
  const num=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:d};
@@ -23,7 +23,7 @@
   if(serialized===applied)return {...current};
   current=next;applied=serialized;
   const s=root.style;
-  s.setProperty('--vg-k',(current.intensity/100).toFixed(3));
+  s.setProperty('--vg-k',(1-current.intensity*.0055).toFixed(3));
   s.setProperty('--vg-ak',(current.accent/100).toFixed(3));
   s.setProperty('--vg-lk',(current.light/100).toFixed(3));
   root.classList.toggle('vg-reduce-transparency',current.reduceTransparency);

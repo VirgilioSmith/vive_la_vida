@@ -11441,7 +11441,7 @@ body.theme-dark .v266-wallet-detail{
    ONE shared component treatment; previous opaque rules in V891/V910/V915 reconciled. */
 html body:not(.theme-black):not(.theme-dark) #app,
 html body:not(.theme-black):not(.theme-dark) #modal-root {
-  --vy-glass-primary:rgba(255,255,255,.64);
+  --vy-glass-primary:rgba(255,255,255,calc(.64 * var(--vg-k,1)));
   --vy-glass-interior:rgba(255,255,255,.76);
   --vy-glass-overlay:rgba(255,255,255,.91);
   --vy-glass-border:rgba(255,255,255,.73);
@@ -11553,7 +11553,7 @@ html body:not(.theme-black):not(.theme-dark) #app .main.world-overview .ff-perso
 /* BLACK: true black foundation with translucent neutral layers, not navy/lavender. */
 html body:is(.theme-black,.theme-dark) #app,
 html body:is(.theme-black,.theme-dark) #modal-root{
- --vy-glass-primary:rgba(13,13,14,.77);
+ --vy-glass-primary:rgba(13,13,14,calc(.77 * var(--vg-k,1)));
  --vy-glass-interior:rgba(25,25,27,.76);
  --vy-glass-overlay:rgba(16,16,17,.94);
  --vy-glass-border:rgba(255,255,255,.13);
@@ -43752,7 +43752,7 @@ html body #app .main:is(.world-payments,.world-vision) #page :is(.v295-global-pa
 /* v924: only visual tokens and targeted surfaces, not financial/chart logic. */
 html body #app {
  --v924-accent:var(--vive-theme-color,var(--accent,#7066ee));
- --v924-glass:rgba(255,255,255,.68);
+ --v924-glass:rgba(255,255,255,calc(.68 * var(--vg-k,1)));
  --v924-glass-line:color-mix(in srgb,var(--v924-accent) 16%,rgba(255,255,255,.8));
  --v924-glass-light:radial-gradient(ellipse 195px 132px at 100% 0%,color-mix(in srgb,var(--v924-accent) 10%,transparent),transparent 82%),linear-gradient(142deg,rgba(255,255,255,.15),rgba(255,255,255,.02));
  --v924-glass-shadow:0 10px 26px rgba(30,48,78,.075);
@@ -43840,7 +43840,7 @@ html body #app {
 }
 /* Black is black glass, not navy or solid gray; neutralize forced white KPI panels. */
 html body:is(.theme-black,.theme-dark) #app{
- --v924-glass:rgba(14,14,15,.79);
+ --v924-glass:rgba(14,14,15,calc(.79 * var(--vg-k,1)));
  --v924-glass-line:rgba(255,255,255,.14);
  --v924-glass-light:radial-gradient(ellipse 200px 137px at 100% 0%,color-mix(in srgb,var(--v924-accent) 10%,transparent),transparent 82%);
  --v924-glass-shadow:0 12px 28px rgba(0,0,0,.28);
@@ -43862,7 +43862,7 @@ html body:is(.theme-black,.theme-dark) #app{
 /* v925: one token family for translucent surfaces; finance-meaning colors retain precedence. */
 html body #app{
  --v925-accent:var(--vive-theme-color,var(--accent,#7066ee));
- --v925-glass:rgba(255,255,255,.69);
+ --v925-glass:rgba(255,255,255,calc(.69 * var(--vg-k,1)));
  --v925-border:color-mix(in srgb,var(--v925-accent) 14%,rgba(255,255,255,.78));
  --v925-halo:radial-gradient(ellipse 220px 140px at 100% 0%,color-mix(in srgb,var(--v925-accent) 9%,transparent),transparent 80%);
  --v925-shadow:0 10px 26px rgba(31,51,83,.055);
@@ -43873,7 +43873,7 @@ html body #app{
  html body:not(.theme-black):not(.theme-dark) #app main.main.world-overview #page .ff-dashboard.summary-space :is(
   .ff-balance.ff-tile,.ff-upcoming.ff-tile,.ff-expense-card.ff-tile,.ff-obligation-total
  ){
-  background-color:rgba(255,255,255,.68)!important;
+  background-color:rgba(255,255,255,calc(.68 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 230px 152px at 100% 0%,color-mix(in srgb,var(--vive-theme-color,#7066ee) 8%,transparent),transparent 83%)!important;
   border-color:color-mix(in srgb,var(--vive-theme-color,#7066ee) 15%,rgba(255,255,255,.82))!important;
   box-shadow:0 10px 29px rgba(31,51,83,.065)!important;
@@ -43882,14 +43882,14 @@ html body #app{
  /* Estas dos tarjetas conservan color contextual, pero la misma translucidez base. */
  html body:not(.theme-black):not(.theme-dark) #app main.main.world-overview #page .ff-dashboard.summary-space .ff-personal.ff-tile{
   --v938-home-tone:#0c9c8b;
-  background-color:rgba(255,255,255,.68)!important;
+  background-color:rgba(255,255,255,calc(.68 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 230px 152px at 100% 0%,color-mix(in srgb,var(--v938-home-tone) 9%,transparent),transparent 83%)!important;
   border-color:color-mix(in srgb,var(--v938-home-tone) 16%,rgba(255,255,255,.82))!important;
   box-shadow:0 10px 29px rgba(31,51,83,.065)!important;
  }
  html body:not(.theme-black):not(.theme-dark) #app main.main.world-overview #page .ff-dashboard.summary-space .v290-budget-web{
   --v938-home-tone:var(--v290-good,#109783);
-  background-color:rgba(255,255,255,.68)!important;
+  background-color:rgba(255,255,255,calc(.68 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 230px 152px at 100% 0%,color-mix(in srgb,var(--v938-home-tone) 9%,transparent),transparent 83%)!important;
   border-color:color-mix(in srgb,var(--v938-home-tone) 16%,rgba(255,255,255,.82))!important;
   box-shadow:0 10px 29px rgba(31,51,83,.065)!important;
@@ -43921,7 +43921,7 @@ html body:not(.theme-black):not(.theme-dark) #app #page :is(.v273-overview-widge
   .vive-mobile-commitments,.vive-mobile-dues,.vive-mobile-net-card,.v105-mobile-extra,
   .v105-capacity-widget,.v290-budget-mobile,.v273-overview-widget
  ):not(.selected):not(.active):not(.danger):not(.warning){
-  background-color:rgba(255,255,255,.69)!important;
+  background-color:rgba(255,255,255,calc(.69 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 200px 138px at 100% 0%,color-mix(in srgb,var(--vive-theme-color,#7066ee) 8%,transparent),transparent 82%)!important;
   border-color:color-mix(in srgb,var(--vive-theme-color,#7066ee) 15%,rgba(255,255,255,.82))!important;
   box-shadow:0 9px 26px rgba(31,51,83,.07)!important;
@@ -44009,7 +44009,7 @@ html body:is(.theme-black,.theme-dark) #app{
  html body:is(.theme-black,.theme-dark) #app main.main.world-overview #page .ff-dashboard.summary-space :is(
   .ff-balance.ff-tile,.ff-upcoming.ff-tile,.ff-expense-card.ff-tile,.ff-personal.ff-tile,.v290-budget-web,.ff-obligation-total
  ){
-  background-color:rgba(14,14,16,.76)!important;
+  background-color:rgba(14,14,16,calc(.76 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 205px 144px at 100% 0%,color-mix(in srgb,var(--vive-theme-color,#9185ef) 9%,transparent),transparent 83%)!important;
   border-color:rgba(255,255,255,.13)!important;
   box-shadow:0 12px 29px rgba(0,0,0,.24)!important;
@@ -44027,7 +44027,7 @@ html body:is(.theme-black,.theme-dark) #app{
   .vive-mobile-commitments,.vive-mobile-dues,.vive-mobile-net-card,.v105-mobile-extra,
   .v105-capacity-widget,.v290-budget-mobile,.v273-overview-widget
  ):not(.selected):not(.active):not(.danger):not(.warning){
-  background-color:rgba(14,14,16,.78)!important;
+  background-color:rgba(14,14,16,calc(.78 * var(--vg-k,1)))!important;
   background-image:radial-gradient(ellipse 195px 136px at 100% 0%,color-mix(in srgb,var(--vive-theme-color,#9185ef) 10%,transparent),transparent 83%)!important;
   border-color:rgba(255,255,255,.14)!important;
   box-shadow:0 12px 29px rgba(0,0,0,.27)!important;
