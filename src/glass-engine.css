@@ -650,3 +650,32 @@ html body #app#app :is(.v242-settings-home,.v242-settings-intro,.settings-layout
 html body #app#app .v242-settings-home .v242-settings-row{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #app#app .v242-settings-home .v242-settings-row:not(:last-child){border-bottom:1px solid rgba(126,145,181,.14)!important}
 html body #app#app .v242-settings-home .v242-settings-rows{-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
+
+/* ==== KPIs principales · Web PC (≥ 791 px) — un solo lenguaje tipográfico tomado de Bancos (referencia aprobada) ====
+   Dos niveles: «KPI» (tarjetas de indicadores en fila y sub-indicadores de un hero) y «hero» (la cifra principal de una vista).
+   Cada cifra usa el tamaño del nivel salvo que no quepa: entonces se reduce según el ancho de su tarjeta (container query) y la
+   longitud del importe (--vx-chars, que pone f04MarkMoney en la misma pasada de render). Nunca se monta sobre iconos ni flechas.
+   Wallet y Bancos no se tocan (ya usan estos valores). Móvil no cambia. */
+@media (min-width:791px){
+ :root{--vk-kpi:clamp(26px,2.2vw,36px);--vk-hero:clamp(40px,3.3vw,52px);--vk-w:700;--vk-track:-.035em;--vk-lh:1.08;--vk-label:clamp(14px,1.05vw,16px);--vk-radius:24px;--vk-em:.55}
+ html body #app#app#app #page#page :is(.vinc-kpi,.vexp-kpi,.movement-metric,.v1170-kpi,.v1200-kpi,.advanced-stat,.vPatrimony-position-part,.v12-wealth-metric,.ff-obligation-total,.v1170-hero-main,.v1200-hmain,.v1234-main){container-type:inline-size}
+ /* espacio que ocupan icono, flecha o acompañantes junto a la cifra */
+ html body #app#app#app #page#page :is(.vinc-kpi,.vexp-kpi,.movement-metric){--vk-reserve:70px}
+ html body #app#app#app #page#page :is(.v1170-kpi,.v1200-kpi){--vk-reserve:54px}
+ html body #app#app#app #page#page .ff-obligation-total{--vk-reserve:205px}
+ html body #app#app#app #page#page :is(
+   .vinc-kpi>div>strong,.vexp-kpi>div>strong,.movement-metric-content>strong,.v1170-kpi>div>b,.v1200-kpi>div>b,
+   .advanced-stat>strong,.vPatrimony-position-part:not(:first-child)>strong,.v12-wealth-metric:not(.hero)>strong,.ff-obligation-total>strong){
+  font-size:min(var(--vk-kpi),calc((100cqi - var(--vk-reserve,0px)) / (var(--vk-row-chars,var(--vx-chars,6)) * var(--vk-em))))!important;
+  font-weight:var(--vk-w)!important;letter-spacing:var(--vk-track)!important;line-height:var(--vk-lh)!important;white-space:nowrap}
+ html body #app#app#app #page#page :is(.v1170-big,.v1200-big,.v1234-amount,.vPatrimony-position-part:first-child>strong,.v12-wealth-metric.hero>strong,.ff-pos-amount){
+  font-size:min(var(--vk-hero),calc((100cqi - var(--vk-reserve,0px)) / (var(--vx-chars,8) * var(--vk-em))))!important;
+  font-weight:var(--vk-w)!important;letter-spacing:var(--vk-track)!important;line-height:var(--vk-lh)!important;white-space:nowrap}
+ html body #app#app#app #page#page .ff-pos-amount{font-size:var(--vk-hero)!important}
+ /* Etiquetas de las tarjetas en fila con la jerarquía de Bancos */
+ html body #app#app#app #page#page :is(.vinc-kpi,.vexp-kpi,.movement-metric)>div>span:first-child{font-size:var(--vk-label)!important;font-weight:600!important}
+ /* Radio único de las tarjetas KPI en fila; la flecha de las tarjetas con enlace va en la esquina superior (como en Bancos y en móvil),
+    no junto a la cifra */
+ html body #app#app#app #page#page :is(.vinc-kpi,.vexp-kpi,.movement-metric){border-radius:var(--vk-radius)!important}
+ html body #app#app#app #page#page .vinc-kpi.vinc-kpi-link>.vinc-kpi-go{position:absolute!important;top:12px;right:12px;margin:0!important}
+}
