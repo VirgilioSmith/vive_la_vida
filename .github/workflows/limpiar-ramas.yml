@@ -1,0 +1,19 @@
+name: limpiar-ramas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/limpiar-ramas.yml']
+permissions:
+  contents: write
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Borrar todas las ramas excepto main (regla 1 de AGENTS.md)
+        run: |
+          for b in $(git ls-remote --heads origin | awk '{print $2}' | sed 's#refs/heads/##' | grep -vx main); do
+            echo "Borrando $b"; git push origin --delete "$b"
+          done
+          echo "Ramas restantes:"; git ls-remote --heads origin
