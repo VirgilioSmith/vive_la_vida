@@ -133,6 +133,10 @@ jobs:
         run: node tests/arranque.js
         env:
           ARRANQUE_BROWSER: ${{ matrix.browser }}
+      - name: Base responsive (26 vistas × 22 tamaños, 320–3840 px)
+        run: node tests/responsive-base.js
+        env:
+          RESP_BROWSER: ${{ matrix.browser }}
       - name: Cambio de mes y de año (30-nov → 1-dic, 31-dic → 1-ene, zona UTC-4)
         run: node tests/transicion-mes.js
         env:

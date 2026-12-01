@@ -53,6 +53,14 @@ Para revisar a ojo una pantalla en WebKit: `require('playwright').webkit.launch(
 
 La CI (`.github/workflows/ci.yml`) ejecuta `tests/arranque.js` y las suites de Wallet, conciliación y movimientos en Chromium **y** WebKit en cada push a `main`; un fallo en cualquiera de los dos motores es un fallo.
 
+## Responsive: Mobile First, Desktop Optimized
+
+* **Una sola frontera:** `≤ 790 px` es móvil (dock inferior, carruseles, hojas inferiores; `isMobileViewport()` en JS y `@media (max-width:790px)` en CSS) y `≥ 791 px` es escritorio (barra lateral, rejillas, paneles, tablas). Ningún estilo de un lado puede depender de otro breakpoint para activarse. Los menús de escritorio que solo tienen sentido con ratón usan además `(hover:hover) and (pointer:fine)`, así un teléfono en horizontal sigue viendo la experiencia móvil.
+* **Universal vs. específico:** tipografía, colores, tokens de KPI (`--vk-*`), Liquid Glass y la lógica financiera son únicos; la distribución (columnas, paneles, tablas en PC; carruseles y hojas en móvil) es propia de cada experiencia.
+* **Escritorio estrecho (791–1199 px):** la barra superior no salta a una segunda fila y el selector de mes no flota sobre las pestañas del módulo.
+* **Pantallas muy anchas (≥ 2200 px):** el contenido se centra con un máximo de 1840 px (mismas rejillas que a 1920 px) en lugar de estirarse hasta 3 700 px.
+* **Prueba:** `node tests/responsive-base.js` (y `RESP_BROWSER=webkit`) recorre 26 vistas en 22 tamaños de 320 a 3840 px, vertical, horizontal y táctil.
+
 ## Publicar
 
 GitHub Pages desde `main`. Cada cambio de un archivo servido sube su `?v=` en `index.html` (o en `src/app.js` si lo carga de forma diferida).

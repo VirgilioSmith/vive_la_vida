@@ -679,3 +679,23 @@ html body #app#app .v242-settings-home .v242-settings-rows{-webkit-mask-image:-w
  html body #app#app#app #page#page :is(.vinc-kpi,.vexp-kpi,.movement-metric){border-radius:var(--vk-radius)!important}
  html body #app#app#app #page#page .vinc-kpi.vinc-kpi-link>.vinc-kpi-go{position:absolute!important;top:12px;right:12px;margin:0!important}
 }
+
+/* ==== Responsive · Fase 01 (Mobile First, Desktop Optimized) ====
+   Frontera única: ≤ 790 px móvil (táctil: carruseles, hojas inferiores, dock) · ≥ 791 px escritorio (barra lateral, rejillas, paneles).
+   Aquí solo se corrigen conflictos entre ambos mundos; no se rediseña ningún módulo. */
+/* Escritorio estrecho (791–1199 px): la barra superior no salta a una segunda fila encima de las pestañas del módulo, y el selector de
+   mes deja de flotar sobre las pestañas (se coloca debajo, alineado a la derecha). */
+@media (min-width:791px) and (max-width:1199px){
+ html body #app#app#app#app .main .topbar:not(#vk-x){flex-wrap:nowrap!important}
+ html body #app#app#app#app .main .topbar:not(#vk-x)>.topbar-intro{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
+ html body #app#app#app#app .main .topbar:not(#vk-x) .top-actions{flex:0 0 auto!important}
+ html body #app#app#app#app .main .topbar:not(#vk-x) .top-actions>.date-chip{display:none!important}
+ html body #app#app#app#app #page#page :is(.ff-dashboard-tools,.v1170-tools):not(#vk-x){position:static!important;inset:auto!important;display:flex!important;justify-content:flex-end!important;width:auto!important;margin:0 0 12px auto!important}
+}
+/* Pantallas muy anchas (≥ 2200 px): el contenido se centra con un ancho máximo legible en vez de estirar tarjetas y textos hasta 3 700 px.
+   Mismas rejillas y proporciones que a 1920 px (referencia Wallet y Bancos). */
+@media (min-width:2200px){
+ html body #app#app .main>:is(.topbar,#page,.module-switch-shell,.universe-switch-wrap):not(#vk-x){width:min(100%,1840px)!important;max-width:1840px!important;margin-inline:auto!important;box-sizing:border-box}
+}
+/* Móvil: el título de Buscar no crece más allá del tamaño de los demás títulos al ensanchar la pantalla (tabletas en vista móvil) */
+@media (max-width:790px){html body #app #page .v154-search-heading h1{font-size:min(43px,11vw)!important}}
