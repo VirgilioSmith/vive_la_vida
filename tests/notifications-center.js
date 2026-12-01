@@ -31,10 +31,12 @@ process.env.FREEZE='2026-11-28T13:00:00Z';
     await d.waitFor();
     const layout=await d.evaluate(el=>{
      const r=el.getBoundingClientRect(),grid=el.querySelector('.vn-grid');
-     return {width:r.width,height:r.height,overflow:el.scrollWidth>el.clientWidth+1||grid.scrollWidth>grid.clientWidth+1,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length};
+     return {width:r.width,height:r.height,left:r.left,top:r.top,overflow:el.scrollWidth>el.clientWidth+1||grid.scrollWidth>grid.clientWidth+1,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length};
     });
-    assert.equal(layout.width,width);
-    assert.equal(layout.height,height);
+    /* Móvil (táctil, también en horizontal): hoja a pantalla completa. Web PC (ratón): panel centrado, completo y con margen visible. */
+    const desk=!process.env.TOUCH&&width>=791;
+    if(desk){assert.ok(layout.width<=width-32&&layout.height<=height-32&&layout.width>=Math.min(960,width-48),'panel de escritorio dentro de la ventana: '+layout.width+'x'+layout.height);assert.ok(layout.left>=8&&layout.top>=8,'margen visible: '+JSON.stringify(layout))}
+    else{assert.equal(layout.width,width);assert.equal(layout.height,height)}
     assert.equal(layout.overflow,false);
     assert.equal(layout.columns,width>=835?2:1);
     assert.equal(await d.locator('.vn-row').count(),13);

@@ -824,6 +824,8 @@ function v36OpenCenter(opener){
   if(touch&&e.clientY-touch.y>75&&Math.abs(e.clientX-touch.x)<55)dialog.close();
   touch=null;
  });
+ /* Escritorio: el panel no ocupa toda la pantalla; un clic en el velo exterior lo cierra (Escape ya lo hacía) */
+ dialog.addEventListener('click',e=>{if(e.target===dialog&&window.matchMedia('(min-width:791px) and (hover:hover) and (pointer:fine)').matches){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  dialog.addEventListener('close',()=>{
   dialog.remove();window.ViveWrapped?.sync();
   if(!document.querySelector('dialog[open],.modal-layer'))opener?.focus({preventScroll:true});

@@ -92,3 +92,61 @@ body:has(.vn-dialog[open]) :is(.vive-mobile-dock,.topbar,.vive-mobile-top,.mobil
 html.vg-reduce-transparency .vn-dialog {background:var(--vn-base);-webkit-backdrop-filter:none;backdrop-filter:none}
 
 .vn-dialog .vw-cover .vw-entry-copy > small,.vn-dialog .vw-cover-line > span:not(.vw-premiere) {color:inherit!important;opacity:.95}
+
+/* ==== Web PC (≥ 791 px con ratón o trackpad; un teléfono en horizontal sigue con la hoja de móvil): misma experiencia, adaptada al escritorio ====
+   Panel centrado con margen visible (no hoja de móvil a pantalla completa), la barra superior y el menú lateral siguen detrás del velo,
+   Wrapped queda fijo a la izquierda mientras se recorren las alertas, filas más densas con hover, fechas en una línea y apertura suave.
+   Móvil no cambia. */
+@media (min-width:791px) and (hover:hover) and (pointer:fine){
+ /* Panel más opaco que la hoja de móvil: detrás ya no hay color liso sino la app completa (en WebKit el desenfoque del diálogo no siempre se aplica) */
+ .vn-dialog{--vn-glass:color-mix(in srgb,var(--vn-base) 90%,transparent)}
+ body:is(.theme-black,.theme-dark) .vn-dialog{--vn-glass:color-mix(in srgb,color-mix(in srgb,var(--vn-base) 92%,var(--vn-ink)) 96%,transparent)}
+ .vn-dialog{
+  inset:0;margin:auto;width:min(1180px,calc(100vw - 48px));height:min(880px,calc(100dvh - 48px));
+  border-radius:28px;box-shadow:0 30px 80px -30px color-mix(in srgb,var(--vn-ink) 45%,transparent),inset 0 1px 0 var(--vn-edge);
+ }
+ .vn-dialog[open]{animation:vn-pc-in .22s cubic-bezier(.2,.8,.2,1)}
+ .vn-dialog[open]::backdrop{animation:vn-pc-veil .22s ease-out}
+ .vn-dialog::backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ body:has(.vn-dialog[open]) :is(.topbar,.sidebar){visibility:visible}
+ .vn-grabber{display:none}
+ .vn-inner{padding-top:0}
+ .vn-header{padding-top:clamp(18px,2.4vh,26px);padding-bottom:14px}
+ .vn-header,.vn-grid{width:100%;padding-inline:clamp(20px,2.6vw,36px)}
+ .vn-heading{margin-bottom:12px}
+ .vn-heading h1{font-size:clamp(26px,2.2vw,32px)}
+ .vn-filter{max-width:520px}
+ .vn-filter button{min-height:38px;font-size:14px}
+ .vn-filter button:not([aria-pressed=true]):hover{color:var(--vn-ink);background:color-mix(in srgb,var(--vn-light) 55%,transparent)}
+ .vn-scroll{scrollbar-gutter:stable;scroll-behavior:smooth;padding-bottom:24px}
+ .vn-grid[data-filter=all]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,2vw,28px)}
+ /* Wrapped y accesos rápidos acompañan el desplazamiento de las alertas */
+ .vn-grid[data-filter=all] .vn-editorial{position:sticky;top:0}
+ .vn-alerts header{margin-bottom:8px}
+ .vn-alerts h2{font-size:19px}
+ .vn-clear{min-height:34px;padding:0 10px;border-radius:999px;transition:background .16s}
+ .vn-clear:hover{background:color-mix(in srgb,var(--vn-accent) 12%,transparent)}
+ .vn-rows{padding:4px 8px}
+ .vn-row{min-height:58px;padding:8px 10px;border-radius:14px;gap:12px;transition:background .16s,transform .16s}
+ .vn-row{position:relative}
+ .vn-row + .vn-row{border-top:0}
+ .vn-row + .vn-row::before{content:'';position:absolute;left:10px;right:10px;top:0;height:1px;background:var(--vn-line);transition:opacity .16s}
+ button.vn-row:hover{background:color-mix(in srgb,var(--vn-accent) 9%,transparent)}
+ button.vn-row:hover::before,button.vn-row:hover + .vn-row::before{opacity:0}
+ button.vn-row:active{transform:scale(.995)}
+ .vn-row-copy strong{font-size:14.5px}
+ .vn-row time{white-space:nowrap;max-width:none;font-variant-numeric:tabular-nums}
+ .vn-chevron{transition:transform .16s}
+ button.vn-row:hover .vn-chevron{transform:translateX(2px)}
+ .vn-quick button,.vn-dialog .vw-upcoming,.vn-close{transition:background .16s,transform .16s,box-shadow .16s}
+ .vn-quick button:hover,.vn-dialog .vw-upcoming:hover,.vn-close:hover{background:var(--vn-light);box-shadow:inset 0 1px 0 var(--vn-edge),0 10px 26px -16px color-mix(in srgb,var(--vn-ink) 45%,transparent)}
+ .vn-quick button{min-height:42px;font-size:14px}
+ .vn-dialog .vw-entry.vw-cover{min-height:clamp(112px,13vh,140px);transition:transform .18s,box-shadow .18s}
+ .vn-dialog .vw-entry.vw-cover:hover{transform:translateY(-1px);box-shadow:0 16px 34px -20px #0008}
+ .vn-dialog .vw-cover strong{font-size:clamp(22px,1.9vw,27px)}
+ .vn-grid:not([data-filter=all]){max-width:860px}
+}
+@media (min-width:791px) and (hover:hover) and (pointer:fine) and (max-height:760px){.vn-dialog{height:calc(100dvh - 32px);width:min(1180px,calc(100vw - 32px))}}
+@keyframes vn-pc-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@keyframes vn-pc-veil{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.vn-dialog[open],.vn-dialog[open]::backdrop{animation:none!important}}
