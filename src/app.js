@@ -20875,6 +20875,7 @@ function vIntelBuildSnapshot(date){
  return snap;
 }
 function vIntelRun(){
+ if(v99Document!==db)v99Invalidate(); /* documento reemplazado (p. ej. sincronización remota): ningún hallazgo en caché sobrevive al cambio de datos */
  const key=(window.__viveIntelRev|0)+'|'+today()+'|'+JSON.stringify((db.settings||{}).intelligence||null);
  if(vIntelCache.res&&vIntelCache.key===key)return vIntelCache.res;
  const t0=performance.now();
@@ -20892,6 +20893,7 @@ function vIntelSetPref(key,val){const st=window.ViveIntelligence.engines.learnin
 function vIntelMem(){return window.ViveDiscovery.Memory.norm((db.settings||{}).intelligenceMem)}
 function vIntelDiscover(){
  if(!window.ViveDiscovery)return null;
+ if(v99Document!==db)v99Invalidate();
  const mem=vIntelMem();const key=(window.__viveIntelRev|0)+'|'+today()+'|'+JSON.stringify(mem.audit)+'|'+Object.keys(mem.exc).length+'|'+mem.fb.length+'|'+JSON.stringify(mem.prefs)+'|'+JSON.stringify(mem.w);
  if(vDiscCache.res&&vDiscCache.key===key)return vDiscCache.res;
  const snap=vIntelSnapshot();const res=window.ViveDiscovery.discover(snap,mem);res.snapshot=snap;
@@ -20949,7 +20951,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=16','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
+ const files=['engine.js?v=17','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

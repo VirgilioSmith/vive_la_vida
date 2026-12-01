@@ -33,7 +33,7 @@ let ok=0;const t=(c,m)=>{assert.ok(c,m);ok++;console.log('✓',m)};
    assert.ok(m.chevRight,tag+': chevron al extremo derecho');
    assert.ok(m.moreBeforeChev&&m.textBeforeMore,tag+': orden texto · contador · chevron');
    assert.ok(!m.subVisible,tag+': subtítulo descriptivo retirado');
-   assert.ok(/^VIVE Intelligence: /.test(m.label),tag+': etiqueta accesible');
+   assert.ok(/^viver Intelligence: /.test(m.label),tag+': etiqueta accesible (marca viver)');
   }
   t(withLine>=12,`[${w}px ${theme}] la línea aparece en ${withLine} páginas (≥12)`);
   /* Toda la línea abre la hoja con la experiencia actual */

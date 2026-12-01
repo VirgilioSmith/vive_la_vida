@@ -1,10 +1,11 @@
 /* VIVE Intelligence — la franja cambia según DÓNDE estás (móvil y PC). */
+process.env.EXTRA_T=process.env.EXTRA_T||"pg:()=>ui.page";
 const {chromium}=require('playwright');const open=require('./harness.js');
 let ok=0,bad=0;const check=(n,c,x)=>{if(c){ok++;console.log('✓',n)}else{bad++;console.log('✗ FAIL',n,x===undefined?'':JSON.stringify(x).slice(0,500))}};
 (async()=>{const b=await chromium.launch();const errs=[];
  for(const [name,w,h,touch] of [['móvil',390,844,'1'],['PC',1440,900,'']]){if(touch)process.env.TOUCH='1';else delete process.env.TOUCH;
   const {p}=await open(b,w,h);p.on('pageerror',e=>errs.push(e.message));await p.evaluate(g=>window.__T.go(g),'overview');await p.waitForTimeout(1300);
-  const T={};for(const pg of ['overview','wallet','loans','register','recurring','pressure','banks']){await p.evaluate(g=>window.__viveIntel.go(g),pg);await p.waitForTimeout(900);
+  const T={},E={};for(const pg of ['overview','wallet','loans','register','recurring','pressure','banks']){await p.evaluate(g=>window.__viveIntel.go(g),pg);await p.waitForTimeout(900);
    T[pg]=await p.evaluate(()=>{const s=document.querySelector('.vi-strip');return s?s.querySelector('strong').textContent:null})}
   const titles=Object.values(T).filter(Boolean);
   check(`[${name}] el mensaje varía según la página (≥ 6 mensajes distintos en 7 páginas)`,new Set(titles).size>=6,T);
@@ -25,8 +26,8 @@ let ok=0,bad=0;const check=(n,c,x)=>{if(c){ok++;console.log('✓',n)}else{bad++;
  for(const [name,w,h,touch] of [['PC',1440,900,''],['móvil',390,844,'1']]){if(touch)process.env.TOUCH='1';else delete process.env.TOUCH;
   const {p}=await open(b,w,h);p.on('pageerror',e=>errs.push(e.message));await p.evaluate(g=>window.__T.go(g),'overview');await p.waitForTimeout(1000);
   await p.evaluate(()=>{const t=today();const d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-9);db.personalLoans=db.personalLoans||[];db.personalLoans.push({id:'pl1',direction:'lent',person:'Ana Pérez',principal:8000,currency:'DOP',date:'2026-10-01',dueDate:d.toISOString().slice(0,10),status:'open'});window.__viveIntel.invalidate()});
-  const T={};for(const pg of ['overview','wallet','loans','banks','patrimony','recurring','register','income','budget','pressure','personal','advanced','score','annual','flow','projection']){await p.evaluate(g=>window.__viveIntel.go(g),pg);await p.waitForTimeout(900);T[pg]=await p.evaluate(()=>document.querySelector('.vi-strip strong')?.textContent||null)}
-  check(`[${name}] Vive Intelligence está presente en las 16 pantallas y submódulos (Entre personas, Analítica avanzada, Score, Anual, Flujo, Proyección…)`,Object.values(T).every(Boolean),T);
+  const T={},E={};for(const pg of ['overview','wallet','loans','banks','patrimony','recurring','register','income','budget','pressure','personal','advanced','score','annual','flow','projection']){await p.evaluate(g=>window.__viveIntel.go(g),pg);await p.waitForTimeout(900);T[pg]=await p.evaluate(()=>document.querySelector('.vi-strip strong')?.textContent||null);if(!T[pg])E[pg]=await p.evaluate(()=>{/* sin línea solo es válido si la vista no tiene evidencia propia (regla contextual: nunca importar hallazgos de otras vistas) */const I=window.__viveIntel,M={budget:['budget'],annual:['analytics','income']}[window.__T?.pg?.()||'']||null;let own=0;try{const r=I.run();own=(r.all||[]).filter(f=>(f.modules||[]).some(m=>(M||[]).includes(m))&&(f.modules||[]).length<5).length}catch(_){own=-1}let lens=0;try{const d=I.discover();lens=(d&&d.lens&&(d.lens.budget||d.lens.analytics)||[]).length}catch(_){}return {own,lens}})}
+  check(`[${name}] viver Intelligence está presente en las 16 pantallas y submódulos con evidencia propia (Presupuestos y Anual solo si tienen hallazgos de su contexto)`,Object.entries(T).every(([k,v])=>v||(['budget','annual'].includes(k)&&E[k]&&E[k].own===0&&E[k].lens===0)),{sinLinea:Object.keys(T).filter(k=>!T[k]),evidenciaPropia:E});
   check(`[${name}] Entre personas habla de personas y Score de crédito (no mensajes genéricos)`,/persona|cobro|debes|te deben/i.test(T.personal)&&/pago|utilización|crédito|historial|cuotas/i.test(T.score),[T.personal,T.score]);
   /* micro: abrir un producto concreto cambia la lectura a ESE producto */
   await p.evaluate(g=>window.__viveIntel.go(g),'banks');await p.waitForTimeout(800);

@@ -599,13 +599,25 @@
  /* ==========================================================================
     Orquestador (puro y verificable)
     ========================================================================== */
+ /* Instantánea saneada (una sola vez por análisis): listas que no son listas pasan a [], elementos no-objeto se descartan y una
+    fecha de hoy inválida se sustituye por la del producto. Ninguna regla falla ni redacta «undefined»/«NaN» por datos incompletos. */
+ const LISTAS=['months','accounts','cards','cardsNoLimit','loans','upcoming','recurring','annualCharges','recentExpenses','recurringCandidates','certificates','ledger'];
+ const fechaValida=t=>typeof t==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(t)&&!Number.isNaN(Date.parse(t+'T12:00:00Z'))&&new Date(t+'T12:00:00Z').toISOString().slice(0,10)===t;
+ function sanear(snap){
+  const s=snap&&typeof snap==='object'?{...snap}:{};
+  for(const k of LISTAS)s[k]=Array.isArray(s[k])?s[k].filter(x=>x&&typeof x==='object'):[];
+  if(!fechaValida(s.today)){let t='';try{t=window.FinanzasReglas.hoy()}catch(_){t=new Date().toISOString().slice(0,10)}s.today=t}
+  return s;
+ }
+ /* Un hallazgo cuyo texto o evidencia contiene valores no calculables se descarta: nunca se presenta una conclusión sin datos. */
+ const textoRoto=f=>/\b(undefined|NaN|Infinity)\b|\[object Object\]/.test([f.title,f.explanation,...(f.evidence||[]).map(e=>e&&e.value)].join(' '));
  function analyze(snapshot,state,opts){
   const st=Learning.normalize(state);
-  const ctx=Context.build(snapshot,st.prefs);
+  const ctx=Context.build(sanear(snapshot),st.prefs);
   const raw=[];
   const errors=[];
   for(const r of RULES){
-   try{const o=r.run(ctx);if(!o)continue;(Array.isArray(o)?o:[o]).forEach(f=>f&&raw.push(f))}catch(e){errors.push({rule:r.id,error:String(e&&e.message||e)})}
+   try{const o=r.run(ctx);if(!o)continue;(Array.isArray(o)?o:[o]).forEach(f=>{if(!f)return;if(textoRoto(f)){errors.push({rule:r.id,error:'datos incompletos: hallazgo descartado'});return}raw.push(f)})}catch(e){errors.push({rule:r.id,error:String(e&&e.message||e)})}
   }
   const reconciled=Decision.reconcile(raw);
   const shown=Priority.select(reconciled,st,ctx.today,opts);
