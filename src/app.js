@@ -315,6 +315,22 @@ const init=()=>({version:4,settings:{fx:60,fxAcknowledged:false,menuLayout:'rail
 let db=(()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.accounts)&&Array.isArray(x.transactions))return {...init(),...x,settings:{...init().settings,...(x.settings||{})}}}catch(e){}return init()})();
 let privacyMode=false;
 const ui={projectionMenu:false,movementTab:'all',navExpanded:null,showHidden:false,kpiBank:'',kpiEditing:false,page:'overview',expenseRange:'month',bankId:null,bankScope:'all',month:today().slice(0,7),year:nowYear(),search:'',transType:'all',txPeriod:'all',reviewFilter:'all',v361Category:'all',cardId:null,cardDetailTab:'status',cardHistoryCurrency:'DOP',cardHistoryYear:nowYear(),accountId:null,loanId:null,annualDetails:true,annualCurrency:'DOP',forecastScenario:'base',forecastHorizon:12,mobile:false};
+/* Período en curso (zona America/Santo_Domingo). ui.month/ui.year se fijaban una sola vez al cargar el script, así que una sesión abierta
+   a medianoche (o la PWA vuelta del segundo plano) seguía en el mes anterior. Al cambiar el mes del calendario, las vistas pasan al
+   período en curso. Se comprueba al dibujar, al guardar la vista y al volver a la app (sin temporizadores, listeners nuevos ni red). */
+let vPeriodoActual=today().slice(0,7);
+function vPeriodoAvanza(){
+ const cur=today().slice(0,7);if(cur===vPeriodoActual)return false;
+ const cy=Number(cur.slice(0,4));vPeriodoActual=cur;
+ /* Mes nuevo = mismo criterio que abrir viver: todas las vistas mensuales y anuales vuelven al período en curso (mes y año siempre
+    coherentes). Durante el mes, la elección manual de otro período se conserva. */
+ ui.month=cur;ui.year=cy;
+ if(ui.cardHistoryYear)ui.cardHistoryYear=cy;
+ if(ui.ledgerMonth)ui.ledgerMonth=cur;
+ if(ui.v144BenefitYear)ui.v144BenefitYear=cy;
+ ui.v360PressureDate=null;
+ return true;
+}
 function migrateData(d){d.categoryEmoji=d.categoryEmoji&&typeof d.categoryEmoji==='object'&&!Array.isArray(d.categoryEmoji)?d.categoryEmoji:{};d.banks=Array.isArray(d.banks)?d.banks:[];d.ruleVersions=Array.isArray(d.ruleVersions)?d.ruleVersions:[];d.recordSnapshots=Array.isArray(d.recordSnapshots)?d.recordSnapshots:[];d.auditLog=Array.isArray(d.auditLog)?d.auditLog:[];d.customCategories=Array.isArray(d.customCategories)?d.customCategories:[];
   d.hiddenTaxonomy=(d.hiddenTaxonomy&&typeof d.hiddenTaxonomy==='object'&&!Array.isArray(d.hiddenTaxonomy))?d.hiddenTaxonomy:{};
   d.hiddenTaxonomy.categories=Array.isArray(d.hiddenTaxonomy.categories)?d.hiddenTaxonomy.categories:[];
@@ -7562,6 +7578,7 @@ function vRenderAppearance(){
  if(!vCrackFrame)vCrackFrame=requestAnimationFrame(vCrackPaint);
 }
 function render(){
+ vPeriodoAvanza();
  vAmbientSide();
  if(['vision','payments'].includes(ui.page))ui.page='patrimony';
  v394TrackPage();
@@ -9077,6 +9094,7 @@ function v360WritePending(){
 let v360SaveRenderTimer=0;
 function v360SaveUI(){
  if(!f33Active||!f33User)return;
+ vPeriodoAvanza(); /* al guardar tras la medianoche (p. ej. al cerrar la PWA), el período guardado ya es el del mes en curso */
  try{
   const fields=[];const form=document.querySelector('#modal-root form');
   if(form)form.querySelectorAll('input,select,textarea').forEach((el,i)=>{
@@ -9085,7 +9103,7 @@ function v360SaveUI(){
   });
   const previous=JSON.parse(localStorage.getItem(v360ResumeKey())||'null');
   const draft=form?{formId:form.id,formTitle:form.closest('[role=dialog]')?.getAttribute('aria-label')||'',kind:form.querySelector('[name=type]')?.value||'',fields}:previous?.draft||null;
-  localStorage.setItem(v360ResumeKey(),JSON.stringify({page:ui.page,month:ui.month,year:ui.year,innerViews:ui.innerViews||{},selectedPressure:ui.v360PressureDate||null,scroll:window.scrollY||0,draft,at:Date.now()}));
+  localStorage.setItem(v360ResumeKey(),JSON.stringify({page:ui.page,month:ui.month,year:ui.year,cur:today().slice(0,7),innerViews:ui.innerViews||{},selectedPressure:ui.v360PressureDate||null,scroll:window.scrollY||0,draft,at:Date.now()}));
  }catch(e){console.warn('No se pudo conservar la navegación:',e)}
 }
 function v360RestoreUI(){
@@ -9094,9 +9112,14 @@ function v360RestoreUI(){
   if(!r||Date.now()-r.at>30*86400000)return;
   const allowed=['overview','recurring','personal','pressure','banks','accounts','cards','loans','certificates','budget','expenses','income','register','payments','wallet','mobilehub','mobilesearch','advanced','patrimony','categories','settings','analytics'];
   if(allowed.includes(r.page))ui.page=r.page==='pressure'?'payments':r.page;
-  if(/^\d{4}-\d{2}$/.test(r.month||''))ui.month=r.month;
-  if(Number.isInteger(r.year)&&r.year>=2000&&r.year<=2100)ui.year=r.year;
-  if(r.selectedPressure&&/^\d{4}-\d{2}-\d{2}$/.test(r.selectedPressure))ui.v360PressureDate=r.selectedPressure;
+  /* El período guardado solo vale dentro del mismo mes: al abrir en un mes nuevo, las vistas mensuales empiezan en el mes actual
+     (antes se restauraba noviembre hasta 30 días después). Instantáneas antiguas sin «cur» usan la fecha en que se guardaron. */
+  let guardado=String(r.cur||'');try{if(!guardado)guardado=window.FinanzasReglas.hoy(new Date(r.at)).slice(0,7)}catch(_){}
+  if(guardado===today().slice(0,7)){
+   if(/^\d{4}-\d{2}$/.test(r.month||''))ui.month=r.month;
+   if(Number.isInteger(r.year)&&r.year>=2000&&r.year<=2100)ui.year=r.year;
+   if(r.selectedPressure&&/^\d{4}-\d{2}-\d{2}$/.test(r.selectedPressure))ui.v360PressureDate=r.selectedPressure;
+  }
   if(r.innerViews&&typeof r.innerViews==='object'&&ui.innerViews)Object.assign(ui.innerViews,r.innerViews);
   v360LastUiDraft=r.draft||null;v360ResumeScroll=Number(r.scroll)||0;
  }catch(e){console.warn('No se pudo restaurar la navegación:',e)}
@@ -9678,7 +9701,7 @@ function v720PauseLive(){
  v10LiveStop();
  if(f33Api?.realtime?.disconnect)f33Api.realtime.disconnect();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)v720PauseLive();else{v720RealtimeFailures=0;v10LiveStart()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)v720PauseLive();else{if(vPeriodoAvanza()&&document.getElementById('app')?.children.length)render();v720RealtimeFailures=0;v10LiveStart()}});
 window.addEventListener('pagehide',v720PauseLive);
 window.addEventListener('pageshow',()=>{if(!document.hidden)v10LiveStart()});
 window.addEventListener('offline',v720PauseLive);
@@ -20924,7 +20947,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=15','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
+ const files=['engine.js?v=16','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

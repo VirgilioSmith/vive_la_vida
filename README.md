@@ -37,6 +37,7 @@ viver se usa sobre todo en iPhone (Safari = WebKit). Todo cambio se prueba en **
 ```bash
 node tests/arranque.js                          # Chromium: 17 escenarios de arranque
 ARRANQUE_BROWSER=webkit node tests/arranque.js  # WebKit: los mismos 17 escenarios
+node tests/transicion-mes.js                    # cambio de mes/año en zona UTC-4 (TRANSICION_BROWSER=webkit para Safari)
 ```
 
 Instalar WebKit una vez (Playwright ya trae Chromium):

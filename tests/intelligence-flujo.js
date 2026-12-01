@@ -51,7 +51,9 @@ const open=require('./harness');
     await p.evaluate(()=>{const t=window.__T;t.ui().month='2021-02';t.go('income')});
     assert.match(await p.locator('.vi-strip').innerText(),/Trabajo informal/);
     await p.evaluate(()=>{const t=window.__T;t.ui().month='2021-03';t.go('income')});
-    assert.equal(await p.locator('.vi-strip').count(),0);
+    /* Mes sin ingresos: estado explícito del período activo, nunca hallazgos de otro mes */
+    assert.match(await p.locator('.vi-strip').innerText(),/Aún no hay ingresos registrados/);
+    assert.doesNotMatch(await p.locator('.vi-strip').innerText(),/Trabajo informal/);
     assert.deepEqual(errors,[]);
     console.log(width+' px '+theme+': Flujo e Ingresos, posición, hoja, cambio de período y estado vacío');
    }finally{await ctx.close()}

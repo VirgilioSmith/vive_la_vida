@@ -712,14 +712,16 @@
    title,explanation,modules:[page],evidence:evidence.map(([label,value])=>({label,value,source:period}))
   });
   if(page==='flow'){
-   if(!Number.isFinite(expense)||(!income&&!expense))return [];
+   if(!Number.isFinite(expense))return [];
+   /* Período activo sin movimientos (p. ej. el día 1 del mes): se dice tal cual, sin recurrir a hallazgos de meses anteriores. */
+   if(!income&&!expense)return [fact('flow-empty','Aún no hay ingresos ni egresos · '+period,'El período activo no tiene movimientos registrados; el flujo se calculará al registrarlos.',[['Período',period],['Ingresos',fmt(0)],['Egresos',fmt(0)]])];
    const net=income-expense;
    const title=net<-.005?'Los egresos superaron los ingresos por '+fmt(-net):
     net>.005?'Los ingresos superaron los egresos por '+fmt(net):'Ingresos y egresos quedaron equilibrados';
    return [fact('flow-net',title,'Flujo efectivo registrado · '+period+'.',
     [['Ingresos',fmt(income)],['Egresos',fmt(expense)],['Resultado neto',fmt(net)]],net<-.005?'attention':'info')];
   }
-  if(!(income>0))return [];
+  if(!(income>0))return [fact('income-empty','Aún no hay ingresos registrados · '+period,'El período activo no tiene ingresos cobrados; la composición se calculará al registrarlos.',[['Período',period],['Total recibido',fmt(0)]])];
   const top=[...sources].sort((a,b)=>b[1]-a[1])[0];
   if(!top||!(top[1]>0))return [];
   const [label,amount]=top,share=fmtP(100*amount/income,1);
