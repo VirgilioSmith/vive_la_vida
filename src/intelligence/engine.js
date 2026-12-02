@@ -733,6 +733,17 @@
    if(over>0)out.push(fact('budget-cats-over',over+(over===1?' categoría superó':' categorías superaron')+' su límite en '+label,top?'La de mayor consumo es «'+top.name+'»: '+fmt(top.spent)+' de '+fmt(top.limit)+'.':'Revisa cada categoría en Presupuestos.',top?[[top.name,fmt(top.spent)],['Límite',fmt(top.limit)]]:[['Categorías sobre su límite',String(over)]],'attention'));
    return out;
   }
+  /* Entre personas: lectura del saldo prestado y adeudado con los registros reales. */
+  if(page==='personal'){
+   const {count,lent,lentTotal,owed,owedTotal,late,lateTotal}=scope;if(!Number.isFinite(count))return [];
+   if(!count)return [fact('personal-none','Aún no registras dinero prestado ni adeudado entre personas','Cuando registres un préstamo personal, aquí verás cuánto te deben, a quién y qué vence.',[['Registros','0']])];
+   const out=[];
+   if(late>0)out.push(fact('personal-late',late+(late===1?' cobro vencido':' cobros vencidos')+' por '+fmt(lateTotal),'Saldos por cobrar con fecha de vencimiento ya cumplida.',[['Vencido',fmt(lateTotal)],['Por cobrar en total',fmt(lentTotal)]],'attention'));
+   if(lent>0)out.push(fact('personal-lent','Te deben '+fmt(lentTotal)+' en '+lent+(lent===1?' préstamo':' préstamos'),'Saldo pendiente por cobrar entre personas.',[['Por cobrar',fmt(lentTotal)]]));
+   if(owed>0)out.push(fact('personal-owed','Debes '+fmt(owedTotal)+' a otras personas','Saldo pendiente por pagar entre personas.',[['Por pagar',fmt(owedTotal)]],'attention'));
+   if(!out.length)out.push(fact('personal-clear','No tienes saldos pendientes entre personas','Todos los préstamos personales registrados están saldados.',[['Registros',String(count)]]));
+   return out;
+  }
   if(!Number.isFinite(income))return [];
   if(page==='flow'){
    if(!Number.isFinite(expense))return [];

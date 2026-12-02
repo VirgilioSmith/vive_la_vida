@@ -20998,7 +20998,13 @@ function vIntelBudget(){
  const top=b.categories.filter(c=>c.limit>0&&c.spent>c.limit+.005).sort((x,y)=>(y.spent-y.limit)-(x.spent-x.limit))[0]||null;
  return {page:'budget',ym:month,period:month,allocated:b.allocated,spent:b.spent,percent:b.percent,remaining:b.remaining,over:b.over,top:top&&{name:top.name,spent:top.spent,limit:top.limit}};
 }
-window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+function vIntelPersonal(){
+ if(ui.page!=='personal')return null;
+ const all=db.personalLoans||[],lent=all.filter(l=>l.direction==='lent'&&personalBalance(l)>.005),owed=all.filter(l=>l.direction==='borrowed'&&personalBalance(l)>.005);
+ const sum=a=>a.reduce((v,l)=>v+fxAmt(personalBalance(l),l.currency),0),late=lent.filter(l=>l.dueDate&&l.dueDate<today());
+ return {page:'personal',period:today().slice(0,7),count:all.length,lent:lent.length,lentTotal:sum(lent),owed:owed.length,owedTotal:sum(owed),late:late.length,lateTotal:sum(late)};
+}
+window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
@@ -21013,7 +21019,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=18','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=38'];
+ const files=['engine.js?v=19','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

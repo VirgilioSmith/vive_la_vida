@@ -30,7 +30,7 @@
   const scope=B().statement?.();
   return scope?window.ViveIntelligence.statementFindings(scope):null;
  }
- function budgetFacts(){if(B().page()!=='budget'||!B().budget)return [];try{const sc=B().budget();return sc?window.ViveIntelligence.statementFindings(sc):[]}catch(_){return []}}
+ function budgetFacts(){if(!B().extra)return [];try{const sc=B().extra();return sc?window.ViveIntelligence.statementFindings(sc):[]}catch(_){return []}}
  function forModule(res,mods){return [...forModule0(res,mods),...budgetFacts()]}
  function forModule0(res,mods){
   if(B().page()==='advanced'){const finding=annualFinding();return finding?[finding]:[]}
