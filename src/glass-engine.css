@@ -758,3 +758,62 @@ html body #app .vWalletPc-period>.vmes-ctl>.vmes-hoy{width:26px;height:26px}
 /* Patrimonio y Pagos PC entre 791 y 960 px (p. ej. 1280 px al 150 %): «Consultar cierre» se sube a la fila de pestañas y chocaba con
    «Entre personas»; ahí baja a su propia línea. */
 @media (min-width:791px) and (max-width:960px){html body #app#app#app #page .v137-wealth-top-tools:not(#vk-x){position:static!important;margin:46px 0 10px auto!important}html body #app#app#app #page .v187-wealth-top:has(.v137-wealth-top-tools):not(#vk-x){height:auto!important;min-height:0!important}}
+/* Calendario «Próximos 30 días»: el bloque interior no lleva fondo propio (una regla de material le ponía un rectángulo claro detrás de la cuadrícula y la leyenda). */
+html body #app#app#app#app#app .v1240-cal .v318-chart-content:not(#vk-x){background:none!important;background-color:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ==== Registrar gasto / ingreso · Web PC ====
+   1) Estructura: el diálogo ocupa como máximo el alto de la ventana y SOLO el cuerpo se desplaza; encabezado y botones quedan siempre a la vista
+      con cualquier zoom (antes el pie se recortaba fuera del diálogo a 90 % o menos).
+   2) Color: superficies, bordes, chips y botón principal salen del acento elegido (--vx-accent*), no de tintes rosados/verdes fijos de versiones anteriores. */
+@media (min-width:791px){
+ html body #modal-root#modal-root .modal-layer:has(.fastx-form){padding:clamp(8px,2.2vh,24px)!important;align-items:center}
+ html body #modal-root#modal-root .modal.v204-form-dialog:has(.fastx-form):not(#vk-x){display:flex!important;flex-direction:column;width:min(720px,calc(100vw - 32px))!important;height:auto!important;max-height:calc(100dvh - clamp(16px,4.4vh,48px))!important;overflow:hidden!important}
+ html body #modal-root#modal-root .modal.v204-form-dialog form.fastx-form:not(#vk-x){display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;height:auto!important;max-height:100%!important;overflow:hidden!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-shell:not(#vk-x){display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;height:auto!important;max-height:none!important;overflow:hidden!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-entry:not(#vk-x){display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:auto!important;overflow:hidden!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-head:not(#vk-x){flex:none}
+ html body #modal-root#modal-root form.fastx-form .fastx-body:not(#vk-x){flex:1 1 auto;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+ html body #modal-root#modal-root form.fastx-form .fastx-bottom-actions:not(#vk-x){flex:none;position:static!important}
+}
+html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root{--rg-tint:color-mix(in srgb,var(--vx-accent,#6d69f1) 8%,transparent);--rg-line:color-mix(in srgb,var(--vx-accent,#6d69f1) 30%,var(--vx-hairline,rgba(30,50,80,.12)));--rg-surface:color-mix(in srgb,#fff 90%,var(--vx-accent,#6d69f1) 3%)}
+html body:is(.theme-dark,.theme-black) #modal-root#modal-root{--rg-tint:color-mix(in srgb,var(--vx-accent,#6d69f1) 14%,transparent);--rg-line:color-mix(in srgb,var(--vx-accent,#6d69f1) 40%,rgba(255,255,255,.12));--rg-surface:var(--vx-glass-1,rgba(255,255,255,.06))}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-amount-zone{background:linear-gradient(135deg,var(--rg-tint),var(--rg-surface))!important;border:1px solid var(--rg-line)!important;box-shadow:none!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(.fastx-cat,.fastx-method,.fastx-fold,.v1028-picker-btn){background:var(--rg-surface)!important;border:1px solid var(--vx-hairline,rgba(30,50,80,.14))!important;color:var(--vx-text,inherit)!important;box-shadow:none!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(.fastx-cat.selected,.fastx-method.active,.v1028-picker-btn[aria-expanded="true"]){background:var(--rg-tint)!important;border-color:var(--vx-accent,#6d69f1)!important;color:var(--vx-accent-strong,#4f4cad)!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-cat-ico{background:var(--rg-tint)!important;color:var(--vx-accent-strong,#4f4cad)!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-cat-ico svg{color:inherit;stroke:currentColor}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(input.field,select.field,textarea.field){background:var(--rg-surface)!important;border:1px solid var(--vx-hairline,rgba(30,50,80,.16))!important;border-radius:12px!important;min-height:44px;color:var(--vx-text,inherit)!important;box-shadow:none!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-amount-zone #flowAmount{background:transparent!important;border:0!important;min-height:0}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(input.field,select.field,textarea.field):focus-visible{border-color:var(--vx-accent,#6d69f1)!important;outline:3px solid color-mix(in srgb,var(--vx-accent,#6d69f1) 24%,transparent);outline-offset:0}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(.fastx-mode-tabs){background:var(--rg-tint)!important;border-color:var(--vx-hairline,rgba(30,50,80,.12))!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-mode-tabs button.active{background:var(--rg-surface)!important;color:var(--vx-accent-strong,#4f4cad)!important;box-shadow:0 6px 16px -10px color-mix(in srgb,var(--vx-accent,#6d69f1) 60%,transparent)}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(.v80-advisor,#v80PurchaseAdvisor){background:var(--rg-tint)!important;border:1px solid var(--rg-line)!important;box-shadow:none!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-bottom-actions{background:var(--rg-surface)!important;border-top:1px solid var(--vx-hairline,rgba(30,50,80,.12))!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) .fastx-bottom-actions :is(.btn.primary,[type="submit"]){background:linear-gradient(135deg,var(--vx-accent,#6d69f1),var(--vx-accent-strong,#4f4cad))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 12px 24px -14px color-mix(in srgb,var(--vx-accent,#6d69f1) 80%,transparent)!important}
+html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root .modal.v204-form-dialog:has(.fastx-form):not(#vk-x){background:var(--rg-surface)!important}
+html body #modal-root#modal-root#modal-root#modal-root form.fastx-form .fastx-bottom-actions :is(button.btn,button[type="submit"]):not(.ghost):not([data-act="closeModal"]):not(#vk-x){background:linear-gradient(135deg,var(--vx-accent,#6d69f1),var(--vx-accent-strong,#4f4cad))!important;border-color:transparent!important;color:#fff!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) select.field{-webkit-appearance:none;appearance:none;padding-right:38px!important;font-size:14.5px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23576c94' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px!important}
+html body #modal-root#modal-root form.fastx-form:not(#vk-x) :is(input.field,select.field){font-size:14.5px}
+
+/* Registrar · primer paso (elegir operación): mismo acento que el formulario; sin verdes/rosados fijos ni velo violeta grisáceo. */
+html body #modal-root#modal-root .modal-layer:has(.v235-register-dialog):not(#vk-x){background:rgba(14,22,40,.36)!important;-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+html body #modal-root#modal-root .v235-register-dialog:not(#vk-x){background:color-mix(in srgb,var(--rg-surface) 94%,transparent)!important;border-color:var(--rg-line)!important}
+html body #modal-root#modal-root .v235-register-dialog .v235-register-close:not(#vk-x){background:transparent!important;border-bottom:1px solid var(--vx-hairline,rgba(30,50,80,.12))}
+html body #modal-root#modal-root .v235-register-dialog .vr-switcher:not(#vk-x){background:var(--rg-tint)!important;border-color:var(--vx-hairline,rgba(30,50,80,.12))!important}
+html body #modal-root#modal-root .v235-register-dialog .vr-switch.selected:not(#vk-x){background:var(--rg-surface)!important;border-color:var(--rg-line)!important;color:var(--vx-accent-strong,#4f4cad)!important}
+html body #modal-root#modal-root .v235-register-dialog :is(.vr-switch-symbol,.vr-operation-icon):not(#vk-x){background:var(--rg-tint)!important;border-color:var(--rg-line)!important;color:var(--vx-accent-strong,#4f4cad)!important}
+html body #modal-root#modal-root .v235-register-dialog :is(.vr-switch-symbol,.vr-operation-icon) svg{color:inherit;stroke:currentColor}
+html body #modal-root#modal-root .v235-register-dialog :is(.vr-operation,.vr-guidance):not(#vk-x){background:var(--rg-surface)!important;border-color:var(--vx-hairline,rgba(30,50,80,.14))!important}
+html body #modal-root#modal-root .v235-register-dialog .vr-operation:hover:not(#vk-x){border-color:var(--vx-accent,#6d69f1)!important}
+html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.v235-register-dialog:not(#vk-x){background-color:color-mix(in srgb,var(--rg-surface) 94%,transparent)!important;background-image:linear-gradient(145deg,transparent 44%,color-mix(in srgb,var(--vx-accent,#6d69f1) 6%,transparent))!important}
+
+/* ==== Barras de desplazamiento (ratón): finas, sin flechas y con el acento elegido ====
+   La barra nativa de Windows/Chromium mostraba flechas y un pulgar ancho lila que desentonaba con el cristal. En pantallas táctiles no se toca. */
+@media (hover:hover) and (pointer:fine){
+ html,html *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--vx-accent,#6d69f1) 42%,transparent) transparent}
+ html::-webkit-scrollbar,html *::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+ html::-webkit-scrollbar-track,html *::-webkit-scrollbar-track{background:transparent}
+ html::-webkit-scrollbar-button,html *::-webkit-scrollbar-button{display:none;width:0;height:0}
+ html::-webkit-scrollbar-thumb,html *::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--vx-accent,#6d69f1) 42%,transparent);border-radius:999px;border:3px solid transparent;background-clip:content-box;min-height:36px}
+ html::-webkit-scrollbar-thumb:hover,html *::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--vx-accent,#6d69f1) 68%,transparent);background-clip:content-box}
+}

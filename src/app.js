@@ -6227,7 +6227,7 @@ function v134RefineExpress(f,mode){
  const buttons=[...grid.querySelectorAll('button[data-fast-category]')];
  const extra=v134CreateMore('Todas las categorías');extra.classList.add('v134-category-more');
  const extraBody=extra.querySelector('.v134-more-body');
- buttons.slice(3).forEach(x=>extraBody.appendChild(x));
+ buttons.slice(4).forEach(x=>extraBody.appendChild(x));
  const controls=sec.querySelector('.fastx-category-controls');
  const catLabel=controls?.querySelector('label:has([name="category"])');
  if(catLabel)extraBody.appendChild(catLabel);
@@ -6370,6 +6370,16 @@ function guidedTransactionForm(partial={},editId=null){
   const act=db.accounts.filter(x=>!x.archived&&(mode!=='outgoing'||x.kind!=='cash')&&(mode==='cardpay'||mode==='service'?x.kind!=='cash':true)),sameCcy=act.filter(x=>x.currency===o.currency),pool=(sameCcy.length?sameCcy:act).map(x=>x.id);
   if(!('accountId' in partial)&&pool.length)o.accountId=v1243Top('account',pool);
   if(!('cardId' in partial)){const cs=db.cards.filter(x=>!x.archived).map(x=>x.id);if(cs.length)o.cardId=v1243Top('card',cs)}
+  if(mode==='spend'||mode==='income'){
+   const kind=mode==='income'?'ingreso':'gasto',u=v1300Usage(kind);
+   if(!('category' in partial)){const top=v1300TopCategories(kind,1)[0];if(top)o.category=top}
+   if(mode==='spend'){
+    const okA=u.accounts.find(id=>pool.includes(id)),okC=u.cards.find(id=>db.cards.some(x=>x.id===id&&!x.archived));
+    if(!('accountId' in partial)&&okA)o.accountId=okA;
+    if(!('cardId' in partial)&&okC)o.cardId=okC;
+    if(!('paymentSource' in partial)&&!('accountId' in partial)&&partial.type!=='card_charge'&&u.preferCard&&db.cards.some(x=>!x.archived))o.paymentSource='card';
+   }
+  }
   if(!('toAccountId' in partial)&&mode==='own'&&pool.length>1)o.toAccountId=v1243Top('account',pool,o.accountId);
  }
  const p=FLOW_CATALOG[mode],editing=Boolean(editId),cards=sourceOptions('card'),accounts=sourceOptions('account').filter(([id])=>mode!=='outgoing'||account(id)?.kind!=='cash');
@@ -6577,7 +6587,7 @@ function enhanceIncomeExpenseExpress(f,mode,editing=false){
  const amountZone=document.createElement('section');amountZone.className='fastx-amount-zone';amountZone.innerHTML=`<div class="fastx-amount-cap"><span>${mode==='income'?'IMPORTE RECIBIDO':'IMPORTE DEL GASTO'}</span><span class="fastx-currency-badge" data-fast-currency>RD$ · Pesos</span></div>`;
  append(amountZone,take('amount'));amountZone.insertAdjacentHTML('beforeend','<span class="fastx-amount-hint">Importe del movimiento, sin duplicar operaciones posteriores.</span>');body.appendChild(amountZone);
  // Shortcuts for six popular categories with exact names from the real catalog.
- const kind=mode==='income'?'ingreso':'gasto';const all=Object.keys(categoryMap(kind));const popular=FASTX_POPULAR[mode].filter(x=>all.includes(x)).slice(0,2);
+ const kind=mode==='income'?'ingreso':'gasto';const all=Object.keys(categoryMap(kind));const popular=[...new Set([...v1300TopCategories(kind,3),...FASTX_POPULAR[mode].filter(x=>all.includes(x))])].slice(0,3);
  const cat=document.createElement('section');cat.className='fastx-category-section';cat.setAttribute('aria-label','Clasificación del movimiento');
  cat.innerHTML=`<div class="fastx-section-title"><strong><span class="v700-index">02</span> ${mode==='income'?'¿De dónde viene?':'¿En qué gastaste?'}</strong><small>Elige la categoría y, si aplica, la subcategoría</small></div><div class="fastx-category-grid">${popular.map(name=>`<button type="button" class="fastx-cat" data-fast-category="${sanitize(name)}"><span class="fastx-cat-ico">${FASTX_ICONS[name]||'•'}</span><span>${sanitize(name)}</span></button>`).join('')}<button type="button" class="fastx-cat fastx-cat-other" data-fast-other="1"><span class="fastx-cat-ico">＋</span><span>Otra categoría</span></button></div>`;
  const catControls=document.createElement('div');catControls.className='fastx-category-controls';append(catControls,take('category'));append(catControls,take('subcategory'));cat.appendChild(catControls);body.appendChild(cat);
@@ -20735,6 +20745,23 @@ function v1243Usage(){
  for(const r of db.recurring||[]){bump(a,r.accountId);bump(c,r.cardId)}
  for(const l of db.loans||[])bump(a,l.autoAccountId);
  return {account:a,card:c};
+}
+/* V1300 · Uso real: categorías y medio de pago que más usas (últimos 180 días, más peso a lo reciente) para proponerlos por defecto en Registrar. */
+function v1300Usage(kind){
+ const income=kind==='ingreso',limit=dateStr(new Date(Date.now()-180*864e5)),cat=new Map(),acc=new Map(),car=new Map();let nCard=0,nAcc=0;
+ for(const t of db.transactions||[]){
+  if(!t||!t.date||t.date<limit||t.chargeKind||t.v144CardCost||t.deletedAt)continue;
+  const ok=income?t.type==='income':(t.type==='expense'||t.type==='card_charge');if(!ok)continue;
+  const w=1+Math.max(0,(Date.parse(t.date)-Date.parse(limit))/(180*864e5));
+  if(t.category)cat.set(t.category,(cat.get(t.category)||0)+w);
+  if(t.type==='card_charge'){nCard+=w;if(t.cardId)car.set(t.cardId,(car.get(t.cardId)||0)+w)}
+  else{nAcc+=w;if(t.accountId)acc.set(t.accountId,(acc.get(t.accountId)||0)+w)}
+ }
+ const rank=m=>[...m.entries()].sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+ return {categories:rank(cat),accounts:rank(acc),cards:rank(car),preferCard:nCard>nAcc};
+}
+function v1300TopCategories(kind,limit=3){
+ const valid=categoryMap(kind);return v1300Usage(kind).categories.filter(n=>Object.prototype.hasOwnProperty.call(valid,n)).slice(0,limit);
 }
 function v1243Top(kind,ids,exclude){
  const m=v1243Usage()[kind],list=ids.filter(id=>id&&id!==exclude);let best=null,n=0;
