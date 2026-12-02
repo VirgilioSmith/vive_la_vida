@@ -62,7 +62,7 @@
   const d=detectDock(),docked=!!d.on;
   const tmp=document.createElement('div');tmp.innerHTML=markup();const n=tmp.firstChild;
   el.dataset.state=n.dataset.state;el.dataset.tone=n.dataset.tone;el.dataset.open=n.dataset.open;el.innerHTML=n.innerHTML;
-  if(docked){const top=Math.round((d.safe-HW.h)/2);el.dataset.dock=active?'island':'idle-island';el.style.setProperty('--vl-top',top+'px');el.style.setProperty('--vl-top-idle',(top+HW.h+2)+'px');
+  if(docked){const top=Math.round((d.safe-HW.h)/2);el.dataset.dock=active?'island':'idle-island';el.style.setProperty('--vl-top',top+'px');el.style.setProperty('--vl-top-idle',(top+HW.h-9)+'px');
    if(active){const side=Math.max(60,Math.min(118,(Math.min(innerWidth-24,HW.w+236)-HW.w)/2)),W=HW.w+2*side;el.style.setProperty('--vl-w',W+'px');el.style.setProperty('--vl-side',side+'px');el.style.setProperty('--vl-left',Math.round((innerWidth-W)/2)+'px');el.style.setProperty('--vl-h',HW.h+'px')}}else{delete el.dataset.dock;for(const k of ['--vl-w','--vl-side','--vl-left','--vl-top','--vl-h'])el.style.removeProperty(k)}
   if(focused){const f=el.querySelector('.'+String(focused).split(' ')[0]);f?.focus({preventScroll:true})}
   if(!reduce()&&w0>0&&typeof el.animate==='function'){

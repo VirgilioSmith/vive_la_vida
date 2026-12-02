@@ -67,7 +67,7 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
   {const {p,ctx}=await open(b,393,852,async c=>{await CLOCK(c);await c.addInitScript('window.__vliveForce=true;window.__vliveSafeTop=59')});
    await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('body>.vlive-pill');await p.evaluate(()=>{window.ViveLive._reset();window.ViveLive.mount()});await p.waitForTimeout(800);
    const idle=await p.locator('.vlive-pill').boundingBox();eq(await p.locator('.vlive-pill').getAttribute('data-dock'),'idle-island','en reposo está acoplada bajo la isla física');
-   ok(Math.abs(idle.y-50)<=2&&Math.abs(idle.x+idle.width/2-196.5)<=1,'en reposo centrada justo bajo el hueco ('+Math.round(idle.x)+','+Math.round(idle.y)+')');
+   ok(Math.abs(idle.y-39)<=2&&Math.abs(idle.x+idle.width/2-196.5)<=1,'en reposo centrada justo bajo el hueco ('+Math.round(idle.x)+','+Math.round(idle.y)+')');
    eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','en reposo: «vive el hoy»');eq(await p.locator('.vlive-ic').count(),0,'sin iconos en reposo');eq(await p.locator('.vlive-pill').count(),1,'una sola píldora (sin copia en el encabezado)');
    await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(600);eq(await p.locator('body>.vlive-pill').count(),1,'también presente en Wallet (isla global)');
    await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(600);
