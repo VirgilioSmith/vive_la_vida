@@ -64,10 +64,10 @@ const num=s=>Number(String(s).replace(/[^\d.-]/g,''));
    const box=await p.locator('.vrf-plot').first().boundingBox();await p.mouse.move(box.x+box.width*.6,box.y+box.height/2);await p.waitForTimeout(200);
    const tip=await p.locator('.vrf-tip').first().innerText();ok(/RD\$/.test(tip)&&/\d{4}/.test(tip),`tooltip con mes y monto (${tip.replace(/\s+/g,' ')})`);
    const st=await p.evaluate(()=>{const g=(s,k)=>getComputedStyle(document.querySelector(s))[k];return {sbg:g('.vrf','backgroundColor'),simg:g('.vrf','backgroundImage'),sbd:g('.vrf','borderTopWidth'),ssh:g('.vrf','boxShadow'),bg:g('.vrf-ind','backgroundColor'),bd:g('.vrf-ind','borderTopWidth'),sh:g('.vrf-ind','boxShadow'),rad:g('.vrf-ind','borderTopLeftRadius'),fw:[g('.vrf-val>span','fontWeight'),g('.vrf-head h2','fontWeight'),g('.vrf-name','fontWeight'),g('.vrf-pct','fontWeight')],stroke:g('.vrf-main','stroke'),sw:g('.vrf-main','strokeWidth'),fill:g('.vrf-main','fill'),dash:g('.vrf-cmp','strokeDasharray'),cstroke:g('.vrf-cmp','stroke'),cfill:g('.vrf-cmp','fill'),areas:document.querySelectorAll('.vrf-area,.vrf-svg linearGradient').length,dots:document.querySelectorAll('.vrf-svg circle:not([hidden])').length,txt:document.querySelector('.vrf').innerText,rules:document.querySelectorAll('.vrf-rule').length}});
-   eq(st.sbg,'rgba(0, 0, 0, 0)','la sección no lleva fondo propio (integrada en la página)');eq(st.simg,'none','sin degradado de fondo');eq(st.sbd,'0px','sin borde');eq(st.ssh,'none','sin sombra');
-   eq(st.bg,'rgba(0, 0, 0, 0)','indicador transparente');eq(st.bd,'0px','sin borde');eq(st.sh,'none','sin sombra');eq(st.rad,'0px','sin radio');ok(st.fw.every(x=>x==='400'),`peso tipográfico 400 (${st.fw.join(',')})`);
-   eq(st.sw,'2px','línea principal de 2 px');eq(st.fill,'none','sin relleno inferior');ok(st.stroke!==st.cstroke,'la comparación se distingue de la serie principal');ok(st.dash&&st.dash!=='none','comparación punteada');eq(st.cfill,'none','la comparación no rellena');
-   eq(st.areas,0,'sin áreas ni degradados en las gráficas');eq(st.dots,0,'sin puntos permanentes');eq(st.rules,8,'dos líneas de referencia por gráfica');ok(!/\d\s?[KM]\b/.test(st.txt),'cifras completas, sin abreviaciones K/M');await ctx.close()}
+   ok(/gradient/.test(st.simg),'encabezado con fondo de degradado del acento (como la referencia)');ok(st.ssh!=='none','encabezado con sombra de cristal');
+   eq(st.bg,'rgba(0, 0, 0, 0)','indicador transparente dentro del encabezado');eq(st.bd,'0px','indicador sin borde');eq(st.sh,'none','indicador sin sombra');eq(st.rad,'0px','indicador sin radio');ok(st.fw[0]==='700'&&st.fw[2]==='600'&&st.fw[3]==='700',`pesos de cifra/nombre/variación (${st.fw.join(',')})`);
+   eq(st.sw,'2.2px','línea principal de 2,2 px');eq(st.stroke,'rgb(255, 255, 255)','línea principal blanca sobre el acento');eq(st.fill,'none','sin relleno inferior');ok(st.stroke!==st.cstroke,'la comparación se distingue de la serie principal');ok(st.dash&&st.dash!=='none','comparación punteada');eq(st.cfill,'none','la comparación no rellena');
+   eq(st.areas,0,'sin áreas ni degradados en las gráficas');eq(st.dots,0,'sin puntos permanentes');eq(st.rules,0,'sin líneas de cuadrícula en las gráficas');ok(!/\d\s?[KM]\b/.test(st.txt),'cifras completas, sin abreviaciones K/M');await ctx.close()}
   /* 5 · Responsive 4 → 2 y sin desbordes (en ≤ 790 px Analítica avanzada no está habilitada; su CSS ya deja una columna) */
   for(const [w,h,cols] of [[2560,1440,4],[1920,1080,4],[1440,900,4],[1280,720,4],[1181,700,4],[1100,700,2],[1024,768,2],[800,900,2]]){
    delete process.env.TOUCH;const {p,ctx}=await open(b,w,h,CLOCK);await go(p);
@@ -76,7 +76,7 @@ const num=s=>Number(String(s).replace(/[^\d.-]/g,''));
   /* 6 · Temas claro, oscuro y negro: texto legible sobre el fondo del tema */
   for(const th of ['light','dark','black']){process.env.THEME=th;const {p,ctx}=await open(b,1440,900,CLOCK);await go(p);
    const c=await p.evaluate(()=>{const m=getComputedStyle(document.querySelector('.vrf-val>span')).color.match(/\d+/g).map(Number);return {lum:(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255,line:getComputedStyle(document.querySelector('.vrf-main')).stroke}});
-   if(th==='light')ok(c.lum<0.45,`tema claro: valores oscuros (luminancia ${c.lum.toFixed(2)})`);else ok(c.lum>0.55,`tema ${th}: valores claros (luminancia ${c.lum.toFixed(2)})`);
+   ok(c.lum>0.9,`tema ${th}: valores blancos sobre el banner del acento (luminancia ${c.lum.toFixed(2)})`);
    ok(c.line&&c.line!=='none',`tema ${th}: línea principal visible`);await ctx.close()}
   delete process.env.THEME;
   console.log(`OK: Rendimiento financiero — ${n} comprobaciones`);

@@ -417,10 +417,10 @@ html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-b
    «Consumo por tipo» se cortaba. Entre 961 y 1120 px la rejilla imponía 3 columnas aunque el panel derecho ocupa la fila completa,
    dejando una columna vacía. */
 html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights{contain:none!important}
-@media (min-width:961px) and (max-width:1120px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-grid{grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr)!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights{grid-column:1/-1!important}}
+@media (min-width:961px) and (max-width:1279px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-grid{grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr)!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights{grid-column:1/-1!important}}
 
 /* ≤1120 px: la flecha «›» de cada producto caía en una segunda fila de la rejilla y se dibujaba encima de «RD$». */
-@media (max-width:1120px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile{position:relative!important;padding-right:36px!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile::after{position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important}}
+@media (max-width:1439px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile{position:relative!important;padding-right:36px!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile::after{position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important}}
 
 /* Con columnas de igual altura, el desglose de «Consumo por tipo» sigue al total en vez de quedar pegado al fondo del panel. */
 html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .vBanks-consumption-body{justify-content:flex-start!important}
@@ -493,7 +493,6 @@ html body:is(.theme-dark,.theme-black) .vef{--vef-income:#4cd9a0;--vef-expense:#
 .vef-ranges button:focus-visible,.vef-legend button:focus-visible,.vef-plot:focus-visible{outline:2px solid var(--vx-accent,#6d69f1);outline-offset:2px}
 .vef-plot{position:relative;flex:1 1 auto;min-height:150px;min-width:0;touch-action:pan-y;cursor:crosshair}
 .vef-svg{display:block;overflow:visible}
-.vef-rule{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 11%,transparent);stroke-width:1}
 .vef-ax{fill:var(--vx-text-2,#3b4e69);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
 .vef-line{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .vef-line.is-income,.vef-dot.is-income{stroke:var(--vef-income)}.vef-line.is-expense,.vef-dot.is-expense{stroke:var(--vef-expense)}.vef-line.is-net,.vef-dot.is-net{stroke:var(--vef-net)}.vef-line.is-funds,.vef-dot.is-funds{stroke:var(--vef-funds)}
@@ -511,3 +510,18 @@ html body:is(.theme-dark,.theme-black) .vef{--vef-income:#4cd9a0;--vef-expense:#
 /* Los botones genéricos de los temas oscuro/negro no deben convertir la leyenda ni los filtros en cuadros */
 html body #app#app#app main.vBanksPc-world #page#page .vef :is(.vef-legend button,.vef-ranges button):not(#vk-x){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--vx-text-2,#3b4e69)!important;font-weight:400!important}
 html body #app#app#app main.vBanksPc-world #page#page .vef .vef-ranges button[aria-pressed="true"]:not(#vk-x){background:color-mix(in srgb,var(--vx-accent,#6d69f1) 16%,transparent)!important;color:var(--vx-text,inherit)!important}
+
+/* Evolución financiera: mismo título y pesos que el resto de tarjetas de Bancos (tipografía aprobada: títulos 700, controles 500/600). */
+html body #app#app#app#app #page#page .vef-head h2:not(#vk-x){font-size:clamp(17px,1.5vw,22px)!important;font-weight:700!important;letter-spacing:-.025em!important;color:var(--bg-ink,var(--vx-text,#10182e))!important}
+html body #app#app#app#app #page#page .vef-ranges button:not(#vk-x){font-size:13px!important;font-weight:500!important}
+html body #app#app#app#app #page#page .vef-ranges button[aria-pressed="true"]:not(#vk-x){font-weight:600!important}
+html body #app#app#app#app #page#page .vef-legend button:not(#vk-x){font-size:13px!important;font-weight:500!important}
+
+/* 1280–1439 px (tres columnas): «Consumo por tipo» con barra más corta y el desglose DOP·USD en dos líneas, para que no se salga del panel ni pise el porcentaje. */
+@media (min-width:1280px) and (max-width:1439px){
+ html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows>.vBanksPc-crow:has(.vBanksPc-meter){grid-template-columns:30px minmax(min-content,1fr) minmax(20px,.5fr) minmax(0,auto) auto!important;column-gap:14px!important}
+ html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-consumption-amount{text-align:right!important;min-width:0!important}
+ html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-consumption-amount small{white-space:normal!important;display:block!important;max-width:13ch!important;min-width:0!important;width:auto!important;margin-left:auto!important}
+}
+/* Pantallas muy anchas (zoom ≤ 67 %): el logo de la institución nunca excede el círculo del producto (antes lo recortaba 4 px). */
+@media(min-width:791px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-product-mark .bank-photo-mark{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}}

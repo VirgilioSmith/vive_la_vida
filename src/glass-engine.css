@@ -832,7 +832,6 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 .vce-ranges button[aria-pressed="true"]{background:color-mix(in srgb,var(--vce-line) 14%,transparent);border-color:color-mix(in srgb,var(--vce-line) 34%,transparent);color:var(--vx-accent-strong,var(--vce-line))}
 .vce-plot{position:relative;flex:1 1 auto;height:200px;min-height:150px;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:crosshair}
 .vce-svg{display:block;overflow:visible}
-.vce-grid{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 13%,transparent);stroke-width:1;stroke-dasharray:3 4}
 .vce-ylab,.vce-xlab{fill:var(--vx-text-2,#3b4e69);font-size:11px;font-weight:550;font-variant-numeric:tabular-nums}
 .vce-area{fill:color-mix(in srgb,var(--vce-line) 13%,transparent);stroke:none}
 .vce-line{fill:none;stroke:var(--vce-line);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:vce-draw .9s cubic-bezier(.4,.1,.2,1) forwards}
@@ -864,31 +863,30 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 /* ==== Rendimiento financiero (Analítica avanzada) ====
    Estilo de la referencia: indicadores y gráficas directamente sobre la página (sin tarjetas, bordes, sombras ni separadores), tipografía regular, línea principal en el acento,
    comparación (mes anterior) gris punteada, eje monetario a la derecha y fechas extremas debajo. Comparación siempre contra el MES ANTERIOR (sin selectores). */
-.vrf{display:grid;gap:clamp(14px,1.6vw,22px);padding:clamp(6px,1vw,12px) 2px 4px;color:var(--vx-text,#0f2038);background:none;border:0;box-shadow:none;border-radius:0}
+.vrf{display:grid;gap:clamp(14px,1.6vw,22px);padding:clamp(18px,2vw,28px);color:#fff;border-radius:28px;background:radial-gradient(ellipse 80% 70% at 90% 0%,color-mix(in srgb,var(--lg-accent,#7c3aed) 45%,#fff 40%),transparent 62%),linear-gradient(135deg,color-mix(in srgb,var(--lg-accent,#7c3aed) 88%,#fff 4%),var(--lg-accent-deep,#4c1d95));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 16px 36px color-mix(in srgb,var(--lg-accent,#7c3aed) 30%,transparent)}
 .vrf-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
-.vrf-head h2{margin:0;font-size:clamp(20px,1.7vw,24px);font-weight:400;letter-spacing:-.01em;line-height:1.2;color:var(--vx-text,#0f2038)}
-.vrf-sub{margin:0;font-size:13px;font-weight:400;color:var(--vx-text-2,#3b4e69)}
+.vrf-head h2{margin:0;font-size:clamp(20px,1.7vw,24px);font-weight:600;letter-spacing:-.01em;line-height:1.2;color:#fff}
+.vrf-sub{margin:0;font-size:13px;font-weight:400;color:rgba(255,255,255,.82)}
 .vrf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.4vw,34px)}
 .vrf-ind{display:flex;flex-direction:column;gap:8px;min-width:0;background:transparent;border:none;box-shadow:none;border-radius:0;padding:0;font-weight:400}
-.vrf-name{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:400;color:var(--vx-text,#0f2038)}
-.vrf-info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid color-mix(in srgb,var(--vx-text,#0f2038) 45%,transparent);border-radius:50%;font-size:9.5px;font-style:italic;font-family:Georgia,serif;line-height:1;color:var(--vx-text-2,#3b4e69);cursor:help}
+.vrf-name{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:600;color:#fff}
+.vrf-info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid rgba(255,255,255,.7);border-radius:50%;font-size:9.5px;font-style:italic;font-family:Georgia,serif;line-height:1;color:var(--vx-text-2,#3b4e69);cursor:help}
 .vrf-info:focus-visible,.vrf-plot:focus-visible{outline:2px solid var(--vx-accent,#6d69f1);outline-offset:2px}
 .vrf-val{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
-.vrf-val>span:first-child{font-size:clamp(22px,2vw,28px);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--vx-text,#0f2038);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.vrf-pct{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
-.vrf-pct.is-good{color:var(--positive,#0a8f3c)}.vrf-pct.is-bad{color:var(--negative,#d92d4b)}.vrf-pct.is-none{color:var(--vx-text-2,#3b4e69)}
+.vrf-val>span:first-child{font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.1;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vrf-pct{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.vrf-pct.is-good{color:#8cf5b6}.vrf-pct.is-bad{color:#ffb3c0}.vrf-pct.is-none{color:rgba(255,255,255,.8)}
 .vrf-plot{position:relative;height:clamp(104px,9vw,128px);min-width:0;margin-top:4px;touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 .vrf-svg{display:block;overflow:visible}
-.vrf-rule{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 14%,transparent);stroke-width:1}
-.vrf-main{fill:none;stroke:var(--vx-accent,#7c3aed);stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
-.vrf-cmp{fill:none;stroke:color-mix(in srgb,var(--vx-text,#0f2038) 42%,transparent);stroke-width:1.5;stroke-dasharray:3 3}
-.vrf-ax{fill:var(--vx-text-2,#3b4e69);font-size:10.5px;font-weight:400;font-variant-numeric:tabular-nums}
-.vrf-cursor{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 30%,transparent);stroke-width:1}
-.vrf-dot{fill:var(--vx-accent,#7c3aed)}
+.vrf-main{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:butt;stroke-linejoin:miter}
+.vrf-cmp{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.5;stroke-dasharray:3 3}
+.vrf-ax{fill:rgba(255,255,255,.88);font-size:10.5px;font-weight:400;font-variant-numeric:tabular-nums}
+.vrf-cursor{stroke:rgba(255,255,255,.55);stroke-width:1}
+.vrf-dot{fill:#fff}
 .vrf-tip{position:absolute;z-index:4;pointer-events:none;display:grid;gap:2px;min-width:140px;max-width:min(240px,100%);padding:7px 10px;border-radius:8px;background:rgba(10,14,28,.92);color:#fff;font-size:11.5px;line-height:1.3;font-weight:400}
 .vrf-tip[hidden],.vrf-cursor[hidden],.vrf-dot[hidden]{display:none}
 .vrf-tip b{font-weight:400;opacity:.75}.vrf-tip span{font-size:13px}.vrf-tip small{opacity:.75}
-.vrf-empty{margin:0;font-size:12.5px;color:var(--vx-text-2,#3b4e69)}
+.vrf-empty{margin:0;font-size:12.5px;color:rgba(255,255,255,.85)}
 @media (max-width:1180px){.vrf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:790px){.vrf-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.vrf *{transition:none!important;animation:none!important}}

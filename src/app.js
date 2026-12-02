@@ -1708,7 +1708,7 @@ function vCeDraw(el){
  const per=Math.max(40,(small?44:54)),maxLabels=Math.max(2,Math.floor(pw/per)),stride=Math.max(1,Math.ceil(pts.length/maxLabels));
  const shown=new Set(),kept=[];for(let i=pts.length-1;i>=0;i-=stride){const x=X(pts[i].t);if(!kept.length||kept[kept.length-1]-x>=per*.8){kept.push(x);shown.add(i)}}
  let g='';
- for(let i=0;i<ticks;i++){const y=Y(step*i);g+=`<line class="vce-grid" x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="vce-ylab" x="${L-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${labs[i]}</text>`}
+ for(let i=0;i<ticks;i++){const y=Y(step*i);g+=`<text class="vce-ylab" x="${L-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${labs[i]}</text>`}
  for(let i=0;i<pts.length;i++)if(shown.has(i)&&X(pts[i].t)-L>=-1)g+=`<text class="vce-xlab" x="${X(pts[i].t).toFixed(1)}" y="${H-7}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${lab(pts[i],i)}</text>`;
  const line=pts.map((x,i)=>`${i?'L':'M'}${X(x.t).toFixed(1)},${Y(x.v).toFixed(1)}`).join('');
  g+=`<path class="vce-area" d="${line}L${X(t1).toFixed(1)},${(T+ph).toFixed(1)}L${X(t0).toFixed(1)},${(T+ph).toFixed(1)}Z"/><path class="vce-line" d="${line}" pathLength="1"/>`;
@@ -2603,7 +2603,7 @@ function vEfDraw(el){
  const T=8,Bt=20,pw=W-RW-LW-8,ph=H-T-Bt,cnt=d.l.length,X=i=>LW+i/(cnt-1)*pw;
  const YA=v=>T+ph-(v-A.lo)/(A.hi-A.lo)*ph,YB=v=>T+ph-(v-B.lo)/(B.hi-B.lo)*ph,Yk=k=>k==='funds'&&B?YB:YA;
  let g='';
- for(let i=0;i<=n;i++){const y=YA(A.lo+A.step*i);g+=`<line class="vef-rule" x1="${LW}" x2="${LW+pw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="vef-ax" x="${W}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${labsA[i]}</text>`;if(B)g+=`<text class="vef-ax is-funds" x="0" y="${(y+3.5).toFixed(1)}" text-anchor="start">${labsB[i]}</text>`}
+ for(let i=0;i<=n;i++){const y=YA(A.lo+A.step*i);g+=`<text class="vef-ax" x="${W}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${labsA[i]}</text>`;if(B)g+=`<text class="vef-ax is-funds" x="0" y="${(y+3.5).toFixed(1)}" text-anchor="start">${labsB[i]}</text>`}
  const per=small?42:50,stride=Math.max(1,Math.ceil(cnt/Math.max(2,Math.floor(pw/per))));
  for(let i=cnt-1;i>=0;i-=stride){const t=d.l[i],lab=i===cnt-1?'Hoy':t.split(' ')[0].replace(/^./,c=>c.toUpperCase());g+=`<text class="vef-ax vef-x" x="${X(i).toFixed(1)}" y="${H-5}" text-anchor="${i===cnt-1?'end':i===0?'start':'middle'}">${lab}</text>`}
  const line=(arr,Y)=>{let out='',pen=false;arr.forEach((v,i)=>{if(!fin(v)){pen=false;return}out+=`${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;pen=true});return out};
@@ -4052,6 +4052,17 @@ function vLedgerVisibleTransactions(month=ui.txPeriod==='month'?(ui.ledgerMonth|
  vLedgerCache.periods.set(month,rows);
  return rows;
 }
+/* Movimientos (PC): tras pintar, mide el alto libre de la ventana y añade solo las filas que caben (pantallas altas sin hueco; sin scroll inicial). */
+function vLedgerFit(){
+ const w=document.querySelector('#ledger-world.movement-desktop');if(!w||ui.v51DeskVisible||window.__vLedFit)return;
+ const rows=w.querySelectorAll('tbody tr[data-movement-type]');if(!rows.length||!w.querySelector('.v51-desk-more'))return;
+ const slack=window.innerHeight-(w.querySelector('.v51-desk-more').getBoundingClientRect().bottom+34);
+ const avg=[...rows].reduce((s,r)=>s+r.getBoundingClientRect().height,0)/rows.length;
+ const extra=Math.floor(slack/(avg*1.1));
+ if(extra>=1){window.__vLedFit=Math.min(60,rows.length+extra);try{vLedgerUpdate()}finally{window.__vLedFit=0}}
+}
+let vLedgerResizeTimer=0;
+window.addEventListener('resize',()=>{clearTimeout(vLedgerResizeTimer);vLedgerResizeTimer=setTimeout(()=>{if(document.querySelector('#ledger-world.movement-desktop')&&!ui.v51DeskVisible)vLedgerUpdate()},200)},{passive:true});
 function vLedgerUpdate(searching=false){
  const current=document.querySelector('#ledger-world.movement-desktop');
  if(!current){
@@ -4076,6 +4087,7 @@ function vLedgerUpdate(searching=false){
  if(!searching){replace('.ledger-controls');if(focus)document.getElementById(focus)?.focus({preventScroll:true})}
  f04MarkMoney(current);vMesSelectores(current);
  window.ViveIntelUI?.mount();
+ if(!window.__vLedFit)requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));
 }
 function transactions(embedded=false,resultsOnly=false){let tr=vLedgerVisibleTransactions();
 const v221Drafts=(db.pendingOperations||[]).filter(q=>{const vals=q.values||{};const date=String(vals.date||q.created||'').slice(0,10);const haystack=`${vals.note||''} ${vals.description||''} ${vals.merchant||''} ${vals.category||''} ${vals.name||''} ${vals.type||''}`.toLowerCase();return (ui.reviewFilter==='all'||ui.reviewFilter==='drafts')&&(!ui.search||haystack.includes(ui.search.toLowerCase()))&&vLedgerDateMatches(date)&&(ui.bankScope==='all'||vals.bankId===ui.bankScope||vals.accountId&&account(vals.accountId)?.bankId===ui.bankScope)&&(ui.transType==='all'||vals.type===ui.transType)&&(ui.v361Category==='all'||String(vals.category||'').trim()===ui.v361Category)});
@@ -4090,7 +4102,7 @@ const mobileCards=desktop?[]:tr.slice(0,Math.max(12,ui.v51LedgerVisible||18)).ma
 const v221DraftMobile=shownDrafts.map(q=>{const v=q.values||{},name=v.note||v.description||v.merchant||v.category||v.name||'Operación sin completar',date=String(v.date||q.created||'').slice(0,10),val=num(v.amount||v.principal||0);return `<article class="v51-mobile-movement v221-draft-row"><div class="v51-mobile-movement-icon">${icon('clock')}</div><div class="v51-mobile-movement-info"><strong>${sanitize(name)}</strong><small>${date?prettyDate(date):'Sin fecha'} · ${sanitize(TRANSL[v.type]||'Borrador')}</small><span class="v221-state draft">○ Sin contabilizar</span></div><div class="v51-mobile-movement-side"><b>${val>0?money(val,v.currency||'DOP',2):'Importe pendiente'}</b><div><button type="button" data-act="pendingConfirm" data-id="${q.id}">Completar</button><button type="button" class="v51-delete-trigger" data-act="pendingRemove" data-id="${q.id}" aria-label="Descartar borrador">${icon('trash')}</button></div></div></article>`}).join('');
 const v221DraftRows=shownDrafts.map(q=>{const v=q.values||{},name=v.note||v.description||v.merchant||v.category||v.name||'Operación sin completar',date=String(v.date||q.created||'').slice(0,10),val=num(v.amount||v.principal||0);return `<tr class="v221-draft-row"><td>${date?prettyDate(date):'—'}</td><td><strong>${sanitize(name)}</strong><div class="subtitle">Borrador · sin efecto en saldos</div></td><td>${sanitize(TRANSL[v.type]||'Operación')}</td><td>${sanitize(account(v.accountId)?.name||'—')}</td><td>${sanitize(v.category||'—')}</td><td>—</td><td>—</td><td class="right money">${val>0?money(val,v.currency||'DOP',2):'—'}</td><td class="v265-no-balance-cell" title="Borrador sin registrar">—</td><td class="right"><div class="tx-actions"><button class="btn sm soft" data-act="pendingConfirm" data-id="${q.id}">Completar</button><button class="btn sm ghost danger-link" data-act="pendingRemove" data-id="${q.id}" title="Descartar borrador">${icon('trash')}</button></div></td></tr>`}).join('');
 /* Escritorio: solo se dibujan las primeras filas; con miles de movimientos dibujar todas congelaba la página. */
-const deskLimit=ui.v51DeskVisible||(desktop?Math.max(3,Math.min(10,Math.floor((window.innerHeight-(window.innerWidth<=1140?575:540))/58))):10);
+const deskLimit=ui.v51DeskVisible||window.__vLedFit||(desktop?Math.max(3,Math.min(10,Math.floor((window.innerHeight-(window.innerWidth<=1140?575:540))/58))):10);
 let rows=tr.slice(0,deskLimit).map(t=>`<tr data-movement-type="${sanitize(t.type)}"><td>${prettyDate(t.date)}</td><td><button type="button" class="v9-ledger-detail" data-act="v6WalletTransactionDetail" data-id="${sanitize(String(t.id))}" aria-label="Ver detalle de ${sanitize(v1180Concept(t))}"><span class="movement-row-icon movement-row-icon-${sanitize(t.type)} movement-row-icon-${movementRowTone(t)}">${icon(movementRowGlyph(t))}</span><strong>${sanitize(v1180Concept(t))} ${v213ApplePayBadge(t)}</strong></button>${v423VisibleTagMarkup(t)}${t.editedAt?`<span class="tx-edited" title="Corregido ${sanitize(prettyDate(t.editedAt.slice(0,10)))}">Editado</span>`:''}</td><td>${sanitize(TRANSL[t.type]||t.type)}</td><td>${sanitize(v922MovementProduct(t))}</td><td data-movement-category="${sanitize(t.category||'')}">${v255TransactionCategoryCell(t).replace(/<div class="subtitle">.*$/s,'')}</td><td>${sanitize(t.subcategory||'—')}</td><td class="v1180-channel">${sanitize(v1180Channel(t))}</td><td class="right money ${['income','card_reward','bank_reward'].includes(t.type)?'positive':''}">${txDisplay(t)}</td><td class="v265-balance-cell">${v265BalanceHTML(t)}</td><td class="right"><div class="tx-actions"><button class="btn sm soft" data-act="editTransaction" data-id="${t.id}" title="Editar movimiento" aria-label="Editar movimiento">${icon('edit')}</button><button class="btn sm ghost danger-link" data-act="deleteTransaction" data-id="${t.id}" title="Eliminar movimiento definitivamente" aria-label="Eliminar movimiento">${icon('trash')}</button></div></td></tr>`+v143CostDesktop(t)).join('');
 return `<section class="ledger-world section${desktop?' movement-desktop':''}" id="ledger-world">${desktop?movementMonthSummary(tr):''}<div class="section-title"><div><span class="summary-tag">HISTORIAL ÚNICO · ${tr.length} MOVIMIENTOS · ${shownDrafts.length} BORRADORES</span><h2>Movimientos y estados</h2><p>Revisa, concilia y completa borradores desde el mismo historial. Cada estado indica su efecto contable.</p></div><button class="btn" data-act="newTransaction">${icon('plus')} Registrar movimiento</button></div><div class="panel no-pad ledger-card">${tools}<div class="v51-mobile-ledger">${(v221DraftMobile+mobileCards)||'<div class="empty">No hay movimientos con estos filtros.</div>'}${tr.length>Math.max(12,ui.v51LedgerVisible||18)?`<button type="button" class="v51-ledger-more" data-act="v51LedgerMore">Ver más movimientos · ${Math.max(0,tr.length-Math.max(12,ui.v51LedgerVisible||18))} restantes</button>`:''}</div><div class="table-wrap ledger-scroll" tabindex="0" role="region" aria-label="Historial de movimientos"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Operación</th><th>Producto / persona</th><th>Categoría</th><th>Subcategoría</th><th>Canal</th><th class="right">Importe</th><th>Balance</th><th class="right">Gestión</th></tr></thead><tbody>${(v221DraftRows+rows)||'<tr><td colspan="10"><div class="empty">No hay movimientos con estos filtros.</div></td></tr>'}</tbody></table></div>${tr.length>deskLimit?`<button type="button" class="v51-ledger-more v51-desk-more" data-act="v51DeskMore">Ver más movimientos · ${tr.length-deskLimit} restantes ${icon('arrow')}</button>`:''}</div>${resultsOnly?'':v51RemovedMovementsPanel()}</section>`}
 
@@ -5614,7 +5626,7 @@ function vRfDraw(el){
  const dig=step<1?2:0,labHi=money(hi,'DOP',dig),labLo=money(lo,'DOP',dig),fs=10.5,RW=Math.min(W*.46,Math.max(labHi.length,labLo.length)*fs*.6+10),pw=W-RW-6,T=6,B=18,ph=H-T-B;
  const n=d.a.length,X=i=>n===1?0:i/(n-1)*pw,Y=v=>T+ph-(hi===lo?.5:(v-lo)/(hi-lo))*ph;
  const path=arr=>{let out='',pen=false;arr.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){pen=false;return}out+=`${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;pen=true});return out};
- let g=`<line class="vrf-rule" x1="0" x2="${pw}" y1="${Y(hi).toFixed(1)}" y2="${Y(hi).toFixed(1)}"/><line class="vrf-rule" x1="0" x2="${pw}" y1="${Y(lo).toFixed(1)}" y2="${Y(lo).toFixed(1)}"/>`;
+ let g="";
  g+=`<text class="vrf-ax" x="${W}" y="${(Y(hi)+3.5).toFixed(1)}" text-anchor="end">${labHi}</text><text class="vrf-ax" x="${W}" y="${(Y(lo)+3.5).toFixed(1)}" text-anchor="end">${labLo}</text>`;
  g+=`<text class="vrf-ax vrf-date" x="0" y="${H-4}" text-anchor="start">${d.s}</text><text class="vrf-ax vrf-date" x="${pw}" y="${H-4}" text-anchor="end">${d.e}</text>`;
  if(d.c)g+=`<path class="vrf-cmp" d="${path(d.c)}"/>`;
@@ -7995,7 +8007,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilesearch')v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
