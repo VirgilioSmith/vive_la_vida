@@ -20,6 +20,17 @@
  let active=null,queue=[],expanded=false,timer=0,gapTimer=0,hover=false;const seen=new Map();let epoch=0;
  const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const now=()=>Date.now();
+ const HW={w:126,h:37};
+ let dock={key:'',on:false,safe:0};
+ /* Acopla la píldora a la isla física solo en PWA (pantalla completa) de un iPhone con isla: allí el área segura superior ≥ 47 px y la página se dibuja bajo la barra de estado. */
+ function detectDock(){
+  const key=innerWidth+'x'+innerHeight;if(dock.key===key)return dock;
+  let safe=window.__vliveSafeTop||0;
+  if(!safe){const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.append(pr);safe=pr.getBoundingClientRect().height;pr.remove()}
+  const standalone=window.__vliveForce===true||navigator.standalone===true||!!window.matchMedia?.('(display-mode: standalone)').matches;
+  dock={key,safe,on:standalone&&safe>=47&&innerHeight>innerWidth&&innerWidth<=520};
+  return dock;
+ }
  const pill=()=>document.querySelector('.vlive-pill');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  /* Una sola píldora: la misma que muestra «vive el hoy» crece para mostrar el acontecimiento y sus acciones; no existe ningún panel externo. */
@@ -28,7 +39,7 @@
   return '<div class="vlive-pill" data-state="'+(ev?ev.kind:'idle')+'" data-tone="'+(ev?ev.tone||'':'')+'" data-open="'+(open?1:0)+'">'
    +'<button type="button" class="vlive-main"'+(ev?'':' data-v119-open="1"')+' aria-label="'+esc(ev?'viver Live · '+ev.title:'vive el hoy · abrir El costo de mañana')+'"'+(ev?' aria-expanded="'+open+'"':'')+'>'
    +(ev?'<i class="vlive-ic'+(ev.kind==='sync'?' is-spin':'')+'">'+(ICONS[ev.icon]||ICONS.sparkles)+'</i>':'')+'<span class="vlive-txt">'+esc(ev?ev.title:IDLE)+'</span></button>'
-   +(open?'<div class="vlive-more">'+(ev.detail?'<p>'+esc(ev.detail)+'</p>':'')+'<div class="vlive-act">'+(ev.action?'<button type="button" class="vlive-go" data-vlive-go>'+esc(ev.action.label||'Ver')+'</button>':'')+'<button type="button" class="vlive-close" data-vlive-close>'+(ev.sticky?'Entendido':'Cerrar')+'</button></div></div>':'')
+   +(open?'<div class="vlive-more"><strong class="vlive-full">'+esc(ev.title)+'</strong>'+(ev.detail?'<p>'+esc(ev.detail)+'</p>':'')+'<div class="vlive-act">'+(ev.action?'<button type="button" class="vlive-go" data-vlive-go>'+esc(ev.action.label||'Ver')+'</button>':'')+'<button type="button" class="vlive-close" data-vlive-close>'+(ev.sticky?'Entendido':'Cerrar')+'</button></div></div>':'')
    +'</div>';
  }
  function html(){return '<span id="vlive-sr" class="vlive-sr" role="status" aria-live="polite"></span>'+markup()}
@@ -37,15 +48,17 @@
  function paint(){
   const el=pill();if(!el)return;
   const r0=el.getBoundingClientRect(),w0=r0.width,h0=r0.height,focused=el.contains(document.activeElement)?document.activeElement.className:'';
+  const d=detectDock(),docked=!!(d.on&&active);
   const tmp=document.createElement('div');tmp.innerHTML=markup();const n=tmp.firstChild;
   el.dataset.state=n.dataset.state;el.dataset.tone=n.dataset.tone;el.dataset.open=n.dataset.open;el.innerHTML=n.innerHTML;
+  if(docked){const side=Math.max(60,Math.min(118,(Math.min(innerWidth-24,HW.w+236)-HW.w)/2)),W=HW.w+2*side;el.dataset.dock='island';el.style.setProperty('--vl-w',W+'px');el.style.setProperty('--vl-side',side+'px');el.style.setProperty('--vl-left',Math.round((innerWidth-W)/2)+'px');el.style.setProperty('--vl-top',Math.round((d.safe-HW.h)/2)+'px');el.style.setProperty('--vl-h',HW.h+'px')}else{delete el.dataset.dock;for(const k of ['--vl-w','--vl-side','--vl-left','--vl-top','--vl-h'])el.style.removeProperty(k)}
   if(focused){const f=el.querySelector('.'+String(focused).split(' ')[0]);f?.focus({preventScroll:true})}
   if(!reduce()&&w0>0&&typeof el.animate==='function'){
    el.style.width='';el.style.height='';const r1=el.getBoundingClientRect();
-   if(Math.abs(r1.width-w0)>1||Math.abs(r1.height-h0)>1){
-    const a=el.animate([{width:w0+'px',height:h0+'px'},{width:r1.width+'px',height:r1.height+'px'}],{duration:360,easing:'cubic-bezier(.2,.9,.25,1)'});
+   if(Math.abs(r1.width-w0)>1||Math.abs(r1.height-h0)>1||Math.abs(r1.left-r0.left)>1||Math.abs(r1.top-r0.top)>1){
+    const a=el.animate([{transform:'translate('+(r0.left-r1.left)+'px,'+(r0.top-r1.top)+'px)',width:w0+'px',height:h0+'px'},{transform:'none',width:r1.width+'px',height:r1.height+'px'}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1)'});
     el.style.width=r1.width+'px';el.style.height=r1.height+'px';
-    a.finished.then(()=>{el.style.width='';el.style.height=''},()=>{el.style.width='';el.style.height=''});
+    const done=()=>{el.style.width='';el.style.height=''};a.finished.then(done,done);
    }
   }
   announce();
@@ -104,5 +117,5 @@
  document.addEventListener('pointerout',e=>{if(e.target.closest?.('.vlive-pill'))hover=false});
  /* El encabezado se reconstruye en cada render: se vuelve a pintar el estado vigente. */
  function mount(){const el=pill();if(!el)return;paint()}
- window.ViveLive=Object.freeze({push,dismiss,toggle,confirm,error,mount,html,state:()=>({active:active&&{kind:active.kind,title:active.title,detail:active.detail,sticky:!!active.sticky,expanded},queue:queue.map(q=>q.title)}),idle:IDLE,_reset:()=>{active=null;queue=[];expanded=false;clearTimers();seen.clear()}});
+ window.ViveLive=Object.freeze({push,dismiss,toggle,confirm,error,mount,html,state:()=>({active:active&&{kind:active.kind,title:active.title,detail:active.detail,sticky:!!active.sticky,expanded},queue:queue.map(q=>q.title)}),idle:IDLE,dock:()=>({...dock}),_reset:()=>{dock.key='';active=null;queue=[];expanded=false;clearTimers();seen.clear()}});
 })();

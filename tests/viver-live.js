@@ -62,6 +62,20 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
    ok(errs.length===0,'sin errores de consola: '+errs[0]);await ctx.close();
    console.log('✓ viver Live · '+theme+(reduced?' · movimiento reducido':''));
   }
+  /* 7b · PWA en iPhone con isla física: la misma píldora se acopla al centro superior y regresa al encabezado */
+  process.env.TOUCH='1';process.env.THEME='light';
+  {const {p,ctx}=await open(b,393,852,async c=>{await CLOCK(c);await c.addInitScript('window.__vliveForce=true;window.__vliveSafeTop=59')});
+   await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('.vlive-pill');await p.evaluate(()=>{window.ViveLive._reset();window.ViveLive.mount()});
+   await p.waitForTimeout(700);const idle=await p.locator('.vlive-pill').boundingBox();ok(idle.y>8&&await p.locator('.vlive-pill').getAttribute('data-dock')===null,'en reposo permanece en su sitio del encabezado');
+   await p.evaluate(()=>window.ViveLive.push({kind:'sync',icon:'sync',priority:30,title:'Sincronizando…',key:'s1',ttl:3000}));await p.clock.runFor(600);await p.waitForTimeout(700);
+   const d=await p.locator('.vlive-pill').boundingBox();eq(await p.locator('.vlive-pill').getAttribute('data-dock'),'island','con un evento se acopla a la isla física');
+   ok(Math.abs(d.y-11)<=1&&Math.abs(d.height-37)<=1,'alineada con la isla física (arriba '+d.y+', alto '+d.height+')');ok(Math.abs(d.x+d.width/2-196.5)<=1,'centrada en la pantalla');ok(d.x>=8&&d.x+d.width<=385,'respeta los bordes seguros');
+   eq(await p.locator('.vlive-pill').count(),1,'sigue siendo una sola píldora');
+   await p.evaluate(()=>window.ViveLive.push({kind:'applepay',icon:'card',priority:60,title:'Apple Pay · 2 importaciones',detail:'Revisa y clasifica.',key:'ap9'}));await p.clock.runFor(1500);await p.click('.vlive-main',{force:true});await p.clock.runFor(500);
+   ok(await p.locator('.vlive-full').isVisible(),'ampliada muestra el título completo bajo la isla');
+   await p.locator('[data-vlive-close]').click();await p.mouse.move(200,600);await p.clock.runFor(6000);await p.clock.runFor(1000);
+   await p.waitForTimeout(700);const back=await p.locator('.vlive-pill').boundingBox();eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','regresa a «vive el hoy»');ok(back.y>8&&await p.locator('.vlive-pill').getAttribute('data-dock')===null,'y vuelve al encabezado original');
+   await ctx.close()}
   /* 8 · PC: no hay isla; las confirmaciones siguen usando el aviso de siempre */
   delete process.env.TOUCH;{const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(500);
    eq(await p.locator('.vlive').count(),0,'PC: sin isla (la píldora es del encabezado móvil)');await p.evaluate(()=>window.__T.live.toast('Listo'));eq(await p.locator('#toast-root .toast').count(),1,'PC: la confirmación usa el aviso habitual');await ctx.close()}

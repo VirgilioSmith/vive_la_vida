@@ -27,3 +27,13 @@ html body:is(.theme-black,.theme-dark) .vlive-pill{--vlive-bg:#17181d;box-shadow
 /* La ranura hereda la posición del antiguo botón de marca pero sin su estilo de cristal grande */
 html body #app#app#app#app .vive-mobile-top>.vive-mobile-brand.vlive-slot{width:108px!important;min-width:0!important;height:34px!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important;contain:none!important}
 .vlive-pill[data-open="1"] .vlive-main{justify-content:flex-start}
+
+/* Acoplada a la isla física del iPhone (PWA): la misma píldora sale del encabezado, se fusiona con la isla negra y vuelve a «vive el hoy». */
+.vlive-pill[data-dock="island"]{position:fixed;z-index:2147483000;left:var(--vl-left);top:var(--vl-top);width:var(--vl-w);min-width:0;max-width:none;background:#000;border-radius:999px;box-shadow:none}
+.vlive-pill[data-dock="island"][data-open="1"]{border-radius:26px}
+.vlive-pill[data-dock="island"] .vlive-main{display:grid;grid-template-columns:var(--vl-side) 126px var(--vl-side);align-items:center;justify-content:stretch;gap:0;height:var(--vl-h,37px);padding:0}
+.vlive-pill[data-dock="island"] .vlive-ic{grid-column:1;justify-self:end;margin-right:10px}
+.vlive-pill[data-dock="island"] .vlive-txt{grid-column:3;justify-self:start;max-width:calc(var(--vl-side) - 12px);margin-left:10px;font-size:12.5px}
+.vlive-pill[data-dock="island"] .vlive-more{padding:4px 16px 14px}
+.vlive-full{display:none}
+.vlive-pill[data-dock="island"] .vlive-full{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#fff}
