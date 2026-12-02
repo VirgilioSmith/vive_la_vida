@@ -63,6 +63,13 @@ La CI (`.github/workflows/ci.yml`) ejecuta `tests/arranque.js` y las suites de W
 * **Selector de mes (`.vmes`):** «Mes actual» por defecto (fecha de República Dominicana), arriba a la derecha y alineado con el borde del contenido, mismo estilo que en Resumen; al pulsarlo se elige cualquier mes y ↺ vuelve al actual. Wallet y Bancos PC lo tienen; en Bancos móvil es solo un icono de calendario bajo «Filtrar instituciones».
 * **Prueba:** `node tests/responsive-base.js` (y `RESP_BROWSER=webkit`) recorre 26 vistas en 22 tamaños de 320 a 3840 px, vertical, horizontal y táctil; `node tests/selector-mes.js` (y `MES_BROWSER=webkit`) cubre el selector y la estructura de Bancos PC de 853 a 1440 px.
 
+## Gráficos financieros (datos reales, sin simulaciones)
+
+* **Wallet · Evolución del crédito utilizado:** serie del **saldo** de deuda por fecha (no consumos acumulados) con `v12CardHistorical` (compras, avances, pagos, reembolsos, intereses y comisiones, DOP/USD); US$ a la tasa vigente; fechas anteriores al inicio conocido no se dibujan. Su último punto = «Deuda utilizada». PC: bajo «Mis productos» y «Estado del crédito»; móvil: bajo «Estado del crédito». Prueba: `node tests/wallet-evolucion.js`.
+* **Bancos PC · Evolución financiera:** Ingresos, Egresos, Resultado neto y Fondos mensuales del mismo alcance que los indicadores superiores (`v102MonthlyTotalsRaw` + `v134WealthSnapshot`); Fondos usa su propio eje cuando su escala aplastaría los flujos. «Mis productos» pasa a filas compactas. Solo escritorio. Prueba: `node tests/bancos-evolucion.js`.
+* **Analítica avanzada · Rendimiento financiero:** una superficie con Ingresos, Egresos, Neto y Saldo final (`monthlyTotals`), línea blanca y comparación punteada; sin historial comparable muestra «Sin referencia». Prueba: `node tests/rendimiento-financiero.js`.
+* **Escenarios extremos:** `node tests/escenarios-extremos.js` fuerza datos vacíos, negativos, enormes, sin tasa, fechas/importes inválidos y comprueba que ninguna página muestre «NaN/undefined».
+
 ## Publicar
 
 GitHub Pages desde `main`. Cada cambio de un archivo servido sube su `?v=` en `index.html` (o en `src/app.js` si lo carga de forma diferida).

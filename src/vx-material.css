@@ -50,7 +50,7 @@ html body #app#app#app#app :is(.v990-month,.v410-date) span{text-transform:lower
 html body #app#app#app#app :is(.v990-month,.v410-date) span::first-letter{text-transform:uppercase!important}
 
 /* ── Texto sobre héroes de color: siempre claro y legible ── */
-html body #app#app #page :is(.bank-hero,.v1170-hero,.analytic-hero,.v1200-hero,.v1234-hero,.v12-wealth-hero) :is(p,small,.hero-explainer,.v134-delta,label,dt,em){color:rgba(255,255,255,.94)!important}
+html body #app#app #page :is(.bank-hero,.v1170-hero,.analytic-hero,.v1200-hero,.v12-wealth-hero) :is(p,small,.hero-explainer,.v134-delta,label,dt,em){color:rgba(255,255,255,.94)!important}
 html body #app#app #page :is(.bank-hero,.v1170-hero) :is(strong,.v187-interactive-kpi strong){color:#fff!important}
 html body #app#app #page :is(.bank-hero,.v1170-hero) .btn:not(.primary):not(.white):not([class*=primary]){color:#fff!important}
 html body #app#app #page .v290-budget-head>button{color:var(--vx-on-accent)!important}
@@ -88,7 +88,7 @@ html body #app#app#app#app#app#app#app#app :is(.vexp-var.good,.vBanksPc-var.good
 html body #app#app#app#app#app#app#app#app :is(.vexp-var.bad,.vBanksPc-var.bad,.vBanksPc-var-abs.bad,.vflow-pp.bad){color:var(--vx-negative)!important;background-color:var(--vx-expense-soft)!important}
 html body #app#app#app#app#app#app#app#app :is(.vexp-var,.vBanksPc-var,.vflow-pp) :is(b,i,small){color:inherit!important}
 /* Mosaicos de KPI dentro de héroes de color: vidrio oscuro translúcido para que el texto blanco cumpla AA */
-html body #app#app#app#app#app#app#app#app :is(.bank-hero,.v1170-hero,.analytic-hero,.v1200-hero,.v1234-hero,.v12-wealth-hero) :is(.vPatrimony-position-part,.v187-interactive-kpi,.v1170-kpi,.vBanks-kpi){background-color:rgba(12,14,48,.26)!important;background-image:none!important}
+html body #app#app#app#app#app#app#app#app :is(.bank-hero,.v1170-hero,.analytic-hero,.v1200-hero,.v12-wealth-hero) :is(.vPatrimony-position-part,.v187-interactive-kpi,.v1170-kpi,.vBanks-kpi){background-color:rgba(12,14,48,.26)!important;background-image:none!important}
 /* Textos atenuados (Black): jerarquía legible sobre vidrio oscuro */
 html body.theme-black #app#app#app#app#app#app#app#app :is(small,.vBanksPc-var i,.hint,.muted){color:var(--vx-text-2)}
 html body #app#app#app#app#app#app#app#app :is(.module-switch-tab.active,.module-switch-tab[aria-current=page]){background-color:var(--vx-accent-strong)!important;color:#fff!important}

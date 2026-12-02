@@ -145,6 +145,15 @@ jobs:
         run: node tests/escenarios-extremos.js
         env:
           EXT_BROWSER: ${{ matrix.browser }}
+      - name: Gráficos financieros (Wallet, Bancos y Analítica avanzada)
+        run: |
+          node tests/wallet-evolucion.js
+          node tests/bancos-evolucion.js
+          node tests/rendimiento-financiero.js
+        env:
+          EVO_BROWSER: ${{ matrix.browser }}
+          BEV_BROWSER: ${{ matrix.browser }}
+          RF_BROWSER: ${{ matrix.browser }}
       - name: VIVE Wrapped móvil y PC
         run: |
           node tests/wrapped-browser.js

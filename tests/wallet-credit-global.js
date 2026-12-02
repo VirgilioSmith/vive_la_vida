@@ -34,7 +34,8 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
      assert.equal(await p.locator('.v1301-history,.v1301-chart,[data-v1301-month],[data-v1301-points]').count(),0,'El widget no existe en el DOM');
      for(const label of ['Histórico de consumo','Evolución del consumo','Promedio mensual'])assert.equal(await p.locator('.v68-wallet').getByText(label,{exact:true}).count(),0);
     };
-    const waitSelected=async id=>{try{await p.waitForFunction(id=>document.querySelector('.v68-wallet-gallery .v68-wallet-face.selected')?.dataset.id===id,id,{timeout:10000})}catch(e){console.log('Carrusel:',await p.locator('.v68-wallet-gallery').evaluate(el=>({scrollLeft:el.scrollLeft,width:el.clientWidth,scrollWidth:el.scrollWidth,selected:[...el.children].map(c=>({id:c.dataset.id,left:c.getBoundingClientRect().left,selected:c.classList.contains('selected')}))})));throw e}};
+    const settle=async()=>{let last='',stable=0;for(let k=0;k<100&&stable<12;k++){const cur=await p.evaluate(()=>(document.querySelector('.v68-wallet')||document.body).innerText);stable=cur===last?stable+1:0;last=cur;await p.waitForTimeout(50)}}; // el panel se repinta tras elegir tarjeta: se espera a que el texto deje de cambiar
+    const waitSelected=async id=>{try{await p.waitForFunction(id=>document.querySelector('.v68-wallet-gallery .v68-wallet-face.selected')?.dataset.id===id,id,{timeout:10000})}catch(e){console.log('Carrusel:',await p.locator('.v68-wallet-gallery').evaluate(el=>({scrollLeft:el.scrollLeft,width:el.clientWidth,scrollWidth:el.scrollWidth,selected:[...el.children].map(c=>({id:c.dataset.id,left:c.getBoundingClientRect().left,selected:c.classList.contains('selected')}))})));throw e}await settle();};
     await waitSelected(GLOBAL);
     await p.waitForTimeout(700);
     assert.equal(await selected.getAttribute('data-id'),GLOBAL,'Apertura en Créditos generales (diseño aprobado)');
