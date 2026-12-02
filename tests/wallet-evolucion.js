@@ -91,12 +91,16 @@ const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',
    eq(errs.length,0,`${w}: sin errores`);await ctx.close()}
   delete process.env.TOUCH;
   /* 6 · Selección de banco en Wallet PC: la gráfica sigue al producto elegido y su último valor = Deuda utilizada */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(800);
+  {const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(1200);
+   const box0=await p.evaluate(()=>{const q=document.querySelector('.vce').getBoundingClientRect(),g=document.querySelector('.vWalletPc-state').getBoundingClientRect(),d=document.documentElement.scrollHeight;return [q.top,q.height,q.width,g.height,d].map(Math.round).join(',')});
    const prods=p.locator('.vWalletPc-product-list button[data-id]:not([data-id=""])');const k=await prods.count();ok(k>=2,'hay bancos que filtrar');
    for(let i=0;i<Math.min(k,2);i++){await prods.nth(i).click();await p.waitForTimeout(500);
     const txt=await p.evaluate(()=>document.getElementById('page').innerText.replace(/\s+/g,' '));const m=txt.match(/deuda utilizada\s*RD\$([\d,]+(?:\.\d+)?)/i);const stat=Number(m[1].replace(/,/g,''));
     const ids=(await p.locator('.vce').getAttribute('data-vce-ids')).split(',');const s=await p.evaluate(x=>window.__T.ser('12m',x),ids);
-    ok(Math.abs(s.pts[s.pts.length-1].v-stat)<=0.5,`banco ${i+1}: último punto ${s.pts[s.pts.length-1].v} = Deuda utilizada ${stat}`)}
+    ok(Math.abs(s.pts[s.pts.length-1].v-stat)<=0.5,`banco ${i+1}: último punto ${s.pts[s.pts.length-1].v} = Deuda utilizada ${stat}`)
+    const boxN=await p.evaluate(()=>{const q=document.querySelector('.vce').getBoundingClientRect(),g=document.querySelector('.vWalletPc-state').getBoundingClientRect(),d=document.documentElement.scrollHeight;return [q.top,q.height,q.width,g.height,d].map(Math.round).join(',')});
+    const A=box0.split(',').map(Number),B=boxN.split(',').map(Number);
+    eq(B.slice(0,4).join(','),A.slice(0,4).join(','),`banco ${i+1}: el gráfico y la fila superior conservan la misma posición y dimensión que en «Créditos generales» (${box0})`);ok(Math.abs(B[4]-A[4])<=2,`banco ${i+1}: la página no cambia de alto (${A[4]} → ${B[4]})`)}
    await ctx.close()}
   /* 7 · Temas claro, oscuro y negro real: la línea es visible y las etiquetas legibles */
   for(const theme of ['light','dark','black']){process.env.THEME=theme;

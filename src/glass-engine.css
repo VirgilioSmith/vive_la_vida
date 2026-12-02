@@ -862,37 +862,39 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 }
 
 /* ==== Rendimiento financiero (Analítica avanzada) ====
-   Una sola superficie corporativa (la misma del banner anterior, dinámica con el acento), cuatro indicadores y cuatro gráficas directamente sobre ella:
-   sin tarjetas, bordes, sombras ni separadores internos; texto blanco en peso 400; línea principal blanca de 2 px y comparación blanca punteada al 50 %. */
-.vrf{--vrf-w:#fff;display:grid;gap:clamp(18px,2vw,26px);padding:clamp(20px,2.2vw,32px);border-radius:28px;color:var(--vrf-w);background:linear-gradient(135deg,color-mix(in srgb,var(--v424-accent-strong,var(--vx-accent-strong,#4f4cad)) 78%,#000),var(--v424-accent-strong,var(--vx-accent-strong,#4f4cad)));box-shadow:0 14px 34px color-mix(in srgb,var(--v424-accent-strong,#4f4cad) 22%,transparent)}
-.vrf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
-.vrf-head h2{margin:0;font-size:clamp(20px,1.7vw,24px);font-weight:400;letter-spacing:-.01em;line-height:1.2;color:var(--vrf-w)}
-.vrf-filters{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
-.vrf-filters label{display:grid;gap:3px;min-width:0}
-.vrf-filters span{font-size:11px;font-weight:400;color:rgba(255,255,255,.72)}
-.vrf-filters select{-webkit-appearance:none;appearance:none;min-height:36px;max-width:100%;padding:0 34px 0 12px;font:inherit;font-size:13px;font-weight:400;color:var(--vrf-w);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;border:1px solid rgba(255,255,255,.4);border-radius:10px;cursor:pointer}
-.vrf-filters select option{color:#10182e;background:#fff}
-.vrf-filters select:focus-visible,.vrf-plot:focus-visible,.vrf-info:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.vrf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.2vw,32px)}
+   Estilo de la referencia: indicadores y gráficas directamente sobre la página (sin tarjetas, bordes, sombras ni separadores), tipografía regular, línea principal en el acento,
+   comparación (mes anterior) gris punteada, eje monetario a la derecha y fechas extremas debajo. Comparación siempre contra el MES ANTERIOR (sin selectores). */
+.vrf{display:grid;gap:clamp(14px,1.6vw,22px);padding:clamp(6px,1vw,12px) 2px 4px;color:var(--vx-text,#0f2038);background:none;border:0;box-shadow:none;border-radius:0}
+.vrf-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
+.vrf-head h2{margin:0;font-size:clamp(20px,1.7vw,24px);font-weight:400;letter-spacing:-.01em;line-height:1.2;color:var(--vx-text,#0f2038)}
+.vrf-sub{margin:0;font-size:13px;font-weight:400;color:var(--vx-text-2,#3b4e69)}
+.vrf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.4vw,34px)}
 .vrf-ind{display:flex;flex-direction:column;gap:8px;min-width:0;background:transparent;border:none;box-shadow:none;border-radius:0;padding:0;font-weight:400}
-.vrf-name{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:400;color:rgba(255,255,255,.88)}
-.vrf-info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid rgba(255,255,255,.55);border-radius:50%;font-size:9.5px;font-style:italic;font-family:Georgia,serif;line-height:1;color:rgba(255,255,255,.8);cursor:help}
+.vrf-name{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:400;color:var(--vx-text,#0f2038)}
+.vrf-info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid color-mix(in srgb,var(--vx-text,#0f2038) 45%,transparent);border-radius:50%;font-size:9.5px;font-style:italic;font-family:Georgia,serif;line-height:1;color:var(--vx-text-2,#3b4e69);cursor:help}
+.vrf-info:focus-visible,.vrf-plot:focus-visible{outline:2px solid var(--vx-accent,#6d69f1);outline-offset:2px}
 .vrf-val{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
-.vrf-val>span:first-child{font-size:clamp(22px,2vw,28px);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--vrf-w);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vrf-val>span:first-child{font-size:clamp(22px,2vw,28px);font-weight:400;line-height:1.1;letter-spacing:-.01em;color:var(--vx-text,#0f2038);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .vrf-pct{font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
-.vrf-pct.is-good{color:#7dffb5}.vrf-pct.is-bad{color:#ff8b9a}.vrf-pct.is-none{color:rgba(255,255,255,.7)}
+.vrf-pct.is-good{color:var(--positive,#0a8f3c)}.vrf-pct.is-bad{color:var(--negative,#d92d4b)}.vrf-pct.is-none{color:var(--vx-text-2,#3b4e69)}
 .vrf-plot{position:relative;height:clamp(104px,9vw,128px);min-width:0;margin-top:4px;touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 .vrf-svg{display:block;overflow:visible}
-.vrf-rule{stroke:rgba(255,255,255,.22);stroke-width:1}
-.vrf-main{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
-.vrf-cmp{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;stroke-dasharray:3 3}
-.vrf-ax{fill:rgba(255,255,255,.78);font-size:10.5px;font-weight:400;font-variant-numeric:tabular-nums}
-.vrf-cursor{stroke:rgba(255,255,255,.45);stroke-width:1}
-.vrf-dot{fill:#fff}
-.vrf-tip{position:absolute;z-index:4;pointer-events:none;display:grid;gap:2px;min-width:140px;max-width:min(240px,100%);padding:7px 10px;border-radius:8px;background:rgba(10,14,28,.9);color:#fff;font-size:11.5px;line-height:1.3;font-weight:400}
+.vrf-rule{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 14%,transparent);stroke-width:1}
+.vrf-main{fill:none;stroke:var(--vx-accent,#7c3aed);stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
+.vrf-cmp{fill:none;stroke:color-mix(in srgb,var(--vx-text,#0f2038) 42%,transparent);stroke-width:1.5;stroke-dasharray:3 3}
+.vrf-ax{fill:var(--vx-text-2,#3b4e69);font-size:10.5px;font-weight:400;font-variant-numeric:tabular-nums}
+.vrf-cursor{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 30%,transparent);stroke-width:1}
+.vrf-dot{fill:var(--vx-accent,#7c3aed)}
+.vrf-tip{position:absolute;z-index:4;pointer-events:none;display:grid;gap:2px;min-width:140px;max-width:min(240px,100%);padding:7px 10px;border-radius:8px;background:rgba(10,14,28,.92);color:#fff;font-size:11.5px;line-height:1.3;font-weight:400}
 .vrf-tip[hidden],.vrf-cursor[hidden],.vrf-dot[hidden]{display:none}
 .vrf-tip b{font-weight:400;opacity:.75}.vrf-tip span{font-size:13px}.vrf-tip small{opacity:.75}
-.vrf-empty{margin:0;font-size:12.5px;color:rgba(255,255,255,.75)}
+.vrf-empty{margin:0;font-size:12.5px;color:var(--vx-text-2,#3b4e69)}
 @media (max-width:1180px){.vrf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:790px){.vrf{border-radius:24px}.vrf-grid{grid-template-columns:1fr}.vrf-filters{margin-left:0;width:100%}.vrf-filters label{flex:1 1 140px}.vrf-filters select{width:100%}}
+@media (max-width:790px){.vrf-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.vrf *{transition:none!important;animation:none!important}}
+
+/* Wallet PC: con un banco seleccionado, la fila de «Mis productos» + «Estado del crédito» mantiene la altura de «Créditos generales»; lo que sobra se desplaza dentro del panel */
+@media (min-width:791px){
+ html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid[data-pinned]:not(#vk-x){grid-template-rows:var(--vwp-row1) minmax(240px,1fr)!important}
+ html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid[data-pinned]>:is(.vWalletPc-state,.vWalletPc-products):not(#vk-x){min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+}
