@@ -42,16 +42,22 @@
    +(open?'<div class="vlive-more"><strong class="vlive-full">'+esc(ev.title)+'</strong>'+(ev.detail?'<p>'+esc(ev.detail)+'</p>':'')+'<div class="vlive-act">'+(ev.action?'<button type="button" class="vlive-go" data-vlive-go>'+esc(ev.action.label||'Ver')+'</button>':'')+'<button type="button" class="vlive-close" data-vlive-close>'+(ev.sticky?'Entendido':'Cerrar')+'</button></div></div>':'')
    +'</div>';
  }
- function html(){return '<span id="vlive-sr" class="vlive-sr" role="status" aria-live="polite"></span>'+markup()}
+ function html(){return detectDock().on?'':'<span id="vlive-sr" class="vlive-sr" role="status" aria-live="polite"></span>'+markup()}
+ function ensureRoot(){
+  let el=document.querySelector('body>.vlive-pill');
+  if(!el){const sr=document.getElementById('vlive-sr')||(()=>{const s=document.createElement('span');s.id='vlive-sr';s.className='vlive-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.append(s);return s})();void sr;const t=document.createElement('div');t.innerHTML=markup();el=t.firstChild;document.body.append(el)}
+  return el;
+ }
  function announce(){const live=document.getElementById('vlive-sr');if(live)live.textContent=active?active.title+(active.detail?'. '+active.detail:''):''}
  /* Transición orgánica del ancho y el alto de la propia píldora. La ranura conserva la huella original, por eso el encabezado no se mueve. */
  function paint(){
   const el=pill();if(!el)return;
   const r0=el.getBoundingClientRect(),w0=r0.width,h0=r0.height,focused=el.contains(document.activeElement)?document.activeElement.className:'';
-  const d=detectDock(),docked=!!(d.on&&active);
+  const d=detectDock(),docked=!!d.on;
   const tmp=document.createElement('div');tmp.innerHTML=markup();const n=tmp.firstChild;
   el.dataset.state=n.dataset.state;el.dataset.tone=n.dataset.tone;el.dataset.open=n.dataset.open;el.innerHTML=n.innerHTML;
-  if(docked){const side=Math.max(60,Math.min(118,(Math.min(innerWidth-24,HW.w+236)-HW.w)/2)),W=HW.w+2*side;el.dataset.dock='island';el.style.setProperty('--vl-w',W+'px');el.style.setProperty('--vl-side',side+'px');el.style.setProperty('--vl-left',Math.round((innerWidth-W)/2)+'px');el.style.setProperty('--vl-top',Math.round((d.safe-HW.h)/2)+'px');el.style.setProperty('--vl-h',HW.h+'px')}else{delete el.dataset.dock;for(const k of ['--vl-w','--vl-side','--vl-left','--vl-top','--vl-h'])el.style.removeProperty(k)}
+  if(docked){const top=Math.round((d.safe-HW.h)/2);el.dataset.dock=active?'island':'idle-island';el.style.setProperty('--vl-top',top+'px');el.style.setProperty('--vl-top-idle',(top+HW.h+2)+'px');
+   if(active){const side=Math.max(60,Math.min(118,(Math.min(innerWidth-24,HW.w+236)-HW.w)/2)),W=HW.w+2*side;el.style.setProperty('--vl-w',W+'px');el.style.setProperty('--vl-side',side+'px');el.style.setProperty('--vl-left',Math.round((innerWidth-W)/2)+'px');el.style.setProperty('--vl-h',HW.h+'px')}}else{delete el.dataset.dock;for(const k of ['--vl-w','--vl-side','--vl-left','--vl-top','--vl-h'])el.style.removeProperty(k)}
   if(focused){const f=el.querySelector('.'+String(focused).split(' ')[0]);f?.focus({preventScroll:true})}
   if(!reduce()&&w0>0&&typeof el.animate==='function'){
    el.style.width='';el.style.height='';const r1=el.getBoundingClientRect();
@@ -116,6 +122,11 @@
  document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('.vlive-pill'))hover=true});
  document.addEventListener('pointerout',e=>{if(e.target.closest?.('.vlive-pill'))hover=false});
  /* El encabezado se reconstruye en cada render: se vuelve a pintar el estado vigente. */
- function mount(){const el=pill();if(!el)return;paint()}
+ function mount(){
+  const d=detectDock();
+  if(d.on){ensureRoot();paint();return}
+  document.querySelector('body>.vlive-pill')?.remove();
+  if(pill())paint();
+ }
  window.ViveLive=Object.freeze({push,dismiss,toggle,confirm,error,mount,html,state:()=>({active:active&&{kind:active.kind,title:active.title,detail:active.detail,sticky:!!active.sticky,expanded},queue:queue.map(q=>q.title)}),idle:IDLE,dock:()=>({...dock}),_reset:()=>{dock.key='';active=null;queue=[];expanded=false;clearTimers();seen.clear()}});
 })();

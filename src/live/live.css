@@ -37,3 +37,8 @@ html body #app#app#app#app .vive-mobile-top>.vive-mobile-brand.vlive-slot{width:
 .vlive-pill[data-dock="island"] .vlive-more{padding:4px 16px 14px}
 .vlive-full{display:none}
 .vlive-pill[data-dock="island"] .vlive-full{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;color:#fff}
+
+/* En reposo, acoplada bajo la isla física: centrada, pequeña y presente en todas las pantallas (PWA con isla) */
+.vlive-pill[data-dock="idle-island"]{position:fixed;z-index:2147483000;top:var(--vl-top-idle);left:0;right:0;margin-inline:auto;width:max-content;min-width:0;max-width:none;background:#000;border-radius:999px;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.vlive-pill[data-dock="idle-island"] .vlive-main{height:22px;padding:0 13px;font-size:12px;letter-spacing:.01em}
+.vive-mobile-top>.vive-mobile-brand.vlive-slot:empty{width:0!important}
