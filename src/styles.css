@@ -5202,45 +5202,26 @@ body.vision-mode .settings-layout .settings-group-title h3{color:#f5f7ff!importa
 @media (min-width:1000px) and (max-height:830px){
  body.vision-mode .main{padding-top:10px!important;padding-bottom:10px!important}
  body.vision-mode .topbar{margin-bottom:6px!important}
- .vision-ledger-row:nth-child(n+5){display:none}
- .vision-cat-item:nth-last-child(1){display:none}
 }
 /* Final composition and fidelity pass */
 @media(min-width:1000px){
  .vision-ledger-row{padding:6px 0}
 }
-@media (min-width:1000px) and (max-height:830px){
- .vision-ledger-row:nth-child(n+4),.vision-cat-item:nth-last-child(2){display:none}
-}
 body.vision-mode .settings-group-title{color:#edf3ff!important}
 body.vision-mode .theme-choice{color:#b5c8e3!important}
 /* Search bar and final card information density. */
 body.vision-mode .world-overview .topbar-intro{flex:1;max-width:450px}
-.vision-global-search{display:flex;align-items:center;gap:10px;width:100%;background:#17263c;border:1px solid #263955;border-radius:28px;padding:10px 15px;color:#9ab6d9}
-.vision-global-search svg{width:16px;height:16px;flex:none}
-body.vision-mode .vision-global-search input{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;min-width:0;width:100%;background:none!important;color:#f0f6ff!important;font-size:12px}
-.vision-global-search input::placeholder{color:#a0b1cd}
-.vision-ledger-row[hidden],.vision-cat-item[hidden]{display:none!important}
 @media(min-width:1000px){
  .vision-liquid-chart{height:119px}
- .vision-cat-item{gap:7px}
- .vision-cat-item strong{font-size:12px}
- .vision-cat-item small{font-size:12px}
 }
 @media(min-width:1000px) and (max-height:830px){
  .vision-liquid-chart{height:89px}
- .vision-cat-item{padding:3px 7px;margin-top:2px}
- .vision-cat-item small{display:none}
  }
-@media(max-width:600px){.vision-global-search{display:none}}
 /* Prevent clipped information in compact overview cards. */
 @media(min-width:1000px){
  .vision-cat-item{padding:3px 7px;margin-top:4px}
  .vision-cat-item strong{line-height:1.15}
  .vision-cat-item small{line-height:1.05;margin-top:1px}
-}
-@media(min-width:1000px) and (max-height:830px){
- .vision-ledger-row{padding:2px 0}
 }
 
 
@@ -7818,18 +7799,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .main .topbar .top-actions .v36-notifications .v36-notification-count{right:0;top:0}
 }
 @media (min-width:791px) and (max-width:1460px){
- .world-overview .top-actions .v146-header-date{display:none!important}
  .world-overview .topbar{column-gap:10px!important}
 }
 @media (min-width:791px) and (max-width:1130px){
  .world-overview .topbar{display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:center}
  .world-overview .topbar .topbar-intro{flex:1 1 170px}
- .world-overview .topbar .top-actions .v36-notifications>[data-vn-open],
- .world-overview .topbar .top-actions .v165-search-icon{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex-basis:38px!important}
+ .world-overview .topbar .top-actions .v36-notifications>[data-vn-open]{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex-basis:38px!important}
 }
-body.theme-dark .main .topbar .top-actions .v36-notifications>[data-vn-open],
-body.theme-dark .main .topbar .top-actions .v165-search-icon{background:linear-gradient(160deg,rgba(57,75,109,.75),rgba(37,53,87,.72))!important;color:#e9f0ff!important;border-color:rgba(188,205,243,.2)!important}
-@media (prefers-reduced-motion:reduce){.main .topbar .top-actions .v36-notifications>[data-vn-open],.main .topbar .top-actions .v165-search-icon{transition:none!important}}
+body.theme-dark .main .topbar .top-actions .v36-notifications>[data-vn-open]{background:linear-gradient(160deg,rgba(57,75,109,.75),rgba(37,53,87,.72))!important;color:#e9f0ff!important;border-color:rgba(188,205,243,.2)!important}
+@media (prefers-reduced-motion:reduce){.main .topbar .top-actions .v36-notifications>[data-vn-open]{transition:none!important}}
 /* ==== vive-v167-strategy ==== */
 /* V167 · Simulador integral: liquidez, pasivos, calendario y posición neta */
 /* ==== vive-v169-automatic-cycles-simulator ==== */
@@ -9892,13 +9870,6 @@ body #app main.main > header.topbar .top-sub{
   font-weight:600!important;
   letter-spacing:.025em!important;
   text-transform:lowercase!important;
-}
-.v363-vision-identity{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.v363-vision-brand{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--text-muted,#8291a7)}
-body.theme-black .v363-vision-brand,body.theme-dark .v363-vision-brand{color:#bec4cc}
-@media(max-width:790px){
-  .v363-vision-identity{gap:4px}
-  .v363-vision-brand{font-size:12px}
 }
 /* ==== v366-recurring-remove-duplicate-upper-tabs ==== */
 /* V366: El panel Servicios/Próximos pagos/Historial ya dispone de
@@ -44257,7 +44228,6 @@ body:is(.theme-black,.theme-dark) .vive-reader-overlay .vive-reader::before{
 }
 .vive-reader-overlay .vive-reader > *{position:relative;z-index:1;}
 @media(prefers-reduced-transparency:reduce){.vive-reader-overlay .vive-reader{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}}
-@media(max-width:790px){#app .topbar .top-actions .v936-web-settings{display:none!important;}}
 /* ==== v937-cardpay-compact-stage1 ==== */
 /* V946 · Misma base financiera; dos geometrías independientes. Sin nuevos componentes de pago. */
 #modal-root form.studio-form.vop-cardpay .vop-channel-icon{
@@ -45059,7 +45029,6 @@ html body #modal-root form.vop-cardpay[data-studio-step="3"] .v953-pay-art .v953
    de la cabecera. Mismo diseño; solo tono de texto. */
 html body:not(.theme-dark):not(.theme-black) #app#app :is(.universe-switch>button:not(.active):not([aria-current="page"]),.v708-tabstrip .v708-tab:not(.active):not([aria-selected="true"])),
 html body:not(.theme-dark):not(.theme-black) #app#app :is(.universe-switch>button:not(.active):not([aria-current="page"]),.v708-tabstrip .v708-tab:not(.active):not([aria-selected="true"])) span{color:#3d4c64!important;-webkit-text-fill-color:#3d4c64!important}
-html body:not(.theme-dark):not(.theme-black) #app#app :is(.top-sub,.date-chip.v146-header-date){color:#3d4c64!important;-webkit-text-fill-color:#3d4c64!important}
 /* ==== v953-universal-selector ==== */
 /* V953 · Campos de tarjeta/cuenta con el mismo diseño que las filas del selector universal (V787/V869):
    lo que se ve por fuera coincide con lo que se ve por dentro. Solo presentación. */
@@ -46355,10 +46324,6 @@ body[data-vive-bg][data-vive-bg]:not(.theme-black):not(.theme-dark){
 /* V1024 · Filtros de Suscripciones con el acento (antes azul marino fijo) */
 html body:not(.theme-black):not(.theme-dark) #app#app :is(.v41-service-mark,.v410-category-icon,.v410-category-head .v410-icon,.v410-group-icon){color:var(--vx-accent-ink)!important;background:color-mix(in srgb,var(--v424-accent-strong) 11%,#fff)!important;border-color:color-mix(in srgb,var(--v424-accent-strong) 22%,transparent)!important}
 html body:not(.theme-black):not(.theme-dark) #app#app :is(.v41-service-mark,.v410-category-icon) :is(svg,path,circle,rect,line,polyline){stroke:currentColor!important}
-
-/* V1026 · Iconos de la cabecera (buscar, ajustes, notificaciones, salud) con el acento */
-html body:not(.theme-black):not(.theme-dark) #app#app :is(.v165-search-icon,.v936-web-settings,.v65-settings-button,.v271-settings-access,.topbar-actions summary,.v36-notifications>[data-vn-open],.vive-mobile-top .vive-mobile-actions summary){color:var(--vx-accent-ink)!important}
-html body:not(.theme-black):not(.theme-dark) #app#app :is(.v165-search-icon,.v936-web-settings,.v65-settings-button,.v271-settings-access,.topbar-actions summary,.v36-notifications>[data-vn-open],.vive-mobile-top .vive-mobile-actions summary) :is(svg,path,circle,line,polyline,rect){stroke:currentColor!important;color:inherit!important}
 
 /* V1027 · Flechas de año sobre cabeceras oscuras: blancas (antes acento morado) */
 html body:not(.theme-black):not(.theme-dark) #app#app :is(.analytic-hero,.v58-exec,.v187-hero,[class*="hero"]) :is(.year-btn,[data-act="prevYear"],[data-act="nextYear"]){color:#fff!important;-webkit-text-fill-color:#fff!important}

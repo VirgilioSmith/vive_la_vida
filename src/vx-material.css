@@ -97,5 +97,3 @@ html body.theme-black #app#app#app#app#app#app#app#app :is(.v1170-hero,.bank-her
 
 /* Iconos dentro de botones: nunca se comprimen (el buscador de Wallet PC mostraba su lupa de 10×19 px) */
 html body #app#app#app#app button>svg,html body #app#app#app#app .btn>svg,html body #app#app#app#app summary>svg{flex:0 0 auto!important;min-width:0}
-html body #app#app#app#app .vWalletPc-search svg{width:20px!important;height:20px!important;padding:0!important;margin:0!important}
-html body #app#app#app#app .vWalletPc-search{padding:0!important;gap:0!important;justify-content:center!important}

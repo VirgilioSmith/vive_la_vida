@@ -203,4 +203,11 @@
   ev.stopPropagation();
   open(b.dataset.vwrapped,b,b.dataset.vwDate,b.dataset.vwEvent);
  },true);
- window.ViveWrapped={inbox,open,sync:manageTimer};})();
+ /* Estrenos disponibles como avisos del centro de notificaciones (id estable por tipo y período; la lectura se guarda en el centro). */
+ function items(){
+  const sc=E.schedule(),out=[];
+  for(const x of sc.fresh)out.push({id:'wrapped:'+x.kind+':'+x.p.end,kind:x.kind,date:x.p.end,title:'Tu Wrapped '+({day:'diario',week:'semanal',month:'mensual',quarter:'trimestral',year:'anual'}[x.kind]||'')+' está listo',text:range(x.p),when:'Estreno'});
+  return out;
+ }
+ function next(){const n=E.schedule().next;return {kind:n.kind,title:E.titles[n.kind],at:n.nextAt}}
+ window.ViveWrapped={inbox,items,next,open,sync:manageTimer};})();

@@ -37,13 +37,6 @@
   html body #app#app main.vBanksPc-world .topbar .top-sub { color: var(--bank-muted) !important; -webkit-text-fill-color: var(--bank-muted) !important; margin-top: 5px !important; }
   #app .vBanksPc-kicker { color: var(--bank-positive); display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em; margin-bottom: 4px; }
   #app .vBanksPc-world .date-chip { display: none !important; }
-  html body #app#app .vBanksPc-world .vBanksPc-search {
-    display: flex !important; align-items: center; gap: 10px; width: clamp(162px, 27vw, 435px) !important; min-height: 44px;
-    padding: 0 15px !important; border: 1px solid var(--bank-line) !important; border-radius: 999px !important;
-    background: var(--bank-glass) !important; color: var(--bank-muted) !important; text-align: left;
-  }
-  #app .vBanksPc-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #app .vBanksPc-search svg { width: 20px; height: 20px; flex: none; }
 
   #app .vBanksPc { font-variant-numeric: tabular-nums; }
   #app .vBanksPc :where(button,summary) { color: inherit; font: inherit; }

@@ -1,0 +1,69 @@
+'use strict';
+/* viver Live (isla dinámica): estado habitual «vive el hoy» sin iconos, cola de eventos con prioridad y sin repeticiones, expansión al pulsar,
+   contracción automática, errores que no se ocultan solos, integración real (sincronización, confirmaciones, notificaciones), sin saltos en el
+   encabezado y movimiento reducido. Móvil (la píldora vive solo en el encabezado móvil). */
+const assert=require('node:assert/strict');const {chromium,webkit}=require('playwright');const open=require('./harness.js');
+process.env.EXTRA_T="live:{sync:(s,l)=>vLiveSync(s,l),toast:m=>toast(m),observe:()=>{vLiveState.t=0;vLiveObserve()},poke:()=>{vLiveState.t=0}}";
+const CLOCK=async c=>{await c.clock.install({time:new Date('2026-12-02T10:00:00-04:00')})};
+let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.equal(a,b,m);n++;last=m};
+(async()=>{const b=await (process.env.LIVE_BROWSER==='webkit'?webkit:chromium).launch();
+ try{
+  for(const [theme,reduced] of [['light',false],['black',false],['light',true]]){
+   process.env.THEME=theme;process.env.TOUCH='1';
+   const {p,ctx}=await open(b,390,844,CLOCK);const errs=[];p.on('pageerror',e=>errs.push(e.message));
+   if(reduced)await p.emulateMedia({reducedMotion:'reduce'});
+   await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('.vlive-pill');
+   const L=(fn,...a)=>p.evaluate(([f,args])=>window.ViveLive[f](...args),[fn,a]);
+   await p.evaluate(()=>window.ViveLive._reset());await p.evaluate(()=>window.ViveLive.mount());
+   const rects=()=>p.evaluate(()=>[...document.querySelectorAll('.vive-mobile-top > *')].filter(e=>!e.matches('.vlive-slot')).map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(',')}).join('|'));
+   /* 1 · Estado habitual */
+   eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','estado habitual: «vive el hoy»');
+   ok(await p.locator('.vlive-txt').evaluate(e=>e.textContent===e.textContent.toLowerCase()),'todo en minúsculas');
+   eq(await p.locator('.vlive-ic').count(),0,'sin iconos ni indicadores en reposo');eq(await p.locator('.vlive-pill').count(),1,'una sola píldora (no se duplica)');eq(await p.locator('.vlive-panel').count(),0,'sin panel externo');
+   const idleRects=await rects(),pillW=(await p.locator('.vlive-pill').boundingBox()).width;
+   /* 2 · Cola con prioridades y sin repeticiones */
+   await p.evaluate(()=>{const L=window.ViveLive;L.push({kind:'info',priority:20,title:'Aviso bajo',detail:'Detalle del aviso',key:'low'});L.push({kind:'notify',icon:'bell',priority:55,title:'2 notificaciones nuevas',key:'n1'});L.push({kind:'due',icon:'alert',priority:75,title:'Compromiso vencido',key:'d1',action:{label:'Ver',run:()=>{window.__ran=1}}})});
+   eq(await p.locator('.vlive-txt').innerText(),'Aviso bajo','el primer evento se muestra de inmediato');
+   const st=await L('state');ok(st.queue.length===2,'los demás esperan en cola: '+st.queue);
+   ok(await p.locator('.vlive-ic').count()===1,'el icono aparece solo con un acontecimiento');
+   eq(await rects(),idleRects,'el encabezado no se desplaza cuando aparece un evento');
+   /* repetición: mismo aviso no se duplica */
+   await p.evaluate(()=>{const L=window.ViveLive;L.push({kind:'notify',priority:55,title:'2 notificaciones nuevas',key:'n1'});L.push({kind:'notify',priority:55,title:'2 notificaciones nuevas',key:'n1'})});
+   eq((await L('state')).queue.length,2,'sin repeticiones en la cola');
+   /* 3 · Expandir, acción y contracción */
+   await p.click('.vlive-main');await p.waitForSelector('.vlive-more');ok(await p.locator('.vlive-more').evaluate(e=>!!e.closest('.vlive-pill')&&e.closest('.vlive-slot')),'la ampliación ocurre dentro de la propia píldora (sin panel aparte)');eq(await rects(),idleRects,'al expandirse la píldora tampoco se mueve el encabezado');ok(/Detalle del aviso/.test(await p.locator('.vlive-more').innerText()),'pulsar la píldora amplía la información');
+   await p.keyboard.press('Escape');await p.waitForSelector('.vlive-more',{state:'detached'});await p.mouse.move(200,500);
+   await p.clock.runFor(2400);
+   eq(await p.locator('.vlive-txt').innerText(),'Compromiso vencido','tras contraer, entra el de mayor prioridad (cola por importancia)');
+   await p.click('.vlive-main');await p.locator('[data-vlive-go]').click();await p.mouse.move(200,500);eq(await p.evaluate(()=>window.__ran),1,'acceso directo al origen del acontecimiento');
+   await p.clock.runFor(700);eq(await p.locator('.vlive-txt').innerText(),'2 notificaciones nuevas','continúa la cola');
+   await p.clock.runFor(4200);
+   eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','al terminar regresa a «vive el hoy»');eq(await p.locator('.vlive-ic').count(),0,'sin icono otra vez');
+   /* 4 · Errores: no se ocultan solos */
+   await p.evaluate(()=>window.ViveLive.push({kind:'error',title:'No se pudo sincronizar',detail:'Sin conexión con Supabase',key:'e1'}));
+   await p.clock.runFor(30000);ok(/no se pudo sincronizar/i.test(await p.locator('.vlive-txt').innerText()),'el error permanece hasta revisarlo');
+   await p.click('.vlive-main');ok(/Sin conexión/.test(await p.locator('.vlive-more').innerText()),'el error se puede revisar');await p.locator('[data-vlive-close]').click();await p.mouse.move(200,500);await p.clock.runFor(1200);
+   eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','tras revisarlo, el error se despeja');
+   /* 5 · Integración real: sincronización y confirmaciones */
+   await p.evaluate(()=>window.__T.live.sync('saving','Guardando…'));await p.clock.runFor(900);eq(await p.locator('.vlive-txt').innerText(),'Sincronizando…','sincronización en curso');ok(await p.locator('.vlive-ic.is-spin').count()===1,'icono de sincronización animado');
+   await p.evaluate(()=>window.__T.live.sync('ok',''));await p.clock.runFor(100);eq(await p.locator('.vlive-txt').innerText(),'Sincronizado','sincronización completada');await p.clock.runFor(2500);await p.clock.runFor(900);
+   await p.evaluate(()=>window.__T.live.toast('Movimiento registrado correctamente.'));await p.clock.runFor(100);
+   eq(await p.locator('.vlive-txt').innerText(),'Movimiento registrado','movimiento registrado en la isla');eq(await p.locator('#toast-root .toast').count(),0,'sin aviso flotante duplicado');
+   await p.clock.runFor(3000);await p.clock.runFor(900);
+   await p.evaluate(()=>window.__T.live.toast('Movimiento actualizado.'));await p.clock.runFor(100);eq(await p.locator('.vlive-txt').innerText(),'Movimiento actualizado','movimiento actualizado');
+   await p.clock.runFor(3000);await p.clock.runFor(900);
+   /* 6 · Se conserva el comportamiento original de la píldora en reposo */
+   ok((await p.locator('.vlive-main').getAttribute('data-v119-open'))==='1','en reposo conserva su acción original (El costo de mañana)');
+   /* 7 · Estado reconstruido tras un render (el encabezado se vuelve a dibujar) */
+   await p.evaluate(()=>window.ViveLive.push({kind:'notify',icon:'bell',priority:55,title:'1 notificación nueva',key:'rr'}));await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('.vlive-pill');
+   ok(/notificación/.test(await p.locator('.vlive-txt').innerText()),'tras volver a pintar el encabezado se conserva el evento');
+   if(reduced)eq(await p.locator('.vlive-pill').evaluate(e=>e.getAnimations().length),0,'movimiento reducido: sin animaciones');
+   const pw=(await p.locator('.vlive-pill').boundingBox());ok(pw.x>=0&&pw.x+pw.width<=390,'la isla cabe dentro de la pantalla ('+Math.round(pw.x)+'+'+Math.round(pw.width)+')');
+   ok(errs.length===0,'sin errores de consola: '+errs[0]);await ctx.close();
+   console.log('✓ viver Live · '+theme+(reduced?' · movimiento reducido':''));
+  }
+  /* 8 · PC: no hay isla; las confirmaciones siguen usando el aviso de siempre */
+  delete process.env.TOUCH;{const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(500);
+   eq(await p.locator('.vlive').count(),0,'PC: sin isla (la píldora es del encabezado móvil)');await p.evaluate(()=>window.__T.live.toast('Listo'));eq(await p.locator('#toast-root .toast').count(),1,'PC: la confirmación usa el aviso habitual');await ctx.close()}
+  console.log('OK: viver Live — '+n+' comprobaciones');
+ }finally{await b.close()}})().catch(e=>{console.error(e.message+' · tras: '+last);process.exitCode=1});

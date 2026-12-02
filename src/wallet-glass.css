@@ -79,12 +79,6 @@ html body[data-vive-bg] #app#app main.world-wallet #page#page .vWalletPc-stat.is
 #app#app main.world-wallet #page .wallet-return-actions button:focus-visible { outline: 2px solid var(--wallet-glass-accent); outline-offset: 2px; }
 
 @media (min-width: 791px) {
-  html body[data-vive-bg] #app#app main.vWalletPc-world .vWalletPc-search {
-    background: var(--wallet-glass-reflection), var(--wallet-glass-fill) !important;
-    border-color: var(--wallet-glass-edge) !important;
-    box-shadow: var(--wallet-glass-shadow) !important;
-    backdrop-filter: blur(28px) saturate(140%);
-  }
 
   html body #app#app main.vWalletPc-world #page .vWalletPc-right {
     display: grid !important;

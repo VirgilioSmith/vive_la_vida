@@ -655,8 +655,8 @@
   const contains=(pattern)=>pattern.test(q);
   if(contains(/\b(?:usd|dop|dolares?|pesos?)\b|(?:rd|us)\$/))return answer('Consulta por moneda','Este análisis utiliza los importes consolidados de Intelligence. Para consultar una moneda individual, abre el registro o el producto correspondiente.');
   if(contains(/\b(?:ayer|anteayer|semanas?|quincenas?|trimestres?|semestres?|anual(?:es)?|anos?)\b/))return answer('Precisa el período','La búsqueda puede comparar cierres mensuales. Indica los meses que quieres consultar.');
-  const recommendation=contains(/\b(recomiend\w*|conviene|deberia|patrones?|anomalias?|riesgos?|oportunidades?|mejorar|por que|explica)\b/);
-  const metrics=[['expense',/\b(gaste|gasto[s]?|egreso[s]?|consumo[s]?)\b/,'Gastos','expenses'],['income',/\b(ingres\w*|cobre|gan[ea]\w*)\b/,'Ingresos','income'],['net',/\b(ahorro|resultado neto|flujo neto)\b/,'Resultado neto','flow'],['liquid',/\b(liquidez|dinero disponible|fondos disponibles)\b/,'Liquidez','accounts'],['netWorth',/\b(patrimonio|patrimonio neto)\b/,'Patrimonio neto','overview'],['debt',/\b(deuda[s]?|endeudamiento|debo)\b/,'Deuda','banks']];
+  const recommendation=contains(/\b(recomiend\w*|conviene|deberia|patrones?|anomalias?|riesgos?|oportunidades?|mejorar|por que|explica|ahorrar|reducir|recortar|economizar)\b/);
+  const metrics=[['expense',/\b(gast\w+|egreso[s]?|consumo[s]?)\b/,'Gastos','expenses'],['income',/\b(ingres\w*|cobre|gan[ea]\w*)\b/,'Ingresos','income'],['net',/\b(ahorro|resultado neto|flujo neto)\b/,'Resultado neto','flow'],['liquid',/\b(liquidez|dinero disponible|fondos disponibles|cuanto dinero tengo|dinero tengo disponible)\b/,'Liquidez','accounts'],['netWorth',/\b(patrimonio|patrimonio neto)\b/,'Patrimonio neto','overview'],['debt',/\b(deuda[s]?|endeudamiento|debo)\b/,'Deuda','banks']];
   const follow=contains(/^(?:y\s+|entonces\s+|ahora\s+)/);
   const compare=contains(/\b(compara\w*|comparacion|variacion|diferencia|versus|vs)\b/);
   const explicitPeriod=contains(/\b(mes|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|20\d\d)\b/);
@@ -676,6 +676,66 @@
   const names=entities.filter(x=>searchNorm(x.name).length>=3&&(' '+q+' ').includes(' '+searchNorm(x.name)+' '));
   const specific=names.length>0||/\b(de la|del|de mi|en mi)\s+(tarjeta|cuenta|banco|prestamo|suscripcion)\b/.test(q);
   const ctx={metric:metric?.[0],period:requested};
+  /* Consultas financieras directas: se responden solo con el snapshot real (nunca se inventan cifras) y señalan sus límites. */
+  const direct=()=>{
+   const cardsL=(s.cards||[]).filter(c=>c.limit>0),sumOf=(list,f)=>list.reduce((t,x)=>t+num(f(x)),0),pos=s.position||{};
+   const noData=t=>answer(t,'No hay información suficiente registrada para responder con fundamento.');
+   if((/\b(credito|limite)\b/.test(q)&&/\b(disponible|queda|dispongo|libre)\b/.test(q))||/\bcuanto credito\b/.test(q)){
+    if(!cardsL.length)return noData('Crédito disponible');
+    const limit=sumOf(cardsL,c=>c.limitDop),debt=sumOf(cardsL,c=>c.debtDop);
+    return answer('Crédito disponible: '+fmt(Math.max(0,limit-debt)),'De '+fmt(limit)+' de límite total usas '+fmt(debt)+' ('+fmtP(limit>0?debt/limit*100:0,1)+'). '+cardsL.map(c=>c.name+': '+fmt(Math.max(0,c.limitDop-c.debtDop))).join(' · ')+'. Importes en RD$ equivalentes.',[action('Ver tarjetas','cards')],{metric:'credit'});
+   }
+   if(/\bmayor\b.*\butilizacion\b|\butilizacion\b.*\b(mayor|mas alta|alta)\b|\btarjeta\b.*\bmas (usada|cargada)\b/.test(q)){
+    if(!cardsL.length)return noData('Utilización de tarjetas');
+    const top=cardsL.slice().sort((a,b)=>b.util-a.util)[0];
+    return answer('Mayor utilización: '+top.name,fmtP(top.util,1)+' del límite · deuda '+fmt(top.debtDop)+' de '+fmt(top.limitDop)+'.',[action('Ver origen','cards',top.productId,'cards')],{metric:'utilization'});
+   }
+   if(/\b(que|cual)\b.*\btarjeta\b.*\b(conviene|usar|utilizar)\b|\btarjeta\b.*\bme conviene\b/.test(q)){
+    if(!cardsL.length)return noData('Tarjeta recomendada');
+    const best=cardsL.slice().sort((a,b)=>a.util-b.util||(b.limitDop-b.debtDop)-(a.limitDop-a.debtDop))[0];
+    return answer('Hoy conviene usar: '+best.name,'Es la de menor utilización ('+fmtP(best.util,1)+') y le quedan '+fmt(Math.max(0,best.limitDop-best.debtDop))+' libres. Este criterio no considera beneficios ni fechas de corte; revísalos antes de decidir.',[action('Ver origen','cards',best.productId,'cards')],{metric:'card-choice'});
+   }
+   if(/\b(pagos?|vencimientos?|compromisos?|vence\w*)\b/.test(q)&&/\b(proxim\w*|pendientes?|vence\w*|vencidos?)\b/.test(q)){
+    const list=(s.upcoming||[]).filter(u=>u.days<=30).sort((a,b)=>a.days-b.days);
+    if(!list.length)return answer('Próximos pagos','No tienes pagos con vencimiento en los próximos 30 días ni vencidos registrados.',[action('Ver compromisos','payments')]);
+    const late=list.filter(u=>u.days<0),soon=list.filter(u=>u.days>=0),when=u=>u.days<0?'vencido hace '+(-u.days)+' d':u.days===0?'hoy':u.days===1?'mañana':'en '+u.days+' d';
+    return answer('Próximos pagos: '+list.length+(late.length?' ('+late.length+' vencidos)':''),list.slice(0,6).map(u=>u.name+' · '+fmt(u.amountDop)+' · '+when(u)).join(' | ')+'. Total en los próximos 30 días: '+fmt(sumOf(soon,u=>u.amountDop))+(late.length?' · vencido: '+fmt(sumOf(late,u=>u.amountDop)):'')+'.',[action('Ver compromisos','payments')],{metric:'upcoming'});
+   }
+   if(/\bpuedo gastar\b/.test(q)){
+    if(!Number.isFinite(pos.liquid))return noData('Dinero para gastar');
+    const due=sumOf((s.upcoming||[]).filter(u=>u.days<=30),u=>u.amountDop),free=Math.max(0,pos.liquid-due);
+    return answer('Podrías gastar hasta '+fmt(free)+' (estimación)','Liquidez '+fmt(pos.liquid)+' menos compromisos vencidos y de los próximos 30 días '+fmt(due)+'. No incluye ingresos futuros ni gastos variables.',[action('Ver cuentas','accounts')],{metric:'spendable'});
+   }
+   if(/\b(categoria|rubro)\b.*\b(gast\w+|mas)\b|\bdonde (gasto|estoy gastando)\b|\ben que\b.*\bgast\w+ mas\b/.test(q)&&/\bmas\b/.test(q)){
+    const m=(s.months||[]).find(x=>x.ym===requested)||(s.months||[]).find(x=>x.ym===month),rows=Object.entries(m?.expenseBy||{}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    if(!m||!rows.length||!(m.expense>0))return noData('Categoría con más gasto');
+    return answer('Más gasto en '+rows[0][0]+' ('+requested+')',rows.map(([c,v])=>c+': '+fmt(v)+' ('+fmtP(v/m.expense*100,1)+')').join(' · ')+' · gasto total '+fmt(m.expense)+'.',[action('Ver categorías','categories')],{metric:'expense',period:m.ym});
+   }
+   if(/\bliquidez\b/.test(q)&&/\b(como|esta|va|cubre)\b/.test(q)){
+    if(!Number.isFinite(pos.liquid))return noData('Liquidez');
+    const closed=(s.months||[]).filter(x=>x.ym<month&&x.txCount>0&&x.expense>0).slice(-3),avg=closed.length?sumOf(closed,x=>x.expense)/closed.length:0;
+    const due=sumOf((s.upcoming||[]).filter(u=>u.days<=30),u=>u.amountDop);
+    return answer('Liquidez: '+fmt(pos.liquid),(avg>0?'Cubre '+(pos.liquid/avg).toFixed(1)+' meses de tu gasto promedio ('+fmt(avg)+'/mes, últimos '+closed.length+' cierres). ':'Sin cierres suficientes para estimar meses de cobertura. ')+'Compromisos de los próximos 30 días: '+fmt(due)+'.',[action('Ver cuentas','accounts')],{metric:'liquid'});
+   }
+   if(/\bpatrimonio\b/.test(q)&&/\b(evolucion\w*|proyect\w*|futuro|a futuro)\b/.test(q)){
+    const ser=(pos.series||[]).filter(x=>Number.isFinite(x.net)).slice(-4);
+    if(ser.length<3)return noData('Evolución del patrimonio');
+    const delta=(ser[ser.length-1].net-ser[0].net)/(ser.length-1),next=[1,2,3].map(k=>ser[ser.length-1].net+delta*k);
+    return answer('Patrimonio: '+(delta>=0?'crece':'baja')+' ~'+fmt(Math.abs(delta))+' por mes (proyección)','Hoy '+fmt(pos.net)+'. Si el ritmo de los últimos '+(ser.length-1)+' meses se mantiene: '+next.map((v,i)=>'+'+(i+1)+' m '+fmt(v)).join(' · ')+'. Es una estimación lineal; no considera ingresos, pagos ni eventos futuros.',[action('Ver patrimonio','patrimony')],{metric:'netWorth-projection'});
+   }
+   const banks=[...new Set([...(s.cards||[]),...(s.accounts||[]),...(s.loans||[]),...(s.certificates||[])].map(x=>x.bank).filter(Boolean))];
+   const stop=new Set(['banco','de','la','el','del','los','las','republica','dominicana','sa','s','a']),bankWords=b=>searchNorm(b).split(' ').filter(w=>w.length>=3&&!stop.has(w));
+   const padded=' '+q+' ',exact=banks.filter(b=>padded.includes(' '+searchNorm(b)+' ')).sort((a,b)=>b.length-a.length),loose=banks.filter(b=>bankWords(b).some(w=>padded.includes(' '+w+' ')));
+   const bank=exact[0]||(loose.length===1?loose[0]:null);
+   if(!bank&&loose.length>1&&/\b(producto[s]?|exposicion|resumen|compromiso[s]?|deuda|consultar|evaluar|analizar)\b/.test(q))return answer('Precisa la institución','Hay varias coincidencias: '+loose.slice(0,5).join(', ')+'. Escribe el nombre completo de la institución.',[action('Ver instituciones','banks')]);
+   if(bank&&/\b(producto[s]?|exposicion|resumen|compromiso[s]?|deuda|consultar|evaluar|analizar)\b/.test(q)){
+    const of=l=>l.filter(x=>x.bank===bank),ac=of(s.accounts||[]),cd=of(s.cards||[]),ln=of(s.loans||[]),ct=of(s.certificates||[]);
+    const funds=sumOf(ac,x=>Math.max(0,x.balanceDop)),cdebt=sumOf(cd,x=>x.debtDop),ldebt=sumOf(ln,x=>x.balanceDop),cert=sumOf(ct,x=>x.capitalDop),debt=cdebt+ldebt;
+    return answer(bank+': '+(ac.length+cd.length+ln.length+ct.length)+' productos','Fondos '+fmt(funds)+' ('+ac.length+' cuentas) · deuda '+fmt(debt)+' (tarjetas '+fmt(cdebt)+', préstamos '+fmt(ldebt)+')'+(cert>0?' · certificados '+fmt(cert):'')+'. '+(num(pos.debt)>0?'Representa '+fmtP(debt/pos.debt*100,1)+' de tu deuda total':'Sin deuda total registrada')+(pos.assets>0?' y '+fmtP((funds+cert)/pos.assets*100,1)+' de tus activos.':'.'),[action('Ver instituciones','banks')],{metric:'bank',bank});
+   }
+   return null;
+  };
+  const directAnswer=direct();if(directAnswer)return directAnswer;
   if(recommendation){
    if(specific&&!names.length)return answer('Identifica el producto','Escribe el nombre exacto de la tarjeta, cuenta, préstamo o servicio para delimitar el análisis.');
    const all=(result.all||result.findings||[]).filter(f=>f.kind!=='projection'||!contains(/\b(real|actual)\b/));

@@ -688,7 +688,7 @@ function nav(){
    <div class="rail-main" role="navigation" aria-label="Módulos financieros">${RAIL_DESTINATIONS.filter(d=>!['wallet','score'].includes(d[0])||!isMobileViewport()).map(one).join('')}</div>
    <div class="rail-bottom">
      <div class="rail-hairline"></div>
-     <button type="button" class="rail-action utility" data-act="toggleTheme" title="Cambiar a modo ${['dark','black'].includes(db.settings.theme)?'claro':'oscuro'}" aria-label="Cambiar a modo ${['dark','black'].includes(db.settings.theme)?'claro':'oscuro'}"><span class="rail-symbol">${v153RailIcon(['dark','black'].includes(db.settings.theme)?'sun':'moon')}</span><span class="rail-tooltip"><strong>${['dark','black'].includes(db.settings.theme)?'Modo claro':'Modo oscuro'}</strong><small>Apariencia de la aplicación</small></span></button>
+     <button type="button" class="rail-action utility rail-bell" data-vn-open aria-haspopup="dialog" title="Notificaciones" aria-label="Notificaciones"><span class="rail-symbol">${V36_BELL_SVG}${v36Badge(vnUnread())}</span><span class="rail-tooltip"><strong>Notificaciones</strong><small>Alertas, Wrapped e Intelligence</small></span></button>
 
      <button type="button" class="rail-action utility ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" title="Configuración" aria-label="Configuración"><span class="rail-symbol">${v153RailIcon('settings')}</span><span class="rail-tooltip"><strong>Configuración</strong><small>Tasa, cargos, tema y menú</small></span></button>
    </div>
@@ -733,108 +733,203 @@ const V994_KEY='vive.notif.cleared.v1';
 function v994Cleared(){try{const x=JSON.parse(localStorage.getItem(V994_KEY)||'{}');return {d:new Set(x.d||[]),s:new Set(x.s||[]),r:new Set(x.r||[])}}catch(_){return {d:new Set(),s:new Set(),r:new Set()}}}
 const v994DueKey=o=>[o.kind,o.ref||o.id,o.date].join('|');
 const v994SpendKey=a=>[a.category,a.kind].join('|');
-function v994ClearAll(){
- const c=v994Cleared();
- try{for(const o of v36DueItems())c.d.add(v994DueKey(o));}catch(_){}
- try{for(const a of v123CategoryAlerts())c.s.add(v994SpendKey(a));}catch(_){}
- try{localStorage.setItem(V994_KEY,JSON.stringify({d:[...c.d].slice(-400),s:[...c.s].slice(-100),r:[...c.r].slice(-200)}))}catch(_){}
+/* Centro de notificaciones · un solo modelo (avisos financieros, Wrapped e Intelligence) con lectura persistida en db.settings.notifRead
+   (se sincroniza con el resto de la configuración). Leer no elimina: el historial se conserva y cada aviso se puede volver a marcar como no leído. */
+const VN_TABS=[['all','Todo'],['unread','No leídas'],['alerts','Alertas'],['wrapped','Wrapped']];
+let vnTab='all',vnPage=0;
+function vnReadState(){const s=db.settings=db.settings||{};if(!s.notifRead||typeof s.notifRead!=='object'||Array.isArray(s.notifRead))s.notifRead={};return s.notifRead}
+const vnIsRead=id=>vnReadState()[id]===1;
+function vnSetRead(ids,read){
+ const st=vnReadState(),before={};for(const id of ids){before[id]=st[id];st[id]=read?1:0}
+ const keys=Object.keys(st);if(keys.length>600)for(const k of keys.slice(0,keys.length-600))delete st[k];
+ if(!persist()){for(const id of ids){if(before[id]===undefined)delete st[id];else st[id]=before[id]}return false}
+ return true;
 }
 function v36NoticeModel(){
  const now=today(),cleared=v994Cleared();
  const notices=v36DueItems().filter(o=>!cleared.d.has(v994DueKey(o))).sort((a,b)=>a.date.localeCompare(b.date));
  const spending=v123CategoryAlerts().filter(a=>!cleared.s.has(v994SpendKey(a)));
- return {now,notices,spending,count:notices.filter(o=>diffDays(o.date,now)<=7).length+spending.length};
+ return {now,notices,spending};
 }
+function vnBuildItems(){
+ const m=v36NoticeModel(),now=m.now,map=new Map(),add=it=>{if(!map.has(it.id))map.set(it.id,it)};
+ const kindName={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',recurring:'Suscripción'};
+ for(const o of m.notices){
+  const days=diffDays(o.date,now);
+  add({id:'due:'+o.kind+':'+(o.ref||o.id)+':'+o.date,tab:'alerts',ic:o.kind==='recurring'?'calendar':o.kind==='card'?'card':'receipt',urgent:days<=0,sort:(days<=0?'0':'2')+'a'+o.date,
+   title:o.name,text:(kindName[o.kind]||'Compromiso')+(days<0?' · Vencido':'')+' · '+money(o.amount,o.currency,2),when:days===0?'Hoy':days===1?'Mañana':prettyDate(o.date),
+   act:o.action?{act:o.action,id:String(o.ref||o.id),ccy:String(o.ccy||o.currency||'')}:null,ask:'Analiza mis próximos pagos y compromisos pendientes'});
+ }
+ for(const a of m.spending)add({id:'spend:'+a.category+':'+a.kind,tab:'alerts',ic:'chart',sort:'2c'+now,title:a.category+' · '+(a.kind==='trend'?'Tendencia al alza':'Gasto elevado'),text:v123AlertText(a),when:'Este mes',
+  ask:'¿Por qué aumentaron mis gastos en '+a.category+' y cómo se compara con el mes anterior?'});
+ try{
+  if(window.ViveIntelligence&&window.__viveIntel){
+   const rank={critical:0,attention:1,opportunity:2},res=vIntelRun();
+   const list=(res.findings||[]).filter(f=>f.priority in rank).sort((a,b)=>rank[a.priority]-rank[b.priority]).slice(0,6);
+   for(const f of list)add({id:'intel:'+f.key+':'+(f.period||now.slice(0,7)),tab:'intel',ic:'sparkles',sort:(f.priority==='critical'?'0':f.priority==='attention'?'2b':'3')+'b',urgent:f.priority==='critical',
+    title:f.title,text:f.explanation||'',when:'',ask:'Analiza '+f.title});
+  }
+ }catch(_){}
+ try{for(const w of window.ViveWrapped?.items?.()||[])add({id:w.id,tab:'wrapped',ic:'chart',sort:'4'+w.date,title:w.title,text:w.text,when:w.when,wrapped:{kind:w.kind,date:w.date}})}catch(_){}
+ return [...map.values()].sort((a,b)=>a.sort.localeCompare(b.sort));
+}
+const vnItems=()=>v99Memo('vn:items:'+today()+':'+(window.ViveIntelligence?1:0)+':'+(window.ViveWrapped?1:0),vnBuildItems);
+const vnUnread=()=>vnItems().filter(i=>!vnIsRead(i.id)).length;
 const v36Badge=count=>count?'<span class="v36-notification-count">'+(count>99?'99+':count)+'</span>':'';
-function v36Bell(){
- const {count}=v36NoticeModel();
- const svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
- return '<div class="v36-notifications"><button type="button" data-vn-open aria-haspopup="dialog" aria-label="Notificaciones: '+count+' avisos">'+svg+v36Badge(count)+'</button></div>';
+function vnRefreshBadges(){
+ const n=vnUnread();
+ for(const bell of document.querySelectorAll('[data-vn-open]')){
+  bell.setAttribute('aria-label','Notificaciones: '+(n?n+' sin leer':'estás al día'));
+  bell.querySelector('.v36-notification-count')?.remove();
+  if(n)bell.insertAdjacentHTML('beforeend',v36Badge(n));
+ }
+ const tab=document.querySelector('.vn-dialog .vn-count');if(tab){tab.textContent=n?String(n):'';tab.hidden=!n}
 }
-function v36NoticeRows({now,notices,spending}){
- const rows=notices.map(o=>{
-  const days=diffDays(o.date,now),kind={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',recurring:'Suscripción'}[o.kind]||'Compromiso';
-  const when=days===0?'Hoy':days===1?'Mañana':prettyDate(o.date);
-  const overdue=days<0?' · Vencido':'';
-  const attrs=o.action?'type="button" data-act="'+sanitize(o.action)+'" data-id="'+sanitize(String(o.ref||o.id))+'" data-ccy="'+sanitize(String(o.ccy||o.currency||''))+'"':'';
-  const tag=o.action?'button':'article';
-  return '<'+tag+' class="vn-row'+(days<=0?' vn-urgent':o.kind==='recurring'?' vn-recurring':'')+'" '+attrs+'>'
-   +'<span class="vn-row-icon" aria-hidden="true">'+icon(o.kind==='recurring'?'calendar':o.kind==='card'?'card':'receipt')+'</span>'
-   +'<span class="vn-row-copy"><strong>'+sanitize(o.name)+'</strong><small>'+kind+overdue+' · '+money(o.amount,o.currency,2)+'</small></span>'
-   +'<time datetime="'+o.date+'">'+sanitize(when)+'</time>'+(o.action?'<span class="vn-chevron" aria-hidden="true">›</span>':'')+'</'+tag+'>';
- });
- for(const a of spending)rows.push('<article class="vn-row vn-spending"><span class="vn-row-icon" aria-hidden="true">'+icon('chart')+'</span><span class="vn-row-copy"><strong>'+sanitize(a.category)+' · '+(a.kind==='trend'?'Tendencia al alza':'Gasto elevado')+'</strong><small>'+sanitize(v123AlertText(a))+'</small></span><time datetime="'+now+'">Hoy</time></article>');
- return rows.join('')||'<p class="vn-empty">No tienes notificaciones pendientes.</p>';
+const V36_BELL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+function v36Bell(){
+ const n=vnUnread();
+ return '<div class="v36-notifications"><button type="button" data-vn-open aria-haspopup="dialog" aria-label="Notificaciones: '+(n?n+' sin leer':'estás al día')+'">'+V36_BELL_SVG+v36Badge(n)+'</button></div>';
+}
+/* viver Live · fuentes de la isla: solo hechos reales de la aplicación (sin alertas ficticias); el controlador decide cola, prioridad y repetición. */
+let vLiveSyncTimer=0,vLiveSyncShown=false;
+const vLiveState={unread:null,ap:null,t:0};
+function vnOpenTab(tab){vnTab=tab;vnPage=0;v36OpenCenter()}
+function vLiveSync(state,label){
+ const L=window.ViveLive;if(!L)return;
+ clearTimeout(vLiveSyncTimer);
+ if(state==='saving')vLiveSyncTimer=setTimeout(()=>{vLiveSyncShown=true;L.push({kind:'sync',icon:'sync',priority:30,title:'Sincronizando…',key:'sync',force:true,ttl:20000})},700);
+ else if(state==='ok'){if(vLiveSyncShown){vLiveSyncShown=false;L.push({kind:'sync',icon:'ok',tone:'ok',priority:35,title:'Sincronizado',key:'sync',force:true,ttl:1800})}}
+ else if(state==='error'||state==='conflict'){vLiveSyncShown=false;L.push({kind:'error',title:state==='conflict'?'Conflicto de sincronización':'No se pudo sincronizar',detail:label||'',key:'sync-error',force:true,action:{label:'Reintentar',run:()=>{try{f33Flush()}catch(_){}}}})}
+}
+function vLiveObserve(){
+ const L=window.ViveLive;if(!L||!document.querySelector('.vlive-pill'))return;
+ const t=Date.now();if(t-vLiveState.t<4000)return;vLiveState.t=t;
+ try{
+  const m=v36NoticeModel(),late=m.notices.filter(o=>diffDays(o.date,m.now)<0),soon=m.notices.filter(o=>{const d=diffDays(o.date,m.now);return d>=0&&d<=1});
+  if(late.length)L.push({kind:'due',icon:'alert',tone:'warn',priority:75,title:late.length+(late.length===1?' compromiso vencido':' compromisos vencidos'),detail:late.slice(0,3).map(o=>o.name).join(' · '),key:'late:'+m.now+':'+late.length,cooldown:6*3600e3,action:{label:'Ver compromisos',run:()=>vnOpenTab('alerts')}});
+  else if(soon.length){const o=soon[0],d=diffDays(o.date,m.now);L.push({kind:'due',icon:'calendar',tone:'warn',priority:60,title:'Próximo pago · '+(d===0?'hoy':'mañana'),detail:o.name+' · '+money(o.amount,o.currency,2),key:'soon:'+o.date+':'+(o.ref||o.id),cooldown:6*3600e3,action:{label:'Ver',run:()=>vnOpenTab('alerts')}})}
+  const n=vnUnread(),eng=(window.ViveIntelligence?1:0)+(window.ViveWrapped?2:0);
+  if(vLiveState.eng!==eng){vLiveState.eng=eng;vLiveState.unread=null}
+  if(vLiveState.unread!==null&&n>vLiveState.unread){const k=n-vLiveState.unread;L.push({kind:'notify',icon:'bell',priority:55,title:k===1?'1 notificación nueva':k+' notificaciones nuevas',key:'unread:'+n,action:{label:'Abrir',run:()=>vnOpenTab('unread')}})}
+  vLiveState.unread=n;
+  if(window.ViveIntelligence&&window.__viveIntel){
+   const f=(vIntelRun().findings||[]).find(x=>x.priority==='critical'||x.priority==='attention');
+   if(f)L.push({kind:'intel',icon:'sparkles',priority:f.priority==='critical'?70:48,title:'viver Intelligence',detail:f.title+(f.explanation?' · '+f.explanation:''),key:'intel:'+f.key+':'+(f.period||m.now.slice(0,7)),cooldown:12*3600e3,ttl:4200,action:{label:'Analizar',run:()=>vSearchAsk('Analiza '+f.title)}});
+  }
+  const w=window.ViveWrapped?.items?.()||[],fresh=w.find(x=>!vnIsRead(x.id));
+  if(fresh)L.push({kind:'wrapped',icon:'chart',priority:45,title:'Tu Wrapped está listo',detail:fresh.title,key:'wrapped:'+fresh.id,cooldown:12*3600e3,action:{label:'Verlo',run:()=>vnOpenTab('wrapped')}});
+  const nx=window.ViveWrapped?.next?.();
+  if(nx){const mins=Math.ceil((Date.parse(nx.at)-t)/60000);if(mins>0&&mins<=60)L.push({kind:'countdown',icon:'clock',priority:42,title:'Estreno en '+mins+' min',detail:nx.title,key:'cd:'+nx.at+':'+Math.ceil(mins/15),ttl:4000,action:{label:'Ver',run:()=>vnOpenTab('wrapped')}})}
+  const ap=(db.transactions||[]).filter(x=>{try{return v5IsApplePay(x)}catch(_){return false}}).map(x=>x.id);
+  if(vLiveState.ap!==null){const fresh2=ap.filter(id=>!vLiveState.ap.has(id));if(fresh2.length)L.push({kind:'applepay',icon:'card',priority:52,title:'Apple Pay · '+fresh2.length+(fresh2.length===1?' importación':' importaciones'),key:'ap:'+fresh2.length+':'+fresh2[0],action:{label:'Ver movimientos',run:()=>{const b=document.createElement('button');b.dataset.act='navigate';b.dataset.id='register';onAction('navigate',b)}}})}
+  vLiveState.ap=new Set(ap);
+ }catch(_){}
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-vtime-open]'))window.ViveLive?.push({kind:'timemachine',icon:'history',priority:35,title:'Time Machine',detail:'Revisa cómo estaban tus finanzas en otra fecha.',key:'tm',ttl:2200})},true);
+function vnRow(it){
+ const read=vnIsRead(it.id),id=sanitize(it.id);
+ return '<article class="vn-item'+(read?'':' is-unread')+(it.urgent?' vn-urgent':'')+'" data-vn-id="'+id+'"><button type="button" class="vn-main" data-vn-item="'+id+'" aria-label="'+sanitize(it.title)+'"><span class="vn-row-icon" aria-hidden="true">'+icon(it.ic)+'</span><span class="vn-row-copy"><strong>'+sanitize(it.title)+'</strong><small>'+sanitize(it.text)+'</small></span>'+(it.when?'<time>'+sanitize(it.when)+'</time>':'')+'</button>'
+  +(it.ask?'<button type="button" class="vn-ask" data-vn-ask="'+id+'" aria-label="Continuar en el buscador" title="Continuar en el buscador">'+icon('search')+'</button>':'')
+  +'<button type="button" class="vn-read" data-vn-toggle="'+id+'" aria-label="'+(read?'Marcar como no leída':'Marcar como leída')+'" title="'+(read?'Marcar como no leída':'Marcar como leída')+'"><i></i></button></article>';
+}
+function vnSelected(tab){
+ const all=vnItems(),read=i=>vnIsRead(i.id);
+ return tab==='unread'?all.filter(i=>!read(i)):tab==='alerts'?all.filter(i=>i.tab==='alerts'||i.tab==='intel'):tab==='wrapped'?[]:all.filter(i=>i.tab!=='wrapped'||true);
+}
+function vSearchAsk(q){
+ const run=mode=>{const input=document.getElementById(mode==='mobile'?'v154-mobile-search-input':'v71-search-input');if(!input)return false;input.value=q;input.focus({preventScroll:true});if(mode==='mobile')v154SearchResultsUpdate();else v71SearchView(q);vSearchIntelAsk(mode);return true};
+ if(isMobileViewport()){
+  if(ui.page!=='mobilesearch'){const b=document.createElement('button');b.dataset.act='navigate';b.dataset.id='mobilesearch';onAction('navigate',b)}
+  setTimeout(()=>run('mobile'),160);
+ }else{v71SearchOpen();run('desktop')}
 }
 function v36OpenCenter(opener){
  if(document.querySelector('.vn-dialog[open]'))return;
+ const side=!isMobileViewport()&&matchMedia('(min-width:791px)').matches;
  const dialog=document.createElement('dialog');
- dialog.className='vn-dialog';
- dialog.setAttribute('aria-labelledby','vn-title');
- dialog.innerHTML='<div class="vn-inner"><header class="vn-header"><div class="vn-grabber" aria-hidden="true"></div><div class="vn-heading"><div><h1 id="vn-title">Notificaciones</h1><p>Alertas, Wrapped y accesos rápidos</p></div><button type="button" class="vn-close" data-vn-close aria-label="Cerrar Notificaciones">×</button></div>'
-  +'<div class="vn-filter" role="group" aria-label="Filtrar notificaciones"><button type="button" data-vn-filter="all" aria-pressed="true">Todo</button><button type="button" data-vn-filter="alerts" aria-pressed="false">Alertas</button><button type="button" data-vn-filter="wrapped" aria-pressed="false">Wrapped</button></div></header>'
-  +'<div class="vn-scroll"><div class="vn-grid" data-filter="all"><section class="vn-editorial" aria-label="Wrapped y accesos rápidos">'+(window.ViveWrapped?.inbox()||'')
-  +'<nav class="vn-quick" aria-label="Accesos rápidos"><button type="button" data-vtime-open>'+icon('history')+'<span>Time Machine</span></button><button type="button" data-vn-jump="wrapped">'+icon('chart')+'<span>Ver Wrapped</span></button><button type="button" data-vn-jump="alerts">'+icon('grid')+'<span>Ver todo</span></button></nav></section>'
-  +'<section class="vn-alerts" aria-labelledby="vn-alerts-title"><header><h2 id="vn-alerts-title" tabindex="-1">Alertas</h2><button type="button" class="vn-clear" data-v994-clear>Limpiar todo</button></header><div class="vn-rows"></div><p class="vn-status" role="status"></p></section></div></div></div>';
- const grid=dialog.querySelector('.vn-grid'),scroll=dialog.querySelector('.vn-scroll');
- function updateRows(updateBadge=false){
-  const model=v36NoticeModel();
-  dialog.querySelector('.vn-rows').innerHTML=v36NoticeRows(model);
-  dialog.querySelector('.vn-clear').hidden=!model.notices.length&&!model.spending.length;
-  if(updateBadge)for(const bell of document.querySelectorAll('[data-vn-open]')){
-   bell.setAttribute('aria-label','Notificaciones: '+model.count+' avisos');
-   bell.querySelector('.v36-notification-count')?.remove();
-   bell.insertAdjacentHTML('beforeend',v36Badge(model.count));
-  }
+ dialog.className='vn-dialog'+(side?' vn-side':'');dialog.setAttribute('aria-labelledby','vn-title');
+ dialog.innerHTML='<div class="vn-inner"><header class="vn-header"><div class="vn-grabber" aria-hidden="true"></div><div class="vn-heading"><div><h1 id="vn-title">Notificaciones</h1><p>Alertas, Wrapped y hallazgos de Intelligence</p></div><button type="button" class="vn-close" data-vn-close aria-label="Cerrar Notificaciones">×</button></div>'
+  +'<div class="vn-tabs" role="tablist" aria-label="Filtrar notificaciones">'+VN_TABS.map(([id,l])=>'<button type="button" role="tab" id="vn-tab-'+id+'" data-vn-tab="'+id+'" aria-selected="'+(id===vnTab)+'" tabindex="'+(id===vnTab?0:-1)+'">'+l+(id==='unread'?'<b class="vn-count" hidden></b>':'')+'</button>').join('')+'</div>'
+  +'<div class="vn-tools"><span class="vn-status" role="status" aria-live="polite"></span><button type="button" class="vn-markall" data-vn-markall>Marcar todas como leídas</button></div></header>'
+  +'<div class="vn-body"><div class="vn-feature" aria-label="Wrapped y accesos rápidos"></div><div class="vn-rows" role="tabpanel" aria-labelledby="vn-tab-all"></div><nav class="vn-pager" aria-label="Páginas de notificaciones" hidden><button type="button" data-vn-prev aria-label="Página anterior">‹</button><span class="vn-pageinfo"></span><button type="button" data-vn-next aria-label="Página siguiente">›</button></nav></div></div>';
+ const rowsEl=dialog.querySelector('.vn-rows'),feature=dialog.querySelector('.vn-feature'),pager=dialog.querySelector('.vn-pager'),status=dialog.querySelector('.vn-status');
+ const quick='<nav class="vn-quick" aria-label="Accesos rápidos"><button type="button" data-vtime-open>'+icon('history')+'<span>Time Machine</span></button><button type="button" data-vn-tab-jump="wrapped">'+icon('chart')+'<span>Ver Wrapped</span></button><button type="button" data-vn-tab-jump="alerts">'+icon('grid')+'<span>Ver todo</span></button></nav>';
+ let featureTab='';
+ function paintFeature(){
+  const want=vnTab==='alerts'||vnTab==='unread'?'':vnTab;
+  feature.hidden=!want;
+  if(featureTab!==want){featureTab=want;feature.innerHTML=want?(window.ViveWrapped?.inbox()||'')+(want==='all'?quick:''):'';window.ViveWrapped?.sync()}
+  feature.dataset.mode=want;
  }
- function select(filter,showArchive=false){
-  grid.dataset.filter=filter;
-  for(const b of dialog.querySelectorAll('[data-vn-filter]'))b.setAttribute('aria-pressed',String(b.dataset.vnFilter===filter));
-  scroll.scrollTop=0;
-  const archive=dialog.querySelector('.vw-archive');
-  if(archive&&showArchive)archive.open=true;
-  window.ViveWrapped?.sync();
+ function paintRows(){
+  const items=vnSelected(vnTab),wrappedOnly=vnTab==='wrapped';
+  rowsEl.hidden=wrappedOnly;pager.hidden=true;
+  if(wrappedOnly){status.textContent='';return}
+  if(!items.length){rowsEl.innerHTML='<div class="vn-empty"><span aria-hidden="true">'+icon('check')+'</span><strong>'+(vnTab==='unread'?'Estás al día':'Sin notificaciones')+'</strong><small>'+(vnTab==='unread'?'No tienes notificaciones pendientes de leer.':'Cuando haya algo relevante, aparecerá aquí.')+'</small></div>';return}
+  const h=rowsEl.clientHeight+(pager.hidden?0:42),rowH=62;let size=Math.max(2,Math.floor((h+6)/rowH)||4);if(items.length>size)size=Math.max(2,Math.floor((h-42+6)/rowH));
+  const pages=Math.max(1,Math.ceil(items.length/size));
+  vnPage=Math.min(vnPage,pages-1);
+  rowsEl.innerHTML=items.slice(vnPage*size,vnPage*size+size).map(vnRow).join('');
+  pager.hidden=pages<2;pager.querySelector('.vn-pageinfo').textContent=(vnPage+1)+' / '+pages;
+  pager.querySelector('[data-vn-prev]').disabled=vnPage===0;pager.querySelector('[data-vn-next]').disabled=vnPage>=pages-1;
  }
+ function paintTabs(){
+  for(const b of dialog.querySelectorAll('[data-vn-tab]')){const on=b.dataset.vnTab===vnTab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1}
+  rowsEl.setAttribute('aria-labelledby','vn-tab-'+vnTab);
+  dialog.querySelector('[data-vn-markall]').disabled=!vnUnread();
+  vnRefreshBadges();
+ }
+ function paint(){paintTabs();paintFeature();paintRows()}
+ function select(tab){if(tab===vnTab)return;vnTab=tab;vnPage=0;paint();rowsEl.scrollTop=0;feature.scrollTop=0}
+ function close(){
+  if(dialog.classList.contains('vn-closing'))return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!side){dialog.close();return}
+  dialog.classList.add('vn-closing');dialog.addEventListener('animationend',()=>dialog.close(),{once:true});setTimeout(()=>{if(dialog.open)dialog.close()},320);
+ }
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  dialog.addEventListener('click',e=>{
-  const b=e.target.closest('button');
-  if(!b)return;
-  if(b.hasAttribute('data-vn-close'))dialog.close();
-  else if(b.dataset.vnFilter)select(b.dataset.vnFilter);
-  else if(b.dataset.vnJump==='wrapped'||b.hasAttribute('data-vw-upcoming')){
-   select('wrapped',true);
-   const summary=dialog.querySelector('.vw-archive summary');
-   summary?.scrollIntoView({block:'nearest'});summary?.focus({preventScroll:true});
-  }else if(b.dataset.vnJump==='alerts'){
-   select('alerts');
-   dialog.querySelector('#vn-alerts-title').focus({preventScroll:true});
-  }else if(b.hasAttribute('data-v994-clear')){
-   v994ClearAll();updateRows(true);
-   dialog.querySelector('#vn-alerts-title').focus({preventScroll:true});
-   dialog.querySelector('.vn-status').textContent='Notificaciones eliminadas.';
-  }else if(b.matches('.vn-row[data-act]')){
-   dialog.close();
-   // The existing document action handler opens the payment form.
+  if(e.target===dialog){const r=dialog.getBoundingClientRect();if(side&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-vn-close'))close();
+  else if(b.dataset.vnTab)select(b.dataset.vnTab);
+  else if(b.dataset.vnTabJump){select(b.dataset.vnTabJump);if(b.dataset.vnTabJump==='wrapped'){const a=feature.querySelector('.vw-archive');if(a){a.open=true;a.querySelector('summary')?.scrollIntoView({block:'nearest'})}}}
+  else if(b.hasAttribute('data-vn-markall')){const ids=vnItems().filter(i=>!vnIsRead(i.id)).map(i=>i.id);if(ids.length&&vnSetRead(ids,true)){status.textContent='Todas las notificaciones quedaron como leídas.';paint()}}
+  else if(b.dataset.vnToggle){const id=b.dataset.vnToggle,read=vnIsRead(id);if(vnSetRead([id],!read)){status.textContent=read?'Marcada como no leída.':'Marcada como leída.';paint()}}
+  else if(b.hasAttribute('data-vn-prev')){vnPage=Math.max(0,vnPage-1);paintRows()}
+  else if(b.hasAttribute('data-vn-next')){vnPage++;paintRows()}
+  else if(b.dataset.vnAsk||b.dataset.vnItem){
+   const it=vnItems().find(i=>i.id===(b.dataset.vnAsk||b.dataset.vnItem));if(!it)return;
+   vnSetRead([it.id],true);vnRefreshBadges();
+   if(b.dataset.vnAsk||(!it.act&&!it.wrapped&&it.ask)){close();setTimeout(()=>vSearchAsk(it.ask),side?200:0)}
+   else if(it.act){close();setTimeout(()=>{const t=document.createElement('button');t.type='button';t.hidden=true;t.dataset.act=it.act.act;t.dataset.id=it.act.id;t.dataset.ccy=it.act.ccy;document.body.append(t);t.click();t.remove()},side?200:0)}
+   else if(it.wrapped){const t=document.createElement('button');t.type='button';t.hidden=true;t.dataset.vwrapped=it.wrapped.kind;t.dataset.vwDate=it.wrapped.date;dialog.append(t);t.click();t.remove();paint()}
+  }
+  else if(b.closest('.vw-inbox')&&(b.dataset.vwrapped||b.hasAttribute('data-vw-upcoming'))){
+   if(b.hasAttribute('data-vw-upcoming')){select('wrapped');const a=feature.querySelector('.vw-archive');if(a)a.open=true}
+   else{const id='wrapped:'+b.dataset.vwrapped+':'+(window.ViveWrapped?.items?.().find(w=>w.kind===b.dataset.vwrapped)?.date||'');vnSetRead([id],true);vnRefreshBadges()}
   }
  });
- const header=dialog.querySelector('.vn-header');
- let touch=null;
+ dialog.querySelector('.vn-tabs').addEventListener('keydown',e=>{
+  const ids=VN_TABS.map(t=>t[0]),i=ids.indexOf(vnTab);
+  const n=e.key==='ArrowRight'?(i+1)%ids.length:e.key==='ArrowLeft'?(i+ids.length-1)%ids.length:e.key==='Home'?0:e.key==='End'?ids.length-1:-1;
+  if(n<0)return;e.preventDefault();select(ids[n]);dialog.querySelector('[data-vn-tab="'+ids[n]+'"]').focus();
+ });
+ const header=dialog.querySelector('.vn-header');let touch=null;
  header.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button'))touch={x:e.clientX,y:e.clientY}});
  header.addEventListener('pointercancel',()=>{touch=null});
- header.addEventListener('pointerup',e=>{
-  if(touch&&e.clientY-touch.y>75&&Math.abs(e.clientX-touch.x)<55)dialog.close();
-  touch=null;
- });
- /* Escritorio: el panel no ocupa toda la pantalla; un clic en el velo exterior lo cierra (Escape ya lo hacía) */
- dialog.addEventListener('click',e=>{if(e.target===dialog&&window.matchMedia('(min-width:791px) and (hover:hover) and (pointer:fine)').matches){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
- dialog.addEventListener('close',()=>{
-  dialog.remove();window.ViveWrapped?.sync();
-  if(!document.querySelector('dialog[open],.modal-layer'))opener?.focus({preventScroll:true});
- });
- updateRows();
+ header.addEventListener('pointerup',e=>{if(touch&&e.clientY-touch.y>75&&Math.abs(e.clientX-touch.x)<55)close();touch=null});
+ let ro=null,lastH=0;
+ dialog.addEventListener('close',()=>{ro?.disconnect();dialog.remove();window.ViveWrapped?.sync();vnRefreshBadges();if(!document.querySelector('dialog[open],.modal-layer'))opener?.focus?.({preventScroll:true})});
  document.body.append(dialog);
+ const rail=document.querySelector('.rail-sidebar');if(side&&rail)dialog.style.setProperty('--vn-left',Math.round(rail.getBoundingClientRect().right)+'px');
  dialog.showModal();
- dialog.querySelector('.vn-close').focus({preventScroll:true});
+ paint();
+ /* Paginación dinámica: se recalcula cuando cambia el alto disponible. */
+ ro=new ResizeObserver(()=>{const h=rowsEl.clientHeight;if(Math.abs(h-lastH)>=4){lastH=h;paintRows()}});ro.observe(rowsEl);
+ /* Intelligence se carga bajo demanda: al estar listo se añaden sus hallazgos sin recargar el panel. */
+ if(!window.ViveIntelligence)vIntelEnsure().then(()=>{v99Invalidate();if(dialog.isConnected){paint()}}).catch(()=>{});
  window.ViveWrapped?.sync();
+ dialog.querySelector('[data-vn-tab="'+vnTab+'"]').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-vn-open]');
@@ -843,7 +938,7 @@ document.addEventListener('click',e=>{
 function mobileHeader(){
  if(ui.page!=='overview')return '';
  const pageName={pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',mobilesearch:'Buscar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
- return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
+ return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><div class="vive-mobile-brand vlive-slot">${window.ViveLive?window.ViveLive.html():brandMark()}</div><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
 }
 /* Momentos · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
 function vMomentosSnapshot(){
@@ -1317,6 +1412,7 @@ function v154MobileSearchPage(){
   <div class="v154-search-box v711-search-box v721-search-box" role="search">${icon('search')}<input type="search" id="v154-mobile-search-input" placeholder="Bancos, tarjetas, servicios…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Buscar en todas tus finanzas" aria-controls="v154-mobile-search-results" value="${sanitize(ui.v154MobileSearchQuery||'')}"><button type="button" class="v154-search-clear" data-v154-clear="1" aria-label="Limpiar búsqueda" hidden>×</button></div>
   <nav class="v711-search-pills v721-search-pills" aria-label="Filtros rápidos">${chips.map(([label,key,ic])=>key==='clear'?`<button type="button" class="active" data-v154-clear="1" data-v154-filter="all" aria-pressed="true">${icon(ic)}<span>${label}</span></button>`:`<button type="button" data-v154-category="${key}" data-v154-filter="${key}" aria-pressed="false">${icon(ic)}<span>${label}</span></button>`).join('')}</nav>
   <div class="v154-search-discover" id="v154-mobile-discover">
+    ${vsGroup('Para ti ahora',vsPredictive('mobile'),'mobile')}
     <div class="v154-category-grid v711-category-grid v721-category-grid">${V154_MOBILE_CATEGORIES.map(c=>`<button type="button" class="v154-category-tile v154-tone-${c.tone} v721-category-tile" data-v154-category="${c.id}" aria-label="Explorar ${c.title}"><span class="v721-tile-copy"><strong class="v154-category-title">${c.title}</strong><small class="v154-category-sub">${c.sub}</small></span><span class="v721-tile-art">${v721SearchArt(c.id)}</span><span class="v711-category-arrow">${icon('arrow')}</span></button>`).join('')}</div>
   </div>
   <section class="v154-search-results" id="v154-mobile-search-results" aria-label="Resultados de búsqueda" aria-live="polite" hidden></section>
@@ -2090,9 +2186,6 @@ function v164HeaderDock(){
  // V363: la marca aparece como subtítulo; no se inserta una píldora en el encabezado.
  return '';
 }
-function v165SearchAction(){
- return `<button type="button" class="btn ghost v165-search-icon" data-v71-search-open="1" aria-label="Abrir búsqueda global" title="Buscar en viver · Ctrl/⌘ K" aria-keyshortcuts="Control+K Meta+K">${icon('search')}</button>`;
-}
 
 
 function main(){
@@ -2113,7 +2206,7 @@ function main(){
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
  h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
-  <header class="topbar"><div class="topbar-intro">${db.settings.visualDesign==='vision'&&ui.page==='overview'?`<div class="v363-vision-identity"><span class="v363-vision-brand">viver</span><label class="vision-global-search"><svg class="vision-search-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.5 15.5 4.9 4.9"/></svg><input id="visionQuickSearch" type="search" placeholder="Buscar movimientos o categorías" aria-label="Buscar movimientos o categorías"></label></div>`:`<h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}`}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><span class="date-chip v146-header-date">${prettyDate(today())}</span>${v402SyncButton()}${(desktopWallet||desktopBanks)?`<button type="button" class="btn ghost v165-search-icon ${desktopWallet?'vWalletPc-search':'vBanksPc-search'}" data-v71-search-open="1" aria-label="${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados':'Buscar movimientos, tarjetas o comercios'}">${icon('search')}<span>${desktopBanks?'Buscar cuentas, tarjetas, préstamos o certificados...':'Buscar movimientos, tarjetas o comercios...'}</span></button>`:v165SearchAction()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button type="button" class="v936-web-settings" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button><button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
+  <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions">${v402SyncButton()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
  
  ${bankView||ui.page==='wallet'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='mobilesearch'?v154MobileSearchPage():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
@@ -7766,7 +7859,7 @@ for(let mm=1;mm<=12;mm++){
 // El mes a mes de presupuestos sigue congelado en su propia vigencia.
 d.budgetVersions=[{id:uuid(),category:'Alimentación',subcategory:'',effectiveMonth:`${demoReferenceYear}-01`,amount:10800},{id:uuid(),category:'Vivienda',subcategory:'',effectiveMonth:`${demoReferenceYear}-01`,amount:20000}];
 return migrateData(d)}
-function toast(message){let el=document.getElementById('toast-root');el.innerHTML=`<div class="toast">${sanitize(message)}</div>`;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.innerHTML=''},3300);window.v192HapticSuccess?.(message,true)}
+function toast(message){if(window.ViveLive?.confirm(message)){window.v192HapticSuccess?.(message,true);return}let el=document.getElementById('toast-root');el.innerHTML=`<div class="toast">${sanitize(message)}</div>`;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.innerHTML=''},3300);window.v192HapticSuccess?.(message,true)}
 function closeModal(){const v843Return=document.querySelector('#modal-root .v235-register-dialog')?window.v843RegistrarReturnFocus:null;window.v843RegistrarReturnFocus=null;v360LastUiDraft=null;document.getElementById('v54-delete-layer')?.remove();document.getElementById('modal-root').innerHTML='';if(v843Return instanceof HTMLElement&&v843Return.isConnected)queueMicrotask(()=>v843Return.focus({preventScroll:true}));if(f33Active){try{const x=JSON.parse(localStorage.getItem(v360ResumeKey())||'null');if(x){x.draft=null;localStorage.setItem(v360ResumeKey(),JSON.stringify(x))}}catch(_){}}}
 function isHidden(x){return !!(x?.archived||bank(x?.bankId)?.archived)}
 function manageProduct(kind,id,cmd){let collection={bank:'banks',account:'accounts',card:'cards',loan:'loans',certificate:'certificates'}[kind];if(!collection)return;
@@ -7806,7 +7899,6 @@ document.addEventListener('focusin',ev=>{let node=ev.target.closest?.('[data-cha
 document.addEventListener('focusout',ev=>{if(ev.target.closest?.('[data-chart-tip]'))hideChartTip()});
 document.addEventListener('pointerleave',hideChartTip);
 
-document.addEventListener('input',event=>{if(event.target.id!=='visionQuickSearch')return;const value=event.target.value.toLocaleLowerCase('es').trim();document.querySelectorAll('.vision-ledger-row,.vision-cat-item').forEach(el=>{el.hidden=!!value&&!el.textContent.toLocaleLowerCase('es').includes(value)});});
 /* V394 · Pila de navegación de interfaz, sin mutaciones financieras. */
 const V394_TITLES={flow:'Flujo',score:'Score',overview:'Inicio',banks:'Instituciones',accounts:'Cuentas',cards:'Tarjetas',loans:'Préstamos',certificates:'Certificados',register:'Movimientos',income:'Ingresos',expenses:'Egresos',budget:'Presupuestos',categories:'Categorías',recurring:'Suscripciones',personal:'Entre personas',pressure:'Presión financiera',advanced:'Analítica',patrimony:'Patrimonio',settings:'Configuración',mobilehub:'Explorar',mobilesearch:'Buscar',wallet:'Wallet',analytics:'Análisis',vision:'Visión global'};
 let v394PreviousPage=null;
@@ -8007,7 +8099,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilesearch')v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));window.ViveLive?.mount();vLiveObserve();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -8213,7 +8305,7 @@ case 'addPersonal':personalForm();break;
 case 'toggleHidden':ui.showHidden=!ui.showHidden;render();break;
 case 'productArchive':manageProduct(el.dataset.kind,id,'toggle');break;
 case 'productDelete':manageProduct(el.dataset.kind,id,'delete');break;
-case 'toggleTheme':db.settings.theme=['dark','black'].includes(db.settings.theme)?'light':'dark';persist();render();break;
+
 case 'setTheme':if(['light','black'].includes(id)){db.settings.visualDesign='claridad';db.settings.theme=id;v333RememberTheme();persist();render()}break;
 case 'paletteTheme':if(['original','emerald','coral'].includes(id)){db.settings.paletteChoice=id;persist();render();toast('Color de acento actualizado.');}break;
 case 'paletteCustom':{const c=document.getElementById('viveCustomColor')?.value;if(/^#[0-9a-f]{6}$/i.test(c||'')){db.settings.paletteHex=c;db.settings.paletteChoice='custom';persist();render();toast('Color de acento personalizado aplicado.')}break;}
@@ -9574,7 +9666,7 @@ function f33LoginScreen(){
   try{if(!f33Api)throw Error('No se cargó la conexión de Supabase. Comprueba tu conexión a Internet.');let {data,error}=await f33SignInBounded(email,password);if(error)throw error;if(!data.user)throw Error('No se pudo verificar el usuario.');await f33LoadUser(data.user)}catch(err){f33Message('No pudimos iniciar sesión: '+(err.message||err),true)}finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Entrar a viver'}}};
 }
 function f33SetStatus(state,label){
- f34SyncState=state;f34SyncLabel=label;f34PanelUpdate();
+ f34SyncState=state;f34SyncLabel=label;f34PanelUpdate();vLiveSync(state,label);
  if(state==='ok')v402AutoConfirmed();else v402Paint();
  if(f33Active){
   if(state==='saving')v10Protect('saving',label);
@@ -14775,17 +14867,22 @@ function v149SearchResultMarkup(x,i){
 function v71SearchView(query){
  const target=document.getElementById('v71-search-results');if(!target)return;
  const q=v71SearchNormalize(query);const data=v149GetSearchIndex();let matches=[];
+ let fixedNote='';
  if(q){
-  const terms=q.split(/\s+/);
-  const scores=new Map();
-  for(const item of data){
-   if(!terms.every(term=>item._v150Hay.includes(term)))continue;
-   const score=(item.kind==='section'?5:0)+(item._v150Title===q?29:item._v150Title.startsWith(q)?9:0);
-   if(!scores.has(score))scores.set(score,[]);
-   const bucket=scores.get(score);
-   if(bucket.length<80)bucket.push(item);
-  }
-  matches=[...scores.keys()].sort((a,b)=>b-a).flatMap(score=>scores.get(score)).slice(0,80);
+  const find=(text)=>{
+   const terms=text.split(/\s+/),scores=new Map();
+   for(const item of data){
+    if(!terms.every(term=>item._v150Hay.includes(term)))continue;
+    const score=(item.kind==='section'?5:0)+(item._v150Title===text?29:item._v150Title.startsWith(text)?9:0);
+    if(!scores.has(score))scores.set(score,[]);
+    const bucket=scores.get(score);
+    if(bucket.length<80)bucket.push(item);
+   }
+   return [...scores.keys()].sort((a,b)=>b-a).flatMap(score=>scores.get(score)).slice(0,80);
+  };
+  matches=find(q);
+  /* Tolerancia a errores: si nada coincide, se prueba con la ortografía corregida y se avisa. */
+  if(!matches.length){const fx=vsFix(q);if(fx.changed){matches=find(fx.text);if(matches.length)fixedNote=fx.text}}
  }
  else{
   const recent=v149SearchRecent.map(r=>data.find(x=>x.kind===r.kind&&x.id===r.id&&x.page===r.page)).filter(Boolean);
@@ -14796,9 +14893,9 @@ function v71SearchView(query){
  window.v71VisibleSearchResults=[];
  if(!matches.length){document.getElementById('v71-search-input')?.removeAttribute('aria-activedescendant');target.innerHTML=vSearchIntelPrompt(query,'desktop')+`<div class="v149-spotlight-empty">${icon('search')}<b>Sin resultados</b><span>Prueba por nombre de banco, categoría, servicio, tarjeta o movimiento.</span></div>`;vSearchIntelSchedule('desktop');return}
  const groups=new Map();for(const item of matches){const group=item.kind==='section'?'section':item.group||item.kind;if(!groups.has(group))groups.set(group,[]);groups.get(group).push(item)}
- let markup='';for(const [key,entries] of groups){
+ let markup=fixedNote?'<div class="vs-fixed" role="status">Mostrando resultados para «'+sanitize(fixedNote)+'»</div>':'';for(const [key,entries] of [...groups].sort((a,b)=>(a[0]==='section'&&q?1:0)-(b[0]==='section'&&q?1:0))){
   const results=entries.map(item=>v149SearchResultMarkup(item,window.v71VisibleSearchResults.push(item)-1)).join('');
-  markup+=`<div class="v71-search-section">${!q&&key==='section'?'Accesos recomendados':key==='section'?'Módulos':(V149_SEARCH_LABELS[key]||'Resultados')}</div><div role="listbox" aria-label="${V149_SEARCH_LABELS[key]||'Resultados'}">${results}</div>`;
+  markup+=`<div class="v71-search-section">${!q&&key==='section'?'Accesos recomendados':key==='section'?'Navegación':(V149_SEARCH_LABELS[key]||'Resultados')}</div><div role="listbox" aria-label="${V149_SEARCH_LABELS[key]||'Resultados'}">${results}</div>`;
  }
  target.innerHTML=vSearchIntelPrompt(query,'desktop')+markup;vSearchIntelSchedule('desktop');const input=document.getElementById('v71-search-input');if(input)input.setAttribute('aria-activedescendant','v149-result-0');
 }
@@ -14844,14 +14941,68 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
  /* Búsqueda local. El panel de consulta comparte el motor y el snapshot de Intelligence. */
  const vSearchIntelSessions={mobile:{turn:0,context:null},desktop:{turn:0,context:null}};
  const vSearchOperations={expense:'un gasto',income:'un ingreso',transfer:'una transferencia',card_payment:'un pago de tarjeta'};
- const vSearchSuggestions={
-  gastos:'¿Cuánto gasté este mes?',egresos:'Compara gastos',
-  ingresos:'¿Cuánto ingresé este mes?',patrimonio:'¿Cuál es mi patrimonio?',
-  liquidez:'¿Cuál es mi liquidez?',deuda:'¿Cuánto debo?',tarjetas:'¿Qué recomiendas sobre mis tarjetas?'
- };
- function vSearchIntent(text){
+ /* V1420 · Buscador inteligente: un solo cerebro (intención, tolerancia a errores, sugerencias con datos reales y contexto de conversación)
+    compartido por la búsqueda de PC (Ctrl/Cmd+K) y la de móvil. Las respuestas salen del motor Intelligence; aquí solo se interpreta y se sugiere. */
+ const VS_TOPICS=[['tarjetas',['tarjeta','credito','visa','mastercard','plastico','corte','limite']],['gastos',['gasto','egreso','consumo','gaste','gastado','gastar','compra','salio']],['ingresos',['ingreso','cobro','salario','nomina','sueldo','entrada','bonificacion']],['dinero',['dinero','efectivo','plata','cash','disponible','liquidez','saldo','fondos']],['patrimonio',['patrimonio','riqueza','capital','activos']],['deuda',['deuda','debo','prestamo','cuota','endeudamiento','financiamiento']],['pagos',['pago','vence','vencimiento','compromiso','pendiente','proximo']],['ahorro',['ahorro','ahorrar','reducir','recortar','economizar','oportunidad']],['suscripciones',['suscripcion','servicio','netflix','spotify','streaming']],['presupuesto',['presupuesto','limites']],['personas',['prestado','presto','deben','persona']],['certificados',['certificado','inversion','deposito']],['beneficios',['beneficio','cashback','millas','puntos','recompensa','anualidad']]];
+ const VS_TOPIC_PAGE={presupuesto:['budget','Abrir Presupuestos','Límites mensuales y su cumplimiento'],personas:['personal','Abrir Entre personas','Lo que te deben y debes'],certificados:['certificates','Abrir Certificados','Capital invertido y vencimientos'],beneficios:['benefits','Abrir Beneficios','Cashback, millas y anualidades'],suscripciones:['recurring','Abrir Suscripciones','Servicios recurrentes y su costo']};
+ const VS_MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ function vsDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=Array.from({length:b.length+1},(_,i)=>i),pp=[];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v}pp=p;p=c}
+  return p[b.length];
+ }
+ let vsVocab={src:null,set:new Set(),list:[]};
+ function vsVocabulary(){
+  const idx=v149GetSearchIndex();
+  if(vsVocab.src!==idx){
+   const set=new Set();for(const [,stems] of VS_TOPICS)for(const w of stems)set.add(w);for(const m of VS_MONTHS)set.add(m);
+   for(const x of idx)for(const w of String(x._v150Title||'').split(/[^a-z0-9]+/))if(w.length>=4)set.add(w);
+   vsVocab={src:idx,set,list:[...set]};
+  }
+  return vsVocab;
+ }
+ /* Corrige errores ortográficos solo cuando la palabra no existe (ni como inicio de otra): «tarjta» → «tarjeta». */
+ const VS_COMMON=new Set(['mayor','menor','mejor','peor','donde','como','cuanto','cuanta','cuantos','cuales','cual','porque','estoy','tengo','puedo','hacer','tiene','tienen','hasta','desde','sobre','entre','mucho','mucha','poco','todo','todos','todas','antes','despues','ahora','mismo','nuevo','nueva','pasado','anterior','actual','total','mensual','semana','ayer','hoy','este','esta','estos','mayores','menores','dinero','categoria','categorias','movimiento','movimientos','cuenta','cuentas','banco','bancos']);
+ function vsFix(q){
+  const v=vsVocabulary(),words=String(q).split(/\s+/).filter(Boolean);let changed=false;
+  const out=words.map(w=>{
+   if(w.length<4||v.set.has(w)||VS_COMMON.has(w)||v.list.some(x=>x.startsWith(w)))return w;
+   const max=w.length>=8?2:1;let best=null,bd=max+1;
+   for(const x of v.list){if(x.length<4)continue;const d=vsDist(w,x,max);if(d<bd||(d===bd&&best&&Math.abs(x.length-w.length)<Math.abs(best.length-w.length))){bd=d;best=x}}
+   if(best&&bd<=max){changed=true;return best}return w;
+  });
+  return {text:out.join(' '),changed};
+ }
+ function vsTopics(q){const out=[];for(const w of String(q).split(/\s+/)){if(w.length<4)continue;for(const [id,stems] of VS_TOPICS)if(stems.some(s=>w.startsWith(s)||s.startsWith(w))&&!out.includes(id))out.push(id)}return out}
+ function vsPeriod(q){
+  const now=today(),ym=now.slice(0,7),shift=(s,n)=>{const [y,m]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)},label=s=>VS_MONTHS[Number(s.slice(5,7))-1];
+  const words=String(q).split(/\s+/);
+  const i=VS_MONTHS.findIndex(m=>words.some(w=>w.length>=4&&m.startsWith(w)));
+  if(i>=0){const y=Number(ym.slice(0,4)),cand=y+'-'+String(i+1).padStart(2,'0'),p=cand>ym?(y-1)+cand.slice(4):cand;return {ym:p,label:label(p),prevYm:shift(p,-1),prevLabel:label(shift(p,-1))}}
+  if(/\bmes (pasado|anterior)\b/.test(q)){const p=shift(ym,-1);return {ym:p,label:label(p),prevYm:shift(p,-1),prevLabel:label(shift(p,-1))}}
+  if(/\beste mes\b|\bdel mes\b/.test(q))return {ym,label:label(ym),prevYm:shift(ym,-1),prevLabel:label(shift(ym,-1))};
+  return null;
+ }
+ const vsSnap=()=>v99Memo('vs:snap:'+today(),()=>vIntelSnapshot());
+ const vsM=(n)=>money(n,'DOP',0);
+ /* Modo de la consulta: se detecta solo; el usuario nunca elige entre «buscar» e Intelligence. */
+ function vsMode(q){
+  if(/^(ir|ve|abre|abrir|llevame|muestrame|mostrar|navega)\b/.test(q))return 'Navegar';
+  if(/\bsimul\w*|\bsi (reduzco|aumento|pago|ahorro)\b|\bque pasaria\b/.test(q))return 'Simular escenario';
+  if(/\bcompar\w*|\bversus\b|\bvs\b|\bfrente a\b/.test(q))return 'Comparar períodos';
+  if(/\btendencia\w*|\bevolucion\w*|\bevolucionar\w*|\bproyec\w*/.test(q))return 'Analizar tendencia';
+  if(/\banomal\w*|\binusual\w*|\braro\b|\bextrano\b/.test(q))return 'Detectar anomalías';
+  if(/\briesgo\w*|\bexposicion\b|\bvulnerab\w*/.test(q))return 'Evaluar riesgo';
+  if(/\boportunidad\w*|\bahorr\w+|\breduc\w+|\brecort\w+/.test(q))return 'Descubrir oportunidades';
+  if(/\brecomiend\w*|\bconviene\b|\bdeberia\b|\bque hago\b/.test(q))return 'Recomendar';
+  if(/\bpor que\b|\bexplica\w*|\bcausa\w*/.test(q))return 'Comprender';
+  return 'Consultar indicador';
+ }
+ function vSearchIntent(text,mode){
   const q=v71SearchNormalize(text);
-  if(!q||q.length<6)return {kind:'records'};
+  const session=mode?vSearchIntelSessions[mode]:null,follow=!!(session&&session.context)&&/^(y\b|ademas\b|tambien\b|entonces\b|ahora\b|por que\b|donde\b|como\b|cuanto\b|que pasa con\b|cual\b)/.test(q);
+  if(!q||(q.length<6&&!follow))return {kind:'records'};
   if(!/[?¿]/.test(q)){
    const operation=/^(?:(?:registrar?|registra|anotar?|anota|crear?|crea|agregar?|agrega)\s+(?:(?:un|una|el|la)\s+)?(gasto|egreso|ingreso|transferencia|pago (?:de|a) (?:mi |la )?tarjeta)\b|(pagar?|paga)\s+(?:(?:mi|la)\s+)?tarjeta\b|(transfiere|transferir)\s+\S+)/.exec(q);
    if(operation){
@@ -14859,20 +15010,82 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
     return {kind:'operation',type};
    }
   }
-  const question=/[?¿]|\b(cuanto|cuantos|cual|cuales|como|por que|compara\w*|recomiend\w*|que debo|que me conviene|analiza|patrones?|riesgos?|oportunidades?)\b/.test(q);
+  const question=/[?¿]|\b(cuanto|cuantos|cual|cuales|como|por que|compara\w*|recomiend\w*|que debo|que me conviene|analiza\w*|consulta\w*|evalua\w*|patrones?|riesgos?|oportunidades?|puedo gastar|puedo ahorrar|conviene|explica\w*|simula\w*|evolucion\w*)\b/.test(q);
   const financialPhrase=/^(?:mis? )?(?:gastos?|egresos?|ingresos?|patrimonio|liquidez|deuda|resultado neto) (?:de(?:l)? |este |mes |total\b|hoy\b|ayer\b|actual\b|en )/.test(q);
-  return {kind:question||financialPhrase?'analysis':'records'};
+  return {kind:question||financialPhrase||follow?'analysis':'records',follow,label:vsMode(q)};
  }
+ /* Sugerencias dinámicas: se calculan con el texto, la intención y los datos reales; solo se ofrecen preguntas que el motor puede responder. */
+ function vsSuggest(raw,mode){
+  const q=v71SearchNormalize(raw),fixed=vsFix(q),fix=fixed.text,s=vsSnap(),session=vSearchIntelSessions[mode],out=[];
+  const add=(text,hint,ic)=>{if(text&&!out.some(x=>x.q===text))out.push({q:text,hint:hint||'',ic:ic||'sparkles'})};
+  const cards=(s.cards||[]).filter(c=>c.limit>0),limit=cards.reduce((t,c)=>t+c.limitDop,0),debt=cards.reduce((t,c)=>t+c.debtDop,0);
+  const top=cards.slice().sort((a,b)=>b.util-a.util)[0],ups=(s.upcoming||[]).filter(u=>u.days<=30),upSum=ups.reduce((t,u)=>t+u.amountDop,0);
+  const month=today().slice(0,7),mm=(s.months||[]).find(x=>x.ym===month),pm=(s.months||[]).filter(x=>x.ym<month&&x.txCount>0).slice(-1)[0];
+  const top1=mm&&Object.entries(mm.expenseBy||{}).sort((a,b)=>b[1]-a[1])[0];
+  const ctx=session&&session.context&&session.context.metric;
+  if(ctx==='expense'){add('¿Y el mes anterior?','Compara con el mes previo','history');add('¿En qué categoría estoy gastando más?',top1?top1[0]+' lidera este mes':'','chart');add('¿Por qué aumentaron mis gastos?','','sparkles');add('¿Dónde puedo ahorrar?','','sparkles')}
+  else if(ctx==='income'){add('¿Y el mes anterior?','Compara con el mes previo','history');add('Compara ingresos con el mes anterior','','chart')}
+  else if(ctx==='liquid'||ctx==='upcoming'||ctx==='credit'){add('¿Cuánto puedo gastar?','Liquidez menos compromisos','wallet');add('¿Cuáles son mis próximos pagos?',ups.length?ups.length+' en 30 días':'','receipt');add('¿Cuál es mi tarjeta con mayor utilización?','','card')}
+  const topics=vsTopics(q).length?vsTopics(q):vsTopics(fix),per=vsPeriod(q)||vsPeriod(fix);
+  /* Entidades reales: bancos y tarjetas cuyo nombre coincide con lo escrito */
+  const words=[...new Set([...q.split(/\s+/),...fix.split(/\s+/)])].filter(w=>w.length>=4),banks=[...new Set([...(s.cards||[]),...(s.accounts||[]),...(s.loans||[]),...(s.certificates||[])].map(x=>x.bank).filter(Boolean))];
+  const stop=new Set(['banco','republica','dominicana']),bk=banks.filter(b=>v71SearchNormalize(b).split(/\s+/).some(w=>w.length>=4&&!stop.has(w)&&words.some(x=>w.startsWith(x)||x.startsWith(w))));
+  for(const b of bk.slice(0,1)){
+   const n=[...(s.cards||[]),...(s.accounts||[]),...(s.loans||[]),...(s.certificates||[])].filter(x=>x.bank===b).length;
+   add('Consultar mis productos de '+b,n+' productos','building');add('Evaluar mi exposición financiera con '+b,'Deuda, fondos y peso sobre tu patrimonio','shield');
+  }
+  const named=(s.cards||[]).filter(c=>words.some(x=>v71SearchNormalize(c.name).split(/[^a-z0-9]+/).some(w=>w.length>=4&&(w.startsWith(x)||x.startsWith(w)))));
+  if(named[0]&&!bk.length)add('¿Cuál es mi tarjeta con mayor utilización?','','card');
+  if(per){
+   add('Consultar ingresos de '+per.label,'','up');add('¿Cuánto gasté en '+per.label+'?','','wallet');add('Compara gastos de '+per.label+' con '+per.prevLabel,'','history');
+   if(per.ym===month)add('¿Cuáles son mis próximos pagos?',ups.length?ups.length+' pendientes':'','receipt');
+  }
+  for(const t of topics){
+   if(t==='tarjetas'&&cards.length){add('¿Cuánto crédito tengo disponible?',vsM(Math.max(0,limit-debt))+' libres','card');add('¿Cuál es mi tarjeta con mayor utilización?',top?top.name+' · '+top.util.toFixed(1)+' %':'','chart');add('¿Qué tarjeta me conviene utilizar hoy?','','sparkles');add('¿Cuáles son mis próximos pagos?',ups.length?ups.length+' en 30 días · '+vsM(upSum):'','receipt')}
+   else if(t==='gastos'&&mm){add('¿Cuánto he gastado este mes?',vsM(mm.expense),'wallet');if(top1)add('¿En qué categoría estoy gastando más?',top1[0]+' · '+vsM(top1[1]),'chart');if(pm&&pm.expense>0&&mm.expense>pm.expense)add('¿Por qué aumentaron mis gastos?','+'+Math.round((mm.expense/pm.expense-1)*100)+' % frente a '+VS_MONTHS[Number(pm.ym.slice(5,7))-1],'sparkles');add('¿Dónde puedo ahorrar?','','sparkles')}
+   else if(t==='ingresos'&&mm){add('¿Cuánto ingresé este mes?',vsM(mm.income),'up');add('Compara ingresos con el mes anterior','','history')}
+   else if(t==='dinero'&&Number.isFinite(s.position?.liquid)){add('¿Cuánto dinero tengo disponible?',vsM(s.position.liquid),'wallet');add('¿Cuánto puedo gastar?','Liquidez menos compromisos de 30 días','wallet');add('¿Cómo está mi liquidez?','','shield');add('¿Cómo evolucionará mi patrimonio?','','chart')}
+   else if(t==='patrimonio'&&s.position){add('¿Cómo evolucionará mi patrimonio?',vsM(s.position.net)+' hoy','chart');add('¿Cuánto debo?',vsM(s.position.debt)+' en deuda','receipt')}
+   else if(t==='deuda'&&s.position){add('¿Cuánto debo?',vsM(s.position.debt),'receipt');add('¿Cuáles son mis próximos pagos?',ups.length?ups.length+' en 30 días':'','receipt');add('Analiza mi endeudamiento','','shield')}
+   else if(t==='pagos'){add('¿Cuáles son mis próximos pagos?',ups.length?ups.length+' en 30 días · '+vsM(upSum):'Sin vencimientos cercanos','receipt');add('¿Cuánto puedo gastar?','','wallet')}
+   else if(t==='ahorro'){add('¿Dónde puedo ahorrar?','','sparkles');add('Analiza oportunidades de ahorro','','sparkles');add('¿Cuánto puedo gastar?','','wallet')}
+   else if(t==='suscripciones'&&(s.recurring||[]).length){add('Analiza mis suscripciones','Costo mensual '+vsM(s.recurringMonthlyDop||0),'cycle')}
+  }
+  return out;
+ }
+ /* Sin escribir: lo que merece atención ahora, calculado con la situación real. */
+ function vsPredictive(mode){
+  const s=vsSnap(),items=[],ups=s.upcoming||[],late=ups.filter(u=>u.days<0),soon=ups.filter(u=>u.days>=0&&u.days<=7);
+  const sum=a=>a.reduce((t,u)=>t+u.amountDop,0);
+  if(late.length)items.push({ic:'receipt',t:late.length+(late.length===1?' pago vencido':' pagos vencidos')+' por '+vsM(sum(late)),hint:'Revísalos para evitar cargos por mora',q:'¿Cuáles son mis próximos pagos?'});
+  else if(soon.length)items.push({ic:'calendar',t:soon.length+(soon.length===1?' pago vence':' pagos vencen')+' esta semana',hint:vsM(sum(soon)),q:'¿Cuáles son mis próximos pagos?'});
+  try{const a=v123CategoryAlerts()[0];if(a)items.push({ic:'chart',t:a.category+' · '+(a.kind==='trend'?'tendencia al alza':'gasto elevado'),hint:'Entiende qué cambió este mes',q:'¿Por qué aumentaron mis gastos en '+a.category+'?'})}catch(_){}
+  const unc=Array.isArray(s.uncategorized)?s.uncategorized.length:Number(s.uncategorized)||0;
+  if(unc>0)items.push({ic:'files',t:unc+(unc===1?' movimiento sin clasificar':' movimientos sin clasificar'),hint:'Clasifícalos para análisis más precisos',go:'register'});
+  const ser=(s.position?.series||[]).filter(x=>Number.isFinite(x.net));
+  if(ser.length>=2){const a=ser[ser.length-2].net,b=ser[ser.length-1].net;if(a!==0&&Math.abs(b-a)/Math.abs(a)>=.02)items.push({ic:'chart',t:'Tu patrimonio '+(b>a?'subió ':'bajó ')+vsM(Math.abs(b-a)),hint:'Frente al cierre anterior',q:'¿Cómo evolucionará mi patrimonio?'})}
+  try{if(window.ViveIntelligence){const f=(vIntelRun().findings||[]).find(x=>x.priority==='opportunity');if(f)items.push({ic:'sparkles',t:f.title,hint:'Oportunidad de viver Intelligence',q:'Analiza '+f.title})}}catch(_){}
+  return items.slice(0,5);
+ }
+ function vsItem(it,mode){
+  const cls=mode==='mobile'?'v154-result-item':'v71-search-result',e=sanitize;
+  const attrs=it.q?'data-intel-suggestion="'+mode+'" data-query="'+e(it.q)+'"':'data-vs-go="'+e(it.go)+'"';
+  return '<button type="button" class="'+cls+' vs-sug" '+attrs+'><span class="v71-search-ico">'+icon(it.ic||'sparkles')+'</span><span class="v71-search-copy v154-result-text"><strong>'+e(it.t||it.q)+'</strong>'+((it.hint||it.w)?'<small>'+e(it.hint||it.w)+'</small>':'')+'</span><span class="v71-search-arrow">›</span></button>';
+ }
+ const vsGroup=(title,items,mode,extra='')=>items.length?'<div class="vSearch-intelligence vs-group'+(mode==='mobile'?' v154-result-group':'')+'" data-vs-group><'+(mode==='mobile'?'h3':'div class="v71-search-section"')+'>'+title+(mode==='mobile'?'</h3>':'</div>')+items.map(i=>vsItem(i,mode)).join('')+extra+'</div>':'';
  function vSearchIntelPrompt(q,mode){
-  const intent=vSearchIntent(q);
+  const intent=vSearchIntent(q,mode),session=vSearchIntelSessions[mode],cont=session.context?'<button type="button" class="vs-reset" data-intel-reset="'+mode+'" aria-label="Empezar una consulta nueva">Continuando la conversación · nueva consulta ✕</button>':'';
+  if(!String(q).trim()){
+   const p=vsPredictive(mode).map(x=>({...x,t:x.t}));
+   return vsGroup('Para ti ahora',p,mode);
+  }
   if(intent.kind==='records'){
-   const key=v71SearchNormalize(q).replace(/^mis? /,'');
-   if(!Object.hasOwn(vSearchSuggestions,key))return '';
-   const suggestion=sanitize(vSearchSuggestions[key]);
-   return '<div class="v154-result-group vSearch-intelligence"><button type="button" class="'+(mode==='mobile'?'v154-result-item':'v71-search-result')+'" data-intel-suggestion="'+mode+'" data-query="'+suggestion+'"><span class="v154-result-text"><strong>'+suggestion+'</strong></span></button></div>';
+   let sug=[];try{sug=vsSuggest(q,mode).slice(0,5)}catch(_){}
+   return vsGroup('viver Intelligence',sug,mode,cont);
   }
   const operation=intent.kind==='operation';
-  return '<div class="v154-result-group vSearch-intelligence" data-intel-search><button type="button" class="'+(mode==='mobile'?'v154-result-item':'v71-search-result')+'" data-intel-query="'+mode+'"><span class="v154-result-text"><strong>'+(operation?'Preparar '+vSearchOperations[intent.type]:'Consultar con Intelligence')+'</strong><small>'+(operation?'Abrir el formulario de registro':'Analizar tus datos registrados')+'</small></span></button></div>';
+  let more=[];if(!operation){try{more=vsSuggest(q,mode).filter(x=>x.q!==q).slice(0,3)}catch(_){}}
+  return '<div class="v154-result-group vSearch-intelligence" data-intel-search><button type="button" class="'+(mode==='mobile'?'v154-result-item':'v71-search-result')+'" data-intel-query="'+mode+'"><span class="v154-result-text"><strong>'+(operation?'Preparar '+vSearchOperations[intent.type]:'Consultar con Intelligence')+'</strong><small>'+(operation?'Abrirá el formulario para revisarlo y confirmarlo':sanitize(intent.label||'Consultar indicador')+(intent.follow?' · continúa tu conversación':'')+' · con tus datos reales')+'</small></span></button>'+cont+'</div>'+vsGroup('Sugerencias',more,mode);
  }
  function vSearchIntelCancel(mode){
   const session=vSearchIntelSessions[mode];
@@ -14881,12 +15094,13 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
  function vSearchIntelSchedule(mode){
   vSearchIntelCancel(mode);
   const input=document.getElementById(mode==='mobile'?'v154-mobile-search-input':'v71-search-input');
-  if(!input||mode==='mobile'&&v154MobileCategory||vSearchIntent(input.value).kind!=='analysis')return;
-  const query=input.value,session=vSearchIntelSessions[mode];
+  if(!input||mode==='mobile'&&v154MobileCategory||vSearchIntent(input.value,mode).kind!=='analysis')return;
+  const query=input.value,session=vSearchIntelSessions[mode],now=performance.now(),gap=now-(session.lastKey||0);session.lastKey=now;
+  /* Debounce adaptativo: si escribe rápido espera más; si pausa, responde enseguida. */
   session.timer=setTimeout(()=>{
    session.timer=0;
    if(input.isConnected&&input.value===query)vSearchIntelAsk(mode);
-  },280);
+  },gap<140?340:150);
  }
  function vSearchConfirmOperation(panel,mode,type,stillCurrent){
   panel.replaceChildren();
@@ -14904,7 +15118,7 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
  async function vSearchIntelAsk(mode){
   const mobile=mode==='mobile',input=document.getElementById(mobile?'v154-mobile-search-input':'v71-search-input'),target=document.getElementById(mobile?'v154-mobile-search-results':'v71-search-results');
   if(!input||!target)return;
-  const q=input.value.trim(),intent=vSearchIntent(q);
+  const q=input.value.trim(),intent=vSearchIntent(q,mode);
   if(intent.kind==='records')return;
   vSearchIntelCancel(mode);
   const session=vSearchIntelSessions[mode],turn=session.turn,uid=f33User?.id||null;
@@ -14924,6 +15138,7 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
    panel.replaceChildren();const h=document.createElement('h3');h.textContent=res.title;panel.append(h);
    const p=document.createElement('p');p.textContent=res.detail;panel.append(p);
    for(const a of res.actions||[]){const b=document.createElement('button');b.type='button';b.className=mobile?'v154-result-item':'v71-search-result';b.textContent=a.label||'Ver origen';b.addEventListener('click',()=>{const kind={cards:'card',accounts:'account',loans:'loan',recurring:'recurring'}[a.kind];v71SearchPick({kind:kind&&a.id?kind:'section',page:kind&&a.id?a.kind:a.target,id:a.id||a.target,title:a.label||a.target})});panel.append(b)}
+   if(session.context)panel.insertAdjacentHTML('beforeend','<button type="button" class="vs-reset" data-intel-reset="'+mode+'" aria-label="Empezar una consulta nueva">Continuando la conversación · nueva consulta ✕</button>');
   }catch(_){if(current())panel.textContent='No se pudo consultar Intelligence. Tus resultados de búsqueda siguen disponibles.'}
  }
  document.addEventListener('click',e=>{
@@ -14940,6 +15155,12 @@ function v71SearchClose(restoreFocus=true){vSearchIntelCancel('desktop');cancelA
   vSearchIntelAsk(mode);
  },true);
 
+ document.addEventListener('click',e=>{
+  const go=e.target.closest?.('[data-vs-go]');
+  if(go){e.preventDefault();e.stopImmediatePropagation();v71SearchPick({kind:'section',page:go.dataset.vsGo,id:go.dataset.vsGo,title:go.dataset.vsGo});return}
+  const reset=e.target.closest?.('[data-intel-reset]');
+  if(reset){e.preventDefault();e.stopImmediatePropagation();const mode=reset.dataset.intelReset;vSearchIntelSessions[mode].context=null;vSearchIntelCancel(mode);if(mode==='mobile')v154SearchResultsUpdate();else v71SearchView(document.getElementById('v71-search-input')?.value||'')}
+ },true);
  function v71SearchPick(entry){
   if(!entry)return;
   if(ui.page==='mobilesearch' && isMobileViewport()){
@@ -15002,7 +15223,7 @@ document.addEventListener('keydown',e=>{
    v149SearchMove(e.key==='ArrowDown'?1:-1);
   }else if(e.key==='Enter'){
    e.preventDefault();e.stopImmediatePropagation();v149FlushSearch();
-   if(!v149SearchNavigated&&vSearchIntent(e.target.value).kind!=='records')vSearchIntelAsk('desktop');
+   if(!v149SearchNavigated&&vSearchIntent(e.target.value,'desktop').kind!=='records')vSearchIntelAsk('desktop');
    else v71SearchPick(window.v71VisibleSearchResults?.[v149SearchSelected]);
   }
  }
@@ -15195,10 +15416,9 @@ function v154SearchResultsUpdate(){
  discover.hidden=active;output.hidden=!active;
  const clear=input.closest('.v154-search-box')?.querySelector('[data-v154-clear]');if(clear)clear.hidden=!active;
  if(!active){vSearchIntelCancel('mobile');v154MobileSearchMatches=[];output.replaceChildren();return}
- let found=v154MobileSearchIndex.filter(x=>{
-  if(category&&!category.pages.includes(x.page))return false;
-  return terms.every(t=>x._v150Hay.includes(t));
- });
+ const pool=v154MobileSearchIndex.filter(x=>!category||category.pages.includes(x.page));
+ let found=pool.filter(x=>terms.every(t=>x._v150Hay.includes(t))),fixedNote='';
+ if(!found.length&&terms.length){const fx=vsFix(query);if(fx.changed){const ft=fx.text.split(/\s+/);found=pool.filter(x=>ft.every(t=>x._v150Hay.includes(t)));if(found.length)fixedNote=fx.text}}
  if(query)found.sort((a,b)=>{
   const score=x=>(x.kind==='section'?4:0)+(x._v150Title===query?20:0)+(x._v150Title.startsWith(query)?10:0);
   return score(b)-score(a);
@@ -15207,12 +15427,13 @@ function v154SearchResultsUpdate(){
  const resultCount=found.length;
  const label=category?category.title:'Resultados';
  let html=`<div class="v154-results-heading"><div><span class="v154-search-eyebrow">${category?'EXPLORAR CATEGORÍA':'BÚSQUEDA GLOBAL'}</span><h2>${sanitize(label)}</h2><small>${resultCount} coincidencia${resultCount===1?'':'s'}${query?' · '+sanitize(raw):''}</small></div><button type="button" data-v154-clear="1">Ver todo</button></div>`;
+  if(fixedNote)html+='<div class="vs-fixed" role="status">Mostrando resultados para «'+sanitize(fixedNote)+'»</div>';
   if(!category){html+=vSearchIntelPrompt(raw,'mobile');try{html+=v1288Entities(terms)}catch(_){}}
  if(category)html+=`<div class="v154-active-filter"><span>${icon(category.ico)} ${sanitize(category.title)}</span><button type="button" data-v154-clear-category="1" aria-label="Quitar filtro de ${sanitize(category.title)}">×</button></div>`;
  if(!resultCount){html+=`<div class="v154-empty">${icon('search')}<strong>Sin resultados</strong><p>Prueba otro nombre o explora otra categoría.</p></div>`}
  else {
   const groups=new Map();v154MobileSearchMatches.forEach((x,i)=>{const key=x.kind==='section'?'section':x.group||x.kind;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({x,i})});
-  for(const [key,entries] of groups){html+=`<div class="v154-result-group"><h3>${key==='section'?'Módulos':sanitize(V149_SEARCH_LABELS[key]||'Registros')}</h3>${entries.map(({x,i})=>`<button type="button" class="v154-result-item" data-v154-pick="${i}" aria-label="Abrir ${sanitize(x.title||'registro')}"><span class="v154-result-icon">${icon(x.ico||'search')}</span><span class="v154-result-text"><strong>${sanitize(x.title||'Registro')}</strong><small>${sanitize(x.sub||'')}</small></span><span class="v154-result-chevron">›</span></button>`).join('')}</div>`}
+  for(const [key,entries] of [...groups].sort((a,b)=>(a[0]==='section'?1:0)-(b[0]==='section'?1:0))){html+=`<div class="v154-result-group"><h3>${key==='section'?'Navegación':sanitize(V149_SEARCH_LABELS[key]||'Registros')}</h3>${entries.map(({x,i})=>`<button type="button" class="v154-result-item" data-v154-pick="${i}" aria-label="Abrir ${sanitize(x.title||'registro')}"><span class="v154-result-icon">${icon(x.ico||'search')}</span><span class="v154-result-text"><strong>${sanitize(x.title||'Registro')}</strong><small>${sanitize(x.sub||'')}</small></span><span class="v154-result-chevron">›</span></button>`).join('')}</div>`}
   if(found.length>v154MobileSearchMatches.length)html+=`<p class="v154-more-hint">Mostrando los primeros ${v154MobileSearchMatches.length} resultados. Escribe más para precisar.</p>`;
  }
  output.innerHTML=html;vSearchIntelSchedule('mobile');
@@ -15225,7 +15446,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{
  if(e.target?.id!=='v154-mobile-search-input')return;
  if(e.key==='Enter'){
-   if(!v154MobileCategory&&vSearchIntent(e.target.value).kind!=='records'){e.preventDefault();vSearchIntelAsk('mobile');}else if(v154MobileSearchMatches.length){e.preventDefault();v728StoreRecentSearch(e.target.value);v71SearchPick(v154MobileSearchMatches[0]);}
+   if(!v154MobileCategory&&vSearchIntent(e.target.value,'mobile').kind!=='records'){e.preventDefault();vSearchIntelAsk('mobile');}else if(v154MobileSearchMatches.length){e.preventDefault();v728StoreRecentSearch(e.target.value);v71SearchPick(v154MobileSearchMatches[0]);}
  }else if(e.key==='Escape'){
   if(e.target.value||v154MobileCategory){e.preventDefault();e.target.value='';v154MobileCategory=null;v154SearchResultsUpdate()}
   else e.target.blur();
@@ -21404,7 +21625,7 @@ function vIntelBuildSnapshot(date){
   let mt={};try{mt=monthlyTotals(y,m)||{}}catch(_){}
   snap.months.push({ym:k,partial:i===0,income:num(mt.income),expense:num(mt.expense),interest:num(mt.interest),expenseBy:mt.expenseBy||{},incomeBy:mt.incomeBy||{},txCount:txs.reduce((n,x)=>n+(String(x.date||'').startsWith(k)?1:0),0)});}
  // Cuentas
- snap.accounts=(db.accounts||[]).filter(a=>!hidden(a)).map(a=>{const b=num(getAccountBalance(a));if(a.currency==='USD')snap.hasUsd=true;return {id:a.id,name:a.name||'Cuenta',ccy:a.currency||'DOP',kind:a.kind||'',balance:b,balanceDop:cvt(b,a.currency||'DOP')}});
+ snap.accounts=(db.accounts||[]).filter(a=>!hidden(a)).map(a=>{const b=num(getAccountBalance(a));if(a.currency==='USD')snap.hasUsd=true;return {id:a.id,bank:bankOf(a),name:a.name||'Cuenta',ccy:a.currency||'DOP',kind:a.kind||'',balance:b,balanceDop:cvt(b,a.currency||'DOP')}});
  const liquid=snap.accounts.filter(a=>a.kind!=='savings'&&a.kind!=='credit').reduce((s,a)=>s+Math.max(0,a.balanceDop),0);
  // Tarjetas
  snap.cards=[];snap.cardsNoLimit=[];let cardDebt=0,usdDebt=0;
@@ -21412,14 +21633,14 @@ function vIntelBuildSnapshot(date){
   let any=false;
   for(const ccy of ['DOP','USD']){let st;try{st=cardStatus(c,ccy)}catch(_){continue}const limit=num(st.limit),debt=Math.max(0,num(st.debt));if(!(limit>0)&&!(debt>0))continue;any=true;if(ccy==='USD')snap.hasUsd=true;
    cardDebt+=cvt(debt,ccy);if(ccy==='USD')usdDebt+=cvt(debt,ccy);
-   snap.cards.push({id:c.id+'-'+ccy,productId:c.id,name:(c.name||'Tarjeta')+((num(c.limitDOP)>0&&num(c.limitUSD)>0)?' · '+ccy:''),ccy,limit,limitDop:cvt(limit,ccy),debt,debtDop:cvt(debt,ccy),util:limit>0?100*debt/limit:0,billed:num(st.billed),minimum:num(st.minimum)});}
+   snap.cards.push({id:c.id+'-'+ccy,productId:c.id,bank:bankOf(c),name:(c.name||'Tarjeta')+((num(c.limitDOP)>0&&num(c.limitUSD)>0)?' · '+ccy:''),ccy,limit,limitDop:cvt(limit,ccy),debt,debtDop:cvt(debt,ccy),util:limit>0?100*debt/limit:0,billed:num(st.billed),minimum:num(st.minimum)});}
   if(!any||(num(c.limitDOP)<=0&&num(c.limitUSD)<=0))snap.cardsNoLimit.push(c.name||'Tarjeta');}
  snap.cardDebtDop=cardDebt;
  // Préstamos
  snap.loans=[];let inst=0;
  for(const l of db.loans||[]){if(hidden(l))continue;let ls;try{ls=loanStatus(l)}catch(_){continue}const bal=cvt(ls.balance,l.currency);if(bal<=0.005)continue;if(l.currency==='USD')snap.hasUsd=true;
   const i=cvt(ls.installment,l.currency);inst+=i;if(l.currency==='USD')usdDebt+=bal;
-  snap.loans.push({id:l.id,name:l.name||'Préstamo',balanceDop:bal,installmentDop:i,rate:num(l.rate??l.annualRate??l.interestRate)||0,ccy:l.currency||'DOP'});}
+  snap.loans.push({id:l.id,bank:bankOf(l),name:l.name||'Préstamo',balanceDop:bal,installmentDop:i,rate:num(l.rate??l.annualRate??l.interestRate)||0,ccy:l.currency||'DOP'});}
  snap.loanInstallmentsDop=inst;
  // Posición patrimonial (mismas funciones que Inicio y la Matriz)
  let cert=0,recv=0,pay=0;try{cert=totalCertificates();const pt=personalTotals();recv=pt.receivable;pay=pt.payable}catch(_){}
@@ -21460,7 +21681,7 @@ function vIntelBuildSnapshot(date){
  // Presupuesto (mismo cálculo que Inicio)
  try{const b=v290BudgetSnapshot(ym);snap.budget=b&&b.allocated>0?{allocated:b.allocated,spent:b.spent,percent:b.percent}:null}catch(_){snap.budget=null}
  // Certificados
- snap.certificates=[];try{for(const c of db.certificates||[]){if(hidden(c)||!c.maturityDate)continue;snap.certificates.push({id:c.id,name:c.name||'Certificado',days:diffDays(c.maturityDate,t),capitalDop:cvt(certificateCapital(c),c.currency||'DOP')})}}catch(_){}
+ snap.certificates=[];try{for(const c of db.certificates||[]){if(hidden(c)||!c.maturityDate)continue;snap.certificates.push({id:c.id,bank:bankOf(c),name:c.name||'Certificado',days:diffDays(c.maturityDate,t),capitalDop:cvt(certificateCapital(c),c.currency||'DOP')})}}catch(_){}
  // Entre personas
  snap.personal={overdueReceivable:[],soonPayable:[]};try{for(const l of db.personalLoans||[]){const b=personalBalance(l);if(!(b>0.005)||!l.dueDate)continue;const days=diffDays(l.dueDate,t);const it={id:l.id,person:l.person||'Persona',amountDop:cvt(b,l.currency||'DOP')};if(l.direction==='lent'&&days<0)snap.personal.overdueReceivable.push(it);if(l.direction==='borrowed'&&days>=0&&days<=7)snap.personal.soonPayable.push(it)}}catch(_){}
  try{const open=[];let recv=0,pay=0;for(const l of db.personalLoans||[]){const b=personalBalance(l);if(!(b>0.005))continue;const d=cvt(b,l.currency||'DOP');const days=l.dueDate?diffDays(l.dueDate,t):null;const dir=l.direction==='lent'?'lent':'borrowed';if(dir==='lent')recv+=d;else pay+=d;open.push({id:l.id,contactId:l.contactId||null,person:l.person||'Persona',dir,amountDop:d,days})}snap.personal.open=open;snap.personal.receivableDop=recv;snap.personal.payableDop=pay}catch(_){}
@@ -21581,7 +21802,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=20','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
+ const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

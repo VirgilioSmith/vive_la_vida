@@ -28,13 +28,6 @@
   #app .vWalletPc-kicker {
     display:block;margin-bottom:4px;color:var(--wallet-deep);font-size:12px;font-weight:700;letter-spacing:.16em;
   }
-  html body #app#app .vWalletPc-world .vWalletPc-search {
-    display:flex!important;align-items:center;gap:10px;width:clamp(165px,23vw,440px)!important;min-height:44px;padding:0 15px!important;
-    border:1px solid #cddde1!important;border-radius:999px!important;background:#ffffffd4!important;
-    box-shadow:0 4px 11px #25415413!important;color:var(--wallet-muted)!important;text-align:left;white-space:nowrap;
-  }
-  #app .vWalletPc-search span {overflow:hidden;text-overflow:ellipsis}
-  #app .vWalletPc-search svg {width:21px;height:21px;flex:none;color:var(--wallet-ink)}
   #app .vWalletPc-world .date-chip {display:none!important}
   #app .vWalletPc {font-variant-numeric:tabular-nums}
   #app .vWalletPc :where(button,summary) {font-family:inherit;color:inherit}
@@ -213,10 +206,6 @@
   #app .vWalletPc-right {grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start}
   #app .vWalletPc-return {grid-column:1/-1}
   #app .vWalletPc-chart-layout {grid-template-columns:minmax(0,145px) minmax(0,1fr)}
-}
-@media (min-width:791px) and (max-width:950px){
-  html body #app#app .vWalletPc-world .vWalletPc-search {width:44px!important;justify-content:center;padding:0!important}
-  #app .vWalletPc-search span {display:none}
 }
 
 @media(min-width:791px){
