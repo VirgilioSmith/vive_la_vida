@@ -744,6 +744,18 @@
    if(!out.length)out.push(fact('personal-clear','No tienes saldos pendientes entre personas','Todos los préstamos personales registrados están saldados.',[['Registros',String(count)]]));
    return out;
   }
+  /* Ingresos extraordinarios (Bonificación y Doble sueldo): previsiones pendientes, impuestos retenidos y diferencias reales; nunca se mezclan con el sueldo recurrente. */
+  if(page==='income-extra'){
+   const {year,pendingCount,pendingNet,next,bonusIsr,bonusGross,bonusRate,extraNet,prevExtraNet,receivedCount,diffNet,debt}=scope;
+   const out=[];
+   if(next)out.push(fact('xi-next','Próxima '+next.label.toLowerCase()+': '+fmt(next.net)+' netos el '+next.date.split('-').reverse().join('/'),(next.employer||'Tu empresa')+' · previsión pendiente, aún no acreditada ni sumada a tus ingresos recibidos.',[['Bruto',fmt(next.gross)],['ISR estimado',fmt(next.isr)],['Tasa efectiva',fmtP(next.rate,2)],['Neto esperado',fmt(next.net)]]));
+   if(pendingCount>1)out.push(fact('xi-pending','Tienes '+pendingCount+' ingresos extraordinarios pendientes por '+fmt(pendingNet)+' netos','Se proyectan en tu flujo de caja, pero no cuentan como sueldo recurrente para tu capacidad de endeudamiento.',[['Pendientes',String(pendingCount)],['Neto esperado',fmt(pendingNet)]]));
+   if(next&&debt>0&&pendingNet>0){const share=Math.min(debt,pendingNet/2);out.push(fact('xi-debt','Alternativa: destinar '+fmt(share)+' del ingreso extraordinario a reducir deuda','Tus tarjetas y préstamos suman '+fmt(debt)+'. Es una opción a considerar según tu liquidez; no se ejecuta ningún movimiento.',[['Deuda actual',fmt(debt)],['Mitad del neto esperado',fmt(pendingNet/2)],['Deuda tras aplicarla',fmt(Math.max(0,debt-share))]]));}
+   if(bonusGross>0)out.push(fact('xi-isr','ISR retenido en bonificaciones '+year+': '+fmt(bonusIsr)+' ('+fmtP(bonusRate,2)+' del bruto)','Retención efectiva sobre las bonificaciones ya recibidas; el doble sueldo legal se registra exento.',[['Bruto recibido',fmt(bonusGross)],['ISR retenido',fmt(bonusIsr)],['Tasa efectiva',fmtP(bonusRate,2)]]));
+   if(receivedCount>0&&Math.abs(diffNet)>=.005)out.push(fact('xi-diff','Lo recibido difirió '+fmt(Math.abs(diffNet))+(diffNet<0?' por debajo':' por encima')+' de lo estimado','Comparación del neto real con la previsión original en los ingresos extraordinarios de '+year+'.',[['Diferencia neta',(diffNet>0?'+':'−')+fmt(Math.abs(diffNet))],['Ingresos comparados',String(receivedCount)]],diffNet<0?'attention':'info'));
+   if(extraNet>0&&prevExtraNet>0)out.push(fact('xi-yoy','Ingresos extraordinarios netos '+year+': '+fmt(extraNet)+' ('+(extraNet>=prevExtraNet?'+':'−')+fmtP(Math.abs(extraNet-prevExtraNet)/prevExtraNet*100,1)+' frente a '+(year-1)+')','Bonificaciones y doble sueldo recibidos, comparados con el año anterior.',[[String(year),fmt(extraNet)],[String(year-1),fmt(prevExtraNet)]]));
+   return out;
+  }
   if(!Number.isFinite(income))return [];
   if(page==='flow'){
    if(!Number.isFinite(expense))return [];

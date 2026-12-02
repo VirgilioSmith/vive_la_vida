@@ -154,6 +154,10 @@ jobs:
           EVO_BROWSER: ${{ matrix.browser }}
           BEV_BROWSER: ${{ matrix.browser }}
           RF_BROWSER: ${{ matrix.browser }}
+      - name: Ingresos anticipados · Bonificación y Doble sueldo (cálculo, ciclo, idempotencia, balances)
+        run: node tests/bonificacion-doble-sueldo.js
+        env:
+          XI_BROWSER: ${{ matrix.browser }}
       - name: VIVE Wrapped móvil y PC
         run: |
           node tests/wrapped-browser.js

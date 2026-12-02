@@ -3635,7 +3635,7 @@ function loanExportCsv(id){
 
 
 const TRANSACTION_EDITABLE=new Set(['income','expense','card_charge','card_refund','card_payment','card_reward','bank_reward','loan_payment','transfer','adjustment','certificate_funding','certificate_redemption']);
-function openTransactionEditor(id){let t=db.transactions.find(x=>x.id===id);if(!t){toast('Movimiento no encontrado.');return}
+function openTransactionEditor(id){let t=db.transactions.find(x=>x.id===id);if(!t){toast('Movimiento no encontrado.');return}if(t.extraIncomeId){vXiConfirmForm(t.extraIncomeId,true);return}
  if(t.type==='card_advance')return v900AdvanceForm(t.cardId,t.id);
  if(['personal_issue','personal_settlement'].includes(t.type)){personalTransactionEditor(t);return}
  if(!TRANSACTION_EDITABLE.has(t.type)){toast('Este tipo de registro requiere corrección desde su producto relacionado.');return}
@@ -9680,7 +9680,7 @@ const v405ArrayCollections=new Set([
  'banks','accounts','cards','loans','transactions','recurring','statements','budgets',
  'certificates','perkUses','personalLoans','personalContacts','txRevisions',
  'pendingOperations','rewardBalances','customCategories','automationEvents',
- 'budgetVersions','fiscalRulesVersions','incomeSchedules','institutionBenefits',
+ 'budgetVersions','fiscalRulesVersions','incomeSchedules','extraIncomes','institutionBenefits',
  'v144PendingBenefits','v144ScheduledCosts','ruleVersions','recordSnapshots','auditLog'
 ]);
 let v405Base={},v405Revision=0,v405Loaded=false;
@@ -10162,7 +10162,7 @@ f33Ready=function(){v717PaymentsReady();
    server-side ni verifica cargos bancarios reales. */
 const V40_BANK_KINDS=new Set(['Banco','Asociación de ahorros y préstamos','Cooperativa','Financiera']);
 function v40Ensure(){
- if(!Array.isArray(db.incomeSchedules))db.incomeSchedules=[];
+ if(!Array.isArray(db.incomeSchedules))db.incomeSchedules=[];if(!Array.isArray(db.extraIncomes))db.extraIncomes=[];
  if(!Array.isArray(db.institutionBenefits))db.institutionBenefits=[];
  if(!Array.isArray(db.fiscalRulesVersions))db.fiscalRulesVersions=[];
  if(!Array.isArray(db.automationEvents))db.automationEvents=[];
@@ -10832,7 +10832,7 @@ function v45PayrollHistoricalRows(){
   const push=(name,category,amount,kind='expense',extra={})=>{if(Number(amount)>0)result.push({id:t.id,sourceId:t.incomeScheduleId,date:t.date,category,name,amount:Number(amount),currency:t.currency,kind,...extra})};
   push('AFP (Pensiones)','Ahorro previsional',s.afp,'savings');
   push('SFS (Salud)','Salud',s.sfs);
-  push('ISR (Impuesto)','Impuestos y comisiones',s.isr);
+  push(t.extraIncomeId?'ISR de '+(VXI_KINDS[t.laborExtraKind]?.label||'ingreso extraordinario').toLowerCase():'ISR (Impuesto)','Impuestos y comisiones',s.isr,'expense',{concept:t.extraIncomeId?(t.laborExtraKind||'bonus'):'salary'});
   push('Descuento general',sch?.generalDeductionCategory||'Otros gastos',s.generalOther||0);
   for(const c of s.companyItems||[]){
    if(isLoan(c.name)||c.category==='Deudas e intereses'){
@@ -10847,7 +10847,7 @@ function v45PayrollHistoricalRows(){
 function v45PayrollAnalysis(){
  const schedules=db.incomeSchedules||[],selected=ui.v45PayrollId&&schedules.find(s=>s.id===ui.v45PayrollId)||schedules[0];
  if(!selected)return '';
- const docs=(db.transactions||[]).filter(t=>t.incomeScheduleId===selected.id&&t.payrollSnapshot).sort((a,b)=>a.date.localeCompare(b.date));
+ const docs=(db.transactions||[]).filter(t=>t.incomeScheduleId===selected.id&&t.payrollSnapshot&&!t.extraIncomeId).sort((a,b)=>a.date.localeCompare(b.date));
  const months=v45LastMonths(12),summaries=months.map(m=>{const arr=docs.filter(t=>t.date.startsWith(m));return {month:m,income:rnd(arr.reduce((sum,t)=>sum+Number(t.amount||0),0)),gross:rnd(arr.reduce((sum,t)=>sum+Number(t.payrollSnapshot?.gross||0),0)),deductions:rnd(arr.reduce((sum,t)=>sum+['afp','sfs','isr','other'].reduce((z,k)=>z+Number(t.payrollSnapshot?.[k]||0),0),0)),count:arr.length};});
  const totalNet=rnd(docs.reduce((sum,t)=>sum+Number(t.amount||0),0)),totalGross=rnd(docs.reduce((sum,t)=>sum+Number(t.payrollSnapshot?.gross||0),0));
  const retained=v45PayrollHistoricalRows().filter(x=>x.sourceId===selected.id),by={};for(const a of retained)by[a.category]=(by[a.category]||0)+a.amount;
@@ -11144,7 +11144,7 @@ function vIncomePc(){
  const early=(db.incomeSchedules||[]).some(x=>x.active!==false);
  return `<div class="vexp vinc" aria-label="Ingresos">${vFlowTop('income')}
   <header class="vinc-title"><div><h1 data-vi-title>Ingresos</h1></div><div class="vinc-hact"><button type="button" class="btn soft" data-v40-action="addIncome">+ Agregar fuente</button>${early?`<button type="button" class="btn soft" data-v1129-start="1">Registrar cobro anticipado</button>`:''}</div></header>
-  ${vIncSummary(S,d,exp)}</div>`;
+  ${vIncSummary(S,d,exp)}${vXiPanel()}</div>`;
 }
 window.addEventListener('popstate',()=>{const want=(history.state&&history.state.incDetail)||null;if(ui.page==='income'&&(ui.incDetail||null)!==want){ui.incDetail=want;render()}});
 pages.income=vIncomePc;
@@ -11171,6 +11171,220 @@ v40IncomeRow=function(s){
 
 /* V940 · Un solo capturador funcional de cobros para web y móvil.
    Reutiliza modal(), selector universal de cuenta, v40IncomePost y persist(). */
+/* V1410 · Ingresos anticipados extraordinarios: Bonificación y Doble sueldo.
+   Una sola colección (db.extraIncomes) y, al confirmar la recepción, UN movimiento (scheduleKey «extra:<id>») por el monto NETO.
+   Bonificación: ISR = bruto − neto (sin escalas, antigüedad, AFP ni ARS). Doble sueldo (salario de Navidad legal): neto = bruto, ISR 0, exento.
+   El estado «recibido» se deriva de la existencia del movimiento: si se elimina, la previsión vuelve a pendiente sin perder su historia. */
+const VXI_KINDS={bonus:{label:'Bonificación',sub:'Bonificación',exempt:false},christmas:{label:'Doble sueldo',sub:'Doble sueldo',exempt:true}};
+function vXiCalc(kind,gross,net){
+ const g=rnd(Math.max(0,num(gross)));
+ if(kind==='christmas')return {gross:g,net:g,isr:0,rate:0};
+ const n=rnd(Math.max(0,num(net))),isr=rnd(g-n);
+ return {gross:g,net:n,isr,rate:g>0?rnd(isr/g*100):0};
+}
+function vXiCheck(kind,gross,net){
+ if(!VXI_KINDS[kind])throw Error('Selecciona Bonificación o Doble sueldo.');
+ const c=vXiCalc(kind,gross,net);
+ if(!(c.gross>0))throw Error('Introduce un monto bruto mayor que cero.');
+ if(c.gross>MAX_MONEY)throw Error('El monto supera el máximo permitido.');
+ if(kind==='bonus'){
+  if(!(c.net>0))throw Error('Introduce el monto neto (mayor que cero).');
+  if(c.net>c.gross+.005)throw Error('El monto neto no puede superar el monto bruto.');
+ }
+ return c;
+}
+function vXiPlans(){v40Ensure();if(!Array.isArray(db.extraIncomes))db.extraIncomes=[];return db.extraIncomes}
+function vXiSources(){v40Ensure();return (db.incomeSchedules||[]).filter(s=>s.active!==false&&s.kind==='formal')}
+function vXiTx(plan){return (db.transactions||[]).find(t=>t.extraIncomeId===plan.id)||null}
+function vXiState(plan){return plan.status==='cancelled'?'cancelled':vXiTx(plan)?'received':'pending'}
+function vXiDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&Number.isFinite(Date.parse(v+'T12:00:00'))}
+/* Pendientes con fecha estimada dentro de [start,end]; alimentan el flujo proyectado y el calendario sin tocar los totales recibidos. */
+function vXiPending(start,end){return vXiPlans().filter(p=>vXiState(p)==='pending'&&p.expectedDate>=start&&p.expectedDate<=end)}
+function vXiExtraReceivedDop(period){return (db.transactions||[]).filter(t=>t.type==='income'&&t.extraIncomeId&&String(t.date).slice(0,7)===period).reduce((s,t)=>s+fx(num(t.amount),t.currency),0)}
+function vXiSave(v,editId=''){
+ const plans=vXiPlans(),prev=editId?plans.find(p=>p.id===editId):null;
+ if(editId&&(!prev||vXiState(prev)!=='pending'))throw Error('Solo se puede editar una previsión pendiente. Un ingreso recibido se edita desde su movimiento.');
+ const s=vXiSources().find(x=>x.id===v.sourceId);if(!s)throw Error('Selecciona la empresa o fuente salarial.');
+ const kind=v.kind,c=vXiCheck(kind,v.gross,v.net),year=Math.trunc(num(v.year));
+ if(!(year>=2000&&year<=2100))throw Error('Indica el ejercicio (año) correspondiente.');
+ if(!vXiDate(v.expectedDate))throw Error('Indica una fecha estimada de recepción válida.');
+ const a=account(v.accountId);if(!a||a.archived||bank(a.bankId)?.archived||a.currency!==s.currency)throw Error('Selecciona una cuenta activa en '+s.currency+'.');
+ const now=new Date().toISOString(),before=plans.slice();
+ const rec={id:prev?.id||uuid(),kind,sourceId:s.id,employer:s.name,year,expectedDate:v.expectedDate,currency:s.currency,gross:c.gross,net:c.net,isr:c.isr,rate:c.rate,
+  accountId:a.id,status:'pending',note:String(v.note||'').trim().slice(0,180),createdAt:prev?.createdAt||now,updatedAt:now,received:null,history:[...(prev?.history||[]),...(prev?[{at:now,event:'Previsión editada'}]:[{at:now,event:'Previsión registrada'}])].slice(-40)};
+ try{
+  if(prev)db.extraIncomes=plans.map(p=>p.id===prev.id?rec:p);else db.extraIncomes=[...plans,rec];
+  if(!persist())throw Error('No se pudo preparar el guardado en Supabase. La previsión no se registró.');
+  v99Invalidate();return rec;
+ }catch(e){db.extraIncomes=before;v99Invalidate();throw e}
+}
+function vXiCancel(id){
+ const plan=vXiPlans().find(p=>p.id===id);if(!plan)throw Error('La previsión ya no existe.');
+ if(vXiState(plan)!=='pending')throw Error('Solo se puede cancelar una previsión pendiente.');
+ const before=JSON.stringify(plan);plan.status='cancelled';plan.updatedAt=new Date().toISOString();plan.history=[...(plan.history||[]),{at:plan.updatedAt,event:'Previsión cancelada'}].slice(-40);
+ if(!persist()){Object.assign(plan,JSON.parse(before));throw Error('No se pudo preparar el guardado. La previsión no se canceló.')}
+ v99Invalidate();
+}
+function vXiBuildTx(plan,s,a,date,r,note,base={}){
+ return {...base,id:base.id||uuid(),created:base.created||new Date().toISOString(),type:'income',date,amount:r.net,currency:plan.currency,accountId:a.id,
+  incomeScheduleId:s.id,extraIncomeId:plan.id,laborExtra:true,laborExtraKind:plan.kind,
+  category:'Salario y nómina',subcategory:VXI_KINDS[plan.kind].sub,note:String(note||(VXI_KINDS[plan.kind].label+' · '+s.name)).slice(0,180),
+  reviewed:true,scheduleKey:'extra:'+plan.id,postingOrigin:'ingreso anticipado confirmado',grossAmount:r.gross,isrWithheld:r.isr,fxRateSnapshot:base.fxRateSnapshot||db.settings.fx,
+  payrollSnapshot:{gross:r.gross,net:r.net,afp:0,sfs:0,isr:r.isr,other:0,generalOther:0,companyOther:0,companyItems:[],kind:'formal',extra:plan.kind,exempt:VXI_KINDS[plan.kind].exempt,
+   isrRate:r.rate,sourceName:s.name,accountName:a.name,expectedDate:plan.expectedDate,expectedGross:plan.gross,expectedNet:plan.net,expectedIsr:plan.isr,actualDate:date,mode:'extra'}};
+}
+/* Confirmación idempotente: si ya existe el movimiento de esta previsión, lo devuelve sin crear otro. */
+function vXiConfirm(id,v){
+ const plan=vXiPlans().find(p=>p.id===id);if(!plan)throw Error('La previsión ya no existe.');
+ const existing=vXiTx(plan);if(existing)return {tx:existing,already:true};
+ if(plan.status==='cancelled')throw Error('La previsión está cancelada.');
+ const s=vXiSources().find(x=>x.id===plan.sourceId);if(!s)throw Error('La fuente laboral ya no está disponible.');
+ const a=account(v.accountId||plan.accountId);if(!a||a.archived||bank(a.bankId)?.archived||a.currency!==plan.currency)throw Error('Selecciona una cuenta activa en '+plan.currency+'.');
+ const date=String(v.date||'');if(!vXiDate(date)||date>today())throw Error('La fecha efectiva debe ser real y no puede ser futura.');
+ const r=vXiCheck(plan.kind,v.gross,v.net);
+ if(db.transactions.some(t=>t.scheduleKey==='extra:'+plan.id))throw Error('Este ingreso ya fue registrado.');
+ const prior={tx:db.transactions.slice(),status:plan.status,received:plan.received,history:(plan.history||[]).slice(),updatedAt:plan.updatedAt},now=new Date().toISOString();
+ try{
+  const tx=vXiBuildTx(plan,s,a,date,r,v.note);db.transactions.push(tx);
+  plan.status='received';plan.updatedAt=now;
+  plan.received={date,gross:r.gross,net:r.net,isr:r.isr,rate:r.rate,diffGross:rnd(r.gross-plan.gross),diffNet:rnd(r.net-plan.net),accountId:a.id,txId:tx.id,at:now};
+  plan.history=[...(plan.history||[]),{at:now,event:'Recepción confirmada'}].slice(-40);
+  if(!persist())throw Error('No se pudo preparar el guardado en Supabase. No se acreditó el ingreso.');
+  v99Invalidate();return {tx,already:false};
+ }catch(e){db.transactions=prior.tx;plan.status=prior.status;plan.received=prior.received;plan.history=prior.history;plan.updatedAt=prior.updatedAt;v99Invalidate();throw e}
+}
+/* Ajuste de lo recibido: actualiza el mismo movimiento, su desglose, la previsión y deja la revisión anterior en el historial. */
+function vXiEditReceived(id,v){
+ const plan=vXiPlans().find(p=>p.id===id),old=plan&&vXiTx(plan);if(!plan||!old)throw Error('El ingreso recibido ya no existe.');
+ const s=vXiSources().find(x=>x.id===plan.sourceId)||{id:plan.sourceId,name:plan.employer};
+ const a=account(v.accountId||old.accountId);if(!a||a.archived||bank(a.bankId)?.archived||a.currency!==plan.currency)throw Error('Selecciona una cuenta activa en '+plan.currency+'.');
+ const date=String(v.date||'');if(!vXiDate(date)||date>today())throw Error('La fecha efectiva debe ser real y no puede ser futura.');
+ const r=vXiCheck(plan.kind,v.gross,v.net),idx=db.transactions.indexOf(old),priorRev=(db.txRevisions||[]).slice(),priorReceived=plan.received,priorHistory=(plan.history||[]).slice(),now=new Date().toISOString();
+ try{
+  const next={...vXiBuildTx(plan,s,a,date,r,v.note||old.note,old),editedAt:now};
+  db.transactions[idx]=next;db.txRevisions??=[];db.txRevisions.unshift({id:uuid(),transactionId:old.id,at:now,before:{...old},after:{...next}});db.txRevisions=db.txRevisions.slice(0,400);
+  plan.received={date,gross:r.gross,net:r.net,isr:r.isr,rate:r.rate,diffGross:rnd(r.gross-plan.gross),diffNet:rnd(r.net-plan.net),accountId:a.id,txId:old.id,at:now};
+  plan.history=[...(plan.history||[]),{at:now,event:'Monto recibido ajustado'}].slice(-40);plan.updatedAt=now;
+  if(!persist())throw Error('No se pudo preparar el guardado. El ajuste no se aplicó.');
+  v99Invalidate();return next;
+ }catch(e){db.transactions[idx]=old;db.txRevisions=priorRev;plan.received=priorReceived;plan.history=priorHistory;v99Invalidate();throw e}
+}
+/* Historial anual: ordinario vs Bonificación vs Doble sueldo (por empresa opcional), con comparación interanual e impuestos retenidos. */
+function vXiHistory(year,sourceId=''){
+ const z=()=>({gross:0,net:0,isr:0,count:0,dates:[]}),rows={ordinary:z(),bonus:z(),christmas:z()};
+ const month=today().slice(0,7);let isrMonth=0;
+ for(const t of db.transactions||[]){
+  if(t.type!=='income'||(sourceId&&t.incomeScheduleId!==sourceId))continue;
+  const cls=t.extraIncomeId?(t.laborExtraKind==='christmas'?'christmas':'bonus'):(!t.laborExtra&&vIncClass(t)==='formal'?'ordinary':null);
+  if(!cls||String(t.date).slice(0,4)!==String(year))continue;
+  const ps=t.payrollSnapshot||{},row=rows[cls],isr=fx(num(ps.isr),t.currency);
+  row.net+=fx(num(t.amount),t.currency);row.gross+=fx(ps.gross!=null?num(ps.gross):num(t.amount),t.currency);row.isr+=isr;row.count++;row.dates.push(t.date);
+  if(String(t.date).slice(0,7)===month)isrMonth+=isr;
+ }
+ for(const r of Object.values(rows)){r.gross=rnd(r.gross);r.net=rnd(r.net);r.isr=rnd(r.isr);r.rate=r.gross>0?rnd(r.isr/r.gross*100):0;r.dates.sort()}
+ const totalGross=rnd(rows.ordinary.gross+rows.bonus.gross+rows.christmas.gross),totalNet=rnd(rows.ordinary.net+rows.bonus.net+rows.christmas.net),totalIsr=rnd(rows.ordinary.isr+rows.bonus.isr+rows.christmas.isr);
+ return {year,rows,totalGross,totalNet,totalIsr,isrMonth:rnd(isrMonth),rate:totalGross>0?rnd(totalIsr/totalGross*100):0,extraplan:rnd(rows.bonus.net+rows.christmas.net)};
+}
+function vXiPanel(){
+ const plans=vXiPlans(),sources=vXiSources(),year=ui.xiYear||Number(today().slice(0,4)),src=ui.xiSource||'';
+ const order={pending:0,received:1,cancelled:2},rowsOf=plans.map(p=>({p,st:vXiState(p)})).sort((a,b)=>order[a.st]-order[b.st]||(a.st==='pending'?a.p.expectedDate.localeCompare(b.p.expectedDate):b.p.expectedDate.localeCompare(a.p.expectedDate)));
+ const m=(n,ccy)=>money(n,ccy||'DOP',2),H=vXiHistory(year,src),P=vXiHistory(year-1,src);
+ const chip=st=>`<span class="vxi-chip is-${st}">${st==='pending'?'Pendiente':st==='received'?'Recibido':'Cancelado'}</span>`;
+ const list=rowsOf.map(({p,st})=>{const tx=st==='received'?vXiTx(p):null,rv=p.received;
+  return `<article class="vxi-row" data-vxi-id="${sanitize(p.id)}"><div class="vxi-main"><strong>${VXI_KINDS[p.kind].label}</strong>${chip(st)}<small>${sanitize(p.employer)} · Ejercicio ${p.year} · ${st==='received'&&tx?'Recibido '+prettyDate(tx.date):'Estimado '+prettyDate(p.expectedDate)}</small></div>
+   <dl class="vxi-fig"><div><dt>Bruto</dt><dd>${m(st==='received'&&tx?num(tx.grossAmount):p.gross,p.currency)}</dd></div><div><dt>ISR${p.kind==='christmas'?' · exento':''}</dt><dd>${m(st==='received'&&tx?num(tx.isrWithheld):p.isr,p.currency)}</dd></div><div><dt>Neto${st==='received'?' recibido':' esperado'}</dt><dd>${m(st==='received'&&tx?num(tx.amount):p.net,p.currency)}</dd></div>${st==='received'&&rv?`<div><dt>Frente a lo estimado</dt><dd>${rv.diffNet>0?'+':''}${m(rv.diffNet,p.currency)}</dd></div>`:`<div><dt>Tasa efectiva</dt><dd>${p.rate.toFixed(2)} %</dd></div>`}</dl>
+   <div class="vxi-act">${st==='pending'?`<button type="button" class="btn sm soft" data-vxi="confirm" data-id="${sanitize(p.id)}">Confirmar recepción</button><button type="button" class="btn sm ghost" data-vxi="edit" data-id="${sanitize(p.id)}">Editar</button><button type="button" class="btn sm ghost" data-vxi="cancel" data-id="${sanitize(p.id)}">Cancelar</button>`:st==='received'?`<button type="button" class="btn sm ghost" data-vxi="editReceived" data-id="${sanitize(p.id)}">Ajustar lo recibido</button><button type="button" class="btn sm ghost" data-act="v6WalletTransactionDetail" data-id="${sanitize(String(tx?.id||''))}">Ver movimiento</button>`:''}</div></article>`}).join('');
+ const lab={ordinary:'Salario ordinario',bonus:'Bonificación',christmas:'Doble sueldo (exento)'};
+ const delta=(a,b)=>b>0?((a-b)/b*100):null,fmtD=d=>d===null?'—':(d>0?'+':'')+d.toFixed(1)+' %';
+ const table=Object.keys(lab).map(k=>`<tr><th scope="row">${lab[k]}</th><td>${m(H.rows[k].gross)}</td><td>${m(H.rows[k].net)}</td><td>${m(H.rows[k].isr)}</td><td>${H.rows[k].rate.toFixed(2)} %</td><td>${H.totalNet>0?(H.rows[k].net/H.totalNet*100).toFixed(1)+' %':'—'}</td><td>${fmtD(delta(H.rows[k].net,P.rows[k].net))}</td></tr>`).join('');
+ const opts=['',...sources.map(s=>s.id)].map(id=>`<option value="${sanitize(id)}" ${id===src?'selected':''}>${id?sanitize(sources.find(s=>s.id===id).name):'Todas las empresas'}</option>`).join('');
+ const years=[...new Set([Number(today().slice(0,4)),year,year-1,...(db.transactions||[]).filter(t=>t.extraIncomeId).map(t=>Number(String(t.date).slice(0,4)))])].sort((a,b)=>b-a);
+ return `<section class="vexp-panel vxi" aria-label="Ingresos anticipados"><header class="vxi-head"><div><h2>Ingresos anticipados</h2><small>Bonificación y Doble sueldo: se registran antes, se proyectan y se acreditan solo al confirmar la recepción.</small></div>${sources.length?`<button type="button" class="btn soft" data-vxi="new">+ Registrar previsión</button>`:''}</header>
+ ${sources.length?'':`<p class="vxi-empty">Primero registra tu empleo formal en «Agregar fuente» para vincular una bonificación o el doble sueldo.</p>`}
+ ${rowsOf.length?`<div class="vxi-list">${list}</div>`:(sources.length?`<p class="vxi-empty">Aún no hay previsiones. Registra una bonificación o el doble sueldo con su monto bruto y neto.</p>`:'')}
+ <div class="vxi-hist"><div class="vxi-filters"><h3>Historial e impuestos</h3><label><span class="filter-label">Año</span><select class="field" data-vxi-filter="year">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('')}</select></label><label><span class="filter-label">Empresa</span><select class="field" data-vxi-filter="source">${opts}</select></label></div>
+ <div class="vxi-scroll"><table class="vxi-table"><thead><tr><th>Concepto</th><th>Bruto</th><th>Neto</th><th>ISR retenido</th><th>Tasa efectiva</th><th>% del neto anual</th><th>vs ${year-1}</th></tr></thead><tbody>${table}<tr class="is-total"><th scope="row">Total laboral</th><td>${m(H.totalGross)}</td><td>${m(H.totalNet)}</td><td>${m(H.totalIsr)}</td><td>${H.rate.toFixed(2)} %</td><td>100 %</td><td>${fmtD(delta(H.totalNet,P.totalNet))}</td></tr></tbody></table></div>
+ <dl class="vxi-tax"><div><dt>ISR del mes</dt><dd>${m(H.isrMonth)}</dd></div><div><dt>ISR del año</dt><dd>${m(H.totalIsr)}</dd></div><div><dt>ISR salarios ordinarios</dt><dd>${m(H.rows.ordinary.isr)}</dd></div><div><dt>ISR bonificaciones</dt><dd>${m(H.rows.bonus.isr)}</dd></div><div><dt>Tasa efectiva anual</dt><dd>${H.rate.toFixed(2)} %</dd></div></dl></div></section>`;
+}
+function vXiForm(editId='',pre={}){
+ const plan=editId?vXiPlans().find(p=>p.id===editId):null,sources=vXiSources();
+ if(!sources.length){toast('Primero registra tu empleo formal para vincular una bonificación o el doble sueldo.');return}
+ const kind=pre.kind||plan?.kind||'bonus',s=sources.find(x=>x.id===(pre.sourceId||plan?.sourceId))||sources[0],y=today().slice(0,4);
+ const val=(k,d='')=>pre[k]!==undefined?pre[k]:plan&&plan[k]!==undefined?plan[k]:d;
+ const opt=(v,l,sel)=>`<option value="${sanitize(v)}" ${v===sel?'selected':''}>${sanitize(l)}</option>`;
+ const accounts=v40AccountOptions(s.currency).map(([id,t])=>opt(id,t,val('accountId',s.accountId))).join('');
+ const body=`<div class="form-full v940-intro vxi-intro"><span class="smart-kicker">INGRESOS ANTICIPADOS</span><strong>${plan?'Editar previsión':'Registrar previsión'}</strong><small>No afecta saldos hasta que confirmes la recepción. Mientras tanto se proyecta como ingreso pendiente.</small></div>
+ <label class="form-full"><span class="filter-label">Concepto</span><select name="kind" class="field" required>${Object.entries(VXI_KINDS).map(([k,o])=>opt(k,o.label,kind)).join('')}</select></label>
+ <label class="form-full"><span class="filter-label">Empresa o fuente salarial</span><select name="sourceId" class="field" required>${sources.map(x=>opt(x.id,x.name,s.id)).join('')}</select></label>
+ ${formItem('year','Ejercicio correspondiente',val('year',y),'number','required min="2000" max="2100" step="1" inputmode="numeric"')}
+ ${formItem('expectedDate','Fecha estimada de recepción',val('expectedDate',today()),'date','required')}
+ ${formItem('gross','Monto bruto · '+s.currency,val('gross',''),'number','required min="0.01" step="0.01" inputmode="decimal"')}
+ <div class="form-full vxi-netwrap">${formItem('net','Monto neto · '+s.currency,val('net',''),'number','min="0.01" step="0.01" inputmode="decimal"')}</div>
+ <div class="form-full vxi-calc" aria-live="polite"></div>
+ <label class="form-full"><span class="filter-label">Cuenta bancaria receptora</span><select name="accountId" class="field" required>${accounts}</select></label>
+ <label class="form-full"><span class="filter-label">Estado</span><input class="field" value="Pendiente" disabled/></label>
+ ${formItem('note','Observaciones (opcional)',val('note',''),'text','maxlength="180"')}
+ <div class="form-full v940-error" role="alert" aria-live="polite"></div>`;
+ modal(plan?'Editar previsión':'Registrar previsión',body,'vXiForm',true);
+ const f=document.getElementById('vXiForm');if(!f)return;f.dataset.editId=editId||'';
+ const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent=plan?'Guardar cambios':'Registrar previsión';
+ const read=()=>Object.fromEntries(new FormData(f).entries());
+ const paint=()=>{const v=read(),christmas=v.kind==='christmas';f.querySelector('.vxi-netwrap').hidden=christmas;f.elements.net.required=!christmas;
+  const c=vXiCalc(v.kind,v.gross,v.net),ok=c.gross>0&&(christmas||(c.net>0&&c.net<=c.gross+.005));
+  f.querySelector('.vxi-calc').innerHTML=!ok?`<small>${christmas?'Introduce el monto bruto del salario de Navidad legal exento.':'Introduce el bruto y el neto: el ISR es la diferencia.'}</small>`:
+   `<dl class="vxi-fig"><div><dt>Neto que se acreditará</dt><dd>${money(c.net,s.currency,2)}</dd></div><div><dt>ISR${christmas?' (exento)':''}</dt><dd>${money(c.isr,s.currency,2)}</dd></div><div><dt>Tasa efectiva de ISR</dt><dd>${c.rate.toFixed(2)} %</dd></div>${christmas?'<div><dt>AFP · ARS</dt><dd>0 · 0</dd></div>':''}</dl>`};
+ f.addEventListener('input',paint);
+ f.elements.kind.addEventListener('change',()=>vXiForm(editId,{...read()}));
+ f.elements.sourceId.addEventListener('change',()=>vXiForm(editId,{...read(),accountId:undefined}));
+ paint();
+}
+function vXiConfirmForm(id,editing=false){
+ const plan=vXiPlans().find(p=>p.id===id);if(!plan){toast('La previsión ya no existe.');return}
+ const tx=editing?vXiTx(plan):null,christmas=plan.kind==='christmas',rv=tx?{gross:num(tx.grossAmount),net:num(tx.amount),date:tx.date,accountId:tx.accountId,note:tx.note}:{gross:plan.gross,net:plan.net,date:today(),accountId:plan.accountId,note:''};
+ const opt=(v,l,sel)=>`<option value="${sanitize(v)}" ${v===sel?'selected':''}>${sanitize(l)}</option>`;
+ const row=(k,v)=>`<div><dt>${k}</dt><dd>${sanitize(v)}</dd></div>`;
+ const body=`<div class="form-full v940-intro vxi-intro"><span class="smart-kicker">INGRESOS ANTICIPADOS</span><strong>${VXI_KINDS[plan.kind].label} · ${sanitize(plan.employer)}</strong><small>${editing?'Ajusta lo recibido: se actualizan el movimiento, el balance y los impuestos.':'Confirma lo recibido según tu comprobante. Se acreditará solo el monto neto.'}</small></div>
+ <dl class="form-full vxi-fig vxi-est">${row('Fecha estimada',prettyDate(plan.expectedDate))}${row('Bruto estimado',money(plan.gross,plan.currency,2))}${row('ISR estimado',money(plan.isr,plan.currency,2))}${row('Neto estimado',money(plan.net,plan.currency,2))}</dl>
+ ${formItem('date','Fecha efectiva de recepción',rv.date,'date',`required max="${today()}"`)}
+ ${formItem('gross','Monto bruto real · '+plan.currency,rv.gross,'number','required min="0.01" step="0.01" inputmode="decimal"')}
+ <div class="form-full vxi-netwrap">${formItem('net','Monto neto real · '+plan.currency,rv.net,'number','min="0.01" step="0.01" inputmode="decimal"')}</div>
+ <div class="form-full vxi-calc" aria-live="polite"></div>
+ <label class="form-full"><span class="filter-label">Cuenta bancaria</span><select name="accountId" class="field" required>${v40AccountOptions(plan.currency).map(([i,t])=>opt(i,t,rv.accountId)).join('')}</select></label>
+ ${formItem('note','Observaciones (opcional)',rv.note||'','text','maxlength="180"')}
+ <div class="form-full v940-error" role="alert" aria-live="polite"></div>`;
+ modal(editing?'Ajustar lo recibido':'Confirmar recepción',body,'vXiConfirmForm',true);
+ const f=document.getElementById('vXiConfirmForm');if(!f)return;f.dataset.planId=id;f.dataset.editing=editing?'1':'';
+ const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent=editing?'Guardar ajuste':'Confirmar recepción';
+ const paint=()=>{const v=Object.fromEntries(new FormData(f).entries());f.querySelector('.vxi-netwrap').hidden=christmas;f.elements.net.required=!christmas;
+  const c=vXiCalc(plan.kind,v.gross,v.net),ok=c.gross>0&&(christmas||(c.net>0&&c.net<=c.gross+.005));
+  f.querySelector('.vxi-calc').innerHTML=!ok?'<small>Revisa los montos.</small>':`<dl class="vxi-fig"><div><dt>Neto a acreditar</dt><dd>${money(c.net,plan.currency,2)}</dd></div><div><dt>ISR real${christmas?' (exento)':''}</dt><dd>${money(c.isr,plan.currency,2)}</dd></div><div><dt>Tasa efectiva</dt><dd>${c.rate.toFixed(2)} %</dd></div><div><dt>Diferencia vs. estimado</dt><dd>${c.net-plan.net>0?'+':''}${money(rnd(c.net-plan.net),plan.currency,2)}</dd></div></dl>`};
+ f.addEventListener('input',paint);paint();
+}
+document.addEventListener('submit',ev=>{
+ const f=ev.target;if(!f||(f.id!=='vXiForm'&&f.id!=='vXiConfirmForm'))return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ if(f.dataset.vxiSaving==='1')return;f.dataset.vxiSaving='1';
+ const submit=f.querySelector('button[type="submit"]'),err=f.querySelector('.v940-error');if(submit)submit.disabled=true;if(err)err.textContent='';
+ try{
+  const v=Object.fromEntries(new FormData(f).entries());
+  if(f.id==='vXiForm'){vXiSave(v,f.dataset.editId||'');closeModal();render();toast(f.dataset.editId?'Previsión actualizada.':'Previsión registrada. Se proyecta como ingreso pendiente.')}
+  else if(f.dataset.editing==='1'){vXiEditReceived(f.dataset.planId,v);closeModal();render();toast('Monto recibido ajustado; movimiento, balance e impuestos actualizados.')}
+  else{const r=vXiConfirm(f.dataset.planId,v);closeModal();render();toast(r.already?'Este ingreso ya estaba confirmado.':'Recepción confirmada. Se acreditó el neto en tu cuenta.')}
+ }catch(e){delete f.dataset.vxiSaving;if(submit)submit.disabled=false;if(err)err.textContent=e.message||String(e);else showError(e.message||'No se pudo completar.')}
+},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-vxi]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const a=b.dataset.vxi,id=b.dataset.id||'';
+ try{
+  if(a==='new')vXiForm();else if(a==='edit')vXiForm(id);else if(a==='confirm')vXiConfirmForm(id);else if(a==='editReceived')vXiConfirmForm(id,true);
+  else if(a==='cancel'&&confirm('¿Cancelar esta previsión? No afecta saldos y queda en el historial como cancelada.')){vXiCancel(id);render();toast('Previsión cancelada.')}
+ }catch(err){showError(err.message||String(err))}
+},true);
+document.addEventListener('change',e=>{
+ const s=e.target.closest?.('[data-vxi-filter]');if(!s)return;
+ if(s.dataset.vxiFilter==='year')ui.xiYear=Number(s.value)||undefined;else ui.xiSource=s.value;render();
+});
+
 const V940_LABOR_EXTRA={
  salary:['Salario y nómina','Sueldo extraordinario'],commission:['Salario y nómina','Comisiones'],
  incentive:['Salario y nómina','Incentivos'],bonus:['Salario y nómina','Bonos'],
@@ -11194,7 +11408,7 @@ function v940IncomeCaptureForm(sourceId,requested='scheduled'){
  const isSalary=s.kind==='formal';
  const body=`<div class="form-full v940-intro"><span class="smart-kicker">INGRESOS · REGISTRO</span><strong>${sanitize(s.name)}</strong><small>Un solo movimiento por cada cobro recibido. La programación original permanece vinculada.</small></div>
  <label class="form-full"><span class="filter-label">Tipo de ingreso</span><select name="captureMode" class="field" required>
-  ${[['scheduled',isSalary?'Salario recurrente programado':'Cobro recurrente programado'],['advance',isSalary?'Salario anticipado':'Cobro anticipado'],['additional','Ingreso laboral adicional']].map(([id,label])=>opt(id,label,mode)).join('')}</select></label>
+  ${[['scheduled',isSalary?'Salario recurrente programado':'Cobro recurrente programado'],['advance',isSalary?'Salario anticipado':'Cobro anticipado'],['additional','Ingreso laboral adicional'],...(isSalary?[['bonus','Bonificación (previsión)'],['christmas','Doble sueldo (previsión)']]:[])].map(([id,label])=>opt(id,label,mode)).join('')}</select></label>
  <label class="form-full"><span class="filter-label">Trabajo o fuente</span><select name="sourceId" class="field" required>${sourceOptions}</select></label>
  <div class="v940-occurrence form-full" aria-live="polite"><span><small>Programado</small><strong>${v905ShortDate(s.nextDue)}</strong></span><span><small>Previsto</small><strong>${money(state.expected,s.currency,2)}</strong></span><span><small>${isSalary?'Ya recibido':'Recibido'}</small><strong>${money(state.received,s.currency,2)}</strong></span><span><small>Pendiente</small><strong>${money(state.remaining,s.currency,2)}</strong></span></div>
  <label class="form-full v940-kind"><span class="filter-label">Concepto del ingreso adicional</span><select name="extraKind" class="field">${[['salary','Salario extraordinario'],['commission','Comisión'],['incentive','Incentivo'],['bonus','Bonificación'],['overtime','Horas extras'],['retroactive','Retroactivo'],['reimbursement','Reembolso laboral'],['other','Otros ingresos']].map(([id,label])=>opt(id,label,'salary')).join('')}</select></label>
@@ -11210,6 +11424,7 @@ function v940IncomeCaptureForm(sourceId,requested='scheduled'){
  f.elements.sourceId.value=s.id;
  const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent=mode==='additional'?'Registrar ingreso adicional':isSalary&&mode==='advance'?'Registrar salario anticipado':isSalary?'Confirmar salario':'Registrar cobro';
  const sync=()=>{
+  const picked=f.elements.captureMode.value;if(picked==='bonus'||picked==='christmas'){vXiForm('',{kind:picked,sourceId:f.elements.sourceId.value});return}
   const extra=f.elements.captureMode.value==='additional';
   f.querySelector('.v940-kind').hidden=!extra;
   f.querySelector('.v940-occurrence').hidden=extra;
@@ -12897,14 +13112,14 @@ function v99IncomeMonth(period=ui.month){
  const p=v99Period(period),current=today().slice(0,7);return v99Memo('income:'+p,()=>{
   if(p===current){
    const f=v82ForecastMonth(),notCash=(db.transactions||[]).filter(t=>t.type==='card_reward'&&v99DueInPeriod(t.date,p)).reduce((sum,t)=>sum+v99MoneyInDop(t.amount,t.currency),0);
-   const actualCash=rnd(Math.max(0,f.income-notCash));
+   const actualCash=rnd(Math.max(0,f.income-notCash-vXiExtraReceivedDop(p)));
    // Referencia neta mensual explícita solo si no existen cobros programados del período.
    const manual=Math.max(0,num(db.settings?.purchaseMonthlyNetOverride));
    const useManual=manual>0&&f.expectedIncome<=.005&&actualCash<manual;
    return {income:rnd(useManual?manual:actualCash),source:useManual?'Ingreso neto mensual configurado para '+p:'Ingresos registrados y cobros programados de '+p,forecast:f};
   }
   const [year,month]=p.split('-').map(Number),actual=monthlyTotals(year,month);
-  if(p<current){const cardRewards=(db.transactions||[]).filter(t=>t.type==='card_reward'&&v99DueInPeriod(t.date,p)).reduce((sum,t)=>sum+v99MoneyInDop(t.amount,t.currency),0);return {income:rnd(Math.max(0,actual.income-cardRewards)),source:'Ingresos monetarios registrados en '+p,forecast:null};}
+  if(p<current){const cardRewards=(db.transactions||[]).filter(t=>t.type==='card_reward'&&v99DueInPeriod(t.date,p)).reduce((sum,t)=>sum+v99MoneyInDop(t.amount,t.currency),0);return {income:rnd(Math.max(0,actual.income-cardRewards-vXiExtraReceivedDop(p))),source:'Ingresos monetarios registrados en '+p,forecast:null};}
   let expected=0;const linked=new Set((db.transactions||[]).map(t=>t.scheduleKey).filter(Boolean));
   for(const s of db.incomeSchedules||[]){
    if(s.active===false||!(num(s.grossMonthly)>0)||!s.nextDue)continue;
@@ -12917,7 +13132,7 @@ function v99IncomeMonth(period=ui.month){
     const next=v40IncomeNext(due,s.frequency||'monthly');if(!next||next<=due)break;due=next;
    }
   }
-  return {income:rnd(actual.income+expected),source:'Cobros programados en '+p,forecast:null};
+  return {income:rnd(Math.max(0,actual.income-vXiExtraReceivedDop(p))+expected),source:'Cobros programados en '+p,forecast:null};
  });
 }
 function v99DebtMonth(period=ui.month){
@@ -12941,7 +13156,7 @@ function v99DebtMonth(period=ui.month){
    const overdueDop=rnd(pend.filter(x=>x.date&&String(x.date).slice(0,7)<p).reduce((t,x)=>t+v99MoneyInDop(x.amount,x.currency),0));
    const f=inc.forecast||v82ForecastMonth();
    const manual=String(inc.source||'').startsWith('Ingreso neto mensual configurado');
-   const toCollect=rnd(Math.max(0,manual?income-num(f?.actual?.income):num(f?.expectedIncome)));
+   const toCollect=rnd(Math.max(0,manual?income-num(f?.actual?.income):num(f?.expectedIncome)-num(f?.expectedExtra)));
    const onHand=rnd(Math.max(0,(db.accounts||[]).filter(a=>!a.archived&&a.kind!=='savings').reduce((t,a)=>t+Math.max(0,fx(getAccountBalance(a),a.currency||'DOP')),0)));
    const avail=rnd(toCollect+onHand);
    const r2=avail>0?rnd(pendingMonthly/avail*100):(pendingMonthly>0?null:0);
@@ -13210,6 +13425,8 @@ function v102ForecastMonthRaw(){
    const next=v40IncomeNext(day,s.frequency||'monthly');if(!next||next<=day)break;day=next;
   }
  }
+ let expectedExtra=0;
+ for(const p of vXiPending(period+'-01',end)){const value=fx(num(p.net),p.currency||'DOP');if(value>0){expectedIncome+=value;expectedExtra+=value;detail.income.push({name:VXI_KINDS[p.kind].label+' · '+p.employer,date:p.expectedDate<current?current:p.expectedDate,amount:value,extra:true});}}
  for(const r of db.recurring||[]){
   if(r.active===false||!r.nextDue||!(num(r.amount)>0))continue;
   let day=r.nextDue,steps=0;
@@ -13244,7 +13461,7 @@ function v102ForecastMonthRaw(){
  }
  const extraIncome=rnd(expectedIncome),extraExpense=rnd(expectedRecurring+expectedLoanCost),income=rnd(actual.income+extraIncome),expense=rnd(actual.expense+extraExpense),net=rnd(income-expense);
  const liquidityDues=upcoming().filter(o=>o.kind!=='personal_recv'&&o.date>=period+'-01'&&o.date<=end).reduce((sum,o)=>sum+fx(o.amount,o.currency||'DOP'),0);
- return {period,actual,expectedIncome:extraIncome,expectedExpense:extraExpense,income,expense,net,liquidityDues:rnd(liquidityDues),details:detail,hasSchedule:detail.income.length+recurringEvents+detail.loanCosts.length>0};
+ return {period,actual,expectedIncome:extraIncome,expectedExtra:rnd(expectedExtra),expectedExpense:extraExpense,income,expense,net,liquidityDues:rnd(liquidityDues),details:detail,hasSchedule:detail.income.length+recurringEvents+detail.loanCosts.length>0};
 }
 function v82ForecastMarkup(compact=false){
  const f=v82ForecastMonth(),current=f.period,monthLabel=dateObj(current+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'});
@@ -13862,6 +14079,7 @@ function v119ForecastEvents(horizon=90){
    const next=v40IncomeNext(d,s.frequency||'monthly');if(!next||next<=d)break;d=next;
   }
  }
+ for(const p of vXiPending(start,end))add('extra:'+p.id,p.expectedDate,fx(num(p.net),p.currency||'DOP'),'income',VXI_KINDS[p.kind].label+' · '+p.employer);
  // El motor mensual es la misma fuente utilizada por Compromisos, no una segunda tabla.
  const periods=new Set();for(let offset=0;offset<=horizon;offset+=1){const p=v119DateAfter(offset).slice(0,7);periods.add(p)}
  for(const period of periods){
@@ -21334,7 +21552,21 @@ function vIntelPersonal(){
  const sum=a=>a.reduce((v,l)=>v+fxAmt(personalBalance(l),l.currency),0),late=lent.filter(l=>l.dueDate&&l.dueDate<today());
  return {page:'personal',period:today().slice(0,7),count:all.length,lent:lent.length,lentTotal:sum(lent),owed:owed.length,owedTotal:sum(owed),late:late.length,lateTotal:sum(late)};
 }
-window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+/* Ingresos extraordinarios (Bonificación y Doble sueldo) para el motor Intelligence existente: solo cifras reales de db.extraIncomes y movimientos. */
+function vIntelIncomeExtra(){
+ if(ui.page!=='income')return null;
+ const plans=vXiPlans();if(!plans.length)return null;
+ const y=Number(today().slice(0,4)),pend=plans.filter(p=>vXiState(p)==='pending').sort((a,b)=>a.expectedDate.localeCompare(b.expectedDate));
+ const next=pend[0],H=vXiHistory(y,''),P=vXiHistory(y-1,'');
+ const recv=plans.filter(p=>vXiState(p)==='received'&&p.received&&String(p.received.date).slice(0,4)===String(y));
+ let debt=0;try{const w=v134WealthSnapshot(today());debt=num(w.cards)+num(w.loans)}catch(_){}
+ return {page:'income-extra',period:today().slice(0,7),year:y,
+  pendingCount:pend.length,pendingNet:rnd(pend.reduce((s,p)=>s+fx(num(p.net),p.currency),0)),
+  next:next?{label:VXI_KINDS[next.kind].label,employer:next.employer,date:next.expectedDate,gross:next.gross,isr:next.isr,net:next.net,rate:next.rate,ccy:next.currency}:null,
+  bonusIsr:H.rows.bonus.isr,bonusGross:H.rows.bonus.gross,bonusRate:H.rows.bonus.rate,extraNet:rnd(H.rows.bonus.net+H.rows.christmas.net),prevExtraNet:rnd(P.rows.bonus.net+P.rows.christmas.net),
+  receivedCount:recv.length,diffNet:rnd(recv.reduce((s,p)=>s+fx(num(p.received.diffNet),p.currency),0)),debt:rnd(debt)};
+}
+window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal()||vIntelIncomeExtra(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
@@ -21349,7 +21581,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=19','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
+ const files=['engine.js?v=20','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

@@ -70,6 +70,13 @@ La CI (`.github/workflows/ci.yml`) ejecuta `tests/arranque.js` y las suites de W
 * **Analítica avanzada · Rendimiento financiero:** una superficie con Ingresos, Egresos, Neto y Saldo final (`monthlyTotals`), línea blanca y comparación punteada; sin historial comparable muestra «Sin referencia». Prueba: `node tests/rendimiento-financiero.js`.
 * **Escenarios extremos:** `node tests/escenarios-extremos.js` fuerza datos vacíos, negativos, enormes, sin tasa, fechas/importes inválidos y comprueba que ninguna página muestre «NaN/undefined».
 
+## Ingresos anticipados · Bonificación y Doble sueldo
+
+* **Una sola colección** `db.extraIncomes` (sincronizada por el motor único `v405`): previsión con empresa/fuente, ejercicio, fecha estimada, moneda, bruto, neto, ISR, tasa efectiva, cuenta, estado (pendiente / recibido / cancelado) y observaciones. Se gestiona en **Ingresos → Ingresos anticipados** (y desde «Tipo de ingreso» del cobro).
+* **Bonificación:** ISR = bruto − neto; tasa = ISR / bruto. **Doble sueldo** (salario de Navidad legal): neto = bruto, ISR 0, AFP 0, ARS 0, exento. No hay fórmulas de antigüedad, escalas, AFP ni ARS.
+* **Ciclo:** registrar → se proyecta el **neto** (flujo de caja y capacidad quedan separados de lo recibido) → «Confirmar recepción» crea **un solo movimiento** (`scheduleKey extra:<id>`, idempotente) por el **neto** con el desglose bruto/ISR/neto y la estimación original → el balance sube solo por el neto. El estado «recibido» se deriva del movimiento: si se elimina, la previsión vuelve a pendiente sin huérfanos; «Ajustar lo recibido» actualiza el mismo movimiento (y deja la revisión).
+* **Integración:** historial anual por concepto/empresa con ISR e interanual, impuestos (ISR por concepto), capacidad de endeudamiento (los extraordinarios no cuentan como sueldo recurrente), flujo proyectado e Intelligence (`income-extra`). Prueba: `node tests/bonificacion-doble-sueldo.js` (`XI_BROWSER=webkit`).
+
 ## Publicar
 
 GitHub Pages desde `main`. Cada cambio de un archivo servido sube su `?v=` en `index.html` (o en `src/app.js` si lo carga de forma diferida).
