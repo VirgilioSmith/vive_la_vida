@@ -3818,7 +3818,7 @@ function vLedgerUpdate(searching=false){
  else if(more)more.remove();
  else if(fresh)current.querySelector('.ledger-scroll').after(fresh);
  if(!searching){replace('.ledger-controls');if(focus)document.getElementById(focus)?.focus({preventScroll:true})}
- f04MarkMoney(current);
+ f04MarkMoney(current);vMesSelectores(current);
  window.ViveIntelUI?.mount();
 }
 function transactions(embedded=false,resultsOnly=false){let tr=vLedgerVisibleTransactions();
@@ -5161,7 +5161,6 @@ function v187OpenWealthDetail(kind){
 }
 
 // Selector de corte, exclusivo de Patrimonio; no modifica saldos ni movimientos.
-document.addEventListener('click', event=>{const i=event.target?.closest?.('.vwm-month input');if(i&&i.showPicker){try{i.showPicker()}catch(_){}}});
 document.addEventListener('change', event=>{
  const element=event.target?.closest?.('[data-v137-wealth-month]');
  if(!element)return;
@@ -5178,6 +5177,34 @@ const para=(s)=>`<p class="form-note form-full">${s}</p>`;
 function modal(title,body,formid,wide=false){const support=['transactionForm','annualFeeForm','rewardReceivedForm','benefitLedgerForm','recurringPaymentConfirmForm'].includes(formid);const mobileNative=['transactionForm','accountForm','cardForm','loanForm','certificateForm','personalLoanForm','personalPaymentForm','manualBenefitForm','benefitLedgerForm','benefitRuleForm','annualFeeForm','rewardReceivedForm','perkUsageForm','cashWalletForm'].includes(formid);const submitLabel=mobileNative&&isMobileViewport()?'Completar':'Guardar registro';const statusBlock=support?`<div class="form-full confirm-status"><label for="postingStatus">ESTADO DEL REGISTRO</label><select class="field" id="postingStatus" name="postingStatus"><option value="confirmed">Confirmado · contabilizar ahora</option><option value="pending">Pendiente de confirmar · no afectar saldos</option></select><small>Los pendientes permanecerán en Movimientos / Por confirmar. No reducen cuentas ni deudas hasta su confirmación.</small></div>`:'';document.getElementById('modal-root').innerHTML=`<div class="modal-layer" data-backdrop="true"><div class="modal v204-form-dialog ${wide?'wide':''} ${mobileNative?'mobile-native-modal':''}" data-v204-form="${sanitize(formid)}" role="dialog" aria-modal="true" aria-label="${sanitize(title)}"><div class="modal-head"><h2>${sanitize(title)}</h2><button class="close" data-act="closeModal" type="button" aria-label="Cerrar">×</button></div><form id="${formid}"><div class="form-grid">${body}${statusBlock}</div><div id="formError" class="input-error"></div><div class="form-foot"><button class="btn ghost" type="button" data-act="closeModal">Cancelar</button><button class="btn" type="submit">${icon('check')} ${submitLabel}</button></div></form></div></div>`}
 /* F04 · Importes: todo elemento hoja con una cifra RD$/US$ recibe .vx-money (nunca se encoge ni se recorta; cifras tabulares). Una pasada por render, sin observadores. */
 const F04_MONEY=/^\s*[-−+]?\s?(RD\$|US\$|\$)\s?[-−+]?\s?\d[\d.,]*\s?[KMB]?\s*(%|↗|↘)?(\s*(·|de|\/)\s*[-−+]?\s?(RD\$|US\$|\$)\s?\d[\d.,]*\s?[KMB]?)?\s*(%|↗|↘)?\s*$/;
+/* Selector de mes único (móvil y PC). Todos los <input type=month> existentes muestran «Mes actual» cuando el valor es el mes en curso
+   (zona America/Santo_Domingo) y «Noviembre de 2026» en español cuando es otro; el texto nativo del navegador («December 2026») ya no
+   se ve. Si se eligió otro mes, un botón ↺ devuelve al mes actual disparando el mismo evento «change» que usa cada pantalla, así
+   cada indicador se sincroniza con su propia lógica. Se aplica en la pasada de render existente; sin red ni temporizadores. */
+const VMES_FMT=new Intl.DateTimeFormat('es-DO',{month:'long',year:'numeric',timeZone:'UTC'});
+function vMesTexto(m){if(!/^\d{4}-\d{2}$/.test(m||''))return 'Elegir mes';if(m===today().slice(0,7))return 'Mes actual';const t=VMES_FMT.format(new Date(m+'-15T12:00:00Z'));return t.charAt(0).toUpperCase()+t.slice(1)}
+const VMES_PROPIO='.v732-period,.vwm-month,.vxm-period,.v911-month';
+function vMesSelectores(root){
+ if(!root||!root.querySelectorAll)return;const cur=today().slice(0,7);
+ root.querySelectorAll('input[type=month]').forEach(inp=>{
+  const lab=inp.closest('label'),host=lab&&lab.contains(inp)?lab:inp.parentElement;if(!host)return;
+  if(!host.classList.contains('vmes'))host.classList.add('vmes');
+  let txt=host.querySelector(':scope>.vmes-txt');
+  if(!txt&&host.matches(VMES_PROPIO)){txt=host.querySelector(':scope>span:not(.v911-ic)');if(txt)txt.classList.add('vmes-txt')}
+  if(!txt){txt=document.createElement('span');txt.className='vmes-txt';inp.before(txt)}
+  const v=inp.value,t=vMesTexto(v);if(txt.textContent!==t)txt.textContent=t;
+  const otro=!!v&&v!==cur&&(!inp.max||inp.max>=cur)&&(!inp.min||inp.min<=cur);host.classList.toggle('vmes-otro',otro);
+  let back=host.querySelector(':scope>.vmes-hoy');
+  if(otro&&!back){back=document.createElement('button');back.type='button';back.className='vmes-hoy';back.textContent='↺';back.title='Volver al mes actual';back.setAttribute('aria-label','Volver al mes actual');host.append(back)}
+  else if(!otro&&back)back.remove();
+ });
+}
+document.addEventListener('click',e=>{
+ const back=e.target.closest?.('.vmes-hoy');
+ if(back){e.preventDefault();e.stopPropagation();const inp=back.parentElement?.querySelector('input[type=month]');if(!inp)return;inp.value=today().slice(0,7);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));vMesSelectores(document.getElementById('app'));return}
+ const i=e.target.closest?.('.vmes input[type=month]');if(i&&i.showPicker){try{i.showPicker()}catch(_){}}
+},true);
+document.addEventListener('change',e=>{if(e.target?.matches?.('input[type=month]'))setTimeout(()=>vMesSelectores(document.getElementById('app')),0)},true);
 function f04MarkMoney(root){if(!root)return;root.querySelectorAll('strong,b,span,small,em,p,td,dd,i,h3,h4').forEach(e=>{if(e.childElementCount===0&&e.textContent.length<40&&F04_MONEY.test(e.textContent)){e.classList.add('vx-money');/* longitud del importe: los KPIs de PC ajustan su tamaño al ancho de la tarjeta sin medir el DOM */const n=String(e.textContent.trim().length);if(e.style.getPropertyValue('--vx-chars')!==n)e.style.setProperty('--vx-chars',n)}});
  /* Fila de KPIs de PC: todas sus cifras comparten tamaño (el del importe más largo), como en Bancos */
  root.querySelectorAll('.vinc-kpis,.vexp-kpis,.movement-metrics,.v1170-kpis,.v1200-kpis,.v1234-tiles,.analytic-hero-strip,.v12-wealth-metrics').forEach(row=>{let m=0;row.querySelectorAll('.vx-money').forEach(e=>{if(!e.closest('.vPatrimony-position-part:first-child,.v12-wealth-metric.hero'))m=Math.max(m,e.textContent.trim().length)});const v=m?String(m):'';if(row.style.getPropertyValue('--vk-row-chars')!==v){if(v)row.style.setProperty('--vk-row-chars',v);else row.style.removeProperty('--vk-row-chars')}})}
@@ -7633,7 +7660,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilesearch')v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -9119,11 +9146,8 @@ function v360RestoreUI(){
   /* El período guardado solo vale dentro del mismo mes: al abrir en un mes nuevo, las vistas mensuales empiezan en el mes actual
      (antes se restauraba noviembre hasta 30 días después). Instantáneas antiguas sin «cur» usan la fecha en que se guardaron. */
   let guardado=String(r.cur||'');try{if(!guardado)guardado=window.FinanzasReglas.hoy(new Date(r.at)).slice(0,7)}catch(_){}
-  if(guardado===today().slice(0,7)){
-   if(/^\d{4}-\d{2}$/.test(r.month||''))ui.month=r.month;
-   if(Number.isInteger(r.year)&&r.year>=2000&&r.year<=2100)ui.year=r.year;
-   if(r.selectedPressure&&/^\d{4}-\d{2}-\d{2}$/.test(r.selectedPressure))ui.v360PressureDate=r.selectedPressure;
-  }
+  /* Al abrir viver las vistas mensuales empiezan siempre en «Mes actual»; solo se conserva el día marcado del calendario si es de este mes. */
+  if(guardado===today().slice(0,7)&&r.selectedPressure&&/^\d{4}-\d{2}-\d{2}$/.test(r.selectedPressure)&&r.selectedPressure.slice(0,7)===today().slice(0,7))ui.v360PressureDate=r.selectedPressure;
   if(r.innerViews&&typeof r.innerViews==='object'&&ui.innerViews)Object.assign(ui.innerViews,r.innerViews);
   v360LastUiDraft=r.draft||null;v360ResumeScroll=Number(r.scroll)||0;
  }catch(e){console.warn('No se pudo restaurar la navegación:',e)}

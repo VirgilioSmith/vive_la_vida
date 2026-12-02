@@ -699,3 +699,20 @@ html body #app#app .v242-settings-home .v242-settings-rows{-webkit-mask-image:-w
 }
 /* Móvil: el título de Buscar no crece más allá del tamaño de los demás títulos al ensanchar la pantalla (tabletas en vista móvil) */
 @media (max-width:790px){html body #app #page .v154-search-heading h1{font-size:min(43px,11vw)!important}}
+
+/* ==== Selector de mes único (móvil y PC) ====
+   El <input type=month> queda como capa invisible que abre el calendario nativo; se ve «Mes actual» o «Noviembre de 2026» y, si es otro
+   mes, el botón ↺ para volver. Los selectores con píldora propia (Inicio, Explorar, Presupuesto, Patrimonio) conservan su estilo. */
+html body #app .vmes{position:relative}
+html body #app#app#app .vmes>.vmes-txt:not(#vk-x){text-transform:none!important}
+html body #app .vmes>input[type=month]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer;font-size:16px;margin:0!important;padding:0!important;border:0!important}
+html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month){display:inline-flex;align-items:center;gap:8px;min-height:40px}
+html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month)>.vmes-txt{display:inline-flex;align-items:center;color:var(--vx-text,inherit);font-weight:650;font-size:14px;letter-spacing:-.01em}
+html body #app .vmes>.vmes-txt{white-space:nowrap}
+html body #app#app .vmes.v911-month{width:auto!important;max-width:none!important;flex:none!important}
+html body #app .vmes.vmes-otro>.vmes-txt{color:var(--vx-accent-strong,var(--ui-accent,#5b58c8))}
+html body #app .vmes:focus-within>.vmes-txt{outline:2px solid var(--vx-accent-strong,#5b58c8);outline-offset:2px}
+html body #app .vmes>.vmes-hoy{position:relative;z-index:2;flex:none;display:inline-grid;place-items:center;width:32px;height:32px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--vx-hairline,rgba(120,130,160,.25));background:var(--vx-glass-1,rgba(255,255,255,.75));color:var(--vx-accent-strong,#5b58c8);font-size:16px;line-height:1;cursor:pointer;transition:transform .15s,background .15s}
+html body #app .vmes>.vmes-hoy:hover{transform:rotate(-30deg)}
+html body #app .vmes>.vmes-hoy:active{transform:scale(.94)}
+@media (max-width:790px){html body #app .vmes>.vmes-hoy{width:32px;height:32px}html body #app :is(.v911-month,.v732-period).vmes>.vmes-hoy{width:28px;height:28px;font-size:14px}}

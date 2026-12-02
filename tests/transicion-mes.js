@@ -64,7 +64,7 @@ const reabrir = async p => { await p.evaluate(() => { Object.defineProperty(docu
   { const st = servidorAuth(); const { p, ctx } = await sesion(b, st, RD('2026-12-01T09:00:00')); await p.reload(); await listo(p); await ir(p, 'expenses'); await p.evaluate(() => window.__T.tmPick('2026-10')); await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await p.clock.setSystemTime(RD('2026-12-15T10:00:00')); await p.reload(); await listo(p); const mismo = await tm(p);
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.clock.setSystemTime(RD('2027-01-02T10:00:00')); await p.reload(); await listo(p); const otro = await tm(p);
-    check('T3', 'Mes anterior elegido a mano: se conserva al recargar dentro de diciembre; en enero vuelve al mes actual', mismo.month === '2026-10' && otro.month === '2027-01' && otro.year === 2027, JSON.stringify({ mismo, otro })); await ctx.close() }
+    check('T3', 'Al abrir o recargar viver las vistas mensuales empiezan siempre en «Mes actual» (aunque antes se eligiera otro mes): diciembre y luego enero', mismo.month === '2026-12' && otro.month === '2027-01' && otro.year === 2027, JSON.stringify({ mismo, otro })); await ctx.close() }
   /* T4 · Fin de año 31-dic 23:59 → 1-ene 00:01: sesión abierta y recarga */
   { const st = servidorAuth(); const { p, ctx } = await sesion(b, st, RD('2026-12-31T23:59:00')); await p.reload(); await listo(p); await ir(p, 'expenses');
     await p.clock.setSystemTime(RD('2027-01-01T00:01:00')); await reabrir(p); const abierta = await tm(p); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.reload(); await listo(p); const recarga = await tm(p);
