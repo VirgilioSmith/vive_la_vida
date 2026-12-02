@@ -451,3 +451,10 @@ html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-i
 html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .vWalletPc-return .v371-return-tile.negative>strong{color:var(--negative,#b42336)!important}
 html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .vWalletPc-return .v371-return-tile.positive>strong{color:var(--positive,#08774e)!important}
 html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .vWalletPc-return .v371-return-note{font-size:12px!important;margin:5px 0 0!important;line-height:1.3!important;color:var(--return-muted,#455670)!important}
+
+/* Zoom 110–125 %: «3 instituciones», «1 producto» y «Beneficios» perdían 2–3 px; pasan a varias líneas en vez de recortarse. */
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-bank :is(strong,small){white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .v371-return-tile>small{overflow:visible!important;text-overflow:clip!important}
+/* El desglose «RD$79,470.00 · US$225.00» sí puede partirse (en el cambio anterior lo impedí por error). */
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-consumption-amount small{overflow-wrap:anywhere!important}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-consumption-amount small.vx-money{white-space:normal!important;text-overflow:clip!important;max-width:100%}

@@ -727,9 +727,9 @@ html body #app .vmes-ctl{display:inline-flex;align-items:center;gap:8px;min-heig
 html body:is(.theme-dark,.theme-black) #app .vmes-ctl{border-color:var(--vx-hairline,rgba(255,255,255,.14));background:var(--vx-glass-1,rgba(255,255,255,.06))}
 html body #app .vmes-ctl>svg{width:14px;height:14px;flex:none;color:var(--vx-text-2,#576c94)}
 html body #app .vmes-ctl>.vmes-txt{font-weight:650;font-size:14px}
-/* Wallet y Bancos PC: el selector ocupa la esquina derecha a la misma altura que en Resumen (fila de pestañas) y los KPI suben */
-html body #app .vWalletPc-period{display:flex;justify-content:flex-end;margin:-31px 0 10px;position:relative;z-index:3}
-html body #app .vBanksPc-period{margin-top:-27px}
+/* Wallet y Bancos PC: el selector sube a la fila de la línea de Intelligence (esquina derecha, sin ocupar alto): los KPI no se desplazan */
+html body #app :is(.vWalletPc,.vBanksPc):not(.vBanks-mobile){position:relative}
+html body #app .vWalletPc-period{position:absolute;top:-56px;right:0;margin:0;z-index:3;display:flex;justify-content:flex-end}
 html body #app .vWalletPc-period>.vmes-ctl{min-height:34px;min-width:150px;padding:0 10px;font-size:13px}
 html body #app .vWalletPc-period>.vmes-ctl>.vmes-txt{font-size:13px}
 html body #app .vWalletPc-period>.vmes-ctl>.vmes-hoy{width:26px;height:26px}
