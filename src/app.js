@@ -1450,8 +1450,8 @@ function v68WalletCards(){
  return (db.cards||[]).filter(c=>ui.showHidden||!isHidden(c)).sort((a,b)=>creditLimit(b)-creditLimit(a));
 }
 /* Wallet · Consumo de compras registrado y distribución de capacidad, sin modificar el libro. */
-function v1301WalletConsumption(cards,byType=null){
- const now=today(),zero=()=>({DOP:0,USD:0,equivalent:0,missingFx:false}),byCard=new Map(cards.map(c=>[c.id,zero()])),months=new Map(),totals=zero();
+function v1301WalletConsumption(cards,byType=null,corte=null){
+ const now=corte&&corte<today()?corte:today(),zero=()=>({DOP:0,USD:0,equivalent:0,missingFx:false}),byCard=new Map(cards.map(c=>[c.id,zero()])),months=new Map(),totals=zero();
  const transactions=v1303CardTransactions(),originals=new Map(transactions.map(t=>[t.id,t]));
  const isCost=t=>!!t.v144CardCost||['annual_fee','interest','commission','insurance','issuance','renewal'].includes(t.chargeKind)||(!t.chargeKind&&t.category==='Deudas e intereses'&&/anualidad|membres[ií]a|seguro|comisi[oó]n|inter[eé]s/i.test(t.subcategory||''));
  const purchase=t=>t.type==='card_charge'&&!isCost(t);
@@ -1581,7 +1581,7 @@ function vWalletPcConsumption(list, inWallet){
 
 function vBanksCreditTrend(cards){
  const {months}=v1301WalletConsumption(cards);
- const now=dateObj(today()),keys=Array.from({length:6},(_,i)=>{
+ const now=dateObj((ui.month||today().slice(0,7))+'-01'),keys=Array.from({length:6},(_,i)=>{
   const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);
   return {key:dateStr(d).slice(0,7),label:d.toLocaleDateString('es-DO',{month:'short'})};
  });
@@ -1652,13 +1652,14 @@ function vWalletPcStrategic(){
   const billed=sum(key,'billed');
   return `<button type="button" data-act="walletPcCuts" data-ccy="${ccy}" ${billed>.005?'':'disabled'} aria-label="Ver cortes pendientes en ${ccy==='DOP'?'pesos':'dólares'}">${icon('card')}<b>${vWalletPcAmount(billed,ccy,2)}</b>${icon('arrow')}</button>`;
  };
- const {byCard,totals}=v1301WalletConsumption(list);
+ const {byCard,totals}=v1301WalletConsumption(list,null,vMesCorte());
  const consumptionRows=list.map(c=>({c,data:byCard.get(c.id)})).sort((a,b)=>b.data.equivalent-a.data.equivalent);
  const share=r=>totals.missingFx||totals.equivalent<=0?'—':percent(100*r.data.equivalent/totals.equivalent);
  const seen=new Set(),ids=new Set(list.map(c=>String(c.id)));
  const recent=selected?recentTx().filter(t=>t.cardId&&ids.has(String(t.cardId))&&!seen.has(String(t.id))&&seen.add(String(t.id))).slice(0,5):[];
  requestAnimationFrame(vWalletPcFitMoney);
  return `<div class="vWalletPc vWalletPc-strategic" aria-label="Wallet PC">
+  <div class="vWalletPc-period">${vMesControl()}</div>
   <section class="vWalletPc-stats" aria-label="Indicadores financieros">
    ${stat('Balance disponible',amount(fundDop,fundUsd),icon('wallet'),fundDop,fundUsd,'is-available')}
    ${stat('Deuda utilizada',amount(sum('dop','debt'),sum('usd','debt')),icon('card'),sum('dop','debt'),sum('usd','debt'),'is-debt')}
@@ -2388,11 +2389,18 @@ function vBanksPcScopedTx(active,selected){
  const ids=new Set(['accounts','cards','loans','certificates'].flatMap(k=>(active[k]||[]).map(x=>x.id)));
  return db.transactions.filter(t=>[t.accountId,t.toAccountId,t.cardId,t.loanId,t.certificateId].some(id=>id&&ids.has(id)));
 }
+/* Control de mes reutilizable (Wallet y Bancos): mismo <input id=monthFilter type=month> y mismo manejador `change` que Inicio, Presupuesto y demás;
+   vMesSelectores() le pone el texto «Mes actual» / «Noviembre de 2026» y el botón ↺. */
+const vMesCorte=()=>{const m=/^\d{4}-\d{2}$/.test(ui.month||'')?ui.month:today().slice(0,7);return dateStr(new Date(+m.slice(0,4),+m.slice(5,7),0))};
+const vMesControl=(cls='')=>`<label class="vmes vmes-ctl ${cls}" title="Cambiar mes de análisis">${icon('calendar')}<input id="monthFilter" type="month" value="${sanitize(ui.month||today().slice(0,7))}" aria-label="Período de análisis"></label>`;
 function vBanksPcKpis(active,selected,f,prior){
  const [y,m]=String(ui.month||today().slice(0,7)).split('-').map(Number);
  const py=m===1?y-1:y,pm=m===1?12:m-1;
  const txs=vBanksPcScopedTx(active,selected);
  const cur=v102MonthlyTotalsRaw(y,m,txs,false),prv=v102MonthlyTotalsRaw(py,pm,txs,false);
+ /* Mes anterior al actual: «Fondos» es el saldo al cierre de ese mes frente al cierre del anterior (misma metodología de Patrimonio / Time Machine); mes actual o futuro: saldo vigente. */
+ const ym=y+'-'+String(m).padStart(2,'0');
+ if(ym<today().slice(0,7)){try{const end=dateStr(new Date(y,m,0)),pend=dateStr(new Date(y,m-1,0));const a=v134WealthSnapshot(end,active),b=v134WealthSnapshot(pend,active);if(Number.isFinite(a?.liquid)){f={...f,funds:a.liquid};prior={...prior,funds:Number.isFinite(b?.liquid)?b.liquid:prior.funds}}}catch(_){}}
  const items=[
   ['Ingresos',cur.income,prv.income,'chart',false],
   ['Egresos',cur.expense,prv.expense,'wallet',true],
@@ -2504,11 +2512,12 @@ function vBanksDashboard(){
    return `<div class="vBanksPc vBanks-mobile vBanks-mobile-screen vBanks-screen-detail"><header class="vBanks-mobile-head is-sub"><button type="button" class="vBanks-back" data-act="banksCloseProduct" aria-label="Volver a ${dl}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>${dl}</button></header>${dsc}</div>`}}
   if(bankScreen)return `<div class="vBanksPc vBanks-mobile vBanks-mobile-screen vBanks-screen-bank">${bankHead}${tools}${body}</div>`;
   return `<div class="vBanksPc vBanks-mobile${sKey?' vBanks-mobile-screen vBanks-screen-'+sKey:''}${!ui.vBanksMobileChrome&&!ui.vBanksMobileProducts&&!detail&&!ledger&&!history&&!nonbank?' vBanks-mobile-dashboard':''}">
-  ${head}${selector}${tools}${body}
+  ${head}${selector}<div class="vBanks-mobile-period">${vMesControl('vmes-icon')}</div>${tools}${body}
  </div>`;}
 
  if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(vBanksFitConsumption))}
  return `<div class="vBanksPc">
+ <div class="vWalletPc-period vBanksPc-period">${vMesControl()}</div>
  <div class="vBanksPc-metrics" aria-label="Situación bancaria">${vBanksPcKpis(active,selected,f,prior)}</div>
  <div class="vBanksPc-grid" aria-label="Instituciones y sus productos">
   <aside class="vBanksPc-bank-list" aria-label="Seleccionar institución"><header><h2>Mis bancos <small>(${institutions.length})</small></h2><button type="button" class="btn ghost sm" data-act="addBank" aria-label="Agregar institución">${icon('plus')}</button></header><div class="vBanksPc-bank-options">${options.map(x=>`<button type="button" class="vBanksPc-bank${(bankId||V_BANKS_ALL)===x.id?' is-selected':''}" data-act="bankDetails" data-id="${sanitize(x.id)}" aria-pressed="${(bankId||V_BANKS_ALL)===x.id}">${x.mark}<span><strong>${sanitize(x.name)}</strong><small>${sanitize(x.note)}</small></span><b class="${x.net>0?'positive':''}">${x.net>0?'+':''}${money(x.net)}</b>${x.share===null?'':`<em class="vBanksPc-share">${x.share.toFixed(x.share>=100?0:1)}%</em>`}${icon('arrow')}</button>`).join('')}</div>${filters}</aside>

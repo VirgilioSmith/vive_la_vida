@@ -59,7 +59,9 @@ La CI (`.github/workflows/ci.yml`) ejecuta `tests/arranque.js` y las suites de W
 * **Universal vs. específico:** tipografía, colores, tokens de KPI (`--vk-*`), Liquid Glass y la lógica financiera son únicos; la distribución (columnas, paneles, tablas en PC; carruseles y hojas en móvil) es propia de cada experiencia.
 * **Escritorio estrecho (791–1199 px):** la barra superior no salta a una segunda fila y el selector de mes no flota sobre las pestañas del módulo.
 * **Pantallas muy anchas (≥ 2200 px):** el contenido se centra con un máximo de 1840 px (mismas rejillas que a 1920 px) en lugar de estirarse hasta 3 700 px.
-* **Prueba:** `node tests/responsive-base.js` (y `RESP_BROWSER=webkit`) recorre 26 vistas en 22 tamaños de 320 a 3840 px, vertical, horizontal y táctil.
+* **Zoom del navegador (50–200 %):** 100 % es el diseño de referencia; nunca se escala con CSS. Al acercar, el área útil se reduce y las páginas **crecen con su contenido y se desplazan en vertical** (Bancos y Configuración ya no se fijan a la altura de la ventana con `overflow:hidden`). El zoom se emula con ventana CSS = ventana × 100 / zoom (1280 px al 150 % = 853 px; al 200 % = 640 px, ya móvil).
+* **Selector de mes (`.vmes`):** «Mes actual» por defecto (fecha de República Dominicana), arriba a la derecha y alineado con el borde del contenido, mismo estilo que en Resumen; al pulsarlo se elige cualquier mes y ↺ vuelve al actual. Wallet y Bancos PC lo tienen; en Bancos móvil es solo un icono de calendario bajo «Filtrar instituciones».
+* **Prueba:** `node tests/responsive-base.js` (y `RESP_BROWSER=webkit`) recorre 26 vistas en 22 tamaños de 320 a 3840 px, vertical, horizontal y táctil; `node tests/selector-mes.js` (y `MES_BROWSER=webkit`) cubre el selector y la estructura de Bancos PC de 853 a 1440 px.
 
 ## Publicar
 

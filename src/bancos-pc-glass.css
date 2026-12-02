@@ -401,3 +401,42 @@ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metric>div :is(s
 html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-var-row{flex-wrap:wrap}
 html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metric>div{grid-template-columns:minmax(0,1fr)!important;overflow:hidden!important}
 html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metric>div :is(strong,.vBanksPc-var-row,.vx-money){max-width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* ==== Bancos Web PC · estructura responsive (zoom 50–200 %) ====
+   La página crece con su contenido y se desplaza en vertical de forma natural; ya no se fuerza a caber en una sola pantalla (la
+   altura fija de 100dvh recortaba «Mis productos» y dejaba una franja sin fondo bajo la rejilla). */
+html body #app#app#app .shell:has(main.vBanksPc-world):not(#vk-x){height:auto!important;min-height:100dvh!important}
+html body #app#app#app main.vBanksPc-world:not(#vk-x){height:auto!important;max-height:none!important;min-height:100dvh!important;overflow:visible!important}
+html body #app#app#app main.vBanksPc-world:not(#vk-x)>#page{flex:1 0 auto!important;min-height:0;height:auto!important}
+html body #app#app#app main.vBanksPc-world:not(#vk-x) #page>.vBanksPc{flex:1 1 0%!important;min-width:0!important;height:auto!important}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-grid{height:auto!important;flex:1 0 auto!important;align-items:stretch!important}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page :is(.vBanksPc-center,.vBanksPc-insights,.vBanksPc-bank-list,.vBanksPc-mockup,.vBanksPc-overview){height:auto!important;max-height:none!important;overflow:visible!important;min-height:0}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-bank-list .vBanksPc-bank-options{max-height:none!important;overflow:visible!important}
+
+/* «contain:size» daba altura intrínseca 0 al panel derecho: cuando cae bajo las otras columnas (≤1120 px) quedaba en una fila de 0 px y
+   «Consumo por tipo» se cortaba. Entre 961 y 1120 px la rejilla imponía 3 columnas aunque el panel derecho ocupa la fila completa,
+   dejando una columna vacía. */
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights{contain:none!important}
+@media (min-width:961px) and (max-width:1120px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-grid{grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr)!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights{grid-column:1/-1!important}}
+
+/* ≤1120 px: la flecha «›» de cada producto caía en una segunda fila de la rejilla y se dibujaba encima de «RD$». */
+@media (max-width:1120px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile{position:relative!important;padding-right:36px!important}html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-overview>.vBanksPc-overview-tile::after{position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important}}
+
+/* Con columnas de igual altura, el desglose de «Consumo por tipo» sigue al total en vez de quedar pegado al fondo del panel. */
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-insights .vBanks-consumption-body{justify-content:flex-start!important}
+
+/* Consumo por tipo: el nombre de la categoría nunca se parte letra a letra («Tecn/olog/ía»); el desglose DOP·USD es el que cede línea. */
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows>.vBanksPc-crow:has(.vBanksPc-meter){grid-template-columns:30px minmax(min-content,1fr) minmax(26px,.9fr) auto auto!important}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-crow>strong{overflow-wrap:normal!important;word-break:normal!important;min-width:min-content}
+html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-consumption-rows .vBanksPc-consumption-amount small{overflow-wrap:normal!important;word-break:normal!important}
+
+/* Beneficios y retorno: icono en su propia columna, etiqueta e importe alineados a la izquierda y cifras que nunca se recortan
+   (con importes reales largos —«-RD$22,004.91»— el icono flotante tapaba la fila anterior y «RD$70.0…» se cortaba). */
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:not(#vk-x){container-type:inline-size;text-align:left!important;justify-items:start!important;align-content:center!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:has(.v371-rt-ico):not(#vk-x){grid-template-columns:40px minmax(0,1fr)!important;column-gap:12px!important;padding-left:14px!important;align-items:center!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile .v371-rt-ico:not(#vk-x){position:static!important;transform:none!important;grid-row:1 / span 2;grid-column:1;align-self:center}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:has(.v371-rt-ico):not(#vk-x)>:is(small,strong){grid-column:2}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:not(#vk-x)>small{text-align:left!important;justify-self:start!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:not(#vk-x) strong{white-space:nowrap!important;max-width:100%!important;min-width:0!important;justify-self:start!important;text-align:left!important;font-size:min(clamp(20px,1.5vw,26px),calc((100cqi - var(--vk-rt-reserve,8px)) / (var(--vx-chars,10) * .58)))!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:has(.v371-rt-ico):not(#vk-x){--vk-rt-reserve:66px}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-tile:nth-child(4):not(#vk-x) strong{--vk-rt-reserve:36px}
