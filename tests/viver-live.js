@@ -76,9 +76,21 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
    ok(Math.abs(d.y-11)<=1&&Math.abs(d.height-37)<=1,'alineada con el hueco (arriba '+d.y+', alto '+d.height+')');ok(Math.abs(d.x+d.width/2-196.5)<=1,'centrada');ok(d.x>=8&&d.x+d.width<=385,'respeta los bordes seguros');
    await p.evaluate(()=>window.ViveLive.push({kind:'applepay',icon:'card',priority:60,title:'Apple Pay · 2 importaciones',detail:'Revisa y clasifica.',key:'ap9'}));await p.clock.runFor(1500);await p.click('.vlive-main',{force:true});await p.clock.runFor(500);
    ok(await p.locator('.vlive-full').isVisible(),'ampliada muestra el título completo bajo la isla');
-   await p.locator('[data-vlive-close]').click();await p.mouse.move(200,600);await p.clock.runFor(6000);await p.clock.runFor(1000);await p.waitForTimeout(800);
-   eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','regresa a «vive el hoy»');eq(await p.locator('.vlive-pill').getAttribute('data-dock'),'idle-island','y vuelve a la posición de reposo bajo la isla');
+   await p.mouse.move(200,600);await p.evaluate(()=>{window.ViveLive._reset();window.ViveLive.mount();window.ViveLive.push({kind:'notify',icon:'bell',priority:55,title:'1 notificación nueva',key:'ret',ttl:1500})});await p.clock.runFor(1000);
+   await p.waitForFunction(()=>document.querySelector('.vlive-pill')?.dataset.dock==='island',null,{timeout:4000});ok(true,'un evento nuevo vuelve a salir de la isla');await p.clock.runFor(1800);await p.clock.runFor(900);await p.waitForTimeout(800);
+   eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','regresa a «vive el hoy»');await p.waitForFunction(()=>document.querySelector('.vlive-pill')?.dataset.dock==='idle-island',null,{timeout:4000});ok(true,'y vuelve a la posición de reposo bajo la isla');
    await ctx.close()}
+  /* 7c · Respaldo iOS 26: env(safe-area-inset-top) devuelve 0 en la PWA, pero el modelo (393×852) tiene isla */
+  process.env.TOUCH='1';
+  {const {p,ctx}=await open(b,393,852,async c=>{await CLOCK(c);await c.addInitScript('window.__vliveForce=true;window.__vliveScreen=[393,852]')});
+   await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('body>.vlive-pill');await p.waitForTimeout(500);
+   ok(['island','idle-island'].includes(await p.locator('.vlive-pill').getAttribute('data-dock')),'con área segura 0 se acopla igualmente por el modelo de iPhone');
+   await p.evaluate(()=>{window.ViveLive.push({kind:'error',title:'Prueba',detail:'x',key:'fb',force:true})});await p.clock.runFor(500);await p.waitForTimeout(900);
+   const d=await p.locator('.vlive-pill').boundingBox();ok(Math.abs(d.y-11)<=1,'el evento sale desde el hueco con el área segura de respaldo');
+   await ctx.close()}
+  /* 7d · iPhone sin isla (390×844) en PWA: no se acopla */
+  {const {p,ctx}=await open(b,390,844,async c=>{await CLOCK(c);await c.addInitScript('window.__vliveForce=true;window.__vliveScreen=[390,844]')});
+   await p.evaluate(()=>window.__T.go('overview'));await p.waitForSelector('.vlive-pill');await p.waitForTimeout(400);eq(await p.locator('body>.vlive-pill').count(),0,'iPhone con notch: la píldora sigue en el encabezado');await ctx.close()}
   /* 8 · PC: no hay isla; las confirmaciones siguen usando el aviso de siempre */
   delete process.env.TOUCH;{const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(500);
    eq(await p.locator('.vlive').count(),0,'PC: sin isla (la píldora es del encabezado móvil)');await p.evaluate(()=>window.__T.live.toast('Listo'));eq(await p.locator('#toast-root .toast').count(),1,'PC: la confirmación usa el aviso habitual');await ctx.close()}

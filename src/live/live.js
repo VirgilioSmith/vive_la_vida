@@ -17,7 +17,7 @@
   clock:SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   error:SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.4v.1"/>')
  };
- let active=null,queue=[],expanded=false,timer=0,gapTimer=0,hover=false;const seen=new Map();let epoch=0;
+ let active=null,queue=[],expanded=false,timer=0,gapTimer=0,hoverAt=0;const seen=new Map();let epoch=0;
  const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const now=()=>Date.now();
  const HW={w:126,h:37};
@@ -28,6 +28,12 @@
   let safe=window.__vliveSafeTop||0;
   if(!safe){const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.append(pr);safe=pr.getBoundingClientRect().height;pr.remove()}
   const standalone=window.__vliveForce===true||navigator.standalone===true||!!window.matchMedia?.('(display-mode: standalone)').matches;
+  /* Respaldo: WebKit (iOS 26) puede devolver 0 en env(safe-area-inset-top) dentro de una PWA. Los iPhone con isla se reconocen por su pantalla en puntos
+     (14 Pro/15/16: 393×852 · Plus/Pro Max: 430×932 · 16 Pro/17: 402×874 · 16/17 Pro Max: 440×956 · Air: 420×912) y su área segura superior nominal. */
+  if(safe<47&&standalone){
+   const sc=window.__vliveScreen||[Math.min(screen.width,screen.height),Math.max(screen.width,screen.height)],fb={'393x852':59,'430x932':59,'402x874':62,'440x956':62,'420x912':62}[sc[0]+'x'+sc[1]];
+   if(fb)safe=fb;
+  }
   dock={key,safe,on:standalone&&safe>=47&&innerHeight>innerWidth&&innerWidth<=520};
   return dock;
  }
@@ -76,7 +82,7 @@
   if(!ev.sticky&&!ev.hold){timer=setTimeout(()=>{if(epoch===my)contract()},ev.ttl||3200)}
  }
  function contract(force){
-  if(!force&&(hover||(expanded&&!active?.sticky))){timer=setTimeout(contract,1500);return}
+  if(!force&&((now()-hoverAt<6000)||(expanded&&!active?.sticky))){timer=setTimeout(contract,1500);return}
   const done=active;active=null;expanded=false;paint();clearTimers();
   clearTimeout(gapTimer);gapTimer=setTimeout(next,reduce()?0:GAP);
   return done;
@@ -119,8 +125,8 @@
   if(expanded&&!e.target.closest?.('.vlive-pill'))collapse();
  },true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&expanded)collapse()});
- document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('.vlive-pill'))hover=true});
- document.addEventListener('pointerout',e=>{if(e.target.closest?.('.vlive-pill'))hover=false});
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('.vlive-pill'))hoverAt=now()});
+ document.addEventListener('pointerout',e=>{if(e.target.closest?.('.vlive-pill'))hoverAt=0});
  /* El encabezado se reconstruye en cada render: se vuelve a pintar el estado vigente. */
  function mount(){
   const d=detectDock();
@@ -128,5 +134,5 @@
   document.querySelector('body>.vlive-pill')?.remove();
   if(pill())paint();
  }
- window.ViveLive=Object.freeze({push,dismiss,toggle,confirm,error,mount,html,state:()=>({active:active&&{kind:active.kind,title:active.title,detail:active.detail,sticky:!!active.sticky,expanded},queue:queue.map(q=>q.title)}),idle:IDLE,dock:()=>({...dock}),_reset:()=>{dock.key='';active=null;queue=[];expanded=false;clearTimers();seen.clear()}});
+ window.ViveLive=Object.freeze({push,dismiss,toggle,confirm,error,mount,html,state:()=>({active:active&&{kind:active.kind,title:active.title,detail:active.detail,sticky:!!active.sticky,expanded},queue:queue.map(q=>q.title)}),idle:IDLE,dock:()=>({...dock}),_reset:()=>{dock.key='';hoverAt=0;active=null;queue=[];expanded=false;clearTimers();seen.clear()}});
 })();
