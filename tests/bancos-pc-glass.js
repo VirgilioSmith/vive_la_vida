@@ -72,7 +72,7 @@ async function run(browser,{theme,palhex,width,height,shot}){
  await p.locator('.vBanksPc-product-filter [data-id="all"]').click();await p.waitForTimeout(250);
  // 7 · beneficios
  const ret=await p.locator('.vBanksPc-insights .v371-return-tile small').allInnerTexts();
- ok(ret.includes('Retorno neto')&&ret.includes('Retorno %')&&ret.includes('Anualidad')&&ret.includes('Beneficios'),`etiquetas de beneficios: ${ret}`);
+ ok(ret.includes('Retorno')&&ret.includes('Retorno %')&&ret.includes('Anualidad')&&ret.includes('Beneficios'),`etiquetas de beneficios: ${ret}`);
  // 8 · consumo
  ok(await p.locator('.vBanksPc-consumption-total').count()===1,'consumo total');
  ok((await p.locator('.vBanksPc-consumption-rows>div').count())>=1,'categorías de consumo');

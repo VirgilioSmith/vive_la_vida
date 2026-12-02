@@ -641,7 +641,7 @@ html body #modal-root#modal-root#modal-root#modal-root .modal.vsheet>form.v26-si
 html body #modal-root#modal-root#modal-root#modal-root .modal.vsheet .v920-emoji-field{margin-bottom:0!important}
 
 /* WCAG 2.5.8: objetivo mínimo con margen (24 px exactos se redondean a 23 en otros motores de texto) */
-html body #app#app :is(.ff-stat-footer>button,.movement-notes>summary,.vBanksPc-filters>summary,.vBanksPc-product-filter>button,.panel-head>button.linkish,.v187-benefits-add){min-height:28px}
+html body #app#app :is(.ff-stat-footer>button,.vBanksPc-filters>summary,.vBanksPc-product-filter>button,.panel-head>button.linkish,.v187-benefits-add){min-height:28px}
 
 /* Ajustes: el contenedor de la página y el encabezado no son tarjetas (eran cajas cuadradas con borde y sombra); las filas no llevan
    vidrio propio: el grupo redondeado (.v242-settings-rows) es la única superficie. En Safari el desenfoque de cada fila escapaba del recorte
@@ -727,15 +727,22 @@ html body #app .vmes-ctl{display:inline-flex;align-items:center;gap:8px;min-heig
 html body:is(.theme-dark,.theme-black) #app .vmes-ctl{border-color:var(--vx-hairline,rgba(255,255,255,.14));background:var(--vx-glass-1,rgba(255,255,255,.06))}
 html body #app .vmes-ctl>svg{width:14px;height:14px;flex:none;color:var(--vx-text-2,#576c94)}
 html body #app .vmes-ctl>.vmes-txt{font-weight:650;font-size:14px}
-html body #app .vWalletPc-period{display:flex;justify-content:flex-end;margin:0 0 clamp(8px,1vw,14px)}
-/* Bancos móvil: solo un icono de calendario bajo «Filtrar instituciones»; con otro mes elegido se resalta y aparece ↺ (el mes queda en su etiqueta accesible) */
+/* Wallet y Bancos PC: el selector ocupa la esquina derecha a la misma altura que en Resumen (fila de pestañas) y los KPI suben */
+html body #app .vWalletPc-period{display:flex;justify-content:flex-end;margin:-31px 0 10px;position:relative;z-index:3}
+html body #app .vBanksPc-period{margin-top:-27px}
+html body #app .vWalletPc-period>.vmes-ctl{min-height:34px;min-width:150px;padding:0 10px;font-size:13px}
+html body #app .vWalletPc-period>.vmes-ctl>.vmes-txt{font-size:13px}
+html body #app .vWalletPc-period>.vmes-ctl>.vmes-hoy{width:26px;height:26px}
+/* Bancos móvil: el calendario va dentro de la cápsula del filtro, junto al embudo; con otro mes elegido se resalta y aparece ↺ */
 @media (max-width:790px){
- html body #app .vBanks-mobile-period{display:flex;justify-content:flex-end;margin:-2px 2px 4px}
- html body #app .vmes-ctl.vmes-icon{min-height:40px;min-width:40px;padding:0;justify-content:center;gap:6px;border-radius:999px}
- html body #app .vmes-ctl.vmes-icon>.vmes-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- html body #app .vmes-ctl.vmes-icon.vmes-otro{padding:0 4px 0 10px;color:var(--vive-accent,#5b4bd6)}
+ html body #app#app #page .vBanks-filter-group{flex:none;display:flex;align-items:center;height:46px;border-radius:999px;background:var(--g-surface);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--g-shadow)}
+ html body #app#app #page .vBanks-filter-group .vmes-ctl{min-height:46px;min-width:42px;padding:0 4px 0 12px;border:0;border-radius:999px 0 0 999px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:center;gap:4px}
+ html body #app#app #page .vBanks-filter-group .vmes-ctl>svg{width:20px;height:20px;color:var(--g-muted,currentColor)}
+ html body #app#app #page .vBanks-filter-group .vmes-ctl.vmes-otro>svg{color:var(--g-accent)}
+ html body #app#app #page .vBanks-filter-group .vmes-ctl>.vmes-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ html body #app#app #page .vBanks-filter-group .vmes-hoy{width:28px;height:28px;margin-left:0}
+ html body #app#app #page .vBanks-filter-group .vBanks-filter-btn{width:42px;height:46px;border-radius:0 999px 999px 0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 4px 0 0}
 }
-@media (min-width:791px){html body #app .vBanks-mobile-period{display:none}}
 @media (max-width:790px){html body #app .vWalletPc-period{display:none}}
 /* ==== Configuración Web PC · zoom 110–200 %: la página crece con su contenido ====
    La vista estaba fijada a la altura de la ventana con overflow oculto: al reducir el área útil (zoom) se perdían grupos enteros

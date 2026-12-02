@@ -1388,7 +1388,7 @@ function v371CardReturnWidget(c,consolidatedCards=null,bankView=false,walletPc=f
  const percentage=d.roi===null?'—':`${d.roi>0?'+':''}${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(d.roi)}%`;
  const tone=d.missingRate||!d.hasAnnual?'':(d.net>0?'positive':d.net<0?'negative':'');
  const benefitId=consolidatedCards?'all':sanitize(c.id);
- const inWallet=ui.page==='wallet'&&!bankView;
+ const inWallet=(ui.page==='wallet'||walletPc)&&!bankView;
  const walletCards=consolidatedCards||[c];
  const walletActions=inWallet&&walletCards.length&&!(walletPc&&!isMobileViewport())?`<div class="wallet-return-actions">
   <button type="button" data-act="walletReturnEntry" data-mode="benefit" data-id="${benefitId}">${icon('gift2')}<span>Registrar beneficio</span>${icon('arrow')}</button>
@@ -2479,7 +2479,7 @@ function vBanksDashboard(){
  // Contexto de crédito únicamente en el resumen PC; los indicadores originales se conservan arriba.
  const creditContext=!mobile&&active.cards.length?`<p class="vBanksPc-credit-context"><span>Límite ${money(f.limit)}</span><span>Utilización ${vBanksFlags(f)}</span></p>`:'';
  const insights=mobile?v371CardReturnWidget(activeCard||selected||{name:'Todos los bancos'},activeCard?null:active.cards,true):`<aside class="vBanksPc-insights" aria-label="Detalle financiero">
- ${active.cards.length?v371CardReturnWidget(activeCard||selected||{name:'Todos los bancos'},activeCard?null:active.cards,true):'<section class="vBanks-certificates"><h2>Beneficios y retorno</h2><p>Sin tarjetas registradas en esta selección.</p></section>'}
+ ${active.cards.length?v371CardReturnWidget(activeCard||selected||{name:'Todos los bancos'},activeCard?null:active.cards,false,true):'<section class="vBanks-certificates"><h2>Beneficios y retorno</h2><p>Sin tarjetas registradas en esta selección.</p></section>'}
  ${vBanksPcCardConsumption(activeCard?[activeCard]:active.cards,mobile)}
  </aside>`;
  const ledger=ui.vBanksPcBenefits&&(mobile||active.cards.length)?vBanksPcBenefits(active.cards):'';
@@ -2499,7 +2499,7 @@ function vBanksDashboard(){
   const bankScreen=!!(selected&&!sKey&&!detail&&!ledger&&!history&&!nonbank);
   const bankHead=bankScreen?`<header class="vBanks-mobile-head is-sub is-bank"><button type="button" class="vBanks-back" data-act="closeBank" aria-label="Volver a Bancos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Bancos</button><h1><span class="vBanks-bank-logo">${logo}</span>${name}</h1><p>${selected.kind?sanitize(selected.kind):'Institución'} · ${(()=>{const n=V_BANKS_GROUPS.reduce((t,[k])=>t+active[k].length,0);return n+(n===1?' producto':' productos')})()}</p>${addBtn}</header>`:'';
   const filterOn=ui.vBanksMobileFilters||v42InstitutionFilter!=='all'||v61InstitutionProfile!=='all';
-  const selector=`<div class="vBanks-selwrap"><button type="button" class="vBanks-mobile-selector" data-act="banksPicker" aria-haspopup="dialog">${logo}<span><strong>${name}</strong><small>${selected?'Vista individual':`${institutions.length} ${institutions.length===1?'institución':'instituciones'}`}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><button type="button" class="vBanks-filter-btn${filterOn?' is-on':''}" data-act="banksMobileFilters" aria-label="Filtrar instituciones" aria-pressed="${!!filterOn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></button></div>`;
+  const selector=`<div class="vBanks-selwrap"><button type="button" class="vBanks-mobile-selector" data-act="banksPicker" aria-haspopup="dialog">${logo}<span><strong>${name}</strong><small>${selected?'Vista individual':`${institutions.length} ${institutions.length===1?'institución':'instituciones'}`}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><div class="vBanks-filter-group">${vMesControl('vmes-icon')}<button type="button" class="vBanks-filter-btn${filterOn?' is-on':''}" data-act="banksMobileFilters" aria-label="Filtrar instituciones" aria-pressed="${!!filterOn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></button></div></div>`;
   const mControls=controls.replace(`${icon('arrow')}</summary>`,`<span>Opciones de la institución</span>${icon('arrow')}</summary>`);
   const tools=`${filterOn?`<div class="vBanks-mobile-tools">${filters}</div>`:''}${controls?`<div class="vBanks-bankopts">${mControls}</div>`:''}`;
   let body;
@@ -2512,7 +2512,7 @@ function vBanksDashboard(){
    return `<div class="vBanksPc vBanks-mobile vBanks-mobile-screen vBanks-screen-detail"><header class="vBanks-mobile-head is-sub"><button type="button" class="vBanks-back" data-act="banksCloseProduct" aria-label="Volver a ${dl}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>${dl}</button></header>${dsc}</div>`}}
   if(bankScreen)return `<div class="vBanksPc vBanks-mobile vBanks-mobile-screen vBanks-screen-bank">${bankHead}${tools}${body}</div>`;
   return `<div class="vBanksPc vBanks-mobile${sKey?' vBanks-mobile-screen vBanks-screen-'+sKey:''}${!ui.vBanksMobileChrome&&!ui.vBanksMobileProducts&&!detail&&!ledger&&!history&&!nonbank?' vBanks-mobile-dashboard':''}">
-  ${head}${selector}<div class="vBanks-mobile-period">${vMesControl('vmes-icon')}</div>${tools}${body}
+  ${head}${selector}${tools}${body}
  </div>`;}
 
  if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(vBanksFitConsumption))}
@@ -3713,12 +3713,6 @@ function movementMonthSummary(movements){
  ].map(render).join('')}</div></section>`;
 }
 
-function vLedgerDistribution(rows){
- const totals=vLedgerTotals(rows);
- const list=Object.entries(totals.expenseBy).filter(([,value])=>value!==0).sort((a,b)=>b[1]-a[1]);
- return `<details class="movement-distribution"><summary>Distribución de egresos</summary>
-  ${list.length?`<dl>${list.map(([label,value])=>`<div><dt>${sanitize(label)}</dt><dd>${money(value,'DOP',2)}</dd></div>`).join('')}</dl>`:'<p>Sin egresos con estos filtros.</p>'}</details>`;
-}
 
 function movementRowGlyph(t){
  if(t.type==='adjustment')return 'r803-adjustment';
@@ -3821,7 +3815,7 @@ function vLedgerUpdate(searching=false){
   const previous=current.querySelector(selector),fresh=next.querySelector(selector);
   if(previous&&fresh){if(previous instanceof HTMLDetailsElement)fresh.open=previous.open;previous.replaceWith(fresh)}
  };
- for(const selector of ['.movement-summary','.section-title .summary-tag','.movement-distribution','tbody','.v51-mobile-ledger'])replace(selector);
+ for(const selector of ['.movement-summary','.section-title .summary-tag','tbody','.v51-mobile-ledger'])replace(selector);
  const more=current.querySelector('.v51-desk-more'),fresh=next.querySelector('.v51-desk-more');
  if(more&&fresh)more.replaceWith(fresh);
  else if(more)more.remove();
@@ -3845,7 +3839,7 @@ const v221DraftRows=shownDrafts.map(q=>{const v=q.values||{},name=v.note||v.desc
 /* Escritorio: solo se dibujan las primeras filas; con miles de movimientos dibujar todas congelaba la página. */
 const deskLimit=ui.v51DeskVisible||(desktop?Math.max(3,Math.min(10,Math.floor((window.innerHeight-(window.innerWidth<=1140?575:540))/58))):10);
 let rows=tr.slice(0,deskLimit).map(t=>`<tr data-movement-type="${sanitize(t.type)}"><td>${prettyDate(t.date)}</td><td><button type="button" class="v9-ledger-detail" data-act="v6WalletTransactionDetail" data-id="${sanitize(String(t.id))}" aria-label="Ver detalle de ${sanitize(v1180Concept(t))}"><span class="movement-row-icon movement-row-icon-${sanitize(t.type)} movement-row-icon-${movementRowTone(t)}">${icon(movementRowGlyph(t))}</span><strong>${sanitize(v1180Concept(t))} ${v213ApplePayBadge(t)}</strong></button>${v423VisibleTagMarkup(t)}${t.editedAt?`<span class="tx-edited" title="Corregido ${sanitize(prettyDate(t.editedAt.slice(0,10)))}">Editado</span>`:''}</td><td>${sanitize(TRANSL[t.type]||t.type)}</td><td>${sanitize(v922MovementProduct(t))}</td><td data-movement-category="${sanitize(t.category||'')}">${v255TransactionCategoryCell(t).replace(/<div class="subtitle">.*$/s,'')}</td><td>${sanitize(t.subcategory||'—')}</td><td class="v1180-channel">${sanitize(v1180Channel(t))}</td><td class="right money ${['income','card_reward','bank_reward'].includes(t.type)?'positive':''}">${txDisplay(t)}</td><td class="v265-balance-cell">${v265BalanceHTML(t)}</td><td class="right"><div class="tx-actions"><button class="btn sm soft" data-act="editTransaction" data-id="${t.id}" title="Editar movimiento" aria-label="Editar movimiento">${icon('edit')}</button><button class="btn sm ghost danger-link" data-act="deleteTransaction" data-id="${t.id}" title="Eliminar movimiento definitivamente" aria-label="Eliminar movimiento">${icon('trash')}</button></div></td></tr>`+v143CostDesktop(t)).join('');
-return `<section class="ledger-world section${desktop?' movement-desktop':''}" id="ledger-world">${desktop?movementMonthSummary(tr):''}<div class="section-title"><div><span class="summary-tag">HISTORIAL ÚNICO · ${tr.length} MOVIMIENTOS · ${shownDrafts.length} BORRADORES</span><h2>Movimientos y estados</h2><p>Revisa, concilia y completa borradores desde el mismo historial. Cada estado indica su efecto contable.</p></div><button class="btn" data-act="newTransaction">${icon('plus')} Registrar movimiento</button></div><div class="panel no-pad ledger-card">${tools}<div class="v51-mobile-ledger">${(v221DraftMobile+mobileCards)||'<div class="empty">No hay movimientos con estos filtros.</div>'}${tr.length>Math.max(12,ui.v51LedgerVisible||18)?`<button type="button" class="v51-ledger-more" data-act="v51LedgerMore">Ver más movimientos · ${Math.max(0,tr.length-Math.max(12,ui.v51LedgerVisible||18))} restantes</button>`:''}</div><div class="table-wrap ledger-scroll" tabindex="0" role="region" aria-label="Historial de movimientos"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Operación</th><th>Producto / persona</th><th>Categoría</th><th>Subcategoría</th><th>Canal</th><th class="right">Importe</th><th>Balance</th><th class="right">Gestión</th></tr></thead><tbody>${(v221DraftRows+rows)||'<tr><td colspan="10"><div class="empty">No hay movimientos con estos filtros.</div></td></tr>'}</tbody></table></div>${tr.length>deskLimit?`<button type="button" class="v51-ledger-more v51-desk-more" data-act="v51DeskMore">Ver más movimientos · ${tr.length-deskLimit} restantes ${icon('arrow')}</button>`:''}</div>${desktop?vLedgerDistribution(tr):''}${resultsOnly?'':v51RemovedMovementsPanel()}<details class="movement-notes"><summary>Notas de cálculo</summary><p class="footnote">Los renglones de impuestos y comisiones son desgloses vinculados a su operación; ya están incluidos en el débito de la cuenta y en el gasto. Para modificarlos, edita la operación principal. Las marcas de revisión no modifican importes; los borradores no afectan saldos hasta completar su registro. Los consumos con tarjetas se reconocen una sola vez; los pagos y transferencias no duplican gastos. Cuando corrijas una operación vinculada a un corte bancario, revisa la conciliación contra el estado oficial.</p></details></section>`}
+return `<section class="ledger-world section${desktop?' movement-desktop':''}" id="ledger-world">${desktop?movementMonthSummary(tr):''}<div class="section-title"><div><span class="summary-tag">HISTORIAL ÚNICO · ${tr.length} MOVIMIENTOS · ${shownDrafts.length} BORRADORES</span><h2>Movimientos y estados</h2><p>Revisa, concilia y completa borradores desde el mismo historial. Cada estado indica su efecto contable.</p></div><button class="btn" data-act="newTransaction">${icon('plus')} Registrar movimiento</button></div><div class="panel no-pad ledger-card">${tools}<div class="v51-mobile-ledger">${(v221DraftMobile+mobileCards)||'<div class="empty">No hay movimientos con estos filtros.</div>'}${tr.length>Math.max(12,ui.v51LedgerVisible||18)?`<button type="button" class="v51-ledger-more" data-act="v51LedgerMore">Ver más movimientos · ${Math.max(0,tr.length-Math.max(12,ui.v51LedgerVisible||18))} restantes</button>`:''}</div><div class="table-wrap ledger-scroll" tabindex="0" role="region" aria-label="Historial de movimientos"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Operación</th><th>Producto / persona</th><th>Categoría</th><th>Subcategoría</th><th>Canal</th><th class="right">Importe</th><th>Balance</th><th class="right">Gestión</th></tr></thead><tbody>${(v221DraftRows+rows)||'<tr><td colspan="10"><div class="empty">No hay movimientos con estos filtros.</div></td></tr>'}</tbody></table></div>${tr.length>deskLimit?`<button type="button" class="v51-ledger-more v51-desk-more" data-act="v51DeskMore">Ver más movimientos · ${tr.length-deskLimit} restantes ${icon('arrow')}</button>`:''}</div>${resultsOnly?'':v51RemovedMovementsPanel()}</section>`}
 
 
 
@@ -20971,7 +20965,13 @@ function vIntelStatement(){
  const data=vIncAgg(scope.months);
  return {page,period,income:data.total,sources:Object.entries(V_INC_NAMES).map(([key,label])=>[label,data[key]])};
 }
-window.__viveIntel=Object.freeze({statement:vIntelStatement,annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+function vIntelBudget(){
+ if(ui.page!=='budget')return null;
+ const month=/^\d{4}-\d{2}$/.test(ui.month||'')?ui.month:today().slice(0,7),b=v290BudgetSnapshot(month);
+ const top=b.categories.filter(c=>c.limit>0&&c.spent>c.limit+.005).sort((x,y)=>(y.spent-y.limit)-(x.spent-x.limit))[0]||null;
+ return {page:'budget',ym:month,period:month,allocated:b.allocated,spent:b.spent,percent:b.percent,remaining:b.remaining,over:b.over,top:top&&{name:top.name,spent:top.spent,limit:top.limit}};
+}
+window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
@@ -20986,7 +20986,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=17','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=37'];
+ const files=['engine.js?v=18','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=38'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

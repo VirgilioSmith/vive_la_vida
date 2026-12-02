@@ -30,7 +30,9 @@
   const scope=B().statement?.();
   return scope?window.ViveIntelligence.statementFindings(scope):null;
  }
- function forModule(res,mods){
+ function budgetFacts(){if(B().page()!=='budget'||!B().budget)return [];try{const sc=B().budget();return sc?window.ViveIntelligence.statementFindings(sc):[]}catch(_){return []}}
+ function forModule(res,mods){return [...forModule0(res,mods),...budgetFacts()]}
+ function forModule0(res,mods){
   if(B().page()==='advanced'){const finding=annualFinding();return finding?[finding]:[]}
   const ent=activeEntity(),strat=STRATEGIC.has(B().page()),engine=window.ViveIntelligence.engines;
   const all=engine.priority.select(res.all||res.findings,engine.learning.normalize(B().state?.()),res.meta.today,{exhaustive:true});

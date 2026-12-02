@@ -343,16 +343,6 @@
   font-size:12px!important;line-height:1.1!important;
   box-shadow:0 7px 16px color-mix(in srgb,var(--movement-accent) 18%,transparent)!important
  }
- html body #app#app #page #ledger-world.movement-desktop .movement-notes{
-  width:max-content;max-width:100%;margin:4px auto 0;color:var(--movement-muted)
- }
- html body #app#app #page #ledger-world.movement-desktop .movement-notes summary{
-  cursor:pointer;list-style:none;font-size:12px;opacity:.65;text-align:center
- }
- html body #app#app #page #ledger-world.movement-desktop .movement-notes summary::-webkit-details-marker{display:none}
- html body #app#app #page #ledger-world.movement-desktop .movement-notes .footnote{
-  display:block!important;max-width:700px;font-size:12px;line-height:1.35;margin:6px 0 0
- }
 }
 @media (min-width:791px) and (max-width:1140px){
  html body #app#app #page #ledger-world.movement-desktop .movement-metric{min-height:82px}
@@ -362,7 +352,6 @@
  html body #app#app #page #ledger-world.movement-desktop .movement-metric{min-height:78px!important;padding:8px 12px!important}
  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll td{padding:3px 6px!important;height:31px!important}
  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll{max-height:calc(100dvh - 355px)!important}
- html body #app#app #page #ledger-world.movement-desktop .movement-notes{display:none}
 }
 
 @media (min-width:791px) {
@@ -400,7 +389,6 @@
     tr[data-movement-type="expense"] td.money {color:var(--movement-down)!important}
     tr[data-movement-type="income"] td.money {color:var(--movement-up)!important}
     .tx-actions {flex-wrap:wrap}
-    .movement-notes summary {font-size:12px;opacity:1}
   }
 }
 
@@ -467,13 +455,10 @@
  }
  #ledger-world.movement-desktop .movement-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 }
-.movement-distribution{padding-block:6px;color:var(--vx-text-2)}
-.movement-distribution summary{cursor:pointer}
-.movement-distribution dl{margin-block:8px}
-.movement-distribution dl > div{display:flex;justify-content:space-between;gap:var(--vx-pad-sm);padding-block:4px}
-.movement-distribution dd{margin:0;font-variant-numeric:tabular-nums}
 
 @media(min-width:791px){
  html body #app#app#app #page#page .movement-metric-transfer .movement-metric-icon{color:var(--vx-accent-text)!important}
  html body #app#app#app #page#page .movement-metric-variation{flex-wrap:wrap;gap:4px}
 }
+/* Movimientos PC: el bloque de indicadores y la tabla arrancaban pegados a las pestañas; baja unos píxeles para respirar como en los demás módulos. */
+@media (min-width:791px){html body #app#app #page #ledger-world.movement-desktop{padding-top:12px!important}}

@@ -718,11 +718,22 @@
 
  function statementFindings(scope){
   const {page,period,income,expense,sources}=scope;
-  if(!Number.isFinite(income))return [];
   const fact=(key,title,explanation,evidence,priority='info')=>({
    id:key,key,rule:'statement.'+key,engine:'financial',kind:'fact',priority,confidence:1,period,
    title,explanation,modules:[page],evidence:evidence.map(([label,value])=>({label,value,source:period}))
   });
+  /* Presupuestos: lectura del mes elegido con cifras reales de sus límites (nunca inventa límites ni gastos). */
+  if(page==='budget'){
+   const {ym,allocated,spent,percent,remaining,over,top}=scope;if(!Number.isFinite(allocated)||!Number.isFinite(spent))return [];
+   const label=monthName(ym)+' '+String(ym).slice(0,4);
+   if(!(allocated>0))return [fact('budget-none','Aún no defines límites de presupuesto · '+label,'Sin límites mensuales no se puede medir el ritmo de gasto; puedes definirlos desde «Definir límite».',[['Período',label],['Gasto cubierto',fmt(spent)]])];
+   const out=[];
+   if(percent>100)out.push(fact('budget-over','Superaste tu presupuesto de '+label+' en '+fmt(spent-allocated),'Gasto cubierto por límites frente al total asignado.',[['Asignado',fmt(allocated)],['Gastado',fmt(spent)],['Exceso',fmt(spent-allocated)]],'attention'));
+   else out.push(fact('budget-progress','Llevas '+fmtP(percent,1)+' de tu presupuesto de '+label+' · te quedan '+fmt(remaining),'Gasto cubierto por límites frente al total asignado.',[['Asignado',fmt(allocated)],['Gastado',fmt(spent)],['Disponible',fmt(remaining)]],percent>=85?'attention':'info'));
+   if(over>0)out.push(fact('budget-cats-over',over+(over===1?' categoría superó':' categorías superaron')+' su límite en '+label,top?'La de mayor consumo es «'+top.name+'»: '+fmt(top.spent)+' de '+fmt(top.limit)+'.':'Revisa cada categoría en Presupuestos.',top?[[top.name,fmt(top.spent)],['Límite',fmt(top.limit)]]:[['Categorías sobre su límite',String(over)]],'attention'));
+   return out;
+  }
+  if(!Number.isFinite(income))return [];
   if(page==='flow'){
    if(!Number.isFinite(expense))return [];
    /* Período activo sin movimientos (p. ej. el día 1 del mes): se dice tal cual, sin recurrir a hallazgos de meses anteriores. */
