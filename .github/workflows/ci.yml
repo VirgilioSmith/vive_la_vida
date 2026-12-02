@@ -141,6 +141,10 @@ jobs:
         run: node tests/transicion-mes.js
         env:
           TRANSICION_BROWSER: ${{ matrix.browser }}
+      - name: Escenarios extremos y propiedades matemáticas (datos aislados)
+        run: node tests/escenarios-extremos.js
+        env:
+          EXT_BROWSER: ${{ matrix.browser }}
       - name: VIVE Wrapped móvil y PC
         run: |
           node tests/wrapped-browser.js

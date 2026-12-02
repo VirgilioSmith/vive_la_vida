@@ -17233,10 +17233,6 @@ function v246ReportEvents(n=v216NowParts(),start=v246ReportActivation()){
  return events.sort((a,b)=>b.date.localeCompare(a.date)||a.priority-b.priority);
 }
 function v246ReadIds(){return Array.isArray(db.settings?.v246ReadReportIds)?db.settings.v246ReadReportIds:[];}
-function v246UnreadReportCount(){
- const closed=v216ClosedDay(),weekAgo=v216Shift(closed,-6),read=new Set(v246ReadIds());
- return Math.min(9,v246ReportEvents().filter(r=>r.date>=weekAgo&&!read.has(r.id)).length);
-}
 function v246EligibleEvent(kind,end){return v246ReportEvents().some(e=>e.kind===kind&&e.date===end);}
 function v246MarkReportRead(id){
  if(!id||v246ReadIds().includes(id))return;
@@ -18511,10 +18507,6 @@ window.__f360RecurringVisualAdapter={
     if(element&&(event.key==='Enter'||event.key===' ')){event.preventDefault();v731LastFocus=element;v731Open('all');}
   },true);
   const v708Products=()=> (db[state.productType]||[]).filter(x=>!x.archived);
-  function v708ProductMovements(){
-    const ids=new Set(v708Products().map(x=>String(x.id)));
-    return base().filter(t=>productIds(t).some(id=>ids.has(id)));
-  }
   function productView(){
     const type=state.productType;const data=base();
     const items=v708Products();
