@@ -1049,9 +1049,8 @@ function v985SimplificationWidget(asKpi){
  let spark='';
  if(series.length>1&&series.every(Number.isFinite)){const mn=Math.min(...series),mx=Math.max(...series),span=mx-mn||1,W=240,H=60,pts=series.map((v,i)=>[6+i*(W-12)/(series.length-1),H-8-(v-mn)/span*(H-16)]);
   const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
-  /* Línea de rayitas (guion, espacio, guion): sin área, trazo fino y extremos redondeados; el último tramo se marca con un trazo continuo corto. */
-  const last=pts[pts.length-1],prev=pts[pts.length-2];
-  spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7" opacity=".9"/><path d="M${prev[0].toFixed(1)} ${prev[1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;}
+  /* Línea de rayitas (guion, espacio, guion): sin área, trazo fino y extremos redondeados. */
+  spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/></svg>`;}
  // Actuar: movimientos del mes seleccionado
  const period=ui.month||today().slice(0,7);
  let inc=0,exp=0,trf=0,pay=0;
@@ -1759,7 +1758,7 @@ function vCreditEvolution(cards,opts={}){
   body=`<div class="vce-plot" data-vce="${data}" role="group" aria-label="${sanitize(summary)}" tabindex="0"></div>${s.hasUsd?`<p class="vce-note">Los saldos en US$ se convierten a la tasa vigente (RD$${s.rate.toLocaleString('es-DO',{maximumFractionDigits:3})}).</p>`:''}`;
  }
  /* Móvil: píldora plegable al final de Wallet (cerrada por defecto), como «Consumo por tarjeta». PC conserva el panel abierto. */
- if(!pc)return `<details class="${cls} v1301-insight vce-fold" data-vce-ids="${ids}" data-vce-pc="0"${ui.vCreditEvoOpen?' open':''}><summary><div><h2 id="vce-title">${icon('analytics')}Evolución del crédito utilizado</h2></div><span class="v1301-disclose-arrow" aria-hidden="true">${icon('arrow')}</span></summary>${badge?`<div class="vce-fold-badge">${badge}</div>`:''}${chips}${body}</details>`;
+ if(!pc)return `<details class="${cls} vce-fold" data-vce-ids="${ids}" data-vce-pc="0"${ui.vCreditEvoOpen?' open':''}><summary><div><h2 id="vce-title">${icon('analytics')}Evolución del crédito utilizado</h2></div><span class="v1301-disclose-arrow" aria-hidden="true">${icon('arrow')}</span></summary>${badge?`<div class="vce-fold-badge">${badge}</div>`:''}${chips}${body}</details>`;
  return `<section class="${cls}" data-vce-ids="${ids}" data-vce-pc="${pc?1:0}" aria-labelledby="vce-title"><header class="vce-head"><h2 id="vce-title">Evolución del crédito utilizado</h2>${badge}</header>${chips}${body}</section>`;
 }
 function vCeNice(max,ticks){

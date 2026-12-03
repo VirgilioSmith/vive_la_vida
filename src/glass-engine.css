@@ -925,6 +925,12 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 .vs-group[data-vs-group]>.v71-search-section{padding-bottom:6px}
 
 /* Wallet móvil: «Evolución del crédito utilizado» como píldora plegable (cerrada) */
-.vce-fold>summary{cursor:pointer}
+.vce-fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-width:0}
+.vce-fold>summary::-webkit-details-marker{display:none}.vce-fold>summary::marker{content:''}
+html body #app#app #page#page .vce-fold{padding:10px 12px}
+html body #app#app #page#page .vce-fold>summary h2{margin:2px 0 0;font-size:17px!important;letter-spacing:-.03em;color:var(--vx-text,#1f2a44)!important;display:flex;align-items:center;gap:10px}
+.vce-fold>summary h2 svg{width:22px;height:22px;flex:none;display:block;color:var(--vx-accent,#5b4fc7)}
+.vce-fold:not([open]){padding-bottom:10px}
+.vce-fold>summary .v1301-disclose-arrow svg{transition:transform .2s}.vce-fold[open]>summary .v1301-disclose-arrow svg{transform:rotate(90deg)}
 .vce-fold .vce-fold-badge{display:flex;justify-content:flex-end;margin:6px 0 2px}
 .vce-fold:not([open])>*:not(summary){display:none}
