@@ -688,6 +688,7 @@ function nav(){
    <div class="rail-main" role="navigation" aria-label="Módulos financieros">${RAIL_DESTINATIONS.filter(d=>!['wallet','score'].includes(d[0])||!isMobileViewport()).map(one).join('')}</div>
    <div class="rail-bottom">
      <div class="rail-hairline"></div>
+     ${isMobileViewport()?'':`<button type="button" class="rail-action utility rail-sync" data-v402-sync="1" data-status="${v402Mode}" title="Actualizar desde Supabase" aria-label="Actualizar desde Supabase"><span class="rail-symbol">${V402_ICON}<i aria-hidden="true"></i></span><span class="rail-tooltip" role="presentation"><strong>Sincronización</strong><small>Estado y actualización desde Supabase</small></span></button>`}
      <button type="button" class="rail-action utility rail-bell" data-vn-open aria-haspopup="dialog" title="Notificaciones" aria-label="Notificaciones"><span class="rail-symbol">${V36_BELL_SVG}${v36Badge(vnUnread())}</span><span class="rail-tooltip"><strong>Notificaciones</strong><small>Alertas, Wrapped e Intelligence</small></span></button>
 
      <button type="button" class="rail-action utility ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" title="Configuración" aria-label="Configuración"><span class="rail-symbol">${v153RailIcon('settings')}</span><span class="rail-tooltip"><strong>Configuración</strong><small>Tasa, cargos, tema y menú</small></span></button>
@@ -2204,7 +2205,7 @@ function main(){
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
  h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
-  <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions">${v402SyncButton()}${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
+  <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><div class="vhd-period" data-vhd-period></div>${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
  
  ${bankView||ui.page==='wallet'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
@@ -2232,7 +2233,7 @@ function compactAnnualSummary(opts={}){
  const limit=ui.year===nowYear()?nowMonth():ui.year<nowYear()?12:0;
  const rows=[['Ingresos','income'],['Egresos','expense'],['Neto','net'],['Saldo final','ending']];
  const cell=(key,i)=>i>=limit?'<span class="quiet">—</span>':`<span title="${MON[i]} ${ui.year} · ${money(data[i][key])}">${opts.inAdvanced?v357AdvancedNumber(data[i][key]):matrixAmount(data[i][key])}</span>`;
- return `<section class="summary-glass compact-balance refined-balance matrix-fit ${opts.inAdvanced?'v19-flat-summary':''}"><div class="summary-panel-header"><div><span class="summary-tag">BALANCE ANUAL · ${ui.year}</span><h2><span class="v20-table-currency" title="Valores en pesos dominicanos" aria-label="Pesos dominicanos">RD$</span> Un año, cuatro cifras.</h2><p>Lectura mensual · valores en <b>RD$</b>; símbolo discreto junto a cada importe</p></div><div class="hstack"><button class="year-btn" data-act="prevYear" aria-label="Año anterior">‹</button><strong class="year-label">${ui.year}</strong><button class="year-btn" data-act="nextYear" aria-label="Año siguiente">›</button>${!opts.inAdvanced?`<button class="section-arrow" data-act="navigate" data-id="advanced" title="Desglose avanzado">${icon('arrow')}</button>`:''}</div></div>
+ return `<section class="summary-glass compact-balance refined-balance matrix-fit ${opts.inAdvanced?'v19-flat-summary':''}"><div class="summary-panel-header"><div><span class="summary-tag">BALANCE ANUAL · ${ui.year}</span><h2><span class="v20-table-currency" title="Valores en pesos dominicanos" aria-label="Pesos dominicanos">RD$</span> Un año, cuatro cifras.</h2><p>Lectura mensual · valores en <b>RD$</b>; símbolo discreto junto a cada importe</p></div><div class="hstack">${opts.inAdvanced?'':'<button class="year-btn" data-act="prevYear" aria-label="Año anterior">‹</button>'}<strong class="year-label">${ui.year}</strong>${opts.inAdvanced?'':'<button class="year-btn" data-act="nextYear" aria-label="Año siguiente">›</button>'}${!opts.inAdvanced?`<button class="section-arrow" data-act="navigate" data-id="advanced" title="Desglose avanzado">${icon('arrow')}</button>`:''}</div></div>
  <div class="table-wrap matrix-scroll refined-table-wrap"><table class="annual-table compact-grid matrix-numeric" aria-label="Resumen mensual en RD$"><colgroup><col class="matrix-name-col"/>${Array.from({length:12},()=>'<col/>').join('')}<col class="matrix-tail-col"/><col class="matrix-tail-col"/></colgroup><thead><tr><th>Concepto</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Total</th><th>Prom.</th></tr></thead><tbody>${rows.map(([label,key])=>{const values=data.slice(0,limit).map(r=>r[key]);const total=values.reduce((a,b)=>a+b,0);const average=values.length?total/values.length:0;return `<tr class="v27-balance-${key} ${key==='net'?'sum':key==='ending'?'ending':''}"><td>${label}</td>${data.map((_,i)=>`<td class="matrix-num">${cell(key,i)}</td>`).join('')}<td class="matrix-num">${key==='ending'?'—':(opts.inAdvanced?v357AdvancedNumber(total):matrixAmount(total))}</td><td class="matrix-num">${opts.inAdvanced?v357AdvancedNumber(average):matrixAmount(average)}</td></tr>`}).join('')}</tbody></table></div><p class="matrix-footnote">Cifras compactas: K = miles, M = millones. Pasa el cursor o enfoca cada cifra para ver el importe completo; las sumas y los promedios no cambian.</p></section>`;
 }
 
@@ -5543,6 +5544,16 @@ const F04_MONEY=/^\s*[-−+]?\s?(RD\$|US\$|\$)\s?[-−+]?\s?\d[\d.,]*\s?[KMB]?\s
 const VMES_FMT=new Intl.DateTimeFormat('es-DO',{month:'long',year:'numeric',timeZone:'UTC'});
 function vMesTexto(m){if(!/^\d{4}-\d{2}$/.test(m||''))return 'Elegir mes';if(m===today().slice(0,7))return 'Mes actual';const t=VMES_FMT.format(new Date(m+'-15T12:00:00Z'));return t.charAt(0).toUpperCase()+t.slice(1)}
 const VMES_PROPIO='.v732-period,.vwm-month,.vxm-period,.v911-month';
+/* Encabezado global de escritorio: el selector de mes de cada módulo (el mismo <input type=month> y manejador de siempre) se coloca en el extremo
+   derecho del encabezado, antes de vive frases y Registrar. Una sola instancia; al cambiar de módulo sin selector se retira. */
+function vHeaderPeriod(){
+ if(isMobileViewport())return;
+ const slot=document.querySelector('[data-vhd-period]');if(!slot)return;
+ const host=[...document.querySelectorAll('#page input[type=month]')].map(i=>i.closest('label')||i.parentElement).find(h=>h&&!h.closest('dialog,.modal,.modal-layer'));
+ if(host){const old=host.parentElement;slot.replaceChildren(host);slot.dataset.page=ui.page;host.classList.add('vhd-ctl');if(old&&old!==slot&&!old.children.length&&!old.textContent.trim())old.remove()}
+ else if(slot.dataset.page!==ui.page){slot.replaceChildren();delete slot.dataset.page}
+ slot.hidden=!slot.children.length;
+}
 function vMesSelectores(root){
  if(!root||!root.querySelectorAll)return;const cur=today().slice(0,7);
  root.querySelectorAll('input[type=month]').forEach(inp=>{
@@ -5661,11 +5672,6 @@ function annualExpenseReading(monthly){
  const primary=list[0];const top3=list.slice(0,3).reduce((sum,[,value])=>sum+value,0);const share=100*top3/total;
  return {primary,share,count:Math.min(3,list.length)};
 }
-function annualExpenseInsight(reading){
- if(!reading)return '';
- const {primary,share,count}=reading;
- return `<aside class="annual-focus-insight" aria-label="Lectura ejecutiva del gasto"><span class="annual-focus-icon">${icon('chart')}</span><div><strong>Lectura rápida del gasto</strong><p>La categoría de mayor importe es <b>${sanitize(primary[0])}</b> (${money(primary[1])}). ${count===1?'Esta categoría concentra':'Tus '+count+' categorías principales concentran'} <b>${share.toFixed(1)}%</b> de los egresos registrados en el período.</p></div><button class="btn sm ghost" data-act="navigate" data-id="budget">Revisar presupuesto ↗</button></aside>`;
-}
 
 /* V1401 · Rendimiento financiero (Analítica avanzada).
    Reutiliza monthlyTotals (ingresos y egresos reconocidos por mes, ya con la tasa histórica de cada movimiento; transferencias y pagos de capital fuera) y su saldo de cierre.
@@ -5693,7 +5699,7 @@ function vRfModel(y){
   return {k,label:VRF_DEF[k][0],def:VRF_DEF[k][1],cur,prev,pct,favorable,series:pts.map(x=>x.known?x[k]:null),cmp:hasCmp?prevs.map(x=>x.known?x[k]:null):null,labels:pts.map(mlabel),clabels:hasCmp?prevs.map(mlabel):null};
  });
  const first=months[0],lastM=months[months.length-1];
- return {months,pts,hasCmp,inds,lastName:name(lastPt),prevName:name(prevPt),
+ return {months,pts,hasCmp,inds,
   start:first?`1 ${VCE_MES[first.m-1].toLowerCase()} ${first.y}`:'',
   end:lastM?`${lastM.y===ny&&lastM.m===nm?Number(today().slice(8)):Number(periodEnd(lastM.y,lastM.m).slice(8))} ${VCE_MES[lastM.m-1].toLowerCase()} ${lastM.y}`:''};
 }
@@ -5705,7 +5711,7 @@ function vRendimientoFinanciero(y){
   const has=md.pts.length>1&&i.series.some(v=>v!==null&&Number.isFinite(v));
   return `<article class="vrf-ind" data-k="${i.k}"><h3 class="vrf-name">${i.label}<span class="vrf-info" tabindex="0" role="img" aria-label="${sanitize(i.def+(md.lastName?' · '+md.lastName:''))}" title="${sanitize(i.def+(md.lastName?' · '+md.lastName:''))}">i</span></h3><div class="vrf-val"><span>${i.cur===null?'—':money(i.cur)}</span>${pct}</div>${has?`<div class="vrf-plot" data-vrf="${data}" role="group" aria-label="${sanitize(i.label+': evolución mensual')}" tabindex="0"></div>`:'<p class="vrf-empty">Sin meses registrados en este período.</p>'}</article>`;
  };
- return `<section class="vrf" aria-labelledby="vrf-title"><header class="vrf-head"><h2 id="vrf-title">Rendimiento financiero</h2>${md.lastName?`<p class="vrf-sub">${md.lastName.replace(/^./,c=>c.toUpperCase())}${md.hasCmp?` frente a ${md.prevName}`:''}</p>`:''}</header><div class="vrf-grid">${md.inds.map(ind).join('')}</div></section>`;
+ return `<section class="vrf" aria-labelledby="vrf-title"><header class="vrf-head"><h2 id="vrf-title">Rendimiento financiero</h2></header><div class="vrf-grid">${md.inds.map(ind).join('')}</div></section>`;
 }
 function vRfDraw(el){
  let d;try{d=JSON.parse(el.dataset.vrf||'null')}catch(_){return}
@@ -5763,7 +5769,6 @@ function advanced(){
   ${compactAnnualSummary({inAdvanced:true})}
   <div class="v142-advanced-section-title v142-advanced-table-heading"><div><span>02 / DETALLE POR CATEGORÍA</span><h3>De dónde viene y adónde va el dinero</h3><p>12 meses visibles en escritorio · K = miles, M = millones · cifra exacta al señalar una celda.</p></div></div>
   ${annualSplitTables()}
-  ${annualExpenseInsight(vAdvancedExpenseReading)}
   <p class="footnote v14-comparison-foot">Comparación: ${period.toLowerCase()} de ${y} frente al mismo período de ${y-1}. El pago de capital no vuelve a contabilizarse como gasto. Si ${y-1} no tiene datos registrados, se indica «Sin base».</p>
  </div>`;
 }
@@ -8099,7 +8104,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -21219,7 +21224,7 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
      const arrow=G(k==='ingreso'?'<path d="M12 19V5M6 11l6-6 6 6"/>':'<path d="M12 5v14M6 13l6 6 6-6"/>');
      const kpi=(t,v,n)=>`<article class="v1170-kpi v1170-kpi-big"><div><small>${t}</small><b>${v}</b><em>${n}</em></div></article>`;
      const rows=cats.map(([c,subs])=>`<button type="button" class="v1170-card v920-row" data-v920-open="${esc(k)}|${esc(c)}" data-q="${esc((c+' '+subs.join(' ')).toLowerCase())}"${q&&!(c+' '+subs.join(' ')).toLowerCase().includes(q)?' hidden':''}><span class="v1170-ic">${icon(v255TaxonomyIconName(k,c,''))}</span><span class="v1170-main"><strong>${esc(c)}</strong><small>${subs.length} ${subs.length===1?'subcategoría':'subcategorías'}</small></span>${num(by[c])>0?`<b class="v920-amt">${money(num(by[c]))}</b>`:''}${chev}</button>`).join('');
-     return `<div class="v911 v920 v1170 v1170-cat" data-v920="1" data-v1170="cat"><section class="v1170-hero v1170-hero-cat"><div class="v1170-seg" role="tablist" aria-label="Tipo de categoría"><button type="button" role="tab" aria-selected="${k==='ingreso'}" class="${k==='ingreso'?'is-on':''}" data-v920-kind="ingreso">${G('<path d="M12 19V5M6 11l6-6 6 6"/>')}Ingresos</button><button type="button" role="tab" aria-selected="${k==='gasto'}" class="${k==='gasto'?'is-on':''}" data-v920-kind="gasto">${G('<path d="M12 5v14M6 13l6 6 6-6"/>')}Gastos</button></div>
+     return `<div class="v911 v920 v1170 v1170-cat" data-v920="1" data-v1170="cat">${vMesControl()}<section class="v1170-hero v1170-hero-cat"><div class="v1170-seg" role="tablist" aria-label="Tipo de categoría"><button type="button" role="tab" aria-selected="${k==='ingreso'}" class="${k==='ingreso'?'is-on':''}" data-v920-kind="ingreso">${G('<path d="M12 19V5M6 11l6-6 6 6"/>')}Ingresos</button><button type="button" role="tab" aria-selected="${k==='gasto'}" class="${k==='gasto'?'is-on':''}" data-v920-kind="gasto">${G('<path d="M12 5v14M6 13l6 6 6-6"/>')}Gastos</button></div>
        <div class="v1170-hero-main"><h2 class="v1170-hero-h">Categorías</h2><p>Organiza, crea y define tus categorías y subcategorías.</p><button type="button" class="v1170-add v1170-add-hero" data-act="addCategory">${G('<path d="M12 5v14M5 12h14"/>')}<span>Nueva categoría</span></button></div>
        <div class="v1170-kpis v1170-k2">${kpi('CATEGORÍAS',String(cats.length),k==='ingreso'?'Categorías de ingreso':'Categorías principales')}${kpi('SUBCATEGORÍAS',String(nsub),'Dentro de todas las categorías')}</div></section>
       <div class="v1170-listhead"><h2 class="v1170-eyebrow">CATEGORÍAS · TOCA UNA PARA VER O EDITAR</h2><label class="v1170-search"><span>${G('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>')}</span><input type="search" id="v920-search" value="${esc(st.q)}" placeholder="Buscar categoría…" aria-label="Buscar categoría" autocomplete="off"/></label></div>

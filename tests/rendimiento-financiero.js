@@ -23,7 +23,7 @@ const num=s=>Number(String(s).replace(/[^\d.-]/g,''));
   {delete process.env.TOUCH;const {p,ctx}=await open(b,1440,900,CLOCK);const errs=[];p.on('pageerror',e=>errs.push(e.message));await go(p);
    eq(await p.locator('.vrf').count(),1,'una única sección «Rendimiento financiero»');eq(await p.locator('.v1234-hero').count(),0,'el bloque anterior de KPI ya no existe');
    eq(await p.locator('.vrf select,.vrf-filters').count(),0,'sin selectores de período de análisis ni de comparación');
-   eq(await p.locator('.vrf-head h2').innerText(),'Rendimiento financiero','título');ok(/Diciembre 2026 frente a noviembre 2026/.test(await p.locator('.vrf-sub').innerText()),'comparación declarada: mes anterior');
+   eq(await p.locator('.vrf-head h2').innerText(),'Rendimiento financiero','título');eq(await p.locator('.vrf-sub').count(),0,'sin texto comparativo');
    eq((await p.locator('.vrf-name').allInnerTexts()).map(t=>t.replace(/\s*i$/,'').trim()).join('|'),'Ingresos|Egresos|Neto|Saldo final','orden de los cuatro indicadores');
    eq(await p.locator('.vrf-plot svg').count(),4,'cuatro gráficas');eq(await p.locator('.vrf .vrf-ind .vrf-ind').count(),0,'sin tarjetas dentro de tarjetas');
    ok(/BALANCE ANUAL/i.test(await p.locator('#page').innerText())&&/DETALLE POR CATEGOR/i.test(await p.locator('#page').innerText()),'se conservan Balance anual y Detalle por categoría');

@@ -4231,7 +4231,6 @@ body.theme-dark .matrix-detail-table .matrix-group td{background:#354766!importa
 
 /* V70 · Registro móvil express */
 /* ==== vive-final-annual-insights ==== */
-.annual-focus-insight{border-radius:15px;border:1px solid #dce6f4;background:#f0f5fd;display:flex;align-items:center;gap:14px;padding:14px 17px;margin-top:14px;color:#3a557a}.annual-focus-icon{height:35px;width:35px;display:grid;place-items:center;flex-shrink:0;border-radius:11px;background:#e1edff;color:#457bd0}.annual-focus-insight>div{flex:1;min-width:0}.annual-focus-insight strong{font-size:12px}.annual-focus-insight p{font-size:12px;color:#637995;line-height:1.65;margin:4px 0 0}.annual-focus-insight p b{color:#385c8b}body.theme-dark .annual-focus-insight{background:#233451;border-color:#3b5071;color:#e0eaff}body.theme-dark .annual-focus-insight p{color:#b9c9e2}body.theme-dark .annual-focus-insight p b{color:#d6e3f7}@media(max-width:720px){.annual-focus-insight{flex-wrap:wrap}.annual-focus-insight>div{flex:1 1 calc(100% - 52px)}.annual-focus-insight button{margin-left:45px}}
 
 /* ============================================================================
    vive el hoy · REFINAMIENTO DEL TABLERO · 31 OCT 2026
@@ -5023,8 +5022,8 @@ body.vision-mode .universe-switch-wrap,body.vision-mode .module-switch-shell{bac
 body.vision-mode .module-switch-title,body.vision-mode .module-switch-title strong,body.vision-mode .module-switch-shell small{color:#c4d4ec!important}
 body.vision-mode .universe-switch button,body.vision-mode .module-switch-tab{color:#a2b4d0!important;background:transparent!important;border-color:transparent!important}
 body.vision-mode .universe-switch button.active,body.vision-mode .module-switch-tab.active{background:#e0eeff!important;color:#162b49!important;box-shadow:0 6px 16px #0004!important}
-body.vision-mode :is(.panel,.card,.kpi,.ff-tile,.detail-card,.finance-panel,.world-card,.comparison-card,.bank-hero,.settings-hero,.settings-group,.settings-layout .panel,.loan-hero,.income-hero,.budget-hero,.recurring-hero,.v22-wealth-hero,.advanced-hero,.advanced-summary,.v12-split-panel,.card-capital-bar,.annual-focus-insight,.financial-card,.metric-card,.analytics-hero,.product-card,.cert-hero,.register-hero,.recurring-kpi,.settings-finance,.benefit-panel,.benefit-simple,.mini-card){background:#121e31!important;background-image:none!important;border:1px solid #283954!important;box-shadow:0 10px 28px #00000024!important;color:#edf4ff!important}
-body.vision-mode :is(.panel,.card,.kpi,.ff-tile,.detail-card,.finance-panel,.world-card,.comparison-card,.bank-hero,.settings-hero,.settings-group,.loan-hero,.income-hero,.budget-hero,.recurring-hero,.v22-wealth-hero,.advanced-hero,.advanced-summary,.v12-split-panel,.card-capital-bar,.annual-focus-insight,.financial-card,.metric-card,.analytics-hero,.product-card,.cert-hero,.register-hero,.recurring-kpi,.benefit-panel,.benefit-simple,.mini-card) :is(h1,h2,h3,h4,strong,.kpi-value,.metric-value){color:#f1f6ff!important}
+body.vision-mode :is(.panel,.card,.kpi,.ff-tile,.detail-card,.finance-panel,.world-card,.comparison-card,.bank-hero,.settings-hero,.settings-group,.settings-layout .panel,.loan-hero,.income-hero,.budget-hero,.recurring-hero,.v22-wealth-hero,.advanced-hero,.advanced-summary,.v12-split-panel,.card-capital-bar,.financial-card,.metric-card,.analytics-hero,.product-card,.cert-hero,.register-hero,.recurring-kpi,.settings-finance,.benefit-panel,.benefit-simple,.mini-card){background:#121e31!important;background-image:none!important;border:1px solid #283954!important;box-shadow:0 10px 28px #00000024!important;color:#edf4ff!important}
+body.vision-mode :is(.panel,.card,.kpi,.ff-tile,.detail-card,.finance-panel,.world-card,.comparison-card,.bank-hero,.settings-hero,.settings-group,.loan-hero,.income-hero,.budget-hero,.recurring-hero,.v22-wealth-hero,.advanced-hero,.advanced-summary,.v12-split-panel,.card-capital-bar,.financial-card,.metric-card,.analytics-hero,.product-card,.cert-hero,.register-hero,.recurring-kpi,.benefit-panel,.benefit-simple,.mini-card) :is(h1,h2,h3,h4,strong,.kpi-value,.metric-value){color:#f1f6ff!important}
 body.vision-mode :is(.panel,.card,.kpi,.ff-tile,.detail-card,.finance-panel,.world-card,.comparison-card,.bank-hero,.settings-hero,.advanced-hero,.v22-wealth-hero) :is(p,small,.description,.muted,.top-sub){color:#9eb0cd!important}
 body.vision-mode :is(input,select,textarea,.field,.filter-select){color:#e5edfa!important;background:#0f1b2d!important;border-color:#314361!important}
 body.vision-mode :is(input,select,textarea)::placeholder{color:#8092b0!important}
@@ -27407,7 +27406,7 @@ body.theme-black #app #page :is(.v248-hero,.v244-hero,.v134-hero,.analytic-hero)
 /* Status badges remain neutral backgrounds; their text still signals urgency. */
 body.theme-black #app #page :is(
   .v221-state.review,.v239-status,.v187-history-launch,
-  .annual-focus-insight,.v82-burden,.v82-burden-ok,
+  .v82-burden,.v82-burden-ok,
   .v318-heat-box,.v318-heat-box.level-4
 ) {
   background: #242424 !important;

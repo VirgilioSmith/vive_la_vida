@@ -45,12 +45,12 @@ html body #app#app #page :is(.panel,.v134-panel,.bank-card,.loan-product,.cert-c
 /* KPI de Bancos PC (conservan su tinte propio): solo iluminación y borde */
 html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metric{border-color:var(--lg-edge)!important;box-shadow:var(--lg-in-top),var(--lg-in-bot),var(--lg-shadow-1),var(--lg-shadow-2)!important}
 /* Nivel 03 · cristal ligero (filas y desgloses): sin desenfoque propio */
-html body #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch,.annual-focus-insight){
+html body #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch){
  background-image:var(--lg-shine-soft)!important;
  border-color:var(--lg-edge-soft)!important;
  box-shadow:var(--lg-in-top),0 2px 8px rgba(28,39,59,.03)!important}
-body.theme-black #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch,.annual-focus-insight),
-body.theme-dark #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch,.annual-focus-insight){box-shadow:var(--lg-in-top),0 4px 12px rgba(0,0,0,.35)!important}
+body.theme-black #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch),
+body.theme-dark #app#app #page :is(.v1170-card,.v187-interactive-kpi,.v58-metric,.v1170-kpi,.vPatrimony-position-part,.vBanksPc-product,.vBanksPc-overview-tile,.v919-row,.advanced-stat,.vBanksPc-bank,.v12-table-scroller,.table-wrap.matrix-scroll,.v61-profile-switch){box-shadow:var(--lg-in-top),0 4px 12px rgba(0,0,0,.35)!important}
 /* Nivel 04 · cristal cromático (protagonistas): refracción y reflejo superior sobre el degradado del acento */
 /* Nivel 05 · cristal flotante (navegación móvil, menús, modales, FAB) */
 html body #app#app :is(.vive-mobile-dock,.v789-product-sheet,.v749-screen){

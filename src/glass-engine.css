@@ -375,7 +375,7 @@ html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html bo
 body:is(.theme-dark,.theme-black) #app#app .v726-profile-card,body:is(.theme-dark,.theme-black) #app#app .ff-health-card,body:is(.theme-dark,.theme-black) #app#app .v242-settings-home,body:is(.theme-dark,.theme-black) #app#app .v300-appearance-pane,body:is(.theme-dark,.theme-black) #app#app .v230-benefits-header,body:is(.theme-dark,.theme-black) #app#app .v242-settings-intro{--vg-dark:1}
 
 /* R6b · Explorar, Gastos por institución, Búsqueda, Certificados, Beneficios (tablas), Personalizar */
-html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .annual-focus-insight,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
+html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
  --_a:calc(var(--vg-a2) + var(--vg-dense-add,.14));--_b:0px;--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
   radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,calc(.2 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .04 * var(--vg-lk) * var(--vg-dark,0))),transparent 62%),
@@ -385,7 +385,7 @@ html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#ap
  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.5 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .08 * var(--vg-lk) * var(--vg-dark,0))),var(--_sh)!important;
  -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
 }
-body:is(.theme-dark,.theme-black) #app#app .vexp-inst,body:is(.theme-dark,.theme-black) #app#app .v1170-search,body:is(.theme-dark,.theme-black) #app#app .v239-cert-info,body:is(.theme-dark,.theme-black) #app#app .annual-focus-insight,body:is(.theme-dark,.theme-black) #app#app .v242-style-option,body:is(.theme-dark,.theme-black) #app#app table.v12-year-table,body:is(.theme-dark,.theme-black) #app#app table.annual-table{--vg-dark:1}
+body:is(.theme-dark,.theme-black) #app#app .vexp-inst,body:is(.theme-dark,.theme-black) #app#app .v1170-search,body:is(.theme-dark,.theme-black) #app#app .v239-cert-info,body:is(.theme-dark,.theme-black) #app#app .v242-style-option,body:is(.theme-dark,.theme-black) #app#app table.v12-year-table,body:is(.theme-dark,.theme-black) #app#app table.annual-table{--vg-dark:1}
 html body #app#app .v242-appearance-picker{
  --_a:var(--vg-a3);--_b:var(--vg-b2);--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
@@ -405,7 +405,7 @@ body:is(.theme-dark,.theme-black) #app#app .v242-appearance-picker{--vg-dark:1}
    Transparencia mayor que en R6 y desenfoque en tarjetas principales; las filas conservan relleno firme
    sin desenfoque (muchas por pantalla) pero con las mismas capas ópticas.
    ========================================================================== */
-html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .v239-product,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v239-segments,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .v239-product-list,html body #app#app .ledger-world,html body #app#app .v256-cards-methodology,html body #app#app .v61-profile-switch,html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .annual-focus-insight,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
+html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .v239-product,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v239-segments,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .v239-product-list,html body #app#app .ledger-world,html body #app#app .v256-cards-methodology,html body #app#app .v61-profile-switch,html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
  --_a:calc(var(--vg-a2) + var(--vg-dense-add,.14) - .08);--_b:0px;
  background:
   /* franja especular diagonal: luz que cruza el cristal */
@@ -861,7 +861,6 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 .vrf{display:grid;gap:clamp(14px,1.6vw,22px);padding:clamp(18px,2vw,28px);color:#fff;border-radius:28px;background:radial-gradient(ellipse 80% 70% at 90% 0%,color-mix(in srgb,var(--lg-accent,#7c3aed) 45%,#fff 40%),transparent 62%),linear-gradient(135deg,color-mix(in srgb,var(--lg-accent,#7c3aed) 88%,#fff 4%),var(--lg-accent-deep,#4c1d95));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 16px 36px color-mix(in srgb,var(--lg-accent,#7c3aed) 30%,transparent)}
 .vrf-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
 .vrf-head h2{margin:0;font-size:clamp(19px,1.6vw,23px);font-weight:700;letter-spacing:-.03em;line-height:1.2;color:#fff}
-.vrf-sub{margin:0;font-size:12px;font-weight:600;letter-spacing:.015em;color:rgba(255,255,255,.86)}
 .vrf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.4vw,34px)}
 .vrf-ind{display:flex;flex-direction:column;gap:8px;min-width:0;background:transparent;border:none;box-shadow:none;border-radius:0;padding:0;font-weight:400}
 .vrf-name{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;font-weight:700;letter-spacing:.015em;color:#fff}

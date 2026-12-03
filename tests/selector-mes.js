@@ -12,7 +12,7 @@ process.env.EXTRA_T="tm:()=>({month:ui.month,hoy:today()})";
   const sel=p.locator('#app .vmes:visible').first(),txt=()=>sel.locator('.vmes-txt').innerText();
   const caja=await sel.boundingBox();assert.ok(caja&&caja.width>=24&&caja.height>=24,`${w} ${route}: el selector se ve y se puede tocar`);
   if(route==='banks'&&t)assert.equal(await sel.evaluate(e=>e.classList.contains('vmes-icon')&&!!e.closest('.vBanks-filter-group')),true,'Bancos móvil: solo el icono de calendario');
-  if(route==='banks'&&!t)assert.equal(await sel.evaluate(e=>!!e.closest('.vBanksPc-period')&&e.getBoundingClientRect().right>=document.querySelector('.vBanksPc-metrics').getBoundingClientRect().right-2),true,'Bancos PC: selector arriba a la derecha, alineado con los indicadores');
+  if(route==='banks'&&!t)assert.equal(await sel.evaluate(e=>!!e.closest('.topbar [data-vhd-period]')&&e.getBoundingClientRect().right>innerWidth*0.6&&e.getBoundingClientRect().top<80),true,'Bancos PC: selector en el encabezado global, arriba a la derecha');
   assert.equal(await txt(),'Mes actual',`${w} ${route}: abre en «Mes actual»`);
   assert.equal(await sel.locator('.vmes-hoy').count(),0,`${w} ${route}: sin ↺ en el mes actual`);
   assert.doesNotMatch(await sel.innerText(),/December|November/,`${w} ${route}: sin texto nativo en inglés`);

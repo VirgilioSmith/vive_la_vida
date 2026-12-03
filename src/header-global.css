@@ -1,0 +1,30 @@
+/* Encabezado global de escritorio (una sola línea): módulo a la izquierda; a la derecha Mes actual · vive frases · + Registrar.
+   Superficies planas, sin píldoras, brillos ni sombras. «Registrar» y los estados interactivos usan el acento global (--vx-accent-strong /
+   --vx-on-accent, que ya siguen la paleta elegida y el contraste). Solo escritorio; la experiencia móvil no cambia. */
+@media (min-width:791px){
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x){display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:16px!important;min-height:56px!important;margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .top-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;width:auto!important;margin:0!important;padding:0!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-period{display:flex;align-items:center;height:36px}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-period[hidden]{display:none!important}
+ /* Selector de período integrado: sin fondo, borde, sombra ni brillo; interacción sutil */
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-ctl{display:inline-flex!important;align-items:center!important;gap:8px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font-size:14px!important;font-weight:600!important;color:var(--vx-text,inherit)!important;transition:background-color .15s}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-ctl::before,html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-ctl::after{box-shadow:none!important;background-image:none!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-ctl:hover{background:color-mix(in srgb,var(--vx-accent-strong,#5b58c8) 10%,transparent)!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-ctl:focus-within{outline:2px solid var(--vx-accent-strong,#5b58c8);outline-offset:2px}
+ /* vive frases: mismo icono y comportamiento; solo se retiran fondo, sombra y brillo */
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .v934-web-vive{display:inline-grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .v934-web-vive:hover{background:color-mix(in srgb,var(--vx-accent-strong,#5b58c8) 10%,transparent)!important}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .v934-web-vive:focus-visible,html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .ff-header-new:focus-visible{outline:2px solid var(--vx-accent-strong,#5b58c8);outline-offset:2px}
+ /* + Registrar: acento activo del usuario (sin colores fijos) */
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .ff-header-new{display:inline-flex!important;align-items:center!important;gap:8px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:24px!important;background:var(--vx-accent-strong,#5b58c8)!important;background-image:none!important;color:var(--vx-on-accent,#fff)!important;-webkit-text-fill-color:var(--vx-on-accent,#fff)!important;box-shadow:none!important;font-size:13px!important;font-weight:700!important;transition:filter .15s}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .ff-header-new:hover{filter:brightness(1.1)}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .ff-header-new:active{filter:brightness(.92)}
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .ff-header-new:disabled{opacity:.5;filter:none}
+ /* Barra lateral: sincronización con los mismos estados de color que tenía en el encabezado */
+ .rail-sync{position:relative}.rail-sync .rail-symbol{position:relative}.rail-sync svg{width:22px;height:22px;stroke:currentColor}
+ .rail-sync i{position:absolute;right:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:currentColor;border:1.5px solid var(--rail-bg,var(--panel,#fff));pointer-events:none}
+ html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync[data-status="synced"]{color:#10b981!important}html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync[data-status="syncing"]{color:#60a5fa!important}html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync[data-status="syncing"] svg{animation:v402-rotate .9s linear infinite}
+ html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync[data-status="error"]{color:#ef6464!important}html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync[data-status="pending"]{color:#d35d71!important}
+}
+@media (prefers-reduced-motion:reduce){.rail-sync svg{animation:none!important}}
+@media (min-width:791px){html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync .rail-symbol{color:inherit!important}}
