@@ -744,8 +744,8 @@ function vnSetRead(ids,read){
    etapa derivada de los días que faltan (preventiva → próxima → urgente → vencida) y subida de prioridad si los fondos disponibles no
    alcanzan. «Programada» (fuera de ventana), «Resuelta» (pagada, completada, cancelada o con fecha movida) y «Archivada» no existen en el
    centro: el estado sale siempre de los datos reales, así que pagar, cancelar o cambiar una fecha recalcula el aviso al instante. */
-const VN_LEAD_DEFAULT={card:7,loan:7,personal:3,recurring:3};
-const VN_LEAD_KINDS=[['card','Tarjetas de crédito'],['loan','Préstamos'],['personal','Deudas con personas'],['recurring','Suscripciones y pagos recurrentes']];
+const VN_LEAD_DEFAULT={card:7,loan:7,personal:3,recurring:3,certificate:7,income:1};
+const VN_LEAD_KINDS=[['card','Tarjetas de crédito'],['loan','Préstamos'],['personal','Deudas con personas'],['recurring','Suscripciones y pagos recurrentes'],['certificate','Vencimiento de certificados'],['income','Ingresos esperados']];
 const VN_STAGE={preventiva:'Preventiva',proxima:'Próxima',urgente:'Urgente',vencida:'Vencida'};
 const VN_GROUPS={overdue:'Vencidas',today:'Hoy',h24:'Próximas 24 horas',d3:'Próximos 3 días',d7:'Próximos 7 días',intel:'Análisis financiero',wrapped:'Wrapped'};
 function vnLead(kind){const v=Number(db.settings?.notifLead?.[kind]);return [1,3,7].includes(v)?v:(VN_LEAD_DEFAULT[kind]||7)}
@@ -766,6 +766,11 @@ function vnDueModel(now){
   if(cur){cur.extra++;cur.extraDop=rnd(cur.extraDop+dop);cur.short=cur.short||short;cur.missing=rnd(cur.missing+missing)}
   else byRef.set(key,{o,days,dop,short,missing,extra:0,extraDop:0});
  }
+ /* Entradas de dinero (certificados que vencen e ingresos programados): avisan, pero no consumen los fondos ni pueden estar «vencidas». */
+ const inflow=[];
+ for(const c of db.certificates||[]){if(c.archived||!c.maturityDate)continue;const cap=certificateCapital(c);if(cap>.005)inflow.push({kind:'certificate',id:c.id,ref:c.id,name:c.name||'Certificado',amount:cap,currency:c.currency||'DOP',date:c.maturityDate,label:'Vence el certificado'})}
+ for(const i of db.incomeSchedules||[]){if(!i||i.active===false||!i.nextDue)continue;inflow.push({kind:'income',id:i.id,ref:i.id,name:i.name||'Ingreso programado',amount:0,currency:i.currency||'DOP',date:i.nextDue,label:'Ingreso esperado'})}
+ for(const o of inflow){const days=diffDays(o.date,now);if(days<0||days>vnLead(o.kind))continue;byRef.set('in|'+o.kind+'|'+o.ref,{o,days,dop:v99MoneyInDop(o.amount,o.currency),short:false,missing:0,extra:0,extraDop:0,inflow:true})}
  return [...byRef.values()].map(e=>({...e,stage:vnStage(e.days,vnLead(e.o.kind),e.short),group:vnGroup(e.days)}));
 }
 function v36NoticeModel(){const now=today();return {now,notices:vnDueModel(now),spending:v123CategoryAlerts()}}
@@ -774,16 +779,18 @@ function vnLeadPanel(){
 }
 function vnBuildItems(){
  const m=v36NoticeModel(),now=m.now,map=new Map(),add=it=>{if(!map.has(it.id))map.set(it.id,it)};
- const kindName={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',recurring:'Suscripción'};
+ const kindName={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',recurring:'Suscripción',certificate:'Certificado',income:'Ingreso'};
  const order=['overdue','today','h24','d3','d7'];
  for(const e of m.notices){
   const o=e.o,days=e.days,money2=money(o.amount,o.currency,2),extra=e.extra?' · +'+e.extra+' vencimiento'+(e.extra>1?'s':'')+' más ('+money(rnd(e.extraDop))+')':'';
   const warn=e.short?' · Fondos insuficientes: faltan '+money(e.missing):'';
   add({id:'due:'+o.kind+':'+(o.ref||o.id)+':'+(o.ccy||o.currency||'')+':'+o.date+':'+e.stage,tab:'alerts',grp:e.group,stage:e.stage,ic:o.kind==='recurring'?'calendar':o.kind==='card'?'card':'receipt',urgent:e.stage==='urgente'||e.stage==='vencida',
    sort:'0'+order.indexOf(e.group)+(e.short?'0':'1')+String(9e9-Math.round(e.dop)).padStart(10,'0')+o.date,
-   title:o.name,text:money2+' · '+(kindName[o.kind]||'Compromiso')+' · '+VN_STAGE[e.stage]+warn+extra,when:days<0?'Hace '+(-days)+' d':days===0?'Hoy':days===1?'Mañana':'En '+days+' días',
+   title:o.name,text:(o.amount>0?money2+' · ':'')+(e.inflow?o.label:(kindName[o.kind]||'Compromiso'))+' · '+VN_STAGE[e.stage]+warn+extra,when:days<0?'Hace '+(-days)+' d':days===0?'Hoy':days===1?'Mañana':'En '+days+' días',
    act:o.action?{act:o.action,id:String(o.ref||o.id),ccy:String(o.ccy||o.currency||'')}:null,ask:'Analiza mis próximos pagos y compromisos pendientes'});
  }
+ {const noCat=(db.transactions||[]).filter(t=>['income','expense','card_charge','card_refund'].includes(t.type)&&!String(t.category||'').trim()).length;
+  if(noCat)add({id:'classify:'+now,tab:'alerts',grp:'intel',ic:'layers',sort:'2d'+now,title:'Movimientos por clasificar',text:noCat+(noCat===1?' movimiento sin categoría':' movimientos sin categoría')+' · Resumen de hoy',when:'Hoy',ask:'¿Qué movimientos tengo sin categoría?'})}
  for(const a of m.spending)add({id:'spend:'+a.category+':'+a.kind,tab:'alerts',grp:'intel',ic:'chart',sort:'2c'+now,title:a.category+' · '+(a.kind==='trend'?'Tendencia al alza':'Gasto elevado'),text:v123AlertText(a),when:'Este mes',
   ask:'¿Por qué aumentaron mis gastos en '+a.category+' y cómo se compara con el mes anterior?'});
  try{

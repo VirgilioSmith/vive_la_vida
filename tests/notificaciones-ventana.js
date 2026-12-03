@@ -68,6 +68,16 @@ const due=()=>window.__T.x.vnItems().filter(i=>i.id.startsWith('due:')).map(i=>(
   r=await p.evaluate(due);ok(r.length===1&&/3,000/.test(r[0].text)&&!/5,000/.test(r[0].text),'persona: tras un pago parcial el aviso muestra el saldo restante (3,000)');
   await p.evaluate(()=>{const db=window.__T.dbg(),x=window.__T.x;db.transactions.push({id:x.uuid(),created:'2026-12-02T12:00:00Z',type:'personal_settlement',date:x.today(),principal:3000,interest:0,amount:3000,currency:'DOP',personalLoanId:'PL',accountId:'A',note:'resto',category:'Movimiento patrimonial'});x.v99Invalidate()});
   r=await p.evaluate(due);eq(r.length,0,'persona: liquidada del todo → alerta resuelta');
+  /* 7b · Certificados (7/3/1), ingresos esperados (1 día) y resumen diario de movimientos por clasificar */
+  await p.evaluate(SETUP);
+  await p.evaluate(()=>{const db=window.__T.dbg(),x=window.__T.x;const mk=(id,d)=>db.certificates.push({id,name:'Cert '+id,bank:'Banco X',currency:'DOP',principal:50000,rate:8,startDate:'2026-01-01',maturityDate:window.__ADD(d),taxPct:10,payoutFrequency:'maturity',capitalMode:'already'});
+   mk('c30',30);mk('c8',8);mk('c7',7);mk('c1',1);
+   const inc=(id,d)=>db.incomeSchedules.push({id,name:'Nómina '+id,kind:'formal',currency:'DOP',accountId:'A',nextDue:window.__ADD(d),active:true});inc('i3',3);inc('i1',1);inc('i0',0);
+   db.transactions.push({id:x.uuid(),created:'2026-12-02T09:00:00Z',date:x.today(),type:'expense',accountId:'A',amount:100,currency:'DOP',note:'sin cat'});x.v99Invalidate()});
+  m=await by();
+  ok(!m['Cert c30']&&!m['Cert c8'],'certificados a 30 y 8 días no generan aviso');ok(m['Cert c7']&&m['Cert c1'],'certificados a 7 y 1 día sí');eq(m['Cert c7']?.stage,'preventiva','certificado a 7 días → preventiva');eq(m['Cert c1']?.stage,'urgente','certificado a 1 día → urgente');
+  ok(!m['Nómina i3'],'ingreso esperado a 3 días no avisa (ventana de 1 día)');ok(m['Nómina i1']&&m['Nómina i0'],'ingreso esperado de mañana y de hoy sí avisa');
+  ok((await p.evaluate(()=>window.__T.x.vnItems().filter(i=>i.id.startsWith('classify:')).length))===1,'resumen diario: una sola notificación de movimientos por clasificar');
   /* 8 · Zona horaria America/Santo_Domingo: 23:30 locales (03:30 UTC del día siguiente) sigue siendo «hoy» */
   {const q=await open(b,1440,900,clock('2026-12-02T23:30:00-04:00'));await q.p.evaluate(SETUP);
    await q.p.evaluate(()=>{const db=window.__T.dbg(),x=window.__T.x;db.recurring.push({id:'Rz',name:'Zona',category:'Servicios básicos',amount:100,currency:'DOP',source:'account:A',frequency:'monthly',nextDue:'2026-12-03',active:true,subcategory:''});x.v99Invalidate()});
