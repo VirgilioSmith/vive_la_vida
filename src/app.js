@@ -2664,7 +2664,7 @@ function vEfScale(lo0,hi0,n){
 function vEfDraw(el){
  let d;try{d=JSON.parse(el.dataset.vef||'null')}catch(_){return}
  if(!d||!d.l||d.l.length<2)return;
- const W=el.clientWidth,H=el.clientHeight;if(W<120||H<90)return;
+ const W=el.clientWidth,H=el.clientHeight;if(W<120||H<60)return;
  const on=d.on&&d.on.length?d.on:['income'],fin=v=>v!==null&&v!==undefined&&Number.isFinite(v);
  const flow=on.filter(k=>k!=='funds'),fv=on.includes('funds')?d.s.funds.filter(fin):[],gv=flow.flatMap(k=>d.s[k]).filter(fin);
  if(!fv.length&&!gv.length)return;
@@ -2703,6 +2703,19 @@ function vEfPaint(root=document){
  root.querySelectorAll?.('.vef-plot[data-vef]').forEach(el=>{
   if(!el.__vefObs&&typeof ResizeObserver==='function'){el.__vefObs=new ResizeObserver(()=>{cancelAnimationFrame(el.__vefRaf);el.__vefRaf=requestAnimationFrame(()=>{if(el.isConnected)vEfDraw(el)})});el.__vefObs.observe(el)}
   if(typeof ResizeObserver!=='function')vEfDraw(el);
+ });
+}
+/* Patrimonio PC: el gráfico de evolución se dibuja con el tamaño real que le deja la rejilla (sin alturas fijas) y se redibuja al cambiar el espacio. */
+function vPatPaint(root=document){
+ if(isMobileViewport())return;
+ root.querySelectorAll?.('.v187-mini-chart[data-vpat]').forEach(box=>{
+  const host=box.querySelector('.v14-chart-scroll');if(!host||host.__vpatObs||typeof ResizeObserver!=='function')return;
+  host.__vpatObs=new ResizeObserver(()=>{cancelAnimationFrame(host.__vpatRaf);host.__vpatRaf=requestAnimationFrame(()=>{
+   if(!host.isConnected)return;const w=Math.round(host.clientWidth),h=Math.round(host.clientHeight);
+   if(w<120||h<70||host.dataset.dim===w+'x'+h)return;host.dataset.dim=w+'x'+h;
+   const t=document.createElement('template');t.innerHTML=v134WealthHistory(box.dataset.vpat,{w,h});
+   const fresh=t.content.querySelector('.v14-chart-scroll');if(fresh)host.innerHTML=fresh.innerHTML;
+  })});host.__vpatObs.observe(host);
  });
 }
 function vEfRefresh(sec,focusSel){
@@ -2765,7 +2778,7 @@ function vBanksFitConsumption(){
  box.querySelectorAll('.is-gen').forEach(e=>e.remove());box.querySelectorAll('.vBanksPc-crow').forEach(e=>{e.hidden=false;e.style.removeProperty('display')});
  const rows=[...box.querySelectorAll('.vBanksPc-crow')];if(rows.length<3)return;
  const bottom=()=>card.getBoundingClientRect().bottom,limit=innerHeight-8;
- const over=()=>card.scrollHeight>card.clientHeight+1||bottom()>limit;
+ const over=()=>card.scrollHeight>card.clientHeight+1||box.scrollHeight>box.clientHeight+1||bottom()>limit;
  if(!over())return;
  const total=rows.reduce((n,r)=>n+num(r.dataset.eq),0)||1;
  const gen=document.createElement('div');gen.className='vBanksPc-crow is-gen';
@@ -2779,13 +2792,15 @@ function vBanksFitConsumption(){
  gen.addEventListener('click',toggle);gen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}else if(e.key==='Escape'&&gen.getAttribute('aria-expanded')==='true')toggle()});
  box.appendChild(gen);
  for(let i=rows.length-1;i>=2&&over();i--){
-  const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
+  const r=rows[i],before=bottom(),inner=card.scrollHeight>card.clientHeight+1||box.scrollHeight>box.clientHeight+1;r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
   /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
-  if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
+  if(!inner&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
  }
  if(!hid)gen.remove();
 }
 window.addEventListener('resize',()=>requestAnimationFrame(vBanksFitConsumption));window.__vBanksFit=vBanksFitConsumption;
+/* El alto de «Consumo por tipo» lo fija la rejilla: si cambia (fuentes, tarjeta superior), se reagrupa. */
+function vBanksFitWatch(){const card=document.querySelector('.vBanksPc-world .vBanksPc-insights .v1301-insight');if(!card||card.__fitObs||typeof ResizeObserver!=='function')return;let h=card.clientHeight;card.__fitObs=new ResizeObserver(()=>{if(Math.abs(card.clientHeight-h)<2)return;h=card.clientHeight;cancelAnimationFrame(card.__fitRaf);card.__fitRaf=requestAnimationFrame(vBanksFitConsumption)});card.__fitObs.observe(card)}
 function vBanksDashboard(){
  v40Ensure();
  const mobile=isMobileViewport();
@@ -2855,7 +2870,7 @@ function vBanksDashboard(){
   ${head}${selector}${tools}${body}
  </div>`;}
 
- if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(vBanksFitConsumption))}
+ if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(()=>{vBanksFitConsumption();vBanksFitWatch()}))}
  return `<div class="vBanksPc">
  <div class="vWalletPc-period vBanksPc-period">${vMesControl()}</div>
  <div class="vBanksPc-metrics" aria-label="Situación bancaria">${vBanksPcKpis(active,selected,f,prior)}</div>
@@ -5166,8 +5181,8 @@ function v14MonthlyScenario(model,scenario='base'){
  return model.income-model.expense;
 }
 
-function v14ChartSvg(rows,defs){
- const W=960,H=320,L=103,R=25,T=26,B=53,plotH=H-T-B;
+function v14ChartSvg(rows,defs,dim){
+ const W=dim?dim.w:960,H=dim?dim.h:320,L=dim?62:103,R=dim?14:25,T=dim?20:26,B=dim?32:53,plotH=H-T-B;
  const x=i=>L+i*(W-L-R)/Math.max(1,rows.length-1);
  const all=defs.flatMap(line=>line.values.filter(v=>v!==null&&Number.isFinite(v)));
  if(!all.length)return `<div class="empty">No hay historial suficiente para dibujar esta evolución.</div>`;
@@ -5207,7 +5222,7 @@ function v14ChartSvg(rows,defs){
   const dots=line.values.map((v,i)=>v===null||!Number.isFinite(v)?'':`<circle cx="${x(i).toFixed(2)}" cy="${y(v).toFixed(2)}" r="${line.dash?3.2:4.3}" fill="${line.color}" stroke="var(--panel,#fff)" stroke-width="2.3" tabindex="0" data-chart-tip="${sanitize(line.name)} · ${sanitize(rows[i])}|Patrimonio: ${money(v,'DOP',2)}"><title>${sanitize(line.name)} · ${sanitize(rows[i])}: ${money(v,'DOP',2)}</title></circle>`).join('');
   return drawn+dots;
  }).join('');
- return `<div class="v14-chart-scroll"><svg class="v14-timeline-svg v16-patrimony-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución patrimonial por mes con escala de RD$ en el eje izquierdo"><text x="${L-15}" y="13" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted,#7082a0)">RD$</text>${guides}${series}${rows.map((name,i)=>`<text x="${x(i).toFixed(2)}" y="${H-17}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted,#7082a0)">${sanitize(name)}</text>`).join('')}</svg></div><div class="v14-chart-legend v16-chart-legend">${defs.map(line=>`<span><i style="background:${line.color};${line.dash?'outline:1px dashed #7abfb4;outline-offset:2px':''}"></i>${sanitize(line.name)}</span>`).join('')}</div>`;
+ return `<div class="v14-chart-scroll"><svg class="v14-timeline-svg v16-patrimony-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución patrimonial por mes con escala de RD$ en el eje izquierdo"><text x="${L-15}" y="13" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted,#7082a0)">RD$</text>${guides}${series}${rows.map((name,i)=>`<text x="${x(i).toFixed(2)}" y="${H-(dim?10:17)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted,#7082a0)">${sanitize(name)}</text>`).join('')}</svg></div><div class="v14-chart-legend v16-chart-legend">${defs.map(line=>`<span><i style="background:${line.color};${line.dash?'outline:1px dashed #7abfb4;outline-offset:2px':''}"></i>${sanitize(line.name)}</span>`).join('')}</div>`;
 }
 
 
@@ -5408,14 +5423,14 @@ function v134WealthChange(now,prev){
  const label=(pct>0?'+':'')+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1,minimumFractionDigits:1}).format(pct)+'%';
  return `<span class="v134-change ${delta<-.005?'v134-change-down':delta>.005?'v134-change-up':''}" title="Variación exacta: ${label}; diferencia ${money(delta,'DOP',2)}">${label}</span><span class="v134-delta">${signedCompactAmount(delta,'DOP',true)}</span>`;
 }
-function v134WealthHistory(period){
+function v134WealthHistory(period,dim){
  const selectedYear=+period.slice(0,4);
  const labels=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
  const data=(year)=>labels.map((_,i)=>{const x=v134WealthMonth(year+'-'+String(i+1).padStart(2,'0'));return x.snapshot?.net??null});
  return v14ChartSvg(labels,[
   {name:String(selectedYear-1)+' · histórico',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:data(selectedYear-1),width:2.6},
   {name:String(selectedYear)+' · histórico',color:'var(--v424-accent-strong,#7b2d57)',values:data(selectedYear),width:3.7}
- ]);
+ ],dim);
 }
 /* V187: Patrimonio — un solo KPI principal y tres gráficos simultáneos. */
 function v187CompositionChart(items,total,variant){
@@ -5458,7 +5473,7 @@ function v134WealthWorld(){
   ${vPatrimonyPositionHero(s,previous,cut)}
  
   <section class="v187-charts" aria-label="Tres gráficos del patrimonio">
-   <article class="v134-panel v187-chart-card v187-timeline"><header><div><span>01 / EVOLUCIÓN</span><h3>Tu patrimonio en el tiempo</h3><p>${year} frente a ${year-1} · cierres registrados</p></div><div class="vt-launch-actions">${isMobileViewport()?'':'<button type="button" class="btn ghost sm" data-vtime-open>Time Machine</button>'}<button type="button" class="v187-history-launch" data-act="v187History">${icon('chart')} Histórico ${icon('arrow')}</button></div></header><div class="v187-mini-chart">${v134WealthHistory(p)}</div><p class="v187-graph-foot">Sin valores futuros simulados</p></article>
+   <article class="v134-panel v187-chart-card v187-timeline"><header><div><span>01 / EVOLUCIÓN</span><h3>Tu patrimonio en el tiempo</h3><p>${year} frente a ${year-1} · cierres registrados</p></div><div class="vt-launch-actions">${isMobileViewport()?'':'<button type="button" class="btn ghost sm" data-vtime-open>Time Machine</button>'}<button type="button" class="v187-history-launch" data-act="v187History">${icon('chart')} Histórico ${icon('arrow')}</button></div></header><div class="v187-mini-chart" data-vpat="${p}">${v134WealthHistory(p)}</div><p class="v187-graph-foot">Sin valores futuros simulados</p></article>
    <article class="v134-panel v187-chart-card v187-assets"><header><div><span>02 / ACTIVOS</span><h3>De dónde viene</h3><p>Composición al cierre elegido</p></div></header><div class="v187-chart-total">${val(s?.assets)}</div>${v187CompositionChart(assets,s?.assets||0,'assets')}</article>
    <article class="v134-panel v187-chart-card v187-liabilities"><header><div><span>03 / PASIVOS</span><h3>Dónde están las deudas</h3><p>Distribución de obligaciones</p></div></header><div class="v187-chart-total">${val(s?.liabilities)}</div>${v187CompositionChart(debts,s?.liabilities||0,'liabilities')}</article>
   </section>
@@ -8099,7 +8114,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
