@@ -23,7 +23,7 @@ async function finishQuestionnaire(p) { for (let i = 0; i < 7; i++) await fclick
   const b = await chromium.launch();
   const errs = [];
   delete process.env.TOUCH;
-  let { p, ctx } = await open(b, 1440, 900);
+  let { p, ctx } = await open(b, 1440, 900, async c => { await c.clock.install({ time: new Date('2026-11-15T10:00:00-04:00') }); });
   p.on('pageerror', e => errs.push('PAGE ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 160)); });
   p.on('requestfailed', r => { if (/vive-score/.test(r.url())) errs.push('RED ' + r.url()); });

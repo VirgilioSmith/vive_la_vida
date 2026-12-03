@@ -52,7 +52,7 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
    process.env.TOUCH='1';
    {const {p:m,ctx:cm}=await open(b,390,844,CLOCK);const e2=[];m.on('pageerror',e=>e2.push(e.message));
     await m.evaluate(()=>window.__T.go('mobilesearch'));await m.waitForSelector('#v154-mobile-search-input');
-    ok(/para ti ahora/i.test(await m.locator('#v154-mobile-discover').innerText()),'móvil: «Para ti ahora» sin escribir');
+    ok(await m.locator('#v154-mobile-discover .vx2-card').count()>=7&&!/para ti ahora/i.test(await m.locator('#v154-mobile-discover').innerText()),'móvil: sin escribir se ven las herramientas de Explorar y una sola línea de Intelligence (la del encabezado)');
     await m.fill('#v154-mobile-search-input','tarjetas');await m.waitForFunction(()=>/crédito tengo disponible/.test(document.querySelector('#v154-mobile-search-results')?.innerText||''));
     const ms=await m.locator('#v154-mobile-search-results .vs-sug').allInnerTexts();ok(ms.some(t=>/crédito tengo disponible/.test(t)&&/RD\$/.test(t)),'móvil: mismas sugerencias dinámicas');
     await m.locator('#v154-mobile-search-results .vs-sug',{hasText:'mayor utilización'}).first().click();await m.waitForFunction(()=>/mayor utilización/i.test(document.querySelector('[data-intel-search]')?.innerText||''),null,{timeout:8000});ok(true,'móvil: respuesta de Intelligence');

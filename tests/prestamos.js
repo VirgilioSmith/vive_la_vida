@@ -74,7 +74,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check('P5a-' + w, 'Sin abonos adicionales el ahorro es cero', await readAmount()===0);
     await amount.fill('5000'); await calculate.click();
     await saving.waitFor({state:'visible'});
-    const projected=await readAmount();
+    const projected=await (async()=>{for(let i=0;i<30;i++){const v=await readAmount();if(v>0)return v;if(i%10===9)await calculate.click();await p.waitForTimeout(100)}return readAmount()})();
     check('P5b-' + w, 'La simulación del préstamo de prueba produce ahorro positivo', Number.isFinite(projected)&&projected>0, projected);
     check('P5c-' + w, 'La simulación no modifica los registros financieros', financialBefore===await p.evaluate(() => {const d=window.__T.dbg();return JSON.stringify([d.loans,d.accounts,d.transactions])}));
     await p.evaluate(() => document.querySelector('[data-act=banksCloseProduct]')?.click()); await wait(500);

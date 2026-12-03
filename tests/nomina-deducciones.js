@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const open=require('./harness');
 (async()=>{
  const b=await chromium.launch();delete process.env.TOUCH;process.env.THEME='light';
- const {ctx,p}=await open(b,1440,900);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const {ctx,p}=await open(b,1440,900,async c=>{await c.clock.install({time:new Date('2026-12-15T10:00:00-04:00')})});/* fecha fija: las nóminas del día 05 deben estar ya cobradas, sin depender del día en que se corra */const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(()=>window.__T.go('overview'));
  const R=await p.evaluate(()=>{
   const t=window.__T,F=t.fn,d=t.dbg(),month=F.today().slice(0,7),prev=F.plusMonths(month+'-01',-1).slice(0,7),acc=d.accounts.find(a=>a.currency==='DOP')||d.accounts[0];
@@ -39,7 +39,7 @@ const open=require('./harness');
   // integridad: bruto − deducciones = neto = depósito
   const x=d.transactions[1],ps=x.payrollSnapshot,ded=ps.afp+ps.sfs+ps.isr+ps.generalOther+ps.companyItems.reduce((a,c)=>a+c.amount,0);
   out.integ={net:ps.gross-ded,deposit:x.amount};
-  d.transactions=[mk('p1',month+'-05',snap({afp:0}))];out.same={led:JSON.stringify(d.transactions)===ledger0,bal:F.getAccountBalance(acc)===bal0};
+  d.transactions=[mk('p1',month+'-05',snap({afp:0}))];t.inv();out.same={led:JSON.stringify(d.transactions)===ledger0,bal:F.getAccountBalance(acc)===bal0};
   return out;
  });
  const eq=(a,b,m)=>assert.equal(Math.round(a*100)/100,b,m);

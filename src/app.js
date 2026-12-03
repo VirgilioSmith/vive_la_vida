@@ -290,10 +290,10 @@ function antiguedadRow(item,kind){const t=antiguedadTexto(item,kind);return t?`<
 const sanitize=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const v115NumberFormats=new Map();
 function v115Formatter(digits=0){const d=Math.max(0,Math.min(12,Number(digits)||0));if(!v115NumberFormats.has(d))v115NumberFormats.set(d,new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}));return v115NumberFormats.get(d)}
-const money=(v,c='DOP',digits=0)=>{const value=num(v);const prefix=c==='USD'?'US$':'RD$';const abs=v115Formatter(digits).format(Math.abs(value));return `${value<0?'-':''}${prefix}${abs}`;};
+const money=(v,c='DOP',digits=0)=>{const value=num(v);const prefix=c==='USD'?'US$':'RD$';const abs=v115Formatter(digits).format(Math.abs(value));return `${value<0&&/[1-9]/.test(abs)?'-':''}${prefix}${abs}`;};
 const shorten=v=>Math.abs(num(v))>=1e6?`${(v/1e6).toFixed(1)}M`:Math.abs(num(v))>=1000?`${(v/1000).toFixed(1)}K`:new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(num(v));
 function bubbleMoney(value){
- const v=num(value),a=Math.abs(v),minus=v<0?'−':'';
+ const v=num(value),a=Math.abs(v),minus=v<=-.5?'−':'';
  if(a>=999500){const million=a/1e6,dec= million>=9.995?2:1;return `${minus}RD$${million.toFixed(dec)}M`;}
  if(a>=999.5){const k=a/1000;return `${minus}RD$${k<9.95?k.toFixed(1):Math.round(k)}K`;}
  return `${minus}RD$${new Intl.NumberFormat('es-DO',{maximumFractionDigits:0}).format(a)}`;
@@ -5154,7 +5154,7 @@ function v14ChartSvg(rows,defs){
  if(count>8){const widened=step*Math.ceil(count/5);min=Math.floor(min/widened)*widened;max=Math.ceil(max/widened)*widened;step=widened;count=Math.round((max-min)/step);}
  const y=value=>T+plotH*(max-value)/(max-min);
  const fmt=value=>{
-  const abs=Math.abs(value),sign=value<0?'−':'';
+  const abs=Math.abs(value),sign=value<=-.5?'−':'';
   if(abs>=1e6)return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(abs/1e6)+'M';
   if(abs>=1e3)return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:abs<1e4?1:0}).format(abs/1e3)+'K';
   return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:0}).format(abs);
@@ -19369,7 +19369,7 @@ window.__f360RecurringVisualAdapter={
  const root=document.getElementById('modal-root');if(!root)return;
  const moneySafe=(n,ccy)=>{
    const v=Number(n);const p=ccy==='USD'?'US$':'RD$';
-   return Number.isFinite(v)?(v<0?'-':'')+p+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+   return Number.isFinite(v)?(v<=-.005?'-':'')+p+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
  };
  const text=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const template=()=>'<header><strong>Impacto del ingreso</strong><span>VISTA PREVIA</span></header><div class="v379-income-route" data-v379-route></div><div class="v379-income-figures" data-v379-figures></div><p data-v379-note></p>';
@@ -19479,7 +19479,7 @@ window.__f360RecurringVisualAdapter={
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const amount=(n,c='DOP')=>{
   const v=Number(n);if(!Number.isFinite(v))return '—';
-  return (v<0?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (v<=-.005?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  };
  const read=(f,key)=>f.elements.namedItem(key)?.value??'';
  const editing=f=>Boolean(f.dataset.id||f.dataset.editId||f.dataset.editing==='yes'||f.querySelector('.fastx-title')?.textContent.includes('Editar'));
@@ -21292,7 +21292,7 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
  const esc=v=>sanitize(String(v??''));
  const MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
  const St=()=>ui.v1191||(ui.v1191={range:12});
- const short=n=>{const a=Math.abs(n);return (n<0?'-':'')+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?Math.round(a/1e3)+'K':String(Math.round(a)))};
+ const short=n=>{const a=Math.abs(n);return (n<=-.5?'-':'')+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?Math.round(a/1e3)+'K':String(Math.round(a)))};
  function serie(a){
   const t0=today(),ends=[];
   const first=[a.opened,...db.transactions.filter(t=>t.accountId===a.id||t.toAccountId===a.id).map(t=>t.date)].filter(Boolean).sort()[0]||t0;
@@ -22457,7 +22457,7 @@ document.addEventListener('click',function(ev){
  const root=document.getElementById('modal-root');if(!root)return;
  const read=(form,key)=>{const x=form.elements.namedItem(key);return x&&typeof x.value==='string'?x.value:''};
  const val=x=>{const v=Number(x);return Number.isFinite(v)?v:NaN};
- const cash=(n,c)=>{if(!Number.isFinite(n))return '—';return (n<0?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+ const cash=(n,c)=>{if(!Number.isFinite(n))return '—';return (n<=-.005?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
  const accountOf=id=>typeof account==='function'?account(id):null;
  const currentDate=()=>typeof today==='function'?today():'';
  const fmt=(n)=>Math.round((Number(n)||0)*100)/100;
@@ -22582,7 +22582,7 @@ document.addEventListener('click',function(ev){
  const read=(f,k)=>{const el=f.elements.namedItem(k);return el&&typeof el.value==='string'?el.value:''};
  const numeric=v=>{if(v===''||v==null)return NaN;const n=Number(v);return Number.isFinite(n)?n:NaN};
  const rounded=v=>Math.round((v+Number.EPSILON)*100)/100;
- const currency=(n,c)=>Number.isFinite(n)?(n<0?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+ const currency=(n,c)=>Number.isFinite(n)?(n<=-.005?'-':'')+(c==='USD'?'US$':'RD$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const isCardPay=f=>f?.id==='transactionForm'&&(f.dataset.mode==='cardpay'||read(f,'flowMode')==='cardpay');
  const currentDate=()=>typeof today==='function'?today():'';
@@ -23057,7 +23057,7 @@ document.addEventListener('click',function(ev){
  const field=(f,n)=>f.elements.namedItem(n);
  const number=(f,n)=>{const raw=val(f,n);return raw===''?NaN:Number(raw)};
  const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase('es');
- const cash=(n,c)=>{const a=Number(n);if(!Number.isFinite(a))return 'Por indicar';return (a<0?'−':'')+(c==='USD'?'US$':'RD$')+new Intl.NumberFormat('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(a));};
+ const cash=(n,c)=>{const a=Number(n);if(!Number.isFinite(a))return 'Por indicar';return (a<=-.005?'−':'')+(c==='USD'?'US$':'RD$')+new Intl.NumberFormat('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(a));};
  const banks=()=>Array.isArray(db?.banks)?db.banks:[];
  const accounts=()=>Array.isArray(db?.accounts)?db.accounts:[];
  const getBank=id=>banks().find(b=>b.id===id);

@@ -162,6 +162,10 @@ jobs:
         run: node tests/buscador-inteligente.js
         env:
           SRCH_BROWSER: ${{ matrix.browser }}
+      - name: Coherencia cruzada de cálculos (oráculo independiente, leyes de conservación, misma cifra en todas las vistas)
+        run: node tests/coherencia-cruzada.js
+        env:
+          CRUZ_BROWSER: ${{ matrix.browser }}
       - name: Explorar unificado (Buscar integrado)
         run: node tests/explorar-unificado.js
         env:
