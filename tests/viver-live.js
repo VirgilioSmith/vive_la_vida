@@ -69,6 +69,8 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
    const idle=await p.locator('.vlive-pill').boundingBox();eq(await p.locator('.vlive-pill').getAttribute('data-dock'),'idle-island','en reposo está acoplada bajo la isla física');
    ok(Math.abs(idle.y-39)<=2&&Math.abs(idle.x+idle.width/2-196.5)<=1,'en reposo centrada justo bajo el hueco ('+Math.round(idle.x)+','+Math.round(idle.y)+')');
    eq(await p.locator('.vlive-txt').innerText(),'vive el hoy','en reposo: «vive el hoy»');eq(await p.locator('.vlive-ic').count(),0,'sin iconos en reposo');eq(await p.locator('.vlive-pill').count(),1,'una sola píldora (sin copia en el encabezado)');
+   const sp=await p.evaluate(()=>{const e=document.getElementById('vlive-strip');if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return {pos:c.position,w:r.width,h:r.height,top:r.top,pe:c.pointerEvents,clip:c.webkitBackgroundClip||c.backgroundClip}});
+   ok(sp&&sp.pos==='fixed'&&sp.w===393&&sp.top===0&&sp.h>=11&&sp.pe==='none'&&/text/.test(sp.clip),'franja fija de ancho completo en el borde superior (regla de WebKit iOS 26 contra el desenfoque): '+JSON.stringify(sp));
    await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(600);eq(await p.locator('body>.vlive-pill').count(),1,'también presente en Wallet (isla global)');
    await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(600);
    await p.evaluate(()=>window.ViveLive.push({kind:'sync',icon:'sync',priority:30,title:'Sincronizando…',key:'s1',ttl:3000}));await p.clock.runFor(600);await p.waitForTimeout(800);

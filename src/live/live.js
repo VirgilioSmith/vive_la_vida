@@ -51,7 +51,7 @@
  function html(){return detectDock().on?'':'<span id="vlive-sr" class="vlive-sr" role="status" aria-live="polite"></span>'+markup()}
  function ensureRoot(){
   let el=document.querySelector('body>.vlive-pill');
-  if(!el){const sr=document.getElementById('vlive-sr')||(()=>{const s=document.createElement('span');s.id='vlive-sr';s.className='vlive-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.append(s);return s})();void sr;const t=document.createElement('div');t.innerHTML=markup();el=t.firstChild;document.body.append(el);/* Capa superior del navegador: iOS 26 aplica su propio desenfoque a los elementos fijos junto a la barra de estado; un popover manual queda fuera de ese tratamiento. */try{el.setAttribute('popover','manual');el.showPopover?.()}catch(_){}}
+  if(!el){const sr=document.getElementById('vlive-sr')||(()=>{const s=document.createElement('span');s.id='vlive-sr';s.className='vlive-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.append(s);return s})();void sr;const t=document.createElement('div');t.innerHTML=markup();el=t.firstChild;document.body.append(el);}
   return el;
  }
  function announce(){const live=document.getElementById('vlive-sr');if(live)live.textContent=active?active.title+(active.detail?'. '+active.detail:''):''}
@@ -128,7 +128,17 @@
  document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('.vlive-pill'))hoverAt=now()});
  document.addEventListener('pointerout',e=>{if(e.target.closest?.('.vlive-pill'))hoverAt=0});
  /* El encabezado se reconstruye en cada render: se vuelve a pintar el estado vigente. */
+ /* iOS 26 (WebKit) desenfoca el borde superior de una PWA instalada salvo que un elemento fixed de ANCHO COMPLETO lo cubra: un elemento fijo estrecho arriba al centro (la píldora)
+    impide reconocer la barra. Esta franja invisible (color declarado, recortado a texto; sin pintar ni capturar toques) cumple la regla documentada y deja la píldora intacta. */
+ function strip(){
+  const st=navigator.standalone===true||window.__vliveForce===true;let el=document.getElementById('vlive-strip');
+  if(!st){el?.remove();return}
+  if(!el){el=document.createElement('div');el.id='vlive-strip';el.setAttribute('aria-hidden','true');document.body.append(el)}
+  const d=detectDock(),dark=/theme-(black|dark)/.test(document.body.className);
+  el.style.cssText='position:fixed;top:0;left:0;right:0;height:'+Math.max(11,Math.round(d.safe||0))+'px;z-index:2147483647;pointer-events:none;background-color:'+(dark?'#000':'#f1effb')+';-webkit-background-clip:text;background-clip:text';
+ }
  function mount(){
+  strip();
   const d=detectDock();
   if(d.on){ensureRoot();paint();return}
   document.querySelector('body>.vlive-pill')?.remove();

@@ -47,9 +47,3 @@ html body #app#app#app#app .vive-mobile-top>.vive-mobile-brand.vlive-slot{width:
 html body .vlive-pill[data-dock]{background:#000!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}
 .vlive-pill[data-dock="idle-island"]{box-shadow:none;border-radius:0 0 16px 16px}
 .vlive-pill[data-dock="idle-island"] .vlive-main{height:31px;padding:9px 14px 0;font-size:12px}
-
-/* Como popover manual (capa superior): se anulan los estilos por defecto del navegador y se fija la posición */
-.vlive-pill[popover]{bottom:auto;border:0;padding:0;height:auto;color:#fff;overflow:hidden;inset-block-end:auto}
-.vlive-pill[popover][data-dock="island"]{top:var(--vl-top);left:var(--vl-left);right:auto;margin:0}
-.vlive-pill[popover][data-dock="idle-island"]{top:var(--vl-top-idle);left:0;right:0;margin-inline:auto;margin-block:0}
-.vlive-pill[popover]::backdrop{display:none}
