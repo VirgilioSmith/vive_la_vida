@@ -15,7 +15,7 @@
  html body #app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-position-part strong:not(#vk-x){font-size:clamp(20px,2vw,30px)!important;line-height:1.1!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero .hero-explainer:not(#vk-x){grid-area:note!important;margin:0!important;font-size:12px!important}
  /* Tres gráficos: la fila ocupa todo el alto restante */
- html body #app#app#app#app main.world-patrimony #page#page .v187-charts:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:10px!important;margin:0!important}
+ html body #app#app#app#app main.world-patrimony #page#page .v187-charts:not(#vk-x){flex:0 1 auto!important;max-height:clamp(300px,46vh,430px)!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:clamp(300px,46vh,430px)!important;gap:10px!important;margin:0!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-chart-card:not(#vk-x){display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0!important;height:auto!important;padding:10px 14px!important;gap:6px!important;margin:0!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-chart-card>header:not(#vk-x){margin:0!important;padding:0!important;flex:none}
  html body #app#app#app#app main.world-patrimony #page#page .v187-chart-card>header h3:not(#vk-x){margin:0!important;font-size:15px!important}
@@ -35,55 +35,4 @@
  html body #app#app#app#app main.main.world-patrimony>:not(#page):not(#vk-x){flex:none!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero:not(#vk-x){padding:14px 22px!important;gap:8px 24px!important}
  html body #app#app#app#app main.world-patrimony #page#page:not(#vk-x){margin-top:0!important}
-
- @media (min-width:1181px){
- /* ===== Bancos: rejilla fluida a la altura disponible ===== */
- html body #app#app#app#app#app main.main.vBanksPc-world:not(#vk-x){height:100vh!important;height:100dvh!important;min-height:0!important;box-sizing:border-box!important;padding-bottom:10px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world>:not(#page):not(#vk-x){flex:none!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0!important;margin-top:0!important;gap:8px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page>.vBanksPc:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:8px!important;height:auto!important;padding:0!important;margin:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc>:not(.vBanksPc-grid):not(#vk-x){flex:none!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-grid:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:grid!important;grid-template-rows:minmax(0,1fr)!important;margin:0!important;gap:8px!important;align-items:stretch!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-grid>*:not(#vk-x){min-height:0!important;min-width:0!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:8px!important}
- /* indicadores: etiqueta + importe + variaciones en bloque compacto */
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-metrics:not(#vk-x){gap:8px!important;margin:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi:not(#vk-x){padding:6px 12px!important;gap:10px!important;min-height:0!important;align-items:center!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi>div:not(#vk-x){display:grid!important;gap:1px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi>div>span:not(#vk-x){font-size:12px!important;line-height:1.2!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi>div>strong:not(#vk-x){font-size:clamp(18px,1.7vw,24px)!important;line-height:1.15!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi .vBanksPc-stat-icon:not(#vk-x){width:32px!important;height:32px!important;flex:none}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi .vBanksPc-var-row:not(#vk-x){margin:0!important;gap:6px!important}
- /* Mis bancos */
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-bank-list:not(#vk-x){padding:10px 12px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-bank-list>header:not(#vk-x){flex:none!important;margin:0!important;min-height:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-bank-list>header h2:not(#vk-x){font-size:clamp(17px,1.5vw,22px)!important;margin:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-bank-options:not(#vk-x){flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;display:flex!important;flex-direction:column!important;gap:2px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-bank:not(#vk-x){flex:none!important;padding:5px 8px!important;min-height:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-filters:not(#vk-x){flex:none!important;margin:0!important;padding:4px 0 0!important}
- /* Mis productos y Evolución: reparten el alto de la columna central */
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-mockup:not(#vk-x){flex:0 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:8px 14px!important;gap:4px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-mp-head:not(#vk-x){flex:none!important;height:auto!important;min-height:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-mp-head h2:not(#vk-x){font-size:clamp(17px,1.5vw,22px)!important;line-height:1.2!important;margin:0!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-overview:not(#vk-x){flex:0 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-overview-tile:not(#vk-x){flex:0 1 54px!important;min-height:34px!important;height:auto!important;max-height:54px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vef:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:8px 14px!important;gap:4px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vef .vef-plot:not(#vk-x){flex:1 1 0!important;min-height:60px!important;height:auto!important}
- /* Beneficios y retorno + Consumo por tipo */
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-insights>.v371-card-return:not(#vk-x){flex:none!important;padding:8px 14px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-insights>.v1301-insight:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:8px 14px!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-insights>.v1301-insight .vBanks-consumption-body:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-consumption-rows:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:4px!important}
-}
-
- /* Bancos en ancho 961–1279: la fila inferior (Beneficios y Consumo) comparte el alto */
- @media (min-width:1181px) and (max-width:1279px){
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-grid:not(#vk-x){grid-template-rows:minmax(0,1fr) auto!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-insights:not(#vk-x){flex-direction:row!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-insights>*:not(#vk-x){flex:1 1 0!important;min-width:0!important;min-height:0!important}
- }
- @media (min-width:1181px) and (max-width:1279px){
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-metrics:not(#vk-x){grid-template-columns:repeat(4,minmax(0,1fr))!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi .vBanksPc-stat-icon:not(#vk-x){display:none!important}
- html body #app#app#app#app#app main.main.vBanksPc-world #page#page .vBanksPc-kpi .vBanksPc-var-row:not(#vk-x){flex-wrap:wrap!important}
- }
 }

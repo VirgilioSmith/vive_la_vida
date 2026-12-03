@@ -2664,7 +2664,7 @@ function vEfScale(lo0,hi0,n){
 function vEfDraw(el){
  let d;try{d=JSON.parse(el.dataset.vef||'null')}catch(_){return}
  if(!d||!d.l||d.l.length<2)return;
- const W=el.clientWidth,H=el.clientHeight;if(W<120||H<60)return;
+ const W=el.clientWidth,H=el.clientHeight;if(W<120||H<90)return;
  const on=d.on&&d.on.length?d.on:['income'],fin=v=>v!==null&&v!==undefined&&Number.isFinite(v);
  const flow=on.filter(k=>k!=='funds'),fv=on.includes('funds')?d.s.funds.filter(fin):[],gv=flow.flatMap(k=>d.s[k]).filter(fin);
  if(!fv.length&&!gv.length)return;
@@ -2778,7 +2778,7 @@ function vBanksFitConsumption(){
  box.querySelectorAll('.is-gen').forEach(e=>e.remove());box.querySelectorAll('.vBanksPc-crow').forEach(e=>{e.hidden=false;e.style.removeProperty('display')});
  const rows=[...box.querySelectorAll('.vBanksPc-crow')];if(rows.length<3)return;
  const bottom=()=>card.getBoundingClientRect().bottom,limit=innerHeight-8;
- const over=()=>card.scrollHeight>card.clientHeight+1||box.scrollHeight>box.clientHeight+1||bottom()>limit;
+ const over=()=>card.scrollHeight>card.clientHeight+1||bottom()>limit;
  if(!over())return;
  const total=rows.reduce((n,r)=>n+num(r.dataset.eq),0)||1;
  const gen=document.createElement('div');gen.className='vBanksPc-crow is-gen';
@@ -2792,15 +2792,13 @@ function vBanksFitConsumption(){
  gen.addEventListener('click',toggle);gen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}else if(e.key==='Escape'&&gen.getAttribute('aria-expanded')==='true')toggle()});
  box.appendChild(gen);
  for(let i=rows.length-1;i>=2&&over();i--){
-  const r=rows[i],before=bottom(),inner=card.scrollHeight>card.clientHeight+1||box.scrollHeight>box.clientHeight+1;r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
+  const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
   /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
-  if(!inner&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
+  if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
  }
  if(!hid)gen.remove();
 }
 window.addEventListener('resize',()=>requestAnimationFrame(vBanksFitConsumption));window.__vBanksFit=vBanksFitConsumption;
-/* El alto de «Consumo por tipo» lo fija la rejilla: si cambia (fuentes, tarjeta superior), se reagrupa. */
-function vBanksFitWatch(){const card=document.querySelector('.vBanksPc-world .vBanksPc-insights .v1301-insight');if(!card||card.__fitObs||typeof ResizeObserver!=='function')return;let h=card.clientHeight;card.__fitObs=new ResizeObserver(()=>{if(Math.abs(card.clientHeight-h)<2)return;h=card.clientHeight;cancelAnimationFrame(card.__fitRaf);card.__fitRaf=requestAnimationFrame(vBanksFitConsumption)});card.__fitObs.observe(card)}
 function vBanksDashboard(){
  v40Ensure();
  const mobile=isMobileViewport();
@@ -2870,7 +2868,7 @@ function vBanksDashboard(){
   ${head}${selector}${tools}${body}
  </div>`;}
 
- if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(()=>{vBanksFitConsumption();vBanksFitWatch()}))}
+ if(!mobile){requestAnimationFrame(()=>requestAnimationFrame(vBanksFitConsumption))}
  return `<div class="vBanksPc">
  <div class="vWalletPc-period vBanksPc-period">${vMesControl()}</div>
  <div class="vBanksPc-metrics" aria-label="Situación bancaria">${vBanksPcKpis(active,selected,f,prior)}</div>

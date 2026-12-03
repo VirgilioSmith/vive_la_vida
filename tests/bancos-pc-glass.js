@@ -94,7 +94,7 @@ async function run(browser,{theme,palhex,width,height,shot}){
 
 async function dinamicoOtros(browser){
  delete process.env.TOUCH;process.env.THEME='light';delete process.env.PALHEX;
- const {ctx,p}=await open(browser,1280,720);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const {ctx,p}=await open(browser,1440,900);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(()=>{const t=window.__T,d=t.dbg();const cats=['Hogar','Transporte','Alimentación','Servicios básicos','Salud','Educación','Ocio','Ropa','Mascotas','Viajes'];const card=d.cards[0];d.transactions=cats.map((c,i)=>({id:'m'+i,type:'card_charge',cardId:card.id,amount:1000*(10-i)+100,currency:'DOP',category:c,date:t.fn.today(),created:t.fn.today()+'T10:00:00Z'}));t.inv();t.go('overview');t.go('banks')});
  await p.waitForSelector('.vBanksPc-crow');await p.waitForTimeout(500);
  const r=await p.evaluate(()=>{const c=document.querySelector('.v1301-insight'),i=document.querySelector('.vBanksPc-center').getBoundingClientRect(),cb=c.getBoundingClientRect();const vis=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>x.offsetParent);const total=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>!x.classList.contains('is-gen')).reduce((n,x)=>n+Number(x.dataset.eq),0);const shown=vis.reduce((n,x)=>n+(x.classList.contains('is-gen')?0:Number(x.dataset.eq)),0);const gen=document.querySelector('.is-gen b');return {over:c.scrollHeight-c.clientHeight,bottomDiff:Math.abs(cb.bottom-i.bottom),gen:!!gen,genAmt:gen?Number(gen.textContent.replace(/[^0-9.]/g,'')):0,hiddenAmt:total-shown}});
