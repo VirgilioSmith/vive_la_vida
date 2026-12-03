@@ -940,8 +940,7 @@ html body #app#app#app .vive-mobile-dock:not(.is-compact) .vive-mobile-dock-item
 html body #app#app#app .vive-mobile-dock.vx-explore-dock{transform:translateY(calc(-1 * var(--vx-kb,0px)));transition:transform .25s ease}
 html body #app#app#app .vive-mobile-dock.vx-explore-dock .vive-mobile-dock-center{order:1}
 html body #app#app#app .vive-mobile-dock.vx-explore-dock .vive-mobile-dock-item[aria-label="Buscar"]{order:3}
-html body #app#app#app .vive-mobile-dock.vx-explore-dock:not(.is-searching) .vx-dock-field{display:none}
-html body #app#app#app .vive-mobile-dock.vx-explore-dock.is-searching :is(.vive-mobile-dock-center,.vive-mobile-dock-item[aria-label="Buscar"]){display:none!important}
+html body #app#app#app .vive-mobile-dock.vx-explore-dock :is(.vive-mobile-dock-center,.vive-mobile-dock-item[aria-label="Buscar"]){display:none!important}
 html body #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field{order:2;display:flex;flex:1 1 0;min-width:0;align-items:center;gap:10px;height:54px;padding:0 8px 0 16px;margin:0;border-radius:999px;color:var(--vx-text-1,#0b1220);animation:vxFieldIn .28s cubic-bezier(.2,.8,.2,1) both}
 html body #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field>svg{width:22px;height:22px;flex:none;color:var(--lg-accent-deep,#4f5bd5)}
 html body #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field input{flex:1 1 0;min-width:0;height:100%;border:0;outline:0;background:transparent;box-shadow:none;color:inherit;font:inherit;font-size:17px;-webkit-appearance:none;appearance:none;padding:0}

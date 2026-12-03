@@ -1,6 +1,6 @@
 'use strict';
 /* Explorar unificado (Buscar integrado): navegación de 4 botones, ocho herramientas con indicadores reales, barra contextual
-   (Inicio · centro estratégico · Buscar), campo de búsqueda en la barra, resultados e Intelligence sin cambiar de sección,
+   (Inicio · campo de búsqueda), campo de búsqueda en la barra, resultados e Intelligence sin cambiar de sección,
    regreso a la exploración, ruta heredada «mobilesearch», sin desborde y sin errores. Chromium y WebKit, claro y negro. */
 const assert=require('node:assert/strict');const {chromium,webkit}=require('playwright');const open=require('./harness.js');
 const CLOCK=async c=>{await c.clock.install({time:new Date('2026-12-02T10:00:00-04:00')})};
@@ -27,11 +27,9 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
    ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${tag}: sin desborde horizontal`);
    /* 3 · Barra contextual: Inicio · centro · Buscar (sin campo visible) */
    ok(await p.locator('.vive-mobile-dock.vx-explore-dock .vive-mobile-dock-item[aria-label="Inicio"]').isVisible(),`${tag}: círculo de Inicio`);
-   ok(await p.locator('.vive-mobile-dock.vx-explore-dock .vive-mobile-dock-center').isVisible(),`${tag}: centro estratégico`);
-   ok(await p.locator('.vive-mobile-dock.vx-explore-dock .vive-mobile-dock-item[aria-label="Buscar"]').isVisible(),`${tag}: círculo de Buscar`);
-   ok(!await p.locator('.vx-dock-field').isVisible(),`${tag}: campo oculto al explorar`);
+   ok(await p.locator('.vx-dock-field').isVisible(),`${tag}: barra de búsqueda siempre visible en la barra inferior`);
    /* 4 · Buscar: la barra se convierte en campo, sin cambiar de sección */
-   await p.locator('.vive-mobile-dock-item[aria-label="Buscar"]').click();await p.waitForTimeout(500);
+   await p.locator('#v154-mobile-search-input').tap?.().catch(()=>{});await p.locator('#v154-mobile-search-input').click();await p.waitForTimeout(500);
    ok(await p.locator('.vx-dock-field').isVisible(),`${tag}: campo visible`);
    eq(await p.evaluate(()=>document.activeElement?.id),'v154-mobile-search-input',`${tag}: campo enfocado`);
    ok(await p.locator('.vive-mobile-dock').isVisible(),`${tag}: la barra permanece visible con el teclado`);
@@ -51,9 +49,9 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
    /* 7 · Regreso a Explorar y salida del campo sin consulta */
    await p.locator('.vive-mobile-dock-item[aria-label="Explorar"], [data-v8-search-back]').first().click().catch(()=>{});await p.waitForTimeout(600);
    await p.evaluate(()=>window.__T.go('mobilehub'));await p.waitForTimeout(500);
-   await p.locator('.vive-mobile-dock-item[aria-label="Buscar"]').click();await p.waitForTimeout(400);
+   await p.locator('#v154-mobile-search-input').click();await p.waitForTimeout(400);
    await p.evaluate(()=>document.activeElement?.blur());await p.waitForTimeout(500);
-   ok(!await p.locator('.vx-dock-field').isVisible()&&await p.locator('.vx2-card').first().isVisible(),`${tag}: sin consulta vuelve a la exploración`);
+   ok(await p.locator('.vx-dock-field').isVisible()&&await p.locator('.vx2-card').first().isVisible(),`${tag}: sin consulta vuelve a la exploración`);
    /* 8 · Herramienta: abre su módulo y regresa a Explorar */
    await p.locator('.vx2-card[data-id="income"]').click();await p.waitForTimeout(700);
    ok(await p.locator('[data-v243-explore-back]').count()>=1,`${tag}: «Explorar» como regreso desde Ingresos`);

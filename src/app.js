@@ -15441,6 +15441,10 @@ document.addEventListener('click',e=>{
  else if(clearCategory){v154MobileCategory=null}
  v154SearchResultsUpdate();
 },true);
+document.addEventListener('focusin',e=>{
+ if(e.target?.id!=='v154-mobile-search-input'||ui.page!=='mobilehub'||ui.exploreSearch)return;
+ ui.exploreSearch=true;document.querySelector('.vive-mobile-dock')?.classList.add('is-searching');v154SearchResultsUpdate();
+});
 document.addEventListener('focusout',e=>{
  const input=e.target;if(input?.id!=='v154-mobile-search-input')return;
  // Sin consulta, al salir del campo la barra vuelve a su estado de exploración.
