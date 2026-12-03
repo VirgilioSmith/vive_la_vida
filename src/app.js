@@ -1672,7 +1672,7 @@ function vWalletPcSelectedCards(all){
 function vWalletCutStatus(dop,usd,due){
  const pending=num(dop)>.005||num(usd)>.005;
  const days=pending&&due?diffDays(due,today()):null;
- return {days,label:!pending?'Cortes pagados':days===null?'Sin fecha de pago':days<0?'Vencido':days===0?'Vence hoy':days===1?'Falta 1 día':`Faltan ${days} días`,tone:!pending?'is-paid':days!==null&&days<0?'negative':'is-pending'};
+ return {days,label:!pending?'Cortes pagados':days===null?'Sin fecha de pago':days<0?`Vencido hace ${-days} día${days===-1?'':'s'}`:days===0?'Vence hoy':days===1?'Falta 1 día':`Faltan ${days} días`,tone:!pending?'is-paid':days!==null&&days<0?'negative':'is-pending'};
 }
 function vWalletCutBadge(status){
  return `<span class="vWalletPc-due-label wallet-cut-status ${status.tone}" role="status">${status.label}</span>`;
