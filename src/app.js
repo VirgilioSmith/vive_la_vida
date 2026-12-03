@@ -783,6 +783,7 @@ function vnRefreshBadges(){
   bell.querySelector('.v36-notification-count')?.remove();
   if(n)bell.insertAdjacentHTML('beforeend',v36Badge(n));
  }
+ vnSyncAppBadge();
  const tab=document.querySelector('.vn-dialog .vn-count');if(tab){tab.textContent=n?String(n):'';tab.hidden=!n}
 }
 const V36_BELL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
@@ -790,42 +791,16 @@ function v36Bell(){
  const n=vnUnread();
  return '<div class="v36-notifications"><button type="button" data-vn-open aria-haspopup="dialog" aria-label="Notificaciones: '+(n?n+' sin leer':'estás al día')+'">'+V36_BELL_SVG+v36Badge(n)+'</button></div>';
 }
-/* viver Live · fuentes de la isla: solo hechos reales de la aplicación (sin alertas ficticias); el controlador decide cola, prioridad y repetición. */
-let vLiveSyncTimer=0,vLiveSyncShown=false;
-const vLiveState={unread:null,ap:null,t:0};
-function vnOpenTab(tab){vnTab=tab;vnPage=0;v36OpenCenter()}
-function vLiveSync(state,label){
- const L=window.ViveLive;if(!L)return;
- clearTimeout(vLiveSyncTimer);
- if(state==='saving')vLiveSyncTimer=setTimeout(()=>{vLiveSyncShown=true;L.push({kind:'sync',icon:'sync',priority:30,title:'Sincronizando…',key:'sync',force:true,ttl:20000})},700);
- else if(state==='ok'){if(vLiveSyncShown){vLiveSyncShown=false;L.push({kind:'sync',icon:'ok',tone:'ok',priority:35,title:'Sincronizado',key:'sync',force:true,ttl:1800})}}
- else if(state==='error'||state==='conflict'){vLiveSyncShown=false;L.push({kind:'error',title:state==='conflict'?'Conflicto de sincronización':'No se pudo sincronizar',detail:label||'',key:'sync-error',force:true,action:{label:'Reintentar',run:()=>{try{f33Flush()}catch(_){}}}})}
-}
-function vLiveObserve(){
- const L=window.ViveLive;if(!L||!document.querySelector('.vlive-pill'))return;
- const t=Date.now();if(t-vLiveState.t<4000)return;vLiveState.t=t;
+/* Insignia del icono de la app (Badging API): único canal «nativo» disponible para una PWA. Muestra los avisos sin leer en el icono de la pantalla de inicio;
+   solo funciona en la app instalada y con el permiso de notificaciones del sistema; si no existe, no hace nada. */
+let vnBadgeLast=null;
+function vnSyncAppBadge(){
  try{
-  const m=v36NoticeModel(),late=m.notices.filter(o=>diffDays(o.date,m.now)<0),soon=m.notices.filter(o=>{const d=diffDays(o.date,m.now);return d>=0&&d<=1});
-  if(late.length)L.push({kind:'due',icon:'alert',tone:'warn',priority:75,title:late.length+(late.length===1?' compromiso vencido':' compromisos vencidos'),detail:late.slice(0,3).map(o=>o.name).join(' · '),key:'late:'+m.now+':'+late.length,cooldown:6*3600e3,action:{label:'Ver compromisos',run:()=>vnOpenTab('alerts')}});
-  else if(soon.length){const o=soon[0],d=diffDays(o.date,m.now);L.push({kind:'due',icon:'calendar',tone:'warn',priority:60,title:'Próximo pago · '+(d===0?'hoy':'mañana'),detail:o.name+' · '+money(o.amount,o.currency,2),key:'soon:'+o.date+':'+(o.ref||o.id),cooldown:6*3600e3,action:{label:'Ver',run:()=>vnOpenTab('alerts')}})}
-  const n=vnUnread(),eng=(window.ViveIntelligence?1:0)+(window.ViveWrapped?2:0);
-  if(vLiveState.eng!==eng){vLiveState.eng=eng;vLiveState.unread=null}
-  if(vLiveState.unread!==null&&n>vLiveState.unread){const k=n-vLiveState.unread;L.push({kind:'notify',icon:'bell',priority:55,title:k===1?'1 notificación nueva':k+' notificaciones nuevas',key:'unread:'+n,action:{label:'Abrir',run:()=>vnOpenTab('unread')}})}
-  vLiveState.unread=n;
-  if(window.ViveIntelligence&&window.__viveIntel){
-   const f=(vIntelRun().findings||[]).find(x=>x.priority==='critical'||x.priority==='attention');
-   if(f)L.push({kind:'intel',icon:'sparkles',priority:f.priority==='critical'?70:48,title:'viver Intelligence',detail:f.title+(f.explanation?' · '+f.explanation:''),key:'intel:'+f.key+':'+(f.period||m.now.slice(0,7)),cooldown:12*3600e3,ttl:4200,action:{label:'Analizar',run:()=>vSearchAsk('Analiza '+f.title)}});
-  }
-  const w=window.ViveWrapped?.items?.()||[],fresh=w.find(x=>!vnIsRead(x.id));
-  if(fresh)L.push({kind:'wrapped',icon:'chart',priority:45,title:'Tu Wrapped está listo',detail:fresh.title,key:'wrapped:'+fresh.id,cooldown:12*3600e3,action:{label:'Verlo',run:()=>vnOpenTab('wrapped')}});
-  const nx=window.ViveWrapped?.next?.();
-  if(nx){const mins=Math.ceil((Date.parse(nx.at)-t)/60000);if(mins>0&&mins<=60)L.push({kind:'countdown',icon:'clock',priority:42,title:'Estreno en '+mins+' min',detail:nx.title,key:'cd:'+nx.at+':'+Math.ceil(mins/15),ttl:4000,action:{label:'Ver',run:()=>vnOpenTab('wrapped')}})}
-  const ap=(db.transactions||[]).filter(x=>{try{return v5IsApplePay(x)}catch(_){return false}}).map(x=>x.id);
-  if(vLiveState.ap!==null){const fresh2=ap.filter(id=>!vLiveState.ap.has(id));if(fresh2.length)L.push({kind:'applepay',icon:'card',priority:52,title:'Apple Pay · '+fresh2.length+(fresh2.length===1?' importación':' importaciones'),key:'ap:'+fresh2.length+':'+fresh2[0],action:{label:'Ver movimientos',run:()=>{const b=document.createElement('button');b.dataset.act='navigate';b.dataset.id='register';onAction('navigate',b)}}})}
-  vLiveState.ap=new Set(ap);
+  const n=vnUnread();if(n===vnBadgeLast)return;vnBadgeLast=n;
+  if(n>0&&typeof navigator.setAppBadge==='function')navigator.setAppBadge(n).catch(()=>{});
+  else if(typeof navigator.clearAppBadge==='function')navigator.clearAppBadge().catch(()=>{});
  }catch(_){}
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-vtime-open]'))window.ViveLive?.push({kind:'timemachine',icon:'history',priority:35,title:'Time Machine',detail:'Revisa cómo estaban tus finanzas en otra fecha.',key:'tm',ttl:2200})},true);
 function vnRow(it){
  const read=vnIsRead(it.id),id=sanitize(it.id);
  return '<article class="vn-item'+(read?'':' is-unread')+(it.urgent?' vn-urgent':'')+'" data-vn-id="'+id+'"><button type="button" class="vn-main" data-vn-item="'+id+'" aria-label="'+sanitize(it.title)+'"><span class="vn-row-icon" aria-hidden="true">'+icon(it.ic)+'</span><span class="vn-row-copy"><strong>'+sanitize(it.title)+'</strong><small>'+sanitize(it.text)+'</small></span>'+(it.when?'<time>'+sanitize(it.when)+'</time>':'')+'</button>'
@@ -938,7 +913,7 @@ document.addEventListener('click',e=>{
 function mobileHeader(){
  if(ui.page!=='overview')return '';
  const pageName={pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',mobilesearch:'Buscar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
- return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><div class="vive-mobile-brand vlive-slot">${window.ViveLive?window.ViveLive.html():brandMark()}</div><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
+ return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
 }
 /* Momentos · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
 function vMomentosSnapshot(){
@@ -7859,7 +7834,7 @@ for(let mm=1;mm<=12;mm++){
 // El mes a mes de presupuestos sigue congelado en su propia vigencia.
 d.budgetVersions=[{id:uuid(),category:'Alimentación',subcategory:'',effectiveMonth:`${demoReferenceYear}-01`,amount:10800},{id:uuid(),category:'Vivienda',subcategory:'',effectiveMonth:`${demoReferenceYear}-01`,amount:20000}];
 return migrateData(d)}
-function toast(message){if(window.ViveLive?.confirm(message)){window.v192HapticSuccess?.(message,true);return}let el=document.getElementById('toast-root');el.innerHTML=`<div class="toast">${sanitize(message)}</div>`;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.innerHTML=''},3300);window.v192HapticSuccess?.(message,true)}
+function toast(message){let el=document.getElementById('toast-root');el.innerHTML=`<div class="toast">${sanitize(message)}</div>`;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.innerHTML=''},3300);window.v192HapticSuccess?.(message,true)}
 function closeModal(){const v843Return=document.querySelector('#modal-root .v235-register-dialog')?window.v843RegistrarReturnFocus:null;window.v843RegistrarReturnFocus=null;v360LastUiDraft=null;document.getElementById('v54-delete-layer')?.remove();document.getElementById('modal-root').innerHTML='';if(v843Return instanceof HTMLElement&&v843Return.isConnected)queueMicrotask(()=>v843Return.focus({preventScroll:true}));if(f33Active){try{const x=JSON.parse(localStorage.getItem(v360ResumeKey())||'null');if(x){x.draft=null;localStorage.setItem(v360ResumeKey(),JSON.stringify(x))}}catch(_){}}}
 function isHidden(x){return !!(x?.archived||bank(x?.bankId)?.archived)}
 function manageProduct(kind,id,cmd){let collection={bank:'banks',account:'accounts',card:'cards',loan:'loans',certificate:'certificates'}[kind];if(!collection)return;
@@ -8099,7 +8074,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilesearch')v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));window.ViveLive?.mount();vLiveObserve();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -9666,7 +9641,7 @@ function f33LoginScreen(){
   try{if(!f33Api)throw Error('No se cargó la conexión de Supabase. Comprueba tu conexión a Internet.');let {data,error}=await f33SignInBounded(email,password);if(error)throw error;if(!data.user)throw Error('No se pudo verificar el usuario.');await f33LoadUser(data.user)}catch(err){f33Message('No pudimos iniciar sesión: '+(err.message||err),true)}finally{if(btn.isConnected){btn.disabled=false;btn.textContent='Entrar a viver'}}};
 }
 function f33SetStatus(state,label){
- f34SyncState=state;f34SyncLabel=label;f34PanelUpdate();vLiveSync(state,label);
+ f34SyncState=state;f34SyncLabel=label;f34PanelUpdate();
  if(state==='ok')v402AutoConfirmed();else v402Paint();
  if(f33Active){
   if(state==='saving')v10Protect('saving',label);

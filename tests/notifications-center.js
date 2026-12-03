@@ -12,7 +12,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
  try{
   for(const [width,height,theme,touch] of [[320,660,'light',1],[390,844,'black',1],[1024,768,'dark',0],[1440,900,'light',0],[1920,1080,'black',0]]){
    process.env.THEME=theme;if(touch)process.env.TOUCH='1';else delete process.env.TOUCH;
-   const {p,ctx}=await open(browser,width,height);
+   const {p,ctx}=await open(browser,width,height,async c=>{await c.addInitScript("window.__badge=[];navigator.setAppBadge=n=>{window.__badge.push(n);return Promise.resolve()};navigator.clearAppBadge=()=>{window.__badge.push(0);return Promise.resolve()}")});
    try{
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
     await p.evaluate(()=>{
@@ -63,7 +63,9 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
     await d.locator('[data-vtime-open]').click();await p.locator('.vt-dialog[open]').waitFor();await p.locator('.vt-dialog [data-vt-close]').click();await p.locator('.vt-dialog[open]').waitFor({state:'detached'});
     eq(await d.locator('[data-vn-tab="all"]').getAttribute('aria-selected'),'true','tras Time Machine se conserva la pestaña');
     /* marcar todas y «Estás al día» */
+    ok((await p.evaluate(()=>window.__badge)).some(v=>v>0),'insignia del icono con los avisos sin leer (Badging API)');
     await d.locator('[data-vn-markall]').click();eq(await p.evaluate(()=>window.__T.unread()),0,'marcar todas como leídas');
+    eq(await p.evaluate(()=>window.__badge.at(-1)),0,'insignia del icono borrada al estar al día');
     await d.locator('[data-vn-tab="unread"]').click();ok(/Estás al día/.test(await d.locator('.vn-rows').innerText()),'estado vacío «Estás al día»');
     eq(await p.evaluate(()=>window.__T.total()),before.t,'después de leer todo, el historial sigue completo');
     ok((await p.evaluate(()=>[...document.querySelectorAll('[data-vn-open]')].map(b=>b.getAttribute('aria-label')))).every(l=>l.includes('al día')),'campana sin contador al estar al día');

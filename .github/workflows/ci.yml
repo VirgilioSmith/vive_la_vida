@@ -158,13 +158,10 @@ jobs:
         run: node tests/bonificacion-doble-sueldo.js
         env:
           XI_BROWSER: ${{ matrix.browser }}
-      - name: Buscador inteligente y viver Live
-        run: |
-          node tests/buscador-inteligente.js
-          node tests/viver-live.js
+      - name: Buscador inteligente
+        run: node tests/buscador-inteligente.js
         env:
           SRCH_BROWSER: ${{ matrix.browser }}
-          LIVE_BROWSER: ${{ matrix.browser }}
       - name: VIVE Wrapped móvil y PC
         run: |
           node tests/wrapped-browser.js

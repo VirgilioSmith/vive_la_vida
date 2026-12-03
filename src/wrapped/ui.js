@@ -209,5 +209,4 @@
   for(const x of sc.fresh)out.push({id:'wrapped:'+x.kind+':'+x.p.end,kind:x.kind,date:x.p.end,title:'Tu Wrapped '+({day:'diario',week:'semanal',month:'mensual',quarter:'trimestral',year:'anual'}[x.kind]||'')+' está listo',text:range(x.p),when:'Estreno'});
   return out;
  }
- function next(){const n=E.schedule().next;return {kind:n.kind,title:E.titles[n.kind],at:n.nextAt}}
- window.ViveWrapped={inbox,items,next,open,sync:manageTimer};})();
+ window.ViveWrapped={inbox,items,open,sync:manageTimer};})();
