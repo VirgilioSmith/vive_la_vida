@@ -1049,7 +1049,9 @@ function v985SimplificationWidget(asKpi){
  let spark='';
  if(series.length>1&&series.every(Number.isFinite)){const mn=Math.min(...series),mx=Math.max(...series),span=mx-mn||1,W=240,H=60,pts=series.map((v,i)=>[6+i*(W-12)/(series.length-1),H-8-(v-mn)/span*(H-16)]);
   const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
-  spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="v985sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".3"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${line} L${pts[pts.length-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z" fill="url(#v985sg)"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  /* Línea de rayitas (guion, espacio, guion): sin área, trazo fino y extremos redondeados; el último tramo se marca con un trazo continuo corto. */
+  const last=pts[pts.length-1],prev=pts[pts.length-2];
+  spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7" opacity=".9"/><path d="M${prev[0].toFixed(1)} ${prev[1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;}
  // Actuar: movimientos del mes seleccionado
  const period=ui.month||today().slice(0,7);
  let inc=0,exp=0,trf=0,pay=0;
@@ -1381,11 +1383,9 @@ function v721SearchArt(id){const f=window.ViveLiquidArt&&window.ViveLiquidArt[id
 
 function v154MobileSearchPage(){
  v154PrepareMobileIndex();
- const chips=[['Todo','clear','bolt'],['Tarjetas','tarjetas','card'],['Bancos','dinero','building'],['Servicios','servicios','receipt']];
  return `<div class="vive-mobile-hub v154-search-hub v711-search-shell v721-search-shell">
   <div class="v154-search-heading v711-search-heading"><div><h1>Buscar</h1><p>Accede rápido a tus finanzas, movimientos y más.</p></div></div>
   <div class="v154-search-box v711-search-box v721-search-box" role="search">${icon('search')}<input type="search" id="v154-mobile-search-input" placeholder="Bancos, tarjetas, servicios…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Buscar en todas tus finanzas" aria-controls="v154-mobile-search-results" value="${sanitize(ui.v154MobileSearchQuery||'')}"><button type="button" class="v154-search-clear" data-v154-clear="1" aria-label="Limpiar búsqueda" hidden>×</button></div>
-  <nav class="v711-search-pills v721-search-pills" aria-label="Filtros rápidos">${chips.map(([label,key,ic])=>key==='clear'?`<button type="button" class="active" data-v154-clear="1" data-v154-filter="all" aria-pressed="true">${icon(ic)}<span>${label}</span></button>`:`<button type="button" data-v154-category="${key}" data-v154-filter="${key}" aria-pressed="false">${icon(ic)}<span>${label}</span></button>`).join('')}</nav>
   <div class="v154-search-discover" id="v154-mobile-discover">
     ${vsGroup('Para ti ahora',vsPredictive('mobile'),'mobile')}
     <div class="v154-category-grid v711-category-grid v721-category-grid">${V154_MOBILE_CATEGORIES.map(c=>`<button type="button" class="v154-category-tile v154-tone-${c.tone} v721-category-tile" data-v154-category="${c.id}" aria-label="Explorar ${c.title}"><span class="v721-tile-copy"><strong class="v154-category-title">${c.title}</strong><small class="v154-category-sub">${c.sub}</small></span><span class="v721-tile-art">${v721SearchArt(c.id)}</span><span class="v711-category-arrow">${icon('arrow')}</span></button>`).join('')}</div>
@@ -1589,7 +1589,7 @@ function v1301WalletDistribution(cards,consumption){
  const cardColor=r=>cardColors.get(r.c.id);
  const amount=(v,ccy='DOP')=>money(v,ccy,0); // Redondeo exclusivamente de presentación.
  const split=(d,u)=>`<span>${amount(d)}</span><span>${amount(u,'USD')}</span>`;
- return v1301ConsumptionDisclosure('Consumo por tarjeta','','',`<div class="v1301-distribution-body wallet-consumption-list"><div class="wallet-consumption-hero"><div class="v1301-total"><small>Histórico total · equivalente en pesos</small><strong>${total.missingFx?'—':amount(equivalent)}</strong><div class="v1301-split">${split(total.DOP,total.USD)}</div></div></div>${!representable?`<p>${total.missingFx?'Falta una tasa de cambio para calcular la participación.':'No se representa la participación cuando alguna tarjeta tiene consumo neto negativo.'}</p>`:''}${weight<=0&&!total.missingFx?'<p class="wallet-mobile-empty-consumption">Sin consumo histórico registrado.</p>':''}<div class="wallet-mobile-consumption-head" aria-hidden="true"><span>Tarjeta</span><span>Consumo</span><span>Participación</span></div>${v1301WalletRanked(rows,share,cardColor,{showPercent:representable&&weight>0,table:true})}</div>`,{glyph:'analytics',open:true});
+ return v1301ConsumptionDisclosure('Consumo por tarjeta','','',`<div class="v1301-distribution-body wallet-consumption-list"><div class="wallet-consumption-hero"><div class="v1301-total"><small>Histórico total · equivalente en pesos</small><strong>${total.missingFx?'—':amount(equivalent)}</strong><div class="v1301-split">${split(total.DOP,total.USD)}</div></div></div>${!representable?`<p>${total.missingFx?'Falta una tasa de cambio para calcular la participación.':'No se representa la participación cuando alguna tarjeta tiene consumo neto negativo.'}</p>`:''}${weight<=0&&!total.missingFx?'<p class="wallet-mobile-empty-consumption">Sin consumo histórico registrado.</p>':''}<div class="wallet-mobile-consumption-head" aria-hidden="true"><span>Tarjeta</span><span>Consumo</span><span>Participación</span></div>${v1301WalletRanked(rows,share,cardColor,{showPercent:representable&&weight>0,table:true})}</div>`,{glyph:'analytics'});
 }
 document.addEventListener('keydown',event=>{
  const segment=event.target.closest?.('.vWalletPc-chart circle[data-act="walletPcConsumption"]');
@@ -1758,6 +1758,8 @@ function vCreditEvolution(cards,opts={}){
   const data=sanitize(JSON.stringify({p:s.pts.map(x=>[x.d,x.v,x.dop,x.usd]),r:range}));
   body=`<div class="vce-plot" data-vce="${data}" role="group" aria-label="${sanitize(summary)}" tabindex="0"></div>${s.hasUsd?`<p class="vce-note">Los saldos en US$ se convierten a la tasa vigente (RD$${s.rate.toLocaleString('es-DO',{maximumFractionDigits:3})}).</p>`:''}`;
  }
+ /* Móvil: píldora plegable al final de Wallet (cerrada por defecto), como «Consumo por tarjeta». PC conserva el panel abierto. */
+ if(!pc)return `<details class="${cls} v1301-insight vce-fold" data-vce-ids="${ids}" data-vce-pc="0"${ui.vCreditEvoOpen?' open':''}><summary><div><h2 id="vce-title">${icon('analytics')}Evolución del crédito utilizado</h2></div><span class="v1301-disclose-arrow" aria-hidden="true">${icon('arrow')}</span></summary>${badge?`<div class="vce-fold-badge">${badge}</div>`:''}${chips}${body}</details>`;
  return `<section class="${cls}" data-vce-ids="${ids}" data-vce-pc="${pc?1:0}" aria-labelledby="vce-title"><header class="vce-head"><h2 id="vce-title">Evolución del crédito utilizado</h2>${badge}</header>${chips}${body}</section>`;
 }
 function vCeNice(max,ticks){
@@ -1819,6 +1821,7 @@ function vCePaint(root=document){
   if(e.key==='ArrowLeft'){e.preventDefault();vCeShow(el,Math.max(0,cur-1))}else if(e.key==='ArrowRight'){e.preventDefault();vCeShow(el,Math.min(n-1,cur+1))}else if(e.key==='Home'){e.preventDefault();vCeShow(el,0)}else if(e.key==='End'){e.preventDefault();vCeShow(el,n-1)}else if(e.key==='Escape')vCeHide(el)});
  document.addEventListener('focusout',e=>{const el=e.target?.closest?.('.vce-plot');if(el)vCeHide(el)});
 })();
+document.addEventListener('toggle',e=>{const d=e.target;if(d?.matches?.('details.vce-fold')){ui.vCreditEvoOpen=d.open;if(d.open)requestAnimationFrame(()=>vCePaint(d))}},true);
 function vCeRefresh(sec,focusRange){
  const ids=new Set((sec.dataset.vceIds||'').split(',').filter(Boolean)),cards=db.cards.filter(c=>ids.has(String(c.id)));
  const t=document.createElement('template');t.innerHTML=vCreditEvolution(cards,{pc:sec.dataset.vcePc==='1'});
@@ -2133,13 +2136,13 @@ function v68Wallet(){
  <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong><div class="v1244-ccy"><span><i>RD$</i>${num(active.limitDOP).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span><span><i>US$</i>${num(active.limitUSD).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span></div></div></div>
  ${global?v1301WalletLimitRows(cards):''}
 </section>
- ${vCreditEvolution(global?cards:[active],{pc:false})}
  <section class="v266-wallet-panel v1244-cutpanel" aria-label="Cortes pendientes">
  <div class="v1244-cutbox">${(()=>{const L=[[dop,'DOP','RD$'],[usd,'USD','US$']].map(([st,cc,sym])=>{const bill=num(st.billed),has=bill>.005&&!!st.nextDue;return {st,cc,sym,bill,has,late:has&&st.nextDue<today(),date:has?st.nextDue:''}});const act=L.filter(x=>x.has),lateL=act.filter(x=>x.late),isLate=lateL.length>0,cutStatus=vWalletCutStatus(dop.billed,usd.billed,act.map(x=>x.date).sort()[0]),title=global?(isLate?'CORTES ATRASADOS':'CORTES PENDIENTES'):(isLate?'CORTE ATRASADO':'CORTE PENDIENTE');
  return `<div class="v1244-cuthead ${isLate?'is-late':act.length?'is-soon':'is-ok'}"><strong>${icon('calendar')}${title}</strong>${vWalletCutBadge(cutStatus)}</div><div class="v1244-pills">${L.map(x=>{const amt=num(x.bill).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return `<button type="button" class="v1244-pill" ${x.has?`${action('pay-cut',`data-act="payCard" data-id="${sanitize(active.id)}"`)} data-ccy="${x.cc}"`:'disabled'} title="${x.has?(x.late?'Venció ':'Vence ')+prettyDate(x.date):''}" aria-label="${x.has?'Pagar corte en '+x.sym+' '+amt+' · '+prettyDate(x.date):'Sin saldo facturado en '+x.sym}"><span class="v1244-pill-top">${icon(x.cc==='DOP'?'wallet':'card')}<b>${x.sym}</b><em>${amt}</em></span><span class="v1244-pill-go">${icon('arrow')}</span></button>`}).join('')}</div>`})()}</div>
 </section>
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
+ ${vCreditEvolution(global?cards:[active],{pc:false})}
  <p class="v266-wallet-note">Una compra con tarjeta aumenta tu deuda; pagarla reduce el saldo pendiente sin duplicar el gasto.</p></section>`;
 }
 
@@ -15340,18 +15343,6 @@ function v154PrepareMobileIndex(){
  // Explicit Clear / Todo remains responsible for resetting both values.
  v154MobileSearchIndex=v149GetSearchIndex().filter(x=>x.page!=='kpis');
 }
-/* V877: One visual active filter, derived from the existing search category.
-   Do not store a parallel selection state or change the search index. */
-function v877SyncMobileSearchFilters(){
- const nav=document.querySelector('.world-mobilesearch #page .v711-search-pills');
- if(!nav)return;
- const key=v154MobileCategory||'all';
- nav.querySelectorAll('button[data-v154-filter]').forEach(button=>{
-  const selected=button.dataset.v154Filter===key;
-  button.classList.toggle('active',selected);
-  button.setAttribute('aria-pressed',String(selected));
- });
-}
 /* V1288 · Buscar con fichas: al escribir el nombre de un banco, producto o servicio, se muestra su resumen y desglose (no solo un enlace). */
 function v1288Entities(terms){
  if(!terms.length)return '';
@@ -15379,7 +15370,6 @@ function v1288Entities(terms){
  return out.length?`<div class="v1288-wrap" aria-label="Resumen de coincidencias">${out.slice(0,4).join('')}</div>`:'';
 }
 function v154SearchResultsUpdate(){
- v877SyncMobileSearchFilters();
  const input=document.getElementById('v154-mobile-search-input');
  const output=document.getElementById('v154-mobile-search-results');
  const discover=document.getElementById('v154-mobile-discover');
@@ -15437,7 +15427,7 @@ document.addEventListener('click',e=>{
  if(result){v728StoreRecentSearch(document.getElementById('v154-mobile-search-input')?.value);v71SearchPick(v154MobileSearchMatches[Number(result.dataset.v154Pick)]);return}
  const input=document.getElementById('v154-mobile-search-input');if(!input)return;
  if(tile){v154MobileCategory=tile.dataset.v154Category;input.value='';input.blur()}
- else if(clear){v154MobileCategory=null;if(clear.dataset.v154Filter!=='all'){input.value='';input.blur()}}
+ else if(clear){v154MobileCategory=null}
  else if(clearCategory){v154MobileCategory=null}
  v154SearchResultsUpdate();
 },true);

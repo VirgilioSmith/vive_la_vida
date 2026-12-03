@@ -923,3 +923,8 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 .vs-fixed{margin:0 0 8px;padding:7px 12px;border-radius:12px;font-size:12.5px;color:var(--vx-text-2,#52617a);background:color-mix(in srgb,var(--vx-accent,#6d69f1) 10%,transparent)}
 .vs-reset{margin:4px 12px 8px;padding:5px 11px;border:0;border-radius:999px;font:inherit;font-size:12px;color:var(--vx-accent-strong,var(--vx-accent,#6d69f1));background:color-mix(in srgb,var(--vx-accent,#6d69f1) 12%,transparent);cursor:pointer}
 .vs-group[data-vs-group]>.v71-search-section{padding-bottom:6px}
+
+/* Wallet móvil: «Evolución del crédito utilizado» como píldora plegable (cerrada) */
+.vce-fold>summary{cursor:pointer}
+.vce-fold .vce-fold-badge{display:flex;justify-content:flex-end;margin:6px 0 2px}
+.vce-fold:not([open])>*:not(summary){display:none}
