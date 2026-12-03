@@ -12,7 +12,7 @@ src/app.js                          lógica y vistas
 src/*.css                           estilos (cascada por versión ?v=)
 src/intelligence/                   viver Intelligence (motor + interfaz, cálculo local)
 src/wrapped/                        viver Wrapped (historias de períodos cerrados, cálculo local)
-src/liquid-glass.{css,js} · liquid-art.js   motor óptico y ilustraciones
+src/liquid-glass.{css,js}   motor óptico
 src/supabase-rpc-guard.js           guardián del motor de sincronización
 vendor/                             supabase-js (sin compilación)
 supabase/migrations · rollback · tests · functions    base de datos (RLS) y Edge Functions de Apple Pay

@@ -1379,8 +1379,6 @@ function v728UpdateRecentWidget(){
  const btn=node.querySelector('[data-v728-recent-all]');if(btn){const n=v728RecentSearchTerms().length;btn.hidden=n<=4;btn.setAttribute('aria-expanded','false');btn.textContent='Ver todo';}
 }
 
-/* Ilustraciones de cristal (src/liquid-art.js): mismo lenguaje del Liquid Glass Engine. */
-function v721SearchArt(id){const f=window.ViveLiquidArt&&window.ViveLiquidArt[id];return f?f():''}
 
 /* V721 · Recent-search chips reuse existing client-side search, without new API calls. */
 document.addEventListener('click',e=>{
@@ -18847,23 +18845,21 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const months=Array.from({length:6},(_,i)=>{const d=dateObj(monthKey()+'-01');d.setMonth(d.getMonth()-(5-i));return monthlyTotals(d.getFullYear(),d.getMonth()+1)});
     const delta=(cur,prev)=>Number.isFinite(cur)&&Number.isFinite(prev)&&Math.abs(prev)>.005?(cur-prev)/Math.abs(prev)*100:null;
     const chip=(p,goodUp)=>p===null||Math.abs(p)<.05?'':`<span class="vx2-chip ${(p>=0)===goodUp?'is-good':'is-bad'}">${p>=0?'+':'−'}${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(Math.abs(p))}%</span>`;
-    const bars=(vals,cls)=>{const m=Math.max(...vals,1);return `<svg class="vx2-viz vx2-bars ${cls}" viewBox="0 0 90 44" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${vals.map((v,i)=>{const h=Math.max(4,v/m*40);return `<rect x="${i*15+1}" y="${44-h}" width="9" height="${h}" rx="4.5"/>`}).join('')}</svg>`};
     const ser=(snap.position?.series||[]).map(x=>x.net).filter(Number.isFinite).slice(-8);
     const spark=(()=>{if(ser.length<2)return '';const lo=Math.min(...ser),hi=Math.max(...ser),r=(hi-lo)||1;const pts=ser.map((v,i)=>[i/(ser.length-1)*100,40-((v-lo)/r)*34]);const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');return `<svg class="vx2-viz vx2-spark" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="${line} L100 44 L0 44Z" class="vx2-area"/><path d="${line}" class="vx2-line"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.2" class="vx2-dot"/></svg>`})();
-    const catTop=Object.values(monthlyTotals(Number(monthKey().slice(0,4)),Number(monthKey().slice(5,7))).expenseBy||{}).filter(v=>v>0).sort((x,y)=>x-y).slice(-5);
     const scoreNum=window.ViveScoreHost?.badge?.();
     const arc=Number.isFinite(scoreNum)?`<svg class="vx2-viz vx2-arc" viewBox="0 0 64 40" aria-hidden="true"><path d="M6 36a26 26 0 0 1 52 0" class="vx2-arc-bg" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100"/><path d="M6 36a26 26 0 0 1 52 0" class="vx2-arc-fg" fill="none" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,scoreNum/10))} 100"/></svg>`:'';
     const budgetPct=plan.percent===null||!Number.isFinite(plan.percent)?null:Math.max(0,Math.min(100,plan.percent));
     const netChange=ser.length>=2?delta(ser[ser.length-1],ser[ser.length-2]):null;
     const card=({id,name,ic,val,unit,chipHtml,desc,viz})=>`<button type="button" class="vx2-card vx2-${id}" data-act="navigate" data-id="${id}" aria-label="Abrir ${esc(name)}. ${esc(val)}${unit?' '+esc(unit):''}"><span class="vx2-top"><span class="vx2-ic" aria-hidden="true">${icon(ic)}</span><strong>${esc(name)}</strong></span><span class="vx2-val">${esc(val)}${unit?`<small>${esc(unit)}</small>`:''}</span>${chipHtml||''}<span class="vx2-desc">${esc(desc)}</span>${viz||''}<span class="vx2-go" aria-hidden="true">${icon('arrow')}</span></button>`;
     const cards=[
-      card({id:'income',name:'Ingresos',ic:'up',val:fmt(totals.income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero',viz:bars(months.map(m=>m.income),'is-in')}),
-      card({id:'expenses',name:'Egresos',ic:'down',val:fmt(totals.expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero',viz:bars(months.map(m=>m.expense),'is-out')}),
+      card({id:'income',name:'Ingresos',ic:'up',val:fmt(totals.income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero'}),
+      card({id:'expenses',name:'Egresos',ic:'down',val:fmt(totals.expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero'}),
       card({id:'budget',name:'Presupuesto',ic:'chart',val:budgetPct===null?'Sin presupuesto':v85Pct(plan.percent),unit:budgetPct===null?'':'Utilizado',desc:budgetPct===null?'Límites y ejecución':'Límites y ejecución',viz:budgetPct===null?'':`<span class="vx2-prog" aria-hidden="true"><i style="width:${budgetPct}%"></i></span>`}),
-      card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Distribución de gastos',viz:catTop.length?bars(catTop,'is-cat'):''}),
-      card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes',viz:`<span class="vx2-viz vx2-art" aria-hidden="true">${v721SearchArt('servicios')}</span>`}),
-      card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente',viz:`<span class="vx2-viz vx2-art" aria-hidden="true">${v721SearchArt('personas')}</span>`}),
-      card({id:'patrimony',name:'Patrimonio',ic:'analytics',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Evolución financiera',viz:spark}),
+      card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
+      card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
+      card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
+      card({id:'patrimony',name:'Patrimonio',ic:'analytics',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución',viz:spark}),
       ...(window.ViveScoreHost?[card({id:'score',name:'Score',ic:'analytics',val:Number.isFinite(scoreNum)?String(scoreNum):'Ver mi score',unit:Number.isFinite(scoreNum)?'/ 1,000':'',desc:'Perfil crediticio',viz:arc})]:[])
     ];
     v154PrepareMobileIndex();
