@@ -105,25 +105,25 @@ html.vg-reduce-motion [data-vlg]::after{transition:none}
   inset 0 1.5px 1.5px rgba(255,255,255,var(--vlg-inner)),inset 0 -6px 12px -8px rgba(var(--vlg-shade),calc(var(--vlg-depth) * 1.3))}
 
 /* Buscar: las ilustraciones de cristal ceden espacio al texto de cada tarjeta (antes lo tapaban) */
-html body .world-mobilesearch #page#page .v721-category-grid .v721-category-tile .v721-tile-art{width:43%!important;max-width:108px!important;right:10px!important;top:2px!important;bottom:auto!important}
-html body .world-mobilesearch #page#page .v721-category-grid .v721-category-tile[data-v154-category="servicios"] .v721-tile-art{width:47%!important}
+html body .world-mobilehub #page#page .v721-category-grid .v721-category-tile .v721-tile-art{width:43%!important;max-width:108px!important;right:10px!important;top:2px!important;bottom:auto!important}
+html body .world-mobilehub #page#page .v721-category-grid .v721-category-tile[data-v154-category="servicios"] .v721-tile-art{width:47%!important}
 
 /* Buscar · tema Black: las tarjetas de categoría eran pasteles claros con títulos azul oscuro (ilegibles sobre negro).
    Ahora son cristal oscuro con el color de identidad de cada categoría absorbido en el fondo. */
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-grid .v721-category-tile.v721-category-tile.v154-category-tile{
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-grid .v721-category-tile.v721-category-tile.v154-category-tile{
  --vlg-t:#6d69f1;color:#f5f6f8!important;
  background:radial-gradient(85% 75% at 88% 100%,color-mix(in srgb,var(--vlg-t) 38%,transparent),transparent 72%),linear-gradient(158deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%),#0b0b0f!important;
  border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 30px -14px rgba(0,0,0,.8)!important}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=dinero]{--vlg-t:#3b82f6}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=tarjetas]{--vlg-t:#8b5cf6}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=pagos]{--vlg-t:#f97316}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=servicios]{--vlg-t:#ef4444}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=movimientos]{--vlg-t:#14b8a6}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile[data-v154-category=analitica]{--vlg-t:#2563eb}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile :is(.v154-category-title,.v154-category-sub){color:#f5f6f8!important;-webkit-text-fill-color:#f5f6f8!important}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile .v154-category-sub{color:#aab3c4!important;-webkit-text-fill-color:#aab3c4!important}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile .v711-category-arrow{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important}
-html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilesearch #page#page .v721-category-tile.v721-category-tile .v711-category-arrow svg{color:#fff!important;stroke:#fff!important}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=dinero]{--vlg-t:#3b82f6}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=tarjetas]{--vlg-t:#8b5cf6}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=pagos]{--vlg-t:#f97316}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=servicios]{--vlg-t:#ef4444}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=movimientos]{--vlg-t:#14b8a6}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile[data-v154-category=analitica]{--vlg-t:#2563eb}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile :is(.v154-category-title,.v154-category-sub){color:#f5f6f8!important;-webkit-text-fill-color:#f5f6f8!important}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile .v154-category-sub{color:#aab3c4!important;-webkit-text-fill-color:#aab3c4!important}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile .v711-category-arrow{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important}
+html body:is(.theme-black,.theme-dark) #app#app#app .world-mobilehub #page#page .v721-category-tile.v721-category-tile .v711-category-arrow svg{color:#fff!important;stroke:#fff!important}
 
 /* Bancos · «Mis productos»: las cuatro filas (Tarjetas, Cuentas, Préstamos, Certificados) usan la MISMA escala de cifra,
    calculada sobre el ancho real de la fila (no del viewport), para que nunca se pisen con el nombre y queden alineadas. */
@@ -309,3 +309,4 @@ html body #app#app#app#app .v708-legend-row{grid-template-columns:auto minmax(0,
  .vive-page-enter{animation:vive-page-enter var(--vx-view-duration) ease-out}
  @keyframes vive-page-enter{from{opacity:.88}to{opacity:1}}
 }
+/* Explorar (tarjetas con tinte propio en tema oscuro/negro) */

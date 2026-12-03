@@ -111,7 +111,7 @@ async function testBanks(browser,width,theme='light'){
    assert.equal(await root.locator('.vBanks-certificates,.v1301-insight').count(),0);
    assert.doesNotMatch(await root.innerText(),/Movimientos recientes|Actividad reciente|Consumo por tipo/);
    assert.match(await root.locator('.vBanks-limit-split').innerText(),/RD\$300,000.*US\$1,000/);
-   assert.equal(await p.getByRole('navigation',{name:'Navegación móvil'}).getByRole('button').count(),5);
+   assert.equal(await p.getByRole('navigation',{name:'Navegación móvil'}).getByRole('button').count(),4);
    assert.equal(await p.getByRole('navigation',{name:'Navegación móvil'}).getByRole('button',{name:'Bancos'}).getAttribute('aria-current'),'page');
    assert.equal(await p.locator('.vive-mobile-top').isVisible(),false,'Portada sin cabecera duplicada.');
    assert.equal(await p.locator('.v249-register-fab').isVisible(),false,'El registro flotante no tapa el retorno.');

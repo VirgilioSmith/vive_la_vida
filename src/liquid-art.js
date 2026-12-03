@@ -73,7 +73,27 @@
     bar(26,26)+bar(50,40)+bar(74,56)+bar(98,74)+
     `<g filter="url(#${u}rf)"><path d="M30 78 56 60 82 66 118 28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></g>`+
     `<path d="M30 78 56 60 82 66 118 28" fill="none" stroke="url(#${u}d)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+
-    [[30,78],[56,60],[82,66],[118,28]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff"/><circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="url(#${u}d)"/>`).join(''))}
+    [[30,78],[56,60],[82,66],[118,28]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff"/><circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="url(#${u}d)"/>`).join(''))},
+  /* Explorar: herramientas de gestión con el mismo lenguaje de cristal. */
+  ingresos(){const u='vlaI';
+   return svg(u,'#8ff0d6','#0d9488',shadow(u,76,118,46,6,'#0f766e')+glass(u,rect(28,88,94,22,11))+glass(u,rect(36,66,78,22,11))+glass(u,rect(46,44,58,22,11),[56,52,16,3])+
+    `<g filter="url(#${u}rf)"><path d="M75 38V10M62 23l13-13 13 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></g><path d="M75 38V10M62 23l13-13 13 13" fill="none" stroke="url(#${u}d)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`)},
+  egresos(){const u='vlaE';
+   return svg(u,'#ffb3c1','#e11d48',shadow(u,76,118,46,6,'#be123c')+glass(u,rect(24,52,102,62,13),[44,62,22,4])+`<path d="M24 74h102" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><rect x="34" y="92" width="30" height="8" rx="4" fill="url(#${u}d)" opacity=".55"/>`+
+    `<g filter="url(#${u}rf)"><path d="M75 6v28M62 21l13 13 13-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></g><path d="M75 6v28M62 21l13 13 13-13" fill="none" stroke="url(#${u}d)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`)},
+  presupuesto(){const u='vlaB';
+   return svg(u,'#9ccaff','#2563eb',shadow(u,76,120,44,6,'#1d4ed8')+glass(u,a=>`<circle cx="75" cy="66" r="42" ${a}/>`,[52,38,20,3.4])+
+    `<path d="M75 66V24A42 42 0 1 1 33.4 59z" fill="url(#${u}d)" opacity=".62"/><circle cx="75" cy="66" r="17" fill="#fff" opacity=".82"/><circle cx="75" cy="66" r="9" fill="url(#${u}d)" opacity=".55"/>`)},
+  categorias(){const u='vlaC';
+   return svg(u,'#c4a5ff','#7c3aed',shadow(u,76,120,46,6,'#6d28d9')+glass(u,rect(28,18,44,44,13),[38,26,14,3])+glass(u,rect(78,18,44,44,13))+glass(u,rect(28,68,44,44,13))+glass(u,rect(78,68,44,44,13),[88,76,14,3])+
+    `<circle cx="100" cy="40" r="8" fill="url(#${u}d)" opacity=".65"/><circle cx="50" cy="90" r="8" fill="#fff" opacity=".8"/>`)},
+  personas(){const u='vlaG';
+   const person=(cx,s)=>glass(u,a=>`<circle cx="${cx}" cy="${52-s}" r="${14+s/2}" ${a}/>`)+glass(u,path(`M${cx-26-s} ${108}a${26+s} ${30+s} 0 0 1 ${52+2*s} 0z`));
+   return svg(u,'#7cc4ff','#2563eb',shadow(u,76,118,52,6,'#1d4ed8')+person(100,-4)+person(52,3))},
+  score(){const u='vlaK';
+   return svg(u,'#c4a5ff','#7c3aed',shadow(u,76,118,46,6,'#6d28d9')+
+    `<path d="M24 98A52 52 0 0 1 126 98" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="16" stroke-linecap="round"/><path d="M24 98A52 52 0 0 1 100 52" fill="none" stroke="url(#${u}d)" stroke-width="12" stroke-linecap="round"/>`+
+    `<g filter="url(#${u}rf)"><path d="M75 98L102 56" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".92"/></g><path d="M75 98L102 56" stroke="url(#${u}d)" stroke-width="2.8" stroke-linecap="round"/><circle cx="75" cy="98" r="9" fill="#fff"/><circle cx="75" cy="98" r="4" fill="url(#${u}d)"/>`)}
  };
  window.ViveLiquidArt=Object.freeze(Object.fromEntries(Object.entries(art).map(([k,f])=>[k,()=>{try{return f()}catch(e){return ''}}])));
 })();
