@@ -51,7 +51,7 @@
  function html(){return detectDock().on?'':'<span id="vlive-sr" class="vlive-sr" role="status" aria-live="polite"></span>'+markup()}
  function ensureRoot(){
   let el=document.querySelector('body>.vlive-pill');
-  if(!el){const sr=document.getElementById('vlive-sr')||(()=>{const s=document.createElement('span');s.id='vlive-sr';s.className='vlive-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.append(s);return s})();void sr;const t=document.createElement('div');t.innerHTML=markup();el=t.firstChild;document.body.append(el)}
+  if(!el){const sr=document.getElementById('vlive-sr')||(()=>{const s=document.createElement('span');s.id='vlive-sr';s.className='vlive-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.append(s);return s})();void sr;const t=document.createElement('div');t.innerHTML=markup();el=t.firstChild;document.body.append(el);/* Capa superior del navegador: iOS 26 aplica su propio desenfoque a los elementos fijos junto a la barra de estado; un popover manual queda fuera de ese tratamiento. */try{el.setAttribute('popover','manual');el.showPopover?.()}catch(_){}}
   return el;
  }
  function announce(){const live=document.getElementById('vlive-sr');if(live)live.textContent=active?active.title+(active.detail?'. '+active.detail:''):''}
