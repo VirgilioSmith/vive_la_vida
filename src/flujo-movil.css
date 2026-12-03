@@ -1,7 +1,7 @@
 /* Movimientos → Flujo · Flujo | Ingresos | Egresos (móvil). Las mismas vistas y datos que PC, con proporciones y navegación de iPhone.
    Usa los tokens del Design System (--vx-*) y el material Liquid Glass de contenido (sin backdrop-filter). */
 @media(max-width:790px){
- html body #app#app #page .vexp{--m-glass:var(--vx-glass-1);--m-glass2:var(--vx-glass-2);--m-edge:var(--vx-edge);--m-ink:var(--vx-text);--m-mut:var(--vx-text-2);--m-acc:var(--vx-accent-strong);--m-good:var(--vx-positive);--m-bad:var(--vx-negative);
+ html body #app#app #page .vexp{--vexp-acc:var(--lg-accent,var(--ui-solid,#6d69f1));--m-glass:var(--vx-glass-1);--m-glass2:var(--vx-glass-2);--m-edge:var(--vx-edge);--m-ink:var(--vx-text);--m-mut:var(--vx-text-2);--m-acc:var(--vx-accent-strong);--m-good:var(--vx-positive);--m-bad:var(--vx-negative);
   display:grid;grid-template-columns:minmax(0,1fr);gap:var(--vx-gap-card);padding:0 2px 12px;color:var(--m-ink);box-sizing:border-box;min-width:0}
  html body #app#app #page .vexp *{box-sizing:border-box;min-width:0}
  /* Encabezado */
