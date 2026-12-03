@@ -728,11 +728,6 @@ document.addEventListener('click',e=>{
  const b=e.target.closest?.('.v988-notice[data-act],[data-v988-pay]');if(!b)return;
  if(b.matches('[data-v988-pay]')){document.getElementById('v216-layer')?.remove();document.body.classList.remove('v216-modal-open');}
 });
-/* V994 · «Limpiar todo»: oculta (en este dispositivo) los avisos presentes; los nuevos reaparecen. */
-const V994_KEY='vive.notif.cleared.v1';
-function v994Cleared(){try{const x=JSON.parse(localStorage.getItem(V994_KEY)||'{}');return {d:new Set(x.d||[]),s:new Set(x.s||[]),r:new Set(x.r||[])}}catch(_){return {d:new Set(),s:new Set(),r:new Set()}}}
-const v994DueKey=o=>[o.kind,o.ref||o.id,o.date].join('|');
-const v994SpendKey=a=>[a.category,a.kind].join('|');
 /* Centro de notificaciones · un solo modelo (avisos financieros, Wrapped e Intelligence) con lectura persistida en db.settings.notifRead
    (se sincroniza con el resto de la configuración). Leer no elimina: el historial se conserva y cada aviso se puede volver a marcar como no leído. */
 const VN_TABS=[['all','Todo'],['unread','No leídas'],['alerts','Alertas'],['wrapped','Wrapped']];
@@ -745,32 +740,61 @@ function vnSetRead(ids,read){
  if(!persist()){for(const id of ids){if(before[id]===undefined)delete st[id];else st[id]=before[id]}return false}
  return true;
 }
-function v36NoticeModel(){
- const now=today(),cleared=v994Cleared();
- const notices=v36DueItems().filter(o=>!cleared.d.has(v994DueKey(o))).sort((a,b)=>a.date.localeCompare(b.date));
- const spending=v123CategoryAlerts().filter(a=>!cleared.s.has(v994SpendKey(a)));
- return {now,notices,spending};
+/* Política de avisos de vencimiento. Notificar solo cuando la información sirve para decidir: ventana por tipo (1, 3 o 7 días; máximo 7),
+   etapa derivada de los días que faltan (preventiva → próxima → urgente → vencida) y subida de prioridad si los fondos disponibles no
+   alcanzan. «Programada» (fuera de ventana), «Resuelta» (pagada, completada, cancelada o con fecha movida) y «Archivada» no existen en el
+   centro: el estado sale siempre de los datos reales, así que pagar, cancelar o cambiar una fecha recalcula el aviso al instante. */
+const VN_LEAD_DEFAULT={card:7,loan:7,personal:3,recurring:3};
+const VN_LEAD_KINDS=[['card','Tarjetas de crédito'],['loan','Préstamos'],['personal','Deudas con personas'],['recurring','Suscripciones y pagos recurrentes']];
+const VN_STAGE={preventiva:'Preventiva',proxima:'Próxima',urgente:'Urgente',vencida:'Vencida'};
+const VN_GROUPS={overdue:'Vencidas',today:'Hoy',h24:'Próximas 24 horas',d3:'Próximos 3 días',d7:'Próximos 7 días',intel:'Análisis financiero',wrapped:'Wrapped'};
+function vnLead(kind){const v=Number(db.settings?.notifLead?.[kind]);return [1,3,7].includes(v)?v:(VN_LEAD_DEFAULT[kind]||7)}
+function vnStage(days,lead,short){
+ if(days<0)return 'vencida';if(days>lead)return null;
+ const base=days<=1?'urgente':days<=3?'proxima':'preventiva';
+ return short&&base==='preventiva'?'proxima':short&&base==='proxima'?'urgente':base;
+}
+const vnGroup=days=>days<0?'overdue':days===0?'today':days===1?'h24':days<=3?'d3':'d7';
+function vnDueModel(now){
+ const onHand=(db.accounts||[]).filter(a=>!a.archived&&a.kind!=='savings').reduce((t,a)=>t+Math.max(0,fx(getAccountBalance(a),a.currency||'DOP')),0);
+ let left=onHand;const byRef=new Map();
+ for(const o of v36DueItems().sort((x,y)=>x.date.localeCompare(y.date)||num(y.amount)-num(x.amount))){
+  const days=diffDays(o.date,now),lead=vnLead(o.kind);if(days>lead)continue;
+  const dop=v99MoneyInDop(o.amount,o.currency),short=left+.005<dop,missing=short?rnd(dop-left):0;left=Math.max(0,rnd(left-dop));
+  const key=o.kind+'|'+(o.ref||o.id)+'|'+(o.ccy||o.currency||'');
+  const cur=byRef.get(key);
+  if(cur){cur.extra++;cur.extraDop=rnd(cur.extraDop+dop);cur.short=cur.short||short;cur.missing=rnd(cur.missing+missing)}
+  else byRef.set(key,{o,days,dop,short,missing,extra:0,extraDop:0});
+ }
+ return [...byRef.values()].map(e=>({...e,stage:vnStage(e.days,vnLead(e.o.kind),e.short),group:vnGroup(e.days)}));
+}
+function v36NoticeModel(){const now=today();return {now,notices:vnDueModel(now),spending:v123CategoryAlerts()}}
+function vnLeadPanel(){
+ return `<div class="panel vn-lead-panel"><div class="panel-head"><h3>Anticipación de las notificaciones</h3></div><p class="form-note">Elige con cuántos días de anticipación quieres el aviso de cada tipo de compromiso (máximo 7). Los compromisos más lejanos siguen en sus módulos y en la planificación, sin saturar Notificaciones. Si los fondos no alcanzan, el aviso sube de prioridad; lo vencido y pendiente siempre se mantiene visible.</p>${VN_LEAD_KINDS.map(([k,l])=>`<div class="vn-lead-row"><span>${l}</span><div class="theme-choice-row" role="group" aria-label="Anticipación · ${l}">${[1,3,7].map(d=>`<button type="button" class="theme-choice ${vnLead(k)===d?'selected':''}" data-act="notifLead" data-id="${k}:${d}" aria-pressed="${vnLead(k)===d}">${d} día${d>1?'s':''}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
 function vnBuildItems(){
  const m=v36NoticeModel(),now=m.now,map=new Map(),add=it=>{if(!map.has(it.id))map.set(it.id,it)};
  const kindName={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',recurring:'Suscripción'};
- for(const o of m.notices){
-  const days=diffDays(o.date,now);
-  add({id:'due:'+o.kind+':'+(o.ref||o.id)+':'+o.date,tab:'alerts',ic:o.kind==='recurring'?'calendar':o.kind==='card'?'card':'receipt',urgent:days<=0,sort:(days<=0?'0':'2')+'a'+o.date,
-   title:o.name,text:(kindName[o.kind]||'Compromiso')+(days<0?' · Vencido':'')+' · '+money(o.amount,o.currency,2),when:days===0?'Hoy':days===1?'Mañana':prettyDate(o.date),
+ const order=['overdue','today','h24','d3','d7'];
+ for(const e of m.notices){
+  const o=e.o,days=e.days,money2=money(o.amount,o.currency,2),extra=e.extra?' · +'+e.extra+' vencimiento'+(e.extra>1?'s':'')+' más ('+money(rnd(e.extraDop))+')':'';
+  const warn=e.short?' · Fondos insuficientes: faltan '+money(e.missing):'';
+  add({id:'due:'+o.kind+':'+(o.ref||o.id)+':'+(o.ccy||o.currency||'')+':'+o.date+':'+e.stage,tab:'alerts',grp:e.group,stage:e.stage,ic:o.kind==='recurring'?'calendar':o.kind==='card'?'card':'receipt',urgent:e.stage==='urgente'||e.stage==='vencida',
+   sort:'0'+order.indexOf(e.group)+(e.short?'0':'1')+String(9e9-Math.round(e.dop)).padStart(10,'0')+o.date,
+   title:o.name,text:money2+' · '+(kindName[o.kind]||'Compromiso')+' · '+VN_STAGE[e.stage]+warn+extra,when:days<0?'Hace '+(-days)+' d':days===0?'Hoy':days===1?'Mañana':'En '+days+' días',
    act:o.action?{act:o.action,id:String(o.ref||o.id),ccy:String(o.ccy||o.currency||'')}:null,ask:'Analiza mis próximos pagos y compromisos pendientes'});
  }
- for(const a of m.spending)add({id:'spend:'+a.category+':'+a.kind,tab:'alerts',ic:'chart',sort:'2c'+now,title:a.category+' · '+(a.kind==='trend'?'Tendencia al alza':'Gasto elevado'),text:v123AlertText(a),when:'Este mes',
+ for(const a of m.spending)add({id:'spend:'+a.category+':'+a.kind,tab:'alerts',grp:'intel',ic:'chart',sort:'2c'+now,title:a.category+' · '+(a.kind==='trend'?'Tendencia al alza':'Gasto elevado'),text:v123AlertText(a),when:'Este mes',
   ask:'¿Por qué aumentaron mis gastos en '+a.category+' y cómo se compara con el mes anterior?'});
  try{
   if(window.ViveIntelligence&&window.__viveIntel){
    const rank={critical:0,attention:1,opportunity:2},res=vIntelRun();
    const list=(res.findings||[]).filter(f=>f.priority in rank).sort((a,b)=>rank[a.priority]-rank[b.priority]).slice(0,6);
-   for(const f of list)add({id:'intel:'+f.key+':'+(f.period||now.slice(0,7)),tab:'intel',ic:'sparkles',sort:(f.priority==='critical'?'0':f.priority==='attention'?'2b':'3')+'b',urgent:f.priority==='critical',
+   for(const f of list)add({id:'intel:'+f.key+':'+(f.period||now.slice(0,7)),tab:'intel',grp:'intel',ic:'sparkles',sort:(f.priority==='critical'?'0':f.priority==='attention'?'2b':'3')+'b',urgent:f.priority==='critical',
     title:f.title,text:f.explanation||'',when:'',ask:'Analiza '+f.title});
   }
  }catch(_){}
- try{for(const w of window.ViveWrapped?.items?.()||[])add({id:w.id,tab:'wrapped',ic:'chart',sort:'4'+w.date,title:w.title,text:w.text,when:w.when,wrapped:{kind:w.kind,date:w.date}})}catch(_){}
+ try{for(const w of window.ViveWrapped?.items?.()||[])add({id:w.id,tab:'wrapped',grp:'wrapped',ic:'chart',sort:'4'+w.date,title:w.title,text:w.text,when:w.when,wrapped:{kind:w.kind,date:w.date}})}catch(_){}
  return [...map.values()].sort((a,b)=>a.sort.localeCompare(b.sort));
 }
 const vnItems=()=>v99Memo('vn:items:'+today()+':'+(window.ViveIntelligence?1:0)+':'+(window.ViveWrapped?1:0),vnBuildItems);
@@ -841,11 +865,14 @@ function v36OpenCenter(opener){
   rowsEl.hidden=wrappedOnly;pager.hidden=true;
   if(wrappedOnly){status.textContent='';return}
   if(!items.length){rowsEl.innerHTML='<div class="vn-empty"><span aria-hidden="true">'+icon('check')+'</span><strong>'+(vnTab==='unread'?'Estás al día':'Sin notificaciones')+'</strong><small>'+(vnTab==='unread'?'No tienes notificaciones pendientes de leer.':'Cuando haya algo relevante, aparecerá aquí.')+'</small></div>';return}
-  const h=rowsEl.clientHeight+(pager.hidden?0:42),rowH=62;let size=Math.max(2,Math.floor((h+6)/rowH)||4);if(items.length>size)size=Math.max(2,Math.floor((h-42+6)/rowH));
-  const pages=Math.max(1,Math.ceil(items.length/size));
-  vnPage=Math.min(vnPage,pages-1);
-  rowsEl.innerHTML=items.slice(vnPage*size,vnPage*size+size).map(vnRow).join('');
-  pager.hidden=pages<2;pager.querySelector('.vn-pageinfo').textContent=(vnPage+1)+' / '+pages;
+  const avail=rowsEl.clientHeight,rowH=62,headH=30,pages=[];
+  const fit=(list,room)=>{let h=0,last='',n=0;for(const it of list){const add=rowH+(it.grp!==last?headH:0);if(n>=2&&h+add>room)break;h+=add;last=it.grp;n++}return n};
+  const room=fit(items,avail)===items.length?avail:avail-42;
+  for(let i=0;i<items.length;){const n=Math.max(1,fit(items.slice(i),room));pages.push(items.slice(i,i+n));i+=n}
+  vnPage=Math.min(vnPage,pages.length-1);
+  let last='';rowsEl.innerHTML=pages[vnPage].map(it=>{const head=it.grp!==last?'<h2 class="vn-group">'+VN_GROUPS[it.grp]+'</h2>':'';last=it.grp;return head+vnRow(it)}).join('');
+  pager.hidden=pages.length<2;pager.querySelector('.vn-pageinfo').textContent=(vnPage+1)+' / '+pages.length;
+  pager.querySelector('[data-vn-prev]').disabled=vnPage===0;pager.querySelector('[data-vn-next]').disabled=vnPage>=pages.length-1;
   pager.querySelector('[data-vn-prev]').disabled=vnPage===0;pager.querySelector('[data-vn-next]').disabled=vnPage>=pages-1;
  }
  function paintTabs(){
@@ -8272,6 +8299,7 @@ case 'toggleHidden':ui.showHidden=!ui.showHidden;render();break;
 case 'productArchive':manageProduct(el.dataset.kind,id,'toggle');break;
 case 'productDelete':manageProduct(el.dataset.kind,id,'delete');break;
 
+case 'notifLead':{const [k,d]=String(id).split(':');if(VN_LEAD_KINDS.some(x=>x[0]===k)&&[1,3,7].includes(Number(d))){const st=db.settings;st.notifLead={...(st.notifLead||{}),[k]:Number(d)};persist();v99Invalidate();vnRefreshBadges();render()}break}
 case 'setTheme':if(['light','black'].includes(id)){db.settings.visualDesign='claridad';db.settings.theme=id;v333RememberTheme();persist();render()}break;
 case 'paletteTheme':if(['original','emerald','coral'].includes(id)){db.settings.paletteChoice=id;persist();render();toast('Color de acento actualizado.');}break;
 case 'paletteCustom':{const c=document.getElementById('viveCustomColor')?.value;if(/^#[0-9a-f]{6}$/i.test(c||'')){db.settings.paletteHex=c;db.settings.paletteChoice='custom';persist();render();toast('Color de acento personalizado aplicado.')}break;}
@@ -17346,7 +17374,7 @@ function v242Settings(){
   integrations:()=>`${v212SettingsPanel()}`,
   ioswidgets:()=>vIOSWidgets?.panel()||'<p>Widgets no disponibles.</p>',
   financial:()=>`<div class="settings-group-title" id="v176-setting-04"><div><span class="summary-tag">04 / REGLAS FINANCIERAS</span><h3>Tasas, transferencias y cargos</h3></div></div>
-${f34FxPanel()}<div class="panel settings-finance"><form id="settingsForm"><div class="form-grid">${formItem('fx','RD$ por cada US$1 · tasa de referencia',s.fx,'number','required min="0.001" step="0.0001"')}${formItem('transferTaxPct','Impuesto de transferencias y pagos bancarios (%)',num(s.transferTaxPct),'number','required min="0" max="100" step="0.001"')}</div><div class="settings-explain">El impuesto general a determinadas transferencias es <b>0.20% desde el 3 de julio de 2026</b> (era 0.15%); no todas las operaciones están gravadas. Las transferencias entre cuentas propias y los consumos con tarjeta pueden estar exentos. Para pagos de tarjeta desde cuenta bancaria, Internet Banking utiliza la tasa manual de este ajuste y Presencial no genera este impuesto en la aplicación; verifica posibles excepciones según el banco. No existe una comisión fija general. <b>Pago al instante</b> es una modalidad que puedes elegir en cada transferencia y agrega RD$100 solamente cuando la seleccionas. Ejemplo: una transferencia gravada de RD$10,000 con Pago al instante suma RD$20 de impuesto y RD$100 por esa modalidad, totalizando RD$10,120. La tasa USD/DOP se consulta automáticamente y solo se usa para valoración y nuevas conversiones. Los movimientos históricos conservan la tasa registrada en cada operación.</div><div class="form-foot"><button class="btn" type="submit">Guardar configuración financiera</button></div></form></div>
+${f34FxPanel()}${vnLeadPanel()}<div class="panel settings-finance"><form id="settingsForm"><div class="form-grid">${formItem('fx','RD$ por cada US$1 · tasa de referencia',s.fx,'number','required min="0.001" step="0.0001"')}${formItem('transferTaxPct','Impuesto de transferencias y pagos bancarios (%)',num(s.transferTaxPct),'number','required min="0" max="100" step="0.001"')}</div><div class="settings-explain">El impuesto general a determinadas transferencias es <b>0.20% desde el 3 de julio de 2026</b> (era 0.15%); no todas las operaciones están gravadas. Las transferencias entre cuentas propias y los consumos con tarjeta pueden estar exentos. Para pagos de tarjeta desde cuenta bancaria, Internet Banking utiliza la tasa manual de este ajuste y Presencial no genera este impuesto en la aplicación; verifica posibles excepciones según el banco. No existe una comisión fija general. <b>Pago al instante</b> es una modalidad que puedes elegir en cada transferencia y agrega RD$100 solamente cuando la seleccionas. Ejemplo: una transferencia gravada de RD$10,000 con Pago al instante suma RD$20 de impuesto y RD$100 por esa modalidad, totalizando RD$10,120. La tasa USD/DOP se consulta automáticamente y solo se usa para valoración y nuevas conversiones. Los movimientos históricos conservan la tasa registrada en cada operación.</div><div class="form-foot"><button class="btn" type="submit">Guardar configuración financiera</button></div></form></div>
 `,
   security:()=>`<div class="grid columns equal"><div class="panel"><div class="panel-head"><h3>Protección y respaldo</h3></div><p class="form-note">Respalda tus datos JSON antes de modificar contratos o importar versiones nuevas. El respaldo local no está cifrado.</p><div class="hstack"><button class="btn soft" data-act="export" title="Descargar una copia de seguridad de todos tus registros en JSON">${icon('download')} Descargar respaldo JSON</button><button class="btn ghost" data-act="import">${icon('upload')} Importar JSON</button></div><div class="mini-divider"></div><div class="hstack"><button class="btn ghost" data-act="demo">Demostración</button><button class="btn danger" data-act="clear">Eliminar todos los datos</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" /></div></div>
 `,

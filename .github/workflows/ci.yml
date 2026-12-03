@@ -170,6 +170,10 @@ jobs:
         run: node tests/integridad-escenario.js
         env:
           CRUZ_BROWSER: ${{ matrix.browser }}
+      - name: Notificaciones inteligentes (ventana, etapas, resolución automática, fondos)
+        run: node tests/notificaciones-ventana.js
+        env:
+          NOTIF_BROWSER: ${{ matrix.browser }}
       - name: Explorar unificado (Buscar integrado)
         run: node tests/explorar-unificado.js
         env:

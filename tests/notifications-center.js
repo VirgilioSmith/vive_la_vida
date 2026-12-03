@@ -17,7 +17,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
     await p.evaluate(()=>{
      const card=window.__T.dbg().cards[0];
-     window.__T.noticeFixture(Array.from({length:13},(_,i)=>({kind:'card',id:card.id,ref:card.id,date:'2026-11-'+String(16+i),name:i===0?'Tarjeta con un nombre largo para comprobar el ajuste de esta fila':'Tarjeta '+i,amount:1200+i,currency:'DOP',action:'payCard'})));
+     window.__T.noticeFixture(Array.from({length:13},(_,i)=>({kind:'card',id:card.id,ref:card.id+'-'+i,date:'2026-11-'+String(16+i),name:i===0?'Tarjeta con un nombre largo para comprobar el ajuste de esta fila':'Tarjeta '+i,amount:1200+i,currency:'DOP',action:'payCard'})));
      window.__T.go('overview');
     });
     const desk=!touch&&width>=791;

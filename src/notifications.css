@@ -125,3 +125,7 @@ html.vg-reduce-transparency .vn-dialog {background:var(--vn-base);-webkit-backdr
 /* Campana en la barra lateral de PC */
 .rail-bell .rail-symbol{position:relative}
 .rail-bell .v36-notification-count{position:absolute;top:-5px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font-size:10px;font-weight:700;line-height:1;background:var(--vx-negative,#d6455d);color:#fff;box-shadow:0 0 0 2px var(--rail-bg,var(--panel,#fff))}
+.vn-group {margin:10px 4px 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vn-muted);line-height:1}
+.vn-group:first-child {margin-top:2px}
+.vn-lead-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--vn-line,rgba(120,130,160,.18))}
+.vn-lead-row .theme-choice-row {margin:0}
