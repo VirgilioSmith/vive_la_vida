@@ -885,11 +885,6 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 @media (max-width:790px){.vrf-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.vrf *{transition:none!important;animation:none!important}}
 
-/* Wallet PC: con un banco seleccionado, la fila de «Mis productos» + «Estado del crédito» mantiene la altura de «Créditos generales»; lo que sobra se desplaza dentro del panel */
-@media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid[data-pinned]:not(#vk-x){grid-template-rows:var(--vwp-row1) minmax(240px,1fr)!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid[data-pinned]>:is(.vWalletPc-state,.vWalletPc-products):not(#vk-x){min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
-}
 
 /* V1410 · Ingresos anticipados (Bonificación y Doble sueldo) */
 .vxi{display:grid;gap:14px;padding:clamp(14px,1.6vw,22px)}

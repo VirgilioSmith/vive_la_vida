@@ -61,8 +61,7 @@ module.exports=async function walletDesktop(browser){
    assert.equal(await money('.vWalletPc-stat.is-debt strong'),Math.round(card.debt));
    assert.equal(await money('.vWalletPc-stat.is-available strong'),Math.round(bank.funds));
    assert.equal(await wallet.locator('.vWalletPc-limit-row').count(),1);
-   assert.equal(await wallet.locator('.vWalletPc-recent-list button').count(),i===0?3:1);
-   assert.equal(await wallet.locator('.vWalletPc-recent-list button[data-id="pc-tx-3"]').count(),i===1?1:0);
+   assert.equal(await wallet.locator(".vWalletPc-recent,.vWalletPc-recent-list").count(),0,"la vista de una tarjeta no muestra Movimientos recientes");
    await snap('wallet-pc-banco-'+i);
    await wallet.getByRole('button',{name:'Ver detalle de '+card.name}).click();
    await p.getByRole('button',{name:'Volver a Wallet'}).click();
@@ -89,10 +88,7 @@ module.exports=async function walletDesktop(browser){
   assert.equal(await wallet.locator('.vWalletPc-product-list button').count(),3);
   assert.equal(await wallet.locator('.vWalletPc-limit-row').count(),2);
   assert.equal(await money('.vWalletPc-stat.is-limit strong'),320000);
-  assert.equal(await wallet.locator('.vWalletPc-recent-list button').count(),5);
-  await wallet.getByRole('button',{name:/Ver todos/}).click();
-  assert.equal(await p.evaluate(()=>window.__T.ui().bankScope),fixture.banks[0].id);
-  assert.equal(await p.evaluate(()=>window.__T.ui().page),'register');
+  assert.equal(await wallet.locator(".vWalletPc-recent-list button").count(),0);
   await p.evaluate(()=>{const t=window.__T,d=t.dbg();d.cards.pop();d.transactions=d.transactions.filter(x=>!x.id.startsWith('pc-extra-'));t.inv();t.go('wallet')});
   await global.click();
   assert.equal(await wallet.locator('.vWalletPc-recent').count(),0);

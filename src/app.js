@@ -1849,19 +1849,6 @@ function vCeRefresh(sec,focusRange){
  const next=t.content.firstElementChild;sec.replaceWith(next);vCePaint(next);
  if(focusRange)next.querySelector(`[data-range="${focusRange}"]`)?.focus({preventScroll:true});
 }
-/* Al elegir un banco, la fila superior de Wallet PC conserva EXACTAMENTE la altura que tiene en «Créditos generales»: el gráfico y el resto de la página no se desplazan
-   ni cambian de tamaño; el contenido extra del banco (movimientos) se desplaza dentro de «Estado del crédito». La altura se mide en la vista general y solo se reutiliza con el mismo ancho. */
-function vWpPinClass(selected){
- const m=window.__vwpRow1;
- if(!selected||!m||m.w!==innerWidth||!(m.h>120))return '';
- return `" style="--vwp-row1:${m.h}px" data-pinned="1`;
-}
-function vWpMeasure(){
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const g=document.querySelector('.vWalletPc-grid'),st=g&&!g.dataset.pinned&&g.querySelector(':scope>.vWalletPc-state');
-  if(st&&!isMobileViewport())window.__vwpRow1={w:innerWidth,h:Math.round(st.getBoundingClientRect().height)};
- }));
-}
 function vWalletPcStrategic(){
  const all=vWalletPcCards(),list=vWalletPcSelectedCards(all);
  const selected=all.some(c=>vWalletPcGroupKey(c)===ui.vWalletPcCard);
@@ -1897,8 +1884,6 @@ function vWalletPcStrategic(){
  const {byCard,totals}=v1301WalletConsumption(list,null,vMesCorte());
  const consumptionRows=list.map(c=>({c,data:byCard.get(c.id)})).sort((a,b)=>b.data.equivalent-a.data.equivalent);
  const share=r=>totals.missingFx||totals.equivalent<=0?'—':percent(100*r.data.equivalent/totals.equivalent);
- const seen=new Set(),ids=new Set(list.map(c=>String(c.id)));
- const recent=selected?recentTx().filter(t=>t.cardId&&ids.has(String(t.cardId))&&!seen.has(String(t.id))&&seen.add(String(t.id))).slice(0,5):[];
  requestAnimationFrame(vWalletPcFitMoney);
  return `<div class="vWalletPc vWalletPc-strategic" aria-label="Wallet PC">
   <div class="vWalletPc-period">${vMesControl()}</div>
@@ -1907,7 +1892,7 @@ function vWalletPcStrategic(){
    ${stat('Deuda utilizada',amount(sum('dop','debt'),sum('usd','debt')),icon('card'),sum('dop','debt'),sum('usd','debt'),'is-debt')}
    ${stat('Límite total',amount(limitDop,limitUsd),icon('landmark'),limitDop,limitUsd,'is-limit')}
   </section>
-  <div class="vWalletPc-grid${vWpPinClass(selected)}">
+  <div class="vWalletPc-grid">
    <section class="vWalletPc-panel vWalletPc-products" aria-labelledby="vWalletPc-products-title">
     <header><h2 id="vWalletPc-products-title">${v153DockIcon('layers')}Mis productos</h2><details class="vWalletPc-menu"><summary class="vWalletPc-round" aria-label="Administrar tarjetas">···</summary><div>${action('Añadir tarjeta','addCard')}${action('Comparar beneficios','openBenefitComparison')}${action(ui.showHidden?'Ocultar archivados':'Ver archivados','toggleHidden')}</div></details></header>
     <div class="vWalletPc-product-list">
@@ -1916,8 +1901,7 @@ function vWalletPcStrategic(){
     </div>
    </section>
    <section class="vWalletPc-panel vWalletPc-state" aria-labelledby="vWalletPc-state-title">
-    <header><h2 id="vWalletPc-state-title">${icon('card')}Estado del crédito</h2>${list.length?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" aria-label="Ver ${selected?'estado del banco':'estado consolidado del crédito'}">${icon('arrow')}</button>`:''}</header>
-    ${active?`<div class="vWalletPc-bank-context">${mark(active)}<div><strong>${sanitize(bankOf(active))}</strong><small>${list.length} ${list.length===1?'tarjeta':'tarjetas'}</small></div></div>`:''}
+    <header><h2 id="vWalletPc-state-title">${icon('card')}Estado del crédito</h2>${active?`<div class="vWalletPc-bank-context">${mark(active)}<div><strong>${sanitize(bankOf(active))}</strong><small>${list.length} ${list.length===1?'tarjeta':'tarjetas'}</small></div></div>`:''}${list.length?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" aria-label="Ver ${selected?'estado del banco':'estado consolidado del crédito'}">${icon('arrow')}</button>`:''}</header>
     <div class="vWalletPc-state-main">
      <div class="vWalletPc-ring" style="--use:${Math.min(100,usage)}%" aria-label="${percent(usage)} utilizado"><div><strong>${limitUsd!==0&&!(num(db.settings.fx)>0)?'—':percent(usage)}</strong><span>utilizado</span></div></div>
      <div class="vWalletPc-limit"><span>Límite total</span><strong>${amount(limitDop,limitUsd)}</strong><small>${vWalletPcAmount(limitDop,'DOP',2)}</small><small>${vWalletPcAmount(limitUsd,'USD',2)}</small>${active?`<small class="vWalletPc-context-available">Crédito disponible: <b>${amount(sum('dop','available'),sum('usd','available'))}</b></small>`:''}</div>
@@ -1927,7 +1911,7 @@ function vWalletPcStrategic(){
      return `<button type="button" class="vWalletPc-limit-row" data-act="goCard" data-id="${sanitize(c.id)}" aria-label="Ver detalle de ${sanitize(c.name)}">${mark(c)}<span><strong>${sanitize(c.name)}</strong><small>${vWalletPcSplit(c.limitDOP,c.limitUSD,0)}</small><span class="vWalletPc-row-meter">${bar(used,'Utilización de la tarjeta')}<small>${percent(used)}</small></span></span><b>${amount(num(c.limitDOP),num(c.limitUSD))}</b>${icon('arrow')}</button>`;
     }).join('')}</div>`:'<p class="vWalletPc-note">Añade una tarjeta para consultar sus límites y cortes.</p>'}
     ${active&&list.length===1?`<div class="vWalletPc-card-actions">${action('Explorar el ciclo','goCard',active)}${action('Registrar pago','payCard',active)}<button type="button" data-v900-action="advance" data-id="${sanitize(active.id)}">Avance</button>${action('Editar','editCard',active)}</div>`:''}
-    ${active?`<section class="vWalletPc-recent" aria-label="Movimientos recientes de tarjetas"><div class="vWalletPc-recent-title"><h3>Movimientos recientes</h3>${active.bankId&&bank(active.bankId)?`<button type="button" data-act="walletPcBankHistory" data-id="${sanitize(active.bankId)}">Ver todos ${icon('arrow')}</button>`:''}</div>${recent.length?`<div class="vWalletPc-recent-list">${recent.map(t=>`<button type="button" data-act="v6WalletTransactionDetail" data-id="${sanitize(String(t.id))}" aria-label="Ver detalle del movimiento ${sanitize(transactionTitle(t))}"><span class="vWalletPc-recent-glyph">${icon(t.type==='card_refund'||t.type==='card_reward'?'up':'card')}</span><span class="vWalletPc-recent-copy"><strong>${sanitize(transactionTitle(t))}</strong><small>${prettyDate(t.date)} · ${sanitize(card(t.cardId)?.name||'Tarjeta')}</small></span><b>${txDisplay(t)}</b>${icon('arrow')}</button>`).join('')}</div>`:'<p class="vWalletPc-note">Sin movimientos recientes de estas tarjetas.</p>'}</section>`:''}
+
    </section>
    ${vCreditEvolution(list,{pc:true})}
    <div class="vWalletPc-right">
@@ -2085,7 +2069,7 @@ function vWalletPcRefresh(el){
  const template=document.createElement('template');
  template.innerHTML=vWalletPc();
  root.replaceWith(template.content);
- vCePaint(document);vWpMeasure();
+ vMesSelectores(document.getElementById("page"));vHeaderPeriod();vCePaint(document);
  const options=[...document.querySelectorAll(`.${selector} [data-act="${el.dataset.act}"]`)];
  const preferred=options.find(option=>(option.dataset.id||'')===(el.dataset.id||''));
  (preferred||document.querySelector('.vWalletPc-product-list [aria-pressed="true"]'))?.focus({preventScroll:true});
@@ -2774,20 +2758,31 @@ function vBanksPcTotalsStrip(kind,active,f){
  return `<div class="vBanksPc-limit-strip vBanksPc-totals-strip is-${kind}">${cells}</div>`;
 }
 
-/* Bancos PC · «Consumo por tipo» se ajusta al alto de «Mis productos»: si las categorías no caben, las de menor consumo se agrupan dinámicamente en «Otros». */
+/* Bancos PC · «Consumo por tipo» se ajusta al alto de «Mis productos»: si las categorías no caben, las de menor consumo se agrupan dinámicamente en «Otros gastos» (con su desglose consultable; la suma no cambia). */
 function vBanksFitConsumption(){
  const card=document.querySelector('.vBanksPc-world .vBanksPc-insights .v1301-insight');if(!card)return;
  const box=card.querySelector('.vBanksPc-consumption-rows');if(!box)return;
  box.querySelectorAll('.is-gen').forEach(e=>e.remove());box.querySelectorAll('.vBanksPc-crow').forEach(e=>{e.hidden=false;e.style.removeProperty('display')});
  const rows=[...box.querySelectorAll('.vBanksPc-crow')];if(rows.length<3)return;
- const over=()=>card.scrollHeight>card.clientHeight+1;
+ const bottom=()=>card.getBoundingClientRect().bottom,limit=innerHeight-8;
+ const over=()=>card.scrollHeight>card.clientHeight+1||bottom()>limit;
  if(!over())return;
  const total=rows.reduce((n,r)=>n+num(r.dataset.eq),0)||1;
  const gen=document.createElement('div');gen.className='vBanksPc-crow is-gen';
  let hid=0,eq=0,dop=0,usd=0;
- const render=()=>{const share=eq/total*100;gen.innerHTML=`<span class="vBanksPc-category-icon">${icon('bag')}</span><strong>Otros</strong><span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span><span class="vBanksPc-consumption-amount"><b>${money(eq,'DOP',0)}</b>${usd?`<small>${vWalletPcSplit(dop,usd)}</small>`:''}</span><small>${share.toFixed(1)}%</small>`};
+ const hiddenRows=[];
+ const render=()=>{const share=eq/total*100;
+  const detail=hiddenRows.map(r=>{const n=r.querySelector('strong').textContent,e=num(r.dataset.eq),d=num(r.dataset.dop),u=num(r.dataset.usd);return `<li><span>${sanitize(n)}</span><b>${money(e,'DOP',0)}${u?` <small>${vWalletPcSplit(d,u)}</small>`:''}</b><em>${(e/total*100).toFixed(1)}%</em></li>`}).join('');
+  gen.innerHTML=`<span class="vBanksPc-category-icon">${icon('bag')}</span><strong>Otros gastos</strong><span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span><span class="vBanksPc-consumption-amount"><b>${money(eq,'DOP',0)}</b>${usd?`<small>${vWalletPcSplit(dop,usd)}</small>`:''}</span><small>${share.toFixed(1)}%</small><div class="vBanksPc-others" role="region" aria-label="Detalle de otros gastos" hidden><ul>${detail}</ul></div>`;
+  gen.setAttribute('role','button');gen.tabIndex=0;gen.setAttribute('aria-expanded',gen.getAttribute('aria-expanded')||'false');gen.setAttribute('aria-label',`Otros gastos, ${hiddenRows.length} categorías. Ver detalle`)};
+ const toggle=()=>{const o=gen.querySelector('.vBanksPc-others'),on=o.hidden;o.hidden=!on;gen.setAttribute('aria-expanded',String(on))};
+ gen.addEventListener('click',toggle);gen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}else if(e.key==='Escape'&&gen.getAttribute('aria-expanded')==='true')toggle()});
  box.appendChild(gen);
- for(let i=rows.length-1;i>=2&&over();i--){const r=rows[i];r.hidden=true;r.style.setProperty('display','none','important');hid++;eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render()}
+ for(let i=rows.length-1;i>=2&&over();i--){
+  const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
+  /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
+  if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
+ }
  if(!hid)gen.remove();
 }
 window.addEventListener('resize',()=>requestAnimationFrame(vBanksFitConsumption));window.__vBanksFit=vBanksFitConsumption;
@@ -8104,7 +8099,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));vWpMeasure();requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -8259,9 +8254,6 @@ case 'walletPcSelect':
  if(!isMobileViewport()&&(ui.page==='wallet'||vWalletPcBankScope()!==null)){
   ui.vWalletPcCard=id||null;ui.vWalletPcConsumption=null;vWalletPcRefresh(el);
  }
- break;
-case 'walletPcBankHistory':
- if(!isMobileViewport()&&ui.page==='wallet'&&bank(id)){Object.assign(ui,{page:'register',bankScope:id,movementTab:'all',transType:'all',search:'',reviewFilter:'all',txPeriod:'all',v361Category:'all',ledgerProducts:[],ledgerCurrency:'all',ledgerMonth:null,ledgerFrom:null,ledgerTo:null});render();window.scrollTo(0,0);}
  break;
 case 'walletPcConsumption':
  if(!isMobileViewport()&&(ui.page==='wallet'||vWalletPcBankScope()!==null)){

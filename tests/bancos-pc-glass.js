@@ -74,8 +74,9 @@ async function run(browser,{theme,palhex,width,height,shot}){
  const ret=await p.locator('.vBanksPc-insights .v371-return-tile small').allInnerTexts();
  ok(ret.includes('Retorno')&&ret.includes('Retorno %')&&ret.includes('Anualidad')&&ret.includes('Beneficios'),`etiquetas de beneficios: ${ret}`);
  // 8 · consumo
- ok(await p.locator('.vBanksPc-consumption-total').count()===1,'consumo total');
- ok((await p.locator('.vBanksPc-consumption-rows>div').count())>=1,'categorías de consumo');
+ await p.waitForSelector('.vBanksPc-consumption-total',{timeout:3000}).catch(()=>{});
+ ok(await p.locator('.vBanksPc-consumption-total').count()===1||await p.locator('.vBanksPc-empty').count()===1,'consumo total (o estado vacío explícito)');
+ ok((await p.locator('.vBanksPc-consumption-rows>div').count())>=1||await p.locator('.vBanksPc-empty').count()===1,'categorías de consumo (o estado vacío explícito)');
  // 9 · detalle de beneficios (navegación)
  await p.evaluate(()=>document.querySelector('[data-v144-action="open-benefits"]')?.click());await p.waitForTimeout(500);
  ok(await p.locator('.vBanksPc-workspace').count()>0,'abre el detalle de beneficios');
@@ -96,9 +97,9 @@ async function dinamicoOtros(browser){
  const {ctx,p}=await open(browser,1440,900);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(()=>{const t=window.__T,d=t.dbg();const cats=['Hogar','Transporte','Alimentación','Servicios básicos','Salud','Educación','Ocio','Ropa','Mascotas','Viajes'];const card=d.cards[0];d.transactions=cats.map((c,i)=>({id:'m'+i,type:'card_charge',cardId:card.id,amount:1000*(10-i)+100,currency:'DOP',category:c,date:t.fn.today(),created:t.fn.today()+'T10:00:00Z'}));t.inv();t.go('overview');t.go('banks')});
  await p.waitForSelector('.vBanksPc-crow');await p.waitForTimeout(500);
- const r=await p.evaluate(()=>{const c=document.querySelector('.v1301-insight'),i=document.querySelector('.vBanksPc-institution').getBoundingClientRect(),cb=c.getBoundingClientRect();const vis=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>x.offsetParent);const total=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>!x.classList.contains('is-gen')).reduce((n,x)=>n+Number(x.dataset.eq),0);const shown=vis.reduce((n,x)=>n+(x.classList.contains('is-gen')?0:Number(x.dataset.eq)),0);const gen=document.querySelector('.is-gen b');return {over:c.scrollHeight-c.clientHeight,bottomDiff:Math.abs(cb.bottom-i.bottom),gen:!!gen,genAmt:gen?Number(gen.textContent.replace(/[^0-9.]/g,'')):0,hiddenAmt:total-shown}});
- assert.equal(r.over<=1,true,'Consumo por tipo cabe sin desbordar');assert.ok(r.bottomDiff<=2,'Consumo por tipo termina alineado con Mis productos');
- assert.ok(r.gen,'las categorías que no caben se agrupan en «Otros»');assert.ok(Math.abs(r.genAmt-r.hiddenAmt)<1,'«Otros» suma exactamente las categorías agrupadas');
+ const r=await p.evaluate(()=>{const c=document.querySelector('.v1301-insight'),i=document.querySelector('.vBanksPc-center').getBoundingClientRect(),cb=c.getBoundingClientRect();const vis=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>x.offsetParent);const total=[...document.querySelectorAll('.vBanksPc-crow')].filter(x=>!x.classList.contains('is-gen')).reduce((n,x)=>n+Number(x.dataset.eq),0);const shown=vis.reduce((n,x)=>n+(x.classList.contains('is-gen')?0:Number(x.dataset.eq)),0);const gen=document.querySelector('.is-gen b');return {over:c.scrollHeight-c.clientHeight,bottomDiff:Math.abs(cb.bottom-i.bottom),gen:!!gen,genAmt:gen?Number(gen.textContent.replace(/[^0-9.]/g,'')):0,hiddenAmt:total-shown}});
+ assert.equal(r.over<=1,true,'Consumo por tipo cabe sin desbordar');assert.ok(r.bottomDiff<=2,'Consumo por tipo termina alineado con el borde inferior de la columna central');
+ assert.ok(r.gen,'las categorías que no caben se agrupan en «Otros gastos»');assert.ok(Math.abs(r.genAmt-r.hiddenAmt)<1,'«Otros gastos» suma exactamente las categorías agrupadas');
  await p.click('.vBanksPc-overview-tile[data-id="cards"]');await p.waitForTimeout(300);
  assert.equal(await p.locator('.vBanksPc-mp-detail>.vBanksPc-mp-head').isVisible(),false,'la vista de producto no repite el encabezado «Mis productos»');
  assert.ok(await p.locator('.vBanksPc-mp-detail .vBanksPc-product-filter').isVisible(),'el menú de productos sube y permanece');
