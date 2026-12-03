@@ -28,3 +28,9 @@
 }
 @media (prefers-reduced-motion:reduce){.rail-sync svg{animation:none!important}}
 @media (min-width:791px){html body #app#app#app#app .sidebar.rail-sidebar .rail-bottom .rail-sync .rail-symbol{color:inherit!important}}
+@media (min-width:791px){
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) :is(.top-actions,.v146-header-actions){background:transparent!important;box-shadow:none!important;border:0!important}
+}
+@media (min-width:791px){
+ html body #app#app#app#app#app main.main>.topbar:not(#vk-x) .vhd-period :is(label,span,small){white-space:nowrap!important}
+}
