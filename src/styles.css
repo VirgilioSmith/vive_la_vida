@@ -50160,3 +50160,17 @@ html body #modal-root#modal-root#modal-root form.other-studio-form[data-special=
  --r872-accent:var(--operation-outflow);
  --r872-cta:var(--operation-outflow);
 }
+
+/* Previsiones (Bonificación / Doble sueldo): mismas dimensiones y campos que «Registrar salario» */
+html body #modal-root#modal-root form.vxi-sal .form-grid.v901-step1>.vxi-netwrap{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body #modal-root#modal-root form.vxi-sal .form-grid.v901-step1>.vxi-calc{padding:12px 14px!important;border:0!important;border-radius:14px!important;background:var(--fl-tint,rgba(95,105,200,.09))!important;box-shadow:none!important}
+html body #modal-root#modal-root form.vxi-sal .form-grid.v901-step1>.vxi-netwrap[hidden]{display:none!important}
+html body #modal-root#modal-root form.vxi-sal .vxi-netwrap>label{display:flex;flex-direction:column;gap:5px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+html body #modal-root#modal-root form.vxi-sal .vxi-netwrap>label>.filter-label{font-size:13.5px;font-weight:500;margin:0;min-height:0;height:auto;line-height:1.2;color:var(--fl-ink)}
+html body #modal-root#modal-root form.vxi-sal .vxi-netwrap>label>.field{height:44px;min-height:44px;border:1px solid var(--fl-line);border-radius:12px;background:var(--v903-surface);padding:0 14px;font-size:16px;box-shadow:none;width:100%;box-sizing:border-box}
+html body #modal-root#modal-root form.vxi-sal select.field{-webkit-appearance:menulist-button!important;appearance:auto!important;background-color:var(--v903-surface,#fff)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--fl-line)!important;border-radius:12px!important;height:44px!important;min-height:44px!important}
+html body #modal-root#modal-root form.vxi-sal .vxi-calc>*{font-size:13.5px;margin:0;display:block;padding:0!important;background:none!important;border:0!important}
+html body #modal-root#modal-root form.vxi-sal .vxi-calc dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+html body #modal-root#modal-root form.vxi-sal .vxi-calc dt{font-size:12px;color:var(--fl-mut);font-weight:500}
+html body #modal-root#modal-root form.vxi-sal .vxi-calc dd{margin:0;font-size:15px;font-weight:700;color:var(--fl-ink)}
+html body #modal-root#modal-root form.v901-steps .form-grid.v901-step1>*{flex:none}

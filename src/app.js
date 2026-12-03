@@ -8124,7 +8124,7 @@ function vWalletMobileSelectInPlace(rail,id,align){
   const emptyDisclosure=updatedState.querySelector(':scope > .wallet-mobile-tools');
   if(disclosure&&emptyDisclosure)emptyDisclosure.replaceWith(disclosure);
   currentState.replaceWith(updatedState);
-  const tail='.v1244-cutpanel,.v371-card-return,.v1301-distribution,.v266-wallet-note';
+  const tail='.v1244-cutpanel,.v371-card-return,.v1301-distribution,.vce,.v266-wallet-note';
   [...wallet.children].filter(el=>el.matches(tail)).forEach(el=>el.remove());
   [...fresh.children].filter(el=>el.matches(tail)).forEach(el=>wallet.appendChild(el));
  }
@@ -11355,6 +11355,16 @@ function vXiPanel(){
  <div class="vxi-scroll"><table class="vxi-table"><thead><tr><th>Concepto</th><th>Bruto</th><th>Neto</th><th>ISR retenido</th><th>Tasa efectiva</th><th>% del neto anual</th><th>vs ${year-1}</th></tr></thead><tbody>${table}<tr class="is-total"><th scope="row">Total laboral</th><td>${m(H.totalGross)}</td><td>${m(H.totalNet)}</td><td>${m(H.totalIsr)}</td><td>${H.rate.toFixed(2)} %</td><td>100 %</td><td>${fmtD(delta(H.totalNet,P.totalNet))}</td></tr></tbody></table></div>
  <dl class="vxi-tax"><div><dt>ISR del mes</dt><dd>${m(H.isrMonth)}</dd></div><div><dt>ISR del año</dt><dd>${m(H.totalIsr)}</dd></div><div><dt>ISR salarios ordinarios</dt><dd>${m(H.rows.ordinary.isr)}</dd></div><div><dt>ISR bonificaciones</dt><dd>${m(H.rows.bonus.isr)}</dd></div><div><dt>Tasa efectiva anual</dt><dd>${H.rate.toFixed(2)} %</dd></div></dl></div></section>`;
 }
+/* Previsiones (Bonificación / Doble sueldo): mismo diseño y dimensiones que «Registrar salario» (campos planos, etiqueta superior, pie fijo). */
+function vXiMobileStyle(f,lead){
+ const grid=f.querySelector('.form-grid');if(!grid||f.dataset.v901)return;
+ f.classList.add('v901-steps','v901-sal','vxi-sal');grid.classList.add('v901-step1');
+ const l=document.createElement('div');l.className='v901-lead form-full';l.textContent=lead;grid.prepend(l);
+ const d=f.elements.date||f.elements.expectedDate;if(d)v905DateView(d,'text');
+ const holder=n=>f.elements[n]?.closest('.form-grid>*');
+ const st=[...grid.children].find(e=>e.querySelector?.('input[disabled]'));if(st)st.hidden=true;
+ const nf=holder('note');if(nf&&!nf.closest('details')){const dt=document.createElement('details');dt.className='v901-note form-full';dt.innerHTML='<summary>+ Añadir observaciones (opcional)</summary>';nf.replaceWith(dt);dt.appendChild(nf)}
+}
 function vXiForm(editId='',pre={}){
  const plan=editId?vXiPlans().find(p=>p.id===editId):null,sources=vXiSources();
  if(!sources.length){toast('Primero registra tu empleo formal para vincular una bonificación o el doble sueldo.');return}
@@ -11377,6 +11387,7 @@ function vXiForm(editId='',pre={}){
  modal(plan?'Editar previsión':'Registrar previsión',body,'vXiForm',true);
  const f=document.getElementById('vXiForm');if(!f)return;f.dataset.editId=editId||'';
  const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent=plan?'Guardar cambios':'Registrar previsión';
+ vXiMobileStyle(f,'DATOS DE LA PREVISIÓN');
  const read=()=>Object.fromEntries(new FormData(f).entries());
  const paint=()=>{const v=read(),christmas=v.kind==='christmas';f.querySelector('.vxi-netwrap').hidden=christmas;f.elements.net.required=!christmas;
   const c=vXiCalc(v.kind,v.gross,v.net),ok=c.gross>0&&(christmas||(c.net>0&&c.net<=c.gross+.005));
@@ -11404,6 +11415,7 @@ function vXiConfirmForm(id,editing=false){
  modal(editing?'Ajustar lo recibido':'Confirmar recepción',body,'vXiConfirmForm',true);
  const f=document.getElementById('vXiConfirmForm');if(!f)return;f.dataset.planId=id;f.dataset.editing=editing?'1':'';
  const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent=editing?'Guardar ajuste':'Confirmar recepción';
+ vXiMobileStyle(f,editing?'AJUSTE DE LO RECIBIDO':'CONFIRMAR RECEPCIÓN');
  const paint=()=>{const v=Object.fromEntries(new FormData(f).entries());f.querySelector('.vxi-netwrap').hidden=christmas;f.elements.net.required=!christmas;
   const c=vXiCalc(plan.kind,v.gross,v.net),ok=c.gross>0&&(christmas||(c.net>0&&c.net<=c.gross+.005));
   f.querySelector('.vxi-calc').innerHTML=!ok?'<small>Revisa los montos.</small>':`<dl class="vxi-fig"><div><dt>Neto a acreditar</dt><dd>${money(c.net,plan.currency,2)}</dd></div><div><dt>ISR real${christmas?' (exento)':''}</dt><dd>${money(c.isr,plan.currency,2)}</dd></div><div><dt>Tasa efectiva</dt><dd>${c.rate.toFixed(2)} %</dd></div><div><dt>Diferencia vs. estimado</dt><dd>${c.net-plan.net>0?'+':''}${money(rnd(c.net-plan.net),plan.currency,2)}</dd></div></dl>`};

@@ -307,7 +307,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
      assert.equal(await limits.count(),0);
      assert.ok(await p.locator('.v1244-cutbox').count()>=1,'El bloque de cortes está presente (ahora fuera del panel de estado)');
      assert.equal(await p.locator('.v266-activity').count(),0);
-     assert.equal(await p.locator('.v371-card-return + .v266-wallet-note').count(),1,'Sin espacio reservado para actividad');
+     assert.equal(await p.locator('.v371-card-return ~ .vce + .v266-wallet-note').count(),1,'Evolución del crédito queda al final, antes de la nota');
     }
     assert.equal(await p.evaluate(()=>JSON.stringify(window.__T.dbg().transactions)),historicMovements,'Conserva todos los movimientos históricos');
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
