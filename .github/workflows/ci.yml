@@ -166,6 +166,10 @@ jobs:
         run: node tests/coherencia-cruzada.js
         env:
           CRUZ_BROWSER: ${{ matrix.browser }}
+      - name: Escenario financiero controlado (resultados esperados calculados a mano, invariantes, multimoneda, períodos)
+        run: node tests/integridad-escenario.js
+        env:
+          CRUZ_BROWSER: ${{ matrix.browser }}
       - name: Explorar unificado (Buscar integrado)
         run: node tests/explorar-unificado.js
         env:
