@@ -35,27 +35,4 @@
  html body #app#app#app#app main.main.world-patrimony>:not(#page):not(#vk-x){flex:none!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero:not(#vk-x){padding:14px 22px!important;gap:8px 24px!important}
  html body #app#app#app#app main.world-patrimony #page#page:not(#vk-x){margin-top:0!important}
-/* Resumen (PC): posición compacta; indicadores sin solaparse y sin «0.0%» vacío */
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference .ff-executive-bubbles:not(#vk-x){height:auto!important;min-height:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;margin:0!important;padding:0!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference .ff-bubble:not(#vk-x){width:auto!important;height:auto!important;aspect-ratio:auto!important;min-height:0!important;border-radius:18px!important;margin:0!important;padding:10px 12px!important;transform:none!important;display:grid!important;justify-items:center!important;gap:2px!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference .ff-bubble .bubble-amount:not(#vk-x){font-size:clamp(18px,1.7vw,24px)!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference .ff-bubble .v105-pct-even:not(#vk-x){display:none!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference:not(#vk-x){min-height:0!important;gap:8px!important}
- html body #app#app#app main.world-overview .ff-dashboard.summary-space .v105-grid:not(#vk-x){height:auto!important;grid-template-rows:auto auto auto!important;grid-auto-rows:auto!important;gap:12px!important}
- html body #app#app#app main.world-overview .v105-grid>*:not(#vk-x){min-height:0!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference:not(#vk-x){align-content:start!important;padding-top:12px!important;padding-bottom:12px!important}
- html body #app#app#app main.world-overview .ff-balance.v152-position-reference .ff-balance-actions:not(#vk-x){margin-top:2px!important}
- html body #app#app#app main.world-overview .ff-upcoming .ff-pay-row:not(#vk-x){padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
- html body #app#app#app main.world-overview .v105-grid>.ff-tile:not(.ff-balance):not(#vk-x){padding-top:14px!important;padding-bottom:12px!important;min-height:0!important}
- html body #app#app#app main.world-overview .ff-upcoming .ff-pay-row:not(#vk-x){min-height:0!important;height:auto!important}
- html body #app#app#app main.world-overview .ff-upcoming .ff-payment-list:not(#vk-x){gap:2px!important;justify-content:flex-start!important}
- html body #app#app#app main.world-overview .ff-obligation-row:not(#vk-x){min-height:0!important;padding-top:6px!important;padding-bottom:6px!important}
- html body #app#app#app main.world-overview .ff-personal.v1240-cal .v322-cal-cell:not(#vk-x){min-height:32px!important;height:32px!important}
- html body #app#app#app main.world-overview .ff-personal.v1240-cal .v322-cal-grid:not(#vk-x){height:auto!important;gap:6px!important}
- html body #app#app#app main.world-overview .v290-budget-web .v290-ring:not(#vk-x){width:104px!important;height:104px!important}
- html body #app#app#app main.world-overview .v290-budget-web .v291-budget-metrics:not(#vk-x){height:auto!important}
- html body #app#app#app main.world-overview .v290-budget-web .v291-budget-line:not(#vk-x){height:auto!important;min-height:0!important;padding:5px 0!important}
- html body #app#app#app main.world-overview .ff-upcoming .ff-payment-list:not(#vk-x),html body #app#app#app main.world-overview .v1240-cal .v318-chart-content:not(#vk-x),html body #app#app#app main.world-overview .v291-budget-content:not(#vk-x){min-height:0!important;height:auto!important;flex:0 0 auto!important}
- html body #app#app#app#app main.world-overview .v105-grid>.ff-health-card:not(#vk-x),html body #app#app#app#app main.world-overview .v105-grid>.ff-expense-card:not(#vk-x),html body #app#app#app#app main.world-overview .v105-grid>.v297-net-row>*:not(#vk-x){min-height:0!important;height:auto!important}
- html body #app#app#app#app main.world-overview .v105-grid .ff-personal.v1240-cal .v705-scale:not(#vk-x){margin-top:2px!important}
 }
