@@ -35,4 +35,6 @@
  html body #app#app#app#app main.main.world-patrimony>:not(#page):not(#vk-x){flex:none!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero:not(#vk-x){padding:14px 22px!important;gap:8px 24px!important}
  html body #app#app#app#app main.world-patrimony #page#page:not(#vk-x){margin-top:0!important}
+ /* Resumen (PC): la línea de «Neto del mes» queda sobre «Resultado neto», sin cruzarlo */
+ html body #app#app#app main.world-overview .ff-health-card>svg.ff-sparkline:not(#vk-x){top:auto!important;bottom:34px!important;height:46px!important}
 }
