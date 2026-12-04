@@ -74,11 +74,11 @@ const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',
    const {p,ctx}=await open(b,w,h,CLOCK);const errs=[];p.on('pageerror',e=>errs.push(e.message));
    await p.evaluate(c=>window.__T.mut(c),ESC);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(900);
    if(await p.locator('details.vce-fold:not([open])').count()){await p.locator('details.vce-fold > summary').click();await p.waitForTimeout(300)}
-   eq(await p.locator('.vce-ranges [aria-pressed="true"]').getAttribute('data-range'),'12m',`${w}: por defecto 12 meses`);
+   eq(await p.locator('.vce-ranges [aria-pressed="true"]').getAttribute('data-range'),'30d',`${w}: por defecto últimos 30 días`);
    const plot=p.locator('.vce-plot');await plot.scrollIntoViewIfNeeded();const box=await plot.boundingBox();ok(box&&box.width>150&&box.height>100,`${w}: gráfica visible (${box&&Math.round(box.width)}×${box&&Math.round(box.height)})`);
    const dot=await p.locator('.vce-dot').last().boundingBox();const px=dot.x+dot.width/2+1,py=dot.y+dot.height/2;await p.mouse.move(px,py);if(t){await p.mouse.down();await p.mouse.up()}
    await p.waitForTimeout(250);const tip=await p.locator('.vce-tip').innerText().catch(()=>'' );
-   ok(/RD\$1,630\.00/.test(tip)&&/02 dic 2026/.test(tip)&&/▼/.test(tip)&&/vs 30 nov 2026/.test(tip),`${w}: tooltip con fecha, monto y variación (${tip.replace(/\s+/g,' ')})`);
+   ok(/RD\$1,630\.00/.test(tip)&&/02 dic 2026/.test(tip)&&/▼/.test(tip)&&/vs \d{2} nov 2026/.test(tip),`${w}: tooltip con fecha, monto y variación (${tip.replace(/\s+/g,' ')})`);
    const before=await p.locator('.vce-delta span').innerText();await p.locator('.vce-delta').click();const after=await p.locator('.vce-delta span').innerText();
    ok(/%/.test(before)&&/RD\$100\.00/.test(after),`${w}: la variación alterna entre porcentaje y monto (${before} → ${after})`);
    await p.locator('.vce-ranges [data-range="6m"]').click();await p.waitForTimeout(300);

@@ -148,7 +148,6 @@ jobs:
       - name: Gráficos financieros (Wallet, Bancos y Analítica avanzada)
         run: |
           node tests/wallet-evolucion.js
-          node tests/bancos-evolucion.js
           node tests/rendimiento-financiero.js
         env:
           EVO_BROWSER: ${{ matrix.browser }}

@@ -477,45 +477,9 @@ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mp-all:not(#vk-x
 html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mp-all:not(#vk-x):not(#vk-y) .vBanksPc-overview-name{font-size:clamp(15px,1.1vw,18px)!important}
 
 /* Evolución financiera: mismo cristal que los demás paneles; dentro, nada de cuadros, bordes, sombras ni negritas */
-html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vef{flex:1 1 auto!important;min-height:250px!important;display:flex;flex-direction:column;gap:10px!important;padding:14px 18px 12px!important;min-width:0}
-.vef{--vef-income:#1f9d6b;--vef-expense:#d6455d;--vef-net:var(--vx-accent,#6d69f1);--vef-funds:#3b82f6}
-html body:is(.theme-dark,.theme-black) .vef{--vef-income:#4cd9a0;--vef-expense:#ff7f92;--vef-net:color-mix(in srgb,var(--vx-accent,#6d69f1) 70%,#fff);--vef-funds:#74a8ff}
-.vef-head{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
-.vef-head h2{margin:0;font-size:clamp(15px,1.25vw,19px);font-weight:400;letter-spacing:-.01em;line-height:1.2;color:var(--vx-text,inherit)}
-.vef-ranges{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.vef-ranges button{flex:none;min-height:26px;padding:0 9px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:12px;font-weight:400;color:var(--vx-text-2,#3b4e69);cursor:pointer}
-.vef-ranges button[aria-pressed="true"]{background:color-mix(in srgb,var(--vx-accent,#6d69f1) 14%,transparent);color:var(--vx-accent-strong,var(--vx-accent,#6d69f1))}
-.vef-legend{display:flex;gap:4px 14px;flex-wrap:wrap}
-.vef-legend button{display:inline-flex;align-items:center;gap:7px;min-height:24px;padding:0;border:0;background:transparent;font:inherit;font-size:12px;font-weight:400;color:var(--vx-text-2,#3b4e69);cursor:pointer}
-.vef-legend button i{display:inline-block;width:16px;height:0;border-top:2px solid currentColor;border-radius:1px}
-.vef-legend .is-income i{border-top-color:var(--vef-income)}.vef-legend .is-expense i{border-top-color:var(--vef-expense)}.vef-legend .is-net i{border-top-color:var(--vef-net)}.vef-legend .is-funds i{border-top-color:var(--vef-funds)}
-.vef-legend button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
-.vef-ranges button:focus-visible,.vef-legend button:focus-visible,.vef-plot:focus-visible{outline:2px solid var(--vx-accent,#6d69f1);outline-offset:2px}
-.vef-plot{position:relative;flex:1 1 auto;min-height:150px;min-width:0;touch-action:pan-y;cursor:crosshair}
-.vef-svg{display:block;overflow:visible}
-.vef-ax{fill:var(--vx-text-2,#3b4e69);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
-.vef-line{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.vef-line.is-income,.vef-dot.is-income{stroke:var(--vef-income)}.vef-line.is-expense,.vef-dot.is-expense{stroke:var(--vef-expense)}.vef-line.is-net,.vef-dot.is-net{stroke:var(--vef-net)}.vef-line.is-funds,.vef-dot.is-funds{stroke:var(--vef-funds)}
-.vef-dot{fill:var(--vx-surface-solid,#fff);stroke-width:1.8}
-.vef-cursor{stroke:color-mix(in srgb,var(--vx-text,#0f2038) 25%,transparent);stroke-width:1}
-.vef-tip{position:absolute;z-index:4;pointer-events:none;display:grid;gap:3px;min-width:170px;padding:8px 11px;border-radius:10px;background:rgba(14,22,40,.94);color:#fff;font-size:12px;line-height:1.3;font-weight:400}
-.vef-tip em{font-style:normal;opacity:.75}
-.vef-tip-row{display:flex;align-items:center;gap:7px}.vef-tip-row b{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}
-.vef-tip-row i{width:8px;height:8px;border-radius:50%;background:#fff}
-.vef-tip-row.is-income i{background:var(--vef-income)}.vef-tip-row.is-expense i{background:var(--vef-expense)}.vef-tip-row.is-net i{background:var(--vef-net)}.vef-tip-row.is-funds i{background:var(--vef-funds)}
-.vef-tip[hidden],.vef-cursor[hidden],.vef-dot[hidden]{display:none}
-.vef-empty{margin:0;display:grid;place-items:center;flex:1;min-height:120px;padding:12px;text-align:center;font-size:12.5px;color:var(--vx-text-2,#3b4e69)}
-@media (prefers-reduced-motion:reduce){.vef *{transition:none!important;animation:none!important}}
-.vef-ax.is-funds{fill:var(--vef-funds)}
 /* Los botones genéricos de los temas oscuro/negro no deben convertir la leyenda ni los filtros en cuadros */
-html body #app#app#app main.vBanksPc-world #page#page .vef :is(.vef-legend button,.vef-ranges button):not(#vk-x){background:transparent!important;border:0!important;box-shadow:none!important;color:var(--vx-text-2,#3b4e69)!important;font-weight:400!important}
-html body #app#app#app main.vBanksPc-world #page#page .vef .vef-ranges button[aria-pressed="true"]:not(#vk-x){background:color-mix(in srgb,var(--vx-accent,#6d69f1) 16%,transparent)!important;color:var(--vx-text,inherit)!important}
 
 /* Evolución financiera: mismo título y pesos que el resto de tarjetas de Bancos (tipografía aprobada: títulos 700, controles 500/600). */
-html body #app#app#app#app #page#page .vef-head h2:not(#vk-x){font-size:clamp(17px,1.5vw,22px)!important;font-weight:700!important;letter-spacing:-.025em!important;color:var(--bg-ink,var(--vx-text,#10182e))!important}
-html body #app#app#app#app #page#page .vef-ranges button:not(#vk-x){font-size:13px!important;font-weight:500!important}
-html body #app#app#app#app #page#page .vef-ranges button[aria-pressed="true"]:not(#vk-x){font-weight:600!important}
-html body #app#app#app#app #page#page .vef-legend button:not(#vk-x){font-size:13px!important;font-weight:500!important}
 
 /* 1280–1439 px (tres columnas): «Consumo por tipo» con barra más corta y el desglose DOP·USD en dos líneas, para que no se salga del panel ni pise el porcentaje. */
 @media (min-width:1280px) and (max-width:1439px){
@@ -525,3 +489,7 @@ html body #app#app#app#app #page#page .vef-legend button:not(#vk-x){font-size:13
 }
 /* Pantallas muy anchas (zoom ≤ 67 %): el logo de la institución nunca excede el círculo del producto (antes lo recortaba 4 px). */
 @media(min-width:791px){html body #app#app#app#app main.vBanksPc-world:not(#vk-x) #page#page .vBanksPc-product-mark .bank-photo-mark{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}}
+/* Mis productos ocupa todo el alto de la columna central (sin hueco bajo las filas) */
+html body #app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-institution.vBanksPc-mp-all:not(#vk-x):not(#vk-y):not(#vk-z){flex:1 1 auto!important}
+html body #app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z){flex:1 1 auto!important;height:auto!important;max-height:none!important;grid-template-rows:repeat(4,minmax(56px,1fr))!important;grid-auto-rows:minmax(56px,1fr)!important;gap:10px!important;align-content:stretch!important}
+html body #app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview>.vBanksPc-overview-tile:not(#vk-x):not(#vk-y):not(#vk-z){height:auto!important;min-height:56px!important}

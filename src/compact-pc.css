@@ -28,7 +28,6 @@
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-bank:not(#vk-x){min-height:0!important;padding:6px 10px!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-bank-options:not(#vk-x){gap:6px!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile:not(#vk-x){min-height:0!important;padding:4px 10px!important}
- html body #app#app#app main.vBanksPc-world #page#page .vef-plot:not(#vk-x){min-height:90px!important}
 }
 @media (min-width:791px){
  html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-bank-context:not(#vk-x){margin:0!important;gap:8px!important}

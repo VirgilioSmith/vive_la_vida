@@ -1763,7 +1763,7 @@ function vCeDeltaTexts(s){
  return {dir,arrow,pct,abs};
 }
 function vCreditEvolution(cards,opts={}){
- const range=VCE_RANGES.some(r=>r[0]===ui.vCreditEvo)?ui.vCreditEvo:'12m',pc=!!opts.pc;
+ const range=VCE_RANGES.some(r=>r[0]===ui.vCreditEvo)?ui.vCreditEvo:'30d',pc=!!opts.pc;
  const s=vCeSeries(cards,range),ids=cards.map(c=>sanitize(c.id)).join(',');
  const cls=`vce ${pc?'vWalletPc-panel':'v266-wallet-panel'}`;
  const chips=`<div class="vce-ranges" role="group" aria-label="Período de la gráfica">${VCE_RANGES.map(([k,short,full])=>`<button type="button" data-act="walletEvoRange" data-range="${k}" aria-pressed="${k===range}" aria-label="${full}" title="${full}">${short}</button>`).join('')}</div>`;
@@ -2615,96 +2615,6 @@ function vBanksPcScopedTx(active,selected){
  const ids=new Set(['accounts','cards','loans','certificates'].flatMap(k=>(active[k]||[]).map(x=>x.id)));
  return db.transactions.filter(t=>[t.accountId,t.toAccountId,t.cardId,t.loanId,t.certificateId].some(id=>id&&ids.has(id)));
 }
-/* V1402 · Evolución financiera (Bancos PC).
-   Cuatro series mensuales sobre el MISMO alcance que los indicadores superiores (institución/filtros elegidos): Ingresos y Egresos con v102MonthlyTotalsRaw (transferencias internas
-   y pagos de tarjeta fuera, sin doble conteo), Resultado neto = Ingresos − Egresos y Fondos = saldo líquido al cierre de cada mes (v134WealthSnapshot, igual que Patrimonio); el mes en curso
-   usa el saldo de hoy. Un mes anterior al primer registro no se dibuja (ni 0 ni interpolación). Los saldos de distintos meses nunca se suman. */
-const VEF_RANGES=[['3m','3 m','Últimos 3 meses'],['6m','6 m','Últimos 6 meses'],['12m','12 m','Últimos 12 meses'],['ytd','Año','Año actual'],['all','Todo','Histórico disponible']];
-const VEF_SERIES=[['income','Ingresos'],['expense','Egresos'],['net','Resultado neto'],['funds','Fondos']];
-function vEfMonths(range,firstDate){
- const ny=nowYear(),nm=nowMonth(),mk=(y,m)=>{const d=new Date(y,m-1,1);return {y:d.getFullYear(),m:d.getMonth()+1}},out=[];
- let n=range==='3m'?3:range==='6m'?6:range==='12m'?12:range==='ytd'?nm:0;
- if(range==='all'){if(!firstDate)return [];const f=dateObj(firstDate);n=Math.min(60,Math.max(2,(ny-f.getFullYear())*12+nm-f.getMonth()))}
- for(let i=n-1;i>=0;i--)out.push(mk(ny,nm-i));
- return out;
-}
-function vEfSeries(active,selected,range){
- const txs=vBanksPcScopedTx(active,selected),ids=['accounts','cards','loans','certificates'].flatMap(k=>(active[k]||[]).map(x=>x.id)).join(',');
- return v99Memo('bank-evo:'+range+':'+ids+':'+today(),()=>{
-  const starts=[...txs.map(t=>t.date),...['accounts','cards','loans','certificates'].flatMap(k=>(active[k]||[]).map(x=>x.opened||x.startDate))].filter(Boolean).sort(),first=starts[0]||null,now=today(),pts=[];
-  for(const x of vEfMonths(range,first)){
-   const end=periodEnd(x.y,x.m),known=v14HistoricalAvailable(end);
-   if(!known){pts.push({...x,known:false});continue}
-   const t=v102MonthlyTotalsRaw(x.y,x.m,txs,false),income=rnd(t.income),expense=rnd(t.expense);
-   let funds=null;try{const v=v134WealthSnapshot(end<now?end:now,active).liquid;if(Number.isFinite(v))funds=rnd(v)}catch(_){}
-   pts.push({...x,known:true,income,expense,net:rnd(income-expense),funds});
-  }
-  return pts.filter(q=>q.known);
- });
-}
-function vEvolucionFinanciera(active,selected){
- const range=VEF_RANGES.some(r=>r[0]===ui.vEfRange)?ui.vEfRange:'12m',off=Array.isArray(ui.vEfOff)?ui.vEfOff:[];
- const pts=vEfSeries(active,selected,range),on=VEF_SERIES.map(x=>x[0]).filter(k=>!off.includes(k));
- const chips=`<div class="vef-ranges" role="group" aria-label="Período de la gráfica">${VEF_RANGES.map(([k,short,full])=>`<button type="button" data-act="bankEvoRange" data-range="${k}" aria-pressed="${k===range}" aria-label="${full}" title="${full}">${short}</button>`).join('')}</div>`;
- const legend=`<div class="vef-legend" role="group" aria-label="Series visibles">${VEF_SERIES.map(([k,l])=>`<button type="button" class="is-${k}" data-act="bankEvoSeries" data-series="${k}" aria-pressed="${on.includes(k)}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div>`;
- let body;
- if(pts.length<2)body='<p class="vef-empty" role="status">Aún no hay historial suficiente para mostrar la evolución. Aparecerá cuando existan registros en al menos dos meses.</p>';
- else{
-  const label=q=>`${VCE_MES[q.m-1].toLowerCase()} ${q.y}`;
-  const data=sanitize(JSON.stringify({l:pts.map(label),s:Object.fromEntries(VEF_SERIES.map(([k])=>[k,pts.map(q=>q[k])])),on,r:range}));
-  body=`<div class="vef-plot" data-vef="${data}" role="group" aria-label="Evolución mensual de ingresos, egresos, resultado neto y fondos" tabindex="0"></div>`;
- }
- return `<section class="vef vBanksPc-institution" aria-labelledby="vef-title"><header class="vef-head"><h2 id="vef-title">Evolución financiera</h2>${chips}</header>${legend}${body}</section>`;
-}
-function vEfScale(lo0,hi0,n){
- const span=Math.max(hi0-lo0,1),mag=Math.pow(10,Math.floor(Math.log10(span/n)));
- for(const m of [1,2,2.5,5,10,20,25,50,100]){const step=m*mag,lo=Math.floor(lo0/step)*step;if(lo+step*n>=hi0-1e-9)return {lo,step,hi:lo+step*n}}
- const step=span/n;return {lo:lo0,step,hi:hi0};
-}
-function vEfDraw(el){
- let d;try{d=JSON.parse(el.dataset.vef||'null')}catch(_){return}
- if(!d||!d.l||d.l.length<2)return;
- const W=el.clientWidth,H=el.clientHeight;if(W<120||H<90)return;
- const on=d.on&&d.on.length?d.on:['income'],fin=v=>v!==null&&v!==undefined&&Number.isFinite(v);
- const flow=on.filter(k=>k!=='funds'),fv=on.includes('funds')?d.s.funds.filter(fin):[],gv=flow.flatMap(k=>d.s[k]).filter(fin);
- if(!fv.length&&!gv.length)return;
- /* Fondos (saldo) suele ser mucho mayor que los flujos mensuales: si dominaría la escala, usa su propio eje a la izquierda para no aplanar Ingresos, Egresos y Neto */
- const dual=fv.length>0&&gv.length>0&&Math.max(...fv.map(Math.abs))>4*Math.max(1,...gv.map(Math.abs));
- const small=W<460,fs=small?10.5:11,ticks=H<170?3:4,main=dual?gv:[...gv,...fv];
- const lo0=Math.min(0,...main),hi0=Math.max(0,...main),{step:s0}=vCeNice(Math.max(hi0-lo0,1),ticks);
- const A0={lo:Math.floor(lo0/s0)*s0},n=Math.max(1,Math.round((Math.max(Math.ceil(hi0/s0)*s0,A0.lo+s0)-A0.lo)/s0));
- const A=vEfScale(lo0,hi0,n),B=dual?vEfScale(Math.min(0,...fv),Math.max(0,...fv),n):null;
- const fmt=(v,st)=>money(v,'DOP',st<1?2:0),labsA=Array.from({length:n+1},(_,i)=>fmt(A.lo+A.step*i,A.step)),labsB=B?Array.from({length:n+1},(_,i)=>fmt(B.lo+B.step*i,B.step)):[];
- const wid=a=>Math.max(...a.map(x=>x.length))*fs*.6+10,RW=Math.min(W*.34,wid(labsA)),LW=B?Math.min(W*.34,wid(labsB)):0;
- const T=8,Bt=20,pw=W-RW-LW-8,ph=H-T-Bt,cnt=d.l.length,X=i=>LW+i/(cnt-1)*pw;
- const YA=v=>T+ph-(v-A.lo)/(A.hi-A.lo)*ph,YB=v=>T+ph-(v-B.lo)/(B.hi-B.lo)*ph,Yk=k=>k==='funds'&&B?YB:YA;
- let g='';
- for(let i=0;i<=n;i++){const y=YA(A.lo+A.step*i);g+=`<text class="vef-ax" x="${W}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${labsA[i]}</text>`;if(B)g+=`<text class="vef-ax is-funds" x="0" y="${(y+3.5).toFixed(1)}" text-anchor="start">${labsB[i]}</text>`}
- const per=small?42:50,stride=Math.max(1,Math.ceil(cnt/Math.max(2,Math.floor(pw/per))));
- for(let i=cnt-1;i>=0;i-=stride){const t=d.l[i],lab=i===cnt-1?'Hoy':t.split(' ')[0].replace(/^./,c=>c.toUpperCase());g+=`<text class="vef-ax vef-x" x="${X(i).toFixed(1)}" y="${H-5}" text-anchor="${i===cnt-1?'end':i===0?'start':'middle'}">${lab}</text>`}
- const line=(arr,Y)=>{let out='',pen=false;arr.forEach((v,i)=>{if(!fin(v)){pen=false;return}out+=`${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;pen=true});return out};
- for(const k of on)g+=`<path class="vef-line is-${k}" d="${line(d.s[k],Yk(k))}"/>`;
- g+=`<line class="vef-cursor" x1="0" x2="0" y1="${T}" y2="${T+ph}" hidden/>${on.map(k=>`<circle class="vef-dot is-${k}" data-k="${k}" r="3.4" cx="0" cy="0" hidden/>`).join('')}`;
- el.innerHTML=`<svg class="vef-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${g}</svg><div class="vef-tip" role="status" hidden></div>`;
- el.__vef={d,on,X,Yk,n:cnt,pw,LW,W,H,T,ph};
-}
-function vEfShow(el,i){
- const m=el.__vef;if(!m)return;const tip=el.querySelector('.vef-tip'),cur=el.querySelector('.vef-cursor');if(!tip)return;
- const x=m.X(i);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.hidden=false;
- let first=null;
- el.querySelectorAll('.vef-dot').forEach(dot=>{const v=m.d.s[dot.dataset.k][i];if(v===null||v===undefined){dot.hidden=true;return}dot.setAttribute('cx',x);const y=m.Yk(dot.dataset.k)(v);dot.setAttribute('cy',y);dot.hidden=false;if(first===null)first=y});
- const rows=VEF_SERIES.filter(([k])=>m.on.includes(k)).map(([k,l])=>{const v=m.d.s[k][i];return `<span class="vef-tip-row is-${k}"><i aria-hidden="true"></i>${l}<b>${v===null||v===undefined?'—':money(v,'DOP',2)}</b></span>`}).join('');
- tip.innerHTML=`<em>${m.d.l[i]}</em>${rows}`;tip.hidden=false;
- const tw=tip.offsetWidth,th=tip.offsetHeight;let left=x+14;if(left+tw>m.W)left=x-tw-14;left=Math.max(0,left);let top=Math.max(0,Math.min(m.H-th,(first??m.H/2)-th/2));
- tip.style.left=left.toFixed(0)+'px';tip.style.top=top.toFixed(0)+'px';el.dataset.on=String(i);
-}
-function vEfHide(el){const tip=el.querySelector('.vef-tip');if(tip)tip.hidden=true;el.querySelectorAll('.vef-cursor,.vef-dot').forEach(e=>{e.hidden=true});el.dataset.on=''}
-function vEfPaint(root=document){
- root.querySelectorAll?.('.vef-plot[data-vef]').forEach(el=>{
-  if(!el.__vefObs&&typeof ResizeObserver==='function'){el.__vefObs=new ResizeObserver(()=>{cancelAnimationFrame(el.__vefRaf);el.__vefRaf=requestAnimationFrame(()=>{if(el.isConnected)vEfDraw(el)})});el.__vefObs.observe(el)}
-  if(typeof ResizeObserver!=='function')vEfDraw(el);
- });
-}
 /* Patrimonio PC: el gráfico de evolución se dibuja con el tamaño real que le deja la rejilla (sin alturas fijas) y se redibuja al cambiar el espacio. */
 function vPatPaint(root=document){
  if(isMobileViewport())return;
@@ -2718,19 +2628,6 @@ function vPatPaint(root=document){
   })});host.__vpatObs.observe(host);
  });
 }
-function vEfRefresh(sec,focusSel){
- const sc=vBanksScope(),t=document.createElement('template');t.innerHTML=vEvolucionFinanciera(sc.active,sc.selected);
- const next=t.content.firstElementChild;sec.replaceWith(next);vEfPaint(next);if(focusSel)next.querySelector(focusSel)?.focus({preventScroll:true});
-}
-(()=>{
- const near=(el,e)=>{const m=el.__vef;if(!m)return -1;const r=el.getBoundingClientRect();return Math.max(0,Math.min(m.n-1,Math.round(m.pw?(e.clientX-r.left-m.LW)/m.pw*(m.n-1):0)))};
- document.addEventListener('pointermove',e=>{const el=e.target.closest?.('.vef-plot');if(!el||e.pointerType==='touch')return;const i=near(el,e);if(i>=0&&String(i)!==el.dataset.on)vEfShow(el,i)},{passive:true});
- document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('.vef-plot');document.querySelectorAll('.vef-plot').forEach(p=>{if(p!==el)vEfHide(p)});if(!el)return;const i=near(el,e);if(i>=0)vEfShow(el,i)},{passive:true});
- document.addEventListener('pointerleave',e=>{const el=e.target?.closest?.('.vef-plot');if(el&&e.pointerType!=='touch')vEfHide(el)},true);
- document.addEventListener('keydown',e=>{const el=e.target?.closest?.('.vef-plot');if(!el||!el.__vef)return;const n=el.__vef.n,cur=el.dataset.on===''?n:Number(el.dataset.on);
-  if(e.key==='ArrowLeft'){e.preventDefault();vEfShow(el,Math.max(0,cur-1))}else if(e.key==='ArrowRight'){e.preventDefault();vEfShow(el,Math.min(n-1,cur+1))}else if(e.key==='Escape')vEfHide(el)});
- document.addEventListener('focusout',e=>{const el=e.target?.closest?.('.vef-plot');if(el)vEfHide(el)});
-})();
 /* Control de mes reutilizable (Wallet y Bancos): mismo <input id=monthFilter type=month> y mismo manejador `change` que Inicio, Presupuesto y demás;
    vMesSelectores() le pone el texto «Mes actual» / «Noviembre de 2026» y el botón ↺. */
 const vMesCorte=()=>{const m=/^\d{4}-\d{2}$/.test(ui.month||'')?ui.month:today().slice(0,7);return dateStr(new Date(+m.slice(0,4),+m.slice(5,7),0))};
@@ -2874,7 +2771,7 @@ function vBanksDashboard(){
  <div class="vBanksPc-metrics" aria-label="Situación bancaria">${vBanksPcKpis(active,selected,f,prior)}</div>
  <div class="vBanksPc-grid" aria-label="Instituciones y sus productos">
   <aside class="vBanksPc-bank-list" aria-label="Seleccionar institución"><header><h2>Mis bancos <small>(${institutions.length})</small></h2><button type="button" class="btn ghost sm" data-act="addBank" aria-label="Agregar institución">${icon('plus')}</button></header><div class="vBanksPc-bank-options">${options.map(x=>`<button type="button" class="vBanksPc-bank${(bankId||V_BANKS_ALL)===x.id?' is-selected':''}" data-act="bankDetails" data-id="${sanitize(x.id)}" aria-pressed="${(bankId||V_BANKS_ALL)===x.id}">${x.mark}<span><strong>${sanitize(x.name)}</strong><small>${sanitize(x.note)}</small></span><b class="${x.net>0?'positive':''}">${x.net>0?'+':''}${money(x.net)}</b>${x.share===null?'':`<em class="vBanksPc-share">${x.share.toFixed(x.share>=100?0:1)}%</em>`}${icon('arrow')}</button>`).join('')}</div>${filters}</aside>
-  <div class="vBanksPc-center"><section class="vBanksPc-institution${mockup?' vBanksPc-mockup'+(curProd==='all'?' vBanksPc-mp-all':' vBanksPc-mp-detail'):''}">${mockup?`<header class="vBanksPc-mp-head"><h2>${icon('layers')}Mis productos</h2><span class="vBanksPc-mp-total">Total: ${totalProducts} ${totalProducts===1?'producto':'productos'}</span></header>`:`<div class="vBanksPc-institution-summary"><header class="vBanksPc-institution-head"><div>${logo}<div><h2>${name}</h2><p>${info}</p></div></div>${controls}</header>${totals}${creditContext}</div>`}${products}${vBanksPcTotalsStrip(curProd,active,f)}${history}${nonbank}${curProd==='certificates'&&!history&&!nonbank?vBanksCertificates(active.certificates,f.invested,selected?.id):''}</section>${mockup&&curProd==='all'?vEvolucionFinanciera(active,selected):''}</div>
+  <div class="vBanksPc-center"><section class="vBanksPc-institution${mockup?' vBanksPc-mockup'+(curProd==='all'?' vBanksPc-mp-all':' vBanksPc-mp-detail'):''}">${mockup?`<header class="vBanksPc-mp-head"><h2>${icon('layers')}Mis productos</h2><span class="vBanksPc-mp-total">Total: ${totalProducts} ${totalProducts===1?'producto':'productos'}</span></header>`:`<div class="vBanksPc-institution-summary"><header class="vBanksPc-institution-head"><div>${logo}<div><h2>${name}</h2><p>${info}</p></div></div>${controls}</header>${totals}${creditContext}</div>`}${products}${vBanksPcTotalsStrip(curProd,active,f)}${history}${nonbank}${curProd==='certificates'&&!history&&!nonbank?vBanksCertificates(active.certificates,f.invested,selected?.id):''}</section></div>
   ${insights}
  </div></div>`;
 }
@@ -8115,7 +8012,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
@@ -8262,8 +8159,6 @@ function v139WalletChooseCard(id){
 
 function onAction(action,el){let id=el.dataset.id,ccy=el.dataset.ccy;switch(action){
 case 'v68WalletSelect':v139WalletChooseCard(id);break;
-case 'bankEvoRange':{const sec=el.closest('.vef');if(sec&&VEF_RANGES.some(r=>r[0]===el.dataset.range)){ui.vEfRange=el.dataset.range;vEfRefresh(sec,`[data-range="${el.dataset.range}"]`)}break}
-case 'bankEvoSeries':{const sec=el.closest('.vef'),k=el.dataset.series;if(sec&&VEF_SERIES.some(x=>x[0]===k)){const off=new Set(Array.isArray(ui.vEfOff)?ui.vEfOff:[]);if(off.has(k))off.delete(k);else if(off.size<VEF_SERIES.length-1)off.add(k);ui.vEfOff=[...off];vEfRefresh(sec,`[data-series="${k}"]`)}break}
 case 'walletEvoRange':{const sec=el.closest('.vce');if(sec&&VCE_RANGES.some(r=>r[0]===el.dataset.range)){ui.vCreditEvo=el.dataset.range;vCeRefresh(sec,el.dataset.range)}break}
 case 'walletEvoDelta':{ui.vCreditEvoAbs=!ui.vCreditEvoAbs;document.querySelectorAll('.vce-delta').forEach(b=>{const sp=b.querySelector('span');if(sp)sp.textContent=ui.vCreditEvoAbs?b.dataset.abs:b.dataset.pct});break}
 case 'walletPcSelect':
