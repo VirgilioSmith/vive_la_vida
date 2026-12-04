@@ -142,6 +142,8 @@
    };
    const b=B(),mods=b&&MAP[b.page()];
    if(!mods){clear();return}
+   /* Explorar móvil: «Novedades para ti» sustituye a la línea de recomendaciones. */
+   if(b.page()==='mobilehub'&&window.matchMedia('(max-width:790px)').matches&&document.getElementById('vnv')){clear();return}
    const local=localFindings(),annual=b.page()==='advanced';
    const list=local??forModule(annual?null:b.run(),mods);
    let d=null;if(!annual&&!local)try{d=B().discover()}catch(_){}

@@ -1,0 +1,71 @@
+/* Explorar · Novedades para ti (viver Intelligence): carrusel editorial y hoja de análisis. Respeta acento, claro, oscuro y negro. */
+.vnv{--nv:var(--vx-accent-strong);margin:2px -16px 14px;min-width:0}
+.vnv[hidden]{display:none!important}
+.vnv-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 20px 8px}
+.vnv-head h2{margin:0;font-size:22px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--vx-text)}
+.vnv-head span{font-size:11.5px;font-weight:600;color:var(--vx-mute);letter-spacing:.02em}
+.vnv-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:2px 16px 10px;scroll-padding-inline:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.vnv-track::-webkit-scrollbar{display:none}
+.vnv-skel{flex:0 0 78%;min-height:196px;border-radius:24px;background:var(--vx-hairline)}
+.vnv-card{flex:0 0 min(78%,300px);scroll-snap-align:start;min-width:0}
+.vnv-k-prediccion,.vnv-k-wrapped{--nv:var(--vx-accent-strong)}
+.vnv-k-oportunidad{--nv:#16a34a}.vnv-k-comportamiento{--nv:#d97706}.vnv-k-invisible{--nv:#c0265a}
+.vnv-k-salud{--nv:#2563eb}.vnv-k-logro{--nv:#b7791f}.vnv-k-simulacion{--nv:#0d9488}
+.vnv-card .vnv-open{all:unset;box-sizing:border-box;display:grid;grid-template-rows:auto auto auto 1fr auto;position:relative;width:100%;height:100%;min-height:196px;padding:15px 16px 12px;border-radius:24px;cursor:pointer;color:var(--vx-text);background:color-mix(in srgb,var(--nv) 13%,#fff);border:1px solid color-mix(in srgb,var(--nv) 22%,transparent);overflow:hidden;-webkit-tap-highlight-color:transparent}
+.vnv-card .vnv-open:focus-visible{outline:none;box-shadow:var(--vx-focus)}
+.vnv-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:color-mix(in srgb,var(--nv) 78%,#000);display:flex;align-items:center;gap:6px}
+.vnv-new{width:7px;height:7px;border-radius:50%;background:var(--nv);display:inline-block}
+.vnv-title{margin:8px 0 6px;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.025em;color:var(--vx-text);max-width:92%}
+.vnv-metric{display:grid;gap:1px}
+.vnv-metric small{font-size:11.5px;color:var(--vx-mute);font-weight:600}
+.vnv-metric b{font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--vx-text)}
+.vnv-desc{margin:6px 0 0;font-size:12.5px;line-height:1.35;color:var(--vx-text-2,var(--vx-mute));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.75em;max-width:56%}
+.vnv-art{position:absolute;right:10px;bottom:36px;width:112px;height:54px;color:color-mix(in srgb,var(--nv) 80%,#000);pointer-events:none}
+.vnv-viz{width:100%;height:100%;display:block;overflow:visible}
+.vnv-line{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vnv-proj{stroke-dasharray:4 5;opacity:.6}.vnv-dot{fill:currentColor}.vnv-hollow{fill:transparent;stroke:currentColor;stroke-width:2}
+.vnv-bar{fill:currentColor}.vnv-soft{opacity:.38}.vnv-track-f{fill:color-mix(in srgb,currentColor 16%,transparent)}
+.vnv-viz .vnv-track{fill:none}.vnv-viz circle.vnv-track{stroke:color-mix(in srgb,currentColor 16%,transparent);stroke-width:7}.vnv-seg{fill:none;stroke:currentColor;stroke-width:7}
+.vnv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--vx-mute);font-weight:500}
+.vnv-more{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:color-mix(in srgb,var(--nv) 78%,#000)}
+.vnv-more svg{width:12px;height:12px}
+body.theme-dark .vnv-card .vnv-open,body.theme-black .vnv-card .vnv-open{background:color-mix(in srgb,var(--nv) 20%,#0a0a0d);border-color:color-mix(in srgb,var(--nv) 34%,transparent)}
+body.theme-dark :is(.vnv-eyebrow,.vnv-more,.vnv-art),body.theme-black :is(.vnv-eyebrow,.vnv-more,.vnv-art){color:color-mix(in srgb,var(--nv) 55%,#fff)}
+@media(min-width:600px){.vnv-card{flex-basis:clamp(280px,32%,340px)}.vnv-track{scroll-snap-type:x proximity}}
+@media(hover:none){.vnv-card .vnv-open:active{transform:scale(.985)}}
+@media(prefers-reduced-motion:no-preference){.vnv-card .vnv-open{transition:transform .18s ease}.vnv-card:not(:hover) .vnv-open{transform:none}}
+/* Hoja de análisis */
+html.vnv-lock{overflow:hidden}
+.vnv-sheet{position:fixed;inset:0;z-index:2600;display:flex;align-items:flex-end;justify-content:center;--nv:var(--vx-accent-strong)}
+.vnv-back{position:absolute;inset:0;background:rgba(8,12,22,.46);opacity:0}
+.vnv-panel{position:relative;width:min(100%,560px);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px 20px calc(24px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:color-mix(in srgb,var(--nv) 6%,#fff);color:var(--vx-text);transform:translateY(24px);opacity:0}
+.vnv-sheet.is-open .vnv-back{opacity:1}.vnv-sheet.is-open .vnv-panel{transform:none;opacity:1}
+@media(prefers-reduced-motion:no-preference){.vnv-back{transition:opacity .2s}.vnv-panel{transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s}}
+@media(min-width:791px){.vnv-sheet{align-items:center}.vnv-panel{border-radius:26px;max-height:84dvh}}
+body.theme-dark .vnv-panel,body.theme-black .vnv-panel{background:color-mix(in srgb,var(--nv) 14%,#0b0b0e)}
+.vnv-grab{width:38px;height:5px;border-radius:3px;background:var(--vx-hairline);margin:2px auto 10px}
+.vnv-panel header{display:flex;align-items:center;justify-content:space-between}
+.vnv-x{all:unset;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;cursor:pointer;background:var(--vx-hairline);color:var(--vx-text)}
+.vnv-x:focus-visible{box-shadow:var(--vx-focus)}
+.vnv-panel h2{margin:6px 0 8px;font-size:28px;line-height:1.08;font-weight:800;letter-spacing:-.03em}
+.vnv-panel h3{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--vx-mute)}
+.vnv-metric.is-big b{font-size:38px}.vnv-lead{margin:8px 0;font-size:15px;line-height:1.4;color:var(--vx-text-2,var(--vx-mute))}
+.vnv-flag{margin:6px 0;padding:8px 10px;border-radius:12px;font-size:12.5px;background:var(--vx-warning-soft);color:var(--vx-text)}
+.vnv-chart{margin:12px 0;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--nv) 9%,transparent);color:color-mix(in srgb,var(--nv) 80%,#000)}
+body.theme-dark .vnv-chart,body.theme-black .vnv-chart{color:color-mix(in srgb,var(--nv) 55%,#fff)}
+.vnv-chart .vnv-viz{width:100%;height:110px}
+.vnv-data{margin:0;display:grid;gap:0}.vnv-data div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--vx-hairline);font-size:13.5px}
+.vnv-data dt{color:var(--vx-mute)}.vnv-data dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.vnv-sim{margin:10px 0;display:grid;gap:8px;font-size:13px;color:var(--vx-mute)}
+.vnv-chips{display:flex;gap:8px;flex-wrap:wrap}.vnv-chips button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;background:var(--vx-hairline);color:var(--vx-text)}
+.vnv-chips button[aria-pressed=true]{background:var(--nv);color:#fff}.vnv-chips button:focus-visible{box-shadow:var(--vx-focus)}
+.vnv-sim-out{color:var(--vx-text);font-weight:600;line-height:1.35}
+.vnv-answer{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--nv) 10%,transparent);font-size:13.5px;line-height:1.4}
+.vnv-answer p,.vnv-answer ul{margin:4px 0 8px}.vnv-answer ul{padding-left:18px}.vnv-answer strong{display:block;font-size:12px;letter-spacing:.04em;color:var(--vx-mute)}
+.vnv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.vnv-actions button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--vx-hairline);color:var(--vx-text)}
+.vnv-actions button:focus-visible{box-shadow:var(--vx-focus)}.vnv-actions .is-primary{background:var(--nv);color:#fff}
+.vnv-meta{margin:16px 0 0;font-size:11.5px;color:var(--vx-mute);line-height:1.4}
+
+/* La línea de recomendaciones de Intelligence ya no ocupa este lugar: el subtítulo de Explorar se oculta como antes. */
+@media(max-width:790px){html body #app#app main.world-mobilehub #page#page .vx-head p{display:none}}

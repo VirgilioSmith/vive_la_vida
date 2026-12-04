@@ -8110,7 +8110,7 @@ function render(){
     }else shell.replaceChildren(...updated.childNodes);
    }else app.innerHTML=markup;
   }else app.innerHTML=markup;
-  if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
+  if(ui.page==='mobilehub'&&isMobileViewport()){v154SearchResultsUpdate();vNovedadesPaint()}
   v402Paint();
  f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vEfPaint(document.getElementById('app'));vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
  v394DecorateNavigation();
@@ -15465,6 +15465,143 @@ function vExploreCloseSearch(){
  document.querySelector('.vive-mobile-dock')?.classList.remove('is-searching');
  v154SearchResultsUpdate();
 }
+/* ===== Explorar · Novedades para ti (viver Intelligence) =====
+   Descubrimientos deterministas calculados por ViveNovedades a partir del snapshot real de Intelligence. El estado (visto, fechas, última cifra) se guarda en db.settings.novedades,
+   solo cuando cambia, y se sincroniza con el resto de los ajustes. Sin llamadas a modelos al abrir Explorar. */
+const V_NV_MAX=7;let vNvTimer=0,vNvDirty=false,vNvObserver=null;
+function vNvState(){const st=db.settings=db.settings||{};let n=st.novedades;if(!n||typeof n!=='object'||Array.isArray(n)||!n.items||typeof n.items!=='object'||Array.isArray(n.items))n=st.novedades={v:1,items:{}};return n}
+function vNvFlush(){clearTimeout(vNvTimer);vNvTimer=setTimeout(()=>{if(vNvDirty){vNvDirty=false;persist()}},1500)}
+/* Ciclo de vida: nueva / actualizada (cambio ≥ 5 %) / vigente / caducada. Sin cambios relevantes se conserva la publicación; no se inventa actividad. */
+function vNvList(){
+ return v99Memo('nv:list:'+today()+':'+(window.ViveWrapped?1:0),()=>{
+  const N=window.ViveNovedades;if(!N)return {rows:[],past:[]};
+  let snap;try{snap=vsSnap()}catch(_){return {rows:[],past:[]}}
+  let wr=[];try{wr=window.ViveWrapped?.items?.()||[]}catch(_){}
+  const items=N.build(snap,{wrapped:wr}),st=vNvState(),t=today(),rows=[],past=[],ids=new Set();
+  for(const it of items){
+   if(ids.has(it.id))continue;ids.add(it.id);
+   const prev=st.items[it.id],L=N.life(it,prev,t);
+   if(!prev||L.status==='updated'){st.items[it.id]={first:L.first,updated:L.updated,key:L.key,seen:0};vNvDirty=true}
+   const rec=st.items[it.id];
+   (L.status==='expired'?past:rows).push({it,updated:rec.updated,seen:!!rec.seen,fresh:!rec.seen});
+  }
+  for(const id of Object.keys(st.items))if(!ids.has(id)&&(Date.parse(t)-Date.parse(st.items[id].updated||t))/864e5>90){delete st.items[id];vNvDirty=true}
+  /* Prioridad: relevancia, con impulso a lo no visto y variedad (máximo dos por tipo). */
+  rows.sort((a,b)=>(b.it.relevance*(b.seen?.8:1.25))-(a.it.relevance*(a.seen?.8:1.25)));
+  const per={},pick=[];for(const r of rows){per[r.it.kind]=(per[r.it.kind]||0)+1;if(per[r.it.kind]<=2&&pick.length<V_NV_MAX)pick.push(r)}
+  if(vNvDirty)vNvFlush();
+  return {rows:pick,past};
+ });
+}
+function vNvAge(d){const n=Math.max(0,Math.round((Date.parse(today())-Date.parse(d))/864e5));return n===0?'hoy':n===1?'ayer':'hace '+n+' días'}
+function vNvViz(v,big){
+ if(!v||v.type==='none')return '';
+ const W=big?300:120,H=big?110:58,e=sanitize;let g='';
+ if(v.type==='path'&&v.data&&v.data.length>=2){
+  const d=v.data.slice(),proj=Number.isFinite(v.goal),all=proj?d.concat([v.goal]):d,lo=Math.min(...all),hi=Math.max(...all),r=(hi-lo)||1;
+  const n=all.length,X=i=>6+i/(n-1)*(W-12),Y=x=>H-6-((x-lo)/r)*(H-14);
+  const real=d.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join(' ');
+  g+=`<path d="${real}" class="vnv-line"/>`;
+  g+=`<circle cx="${X(d.length-1).toFixed(1)}" cy="${Y(d[d.length-1]).toFixed(1)}" r="3.2" class="vnv-dot"/>`;
+  if(proj)g+=`<path d="M${X(d.length-1).toFixed(1)} ${Y(d[d.length-1]).toFixed(1)} L${X(n-1).toFixed(1)} ${Y(v.goal).toFixed(1)}" class="vnv-line vnv-proj"/><circle cx="${X(n-1).toFixed(1)}" cy="${Y(v.goal).toFixed(1)}" r="3.2" class="vnv-dot vnv-hollow"/>`;
+ }else if(v.type==='bars'&&v.data&&v.data.length){
+  const rows=v.data.slice(0,6),mx=Math.max(...rows.flatMap(x=>[x.a,x.b]),1),bw=(W-12)/rows.length;
+  rows.forEach((x,i)=>{const w=Math.min(v.single?22:11,bw*.38),cx=6+bw*i+bw/2;
+   if(v.single)g+=`<rect x="${(cx-w/2).toFixed(1)}" y="${(H-6-(Math.max(0,x.b)/mx)*(H-14)).toFixed(1)}" width="${w}" height="${((Math.max(0,x.b)/mx)*(H-14)).toFixed(1)}" rx="3" class="vnv-bar${i===rows.length-1?'':' vnv-soft'}"/>`;
+   else g+=`<rect x="${(cx-w-1).toFixed(1)}" y="${(H-6-(x.a/mx)*(H-14)).toFixed(1)}" width="${w}" height="${((x.a/mx)*(H-14)).toFixed(1)}" rx="3" class="vnv-bar vnv-soft"/><rect x="${(cx+1).toFixed(1)}" y="${(H-6-(x.b/mx)*(H-14)).toFixed(1)}" width="${w}" height="${((x.b/mx)*(H-14)).toFixed(1)}" rx="3" class="vnv-bar"/>`});
+ }else if(v.type==='ring'&&v.data&&v.data.length){
+  const tot=v.data.reduce((a,b)=>a+b,0)||1,R=big?40:22,C=2*Math.PI*R,cx=W/2,cy=H/2;let off=0;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="vnv-track"/>`;
+  v.data.forEach((x,i)=>{const len=x/tot*C;g+=`<circle cx="${cx}" cy="${cy}" r="${R}" class="vnv-seg" style="opacity:${(1-i*.17).toFixed(2)}" stroke-dasharray="${Math.max(0,len-2).toFixed(1)} ${(C-Math.max(0,len-2)).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>`;off+=len});
+ }else if(v.type==='meter'&&v.data){
+  const f=Math.max(0,Math.min(1,v.data[0])),y=H/2,w=W-12;
+  g+=`<rect x="6" y="${y-5}" width="${w}" height="10" rx="5" class="vnv-track-f"/><rect x="6" y="${y-5}" width="${(w*f).toFixed(1)}" height="10" rx="5" class="vnv-bar"/>`;
+ }
+ return g?`<svg class="vnv-viz" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}</svg>`:'';
+}
+function vNvCard(r){
+ const it=r.it,m=it.metric;
+ return `<article class="vnv-card vnv-k-${it.kind}" role="listitem"><button type="button" class="vnv-open" data-vnv-open="${sanitize(it.id)}" aria-label="Abrir análisis: ${sanitize(it.title)}">
+  <span class="vnv-eyebrow">INTELLIGENCE · ${sanitize(it.tag)}${r.fresh?'<i class="vnv-new" aria-label="Nuevo"></i>':''}</span>
+  <h3 class="vnv-title">${sanitize(it.title)}</h3>
+  ${m?`<span class="vnv-metric"><small>${sanitize(m.label)}</small><b>${sanitize(m.value)}</b></span>`:''}
+  <p class="vnv-desc">${sanitize(it.desc)}</p>
+  <span class="vnv-art">${vNvViz(it.viz,false)}</span>
+  <span class="vnv-foot">${it.estimate?'Estimación · ':''}Actualizado ${vNvAge(r.updated)}<span class="vnv-more">Ver análisis ${icon('arrow')}</span></span></button></article>`;
+}
+function vNovedadesHtml(){
+ return `<section class="vnv" id="vnv" aria-label="Novedades para ti"><div class="vnv-head"><h2>Novedades para ti</h2><span>viver Intelligence</span></div><div class="vnv-track" role="list" tabindex="0" aria-label="Novedades. Desliza horizontalmente"><div class="vnv-skel" aria-hidden="true"></div></div></section>`;
+}
+/* Pinta (o repinta) el carrusel sin volver a renderizar Explorar; si no hay datos suficientes la sección no se muestra. */
+function vNovedadesPaint(){
+ const root=document.getElementById('vnv');if(!root)return;
+ const go=()=>{
+  const box=document.getElementById('vnv');if(!box)return;
+  let list;try{list=vNvList()}catch(_){list={rows:[]}}
+  if(!list.rows.length){box.hidden=true;return}
+  const track=box.querySelector('.vnv-track'),html=list.rows.map(vNvCard).join('');
+  if(track.__sig!==html){track.innerHTML=html;track.__sig=html}
+  box.hidden=false;
+  if(vNvObserver)vNvObserver.disconnect();
+  if(typeof IntersectionObserver==='function'){
+   vNvObserver=new IntersectionObserver(es=>{for(const x of es){const c=x.target;clearTimeout(c.__vnvT);if(x.intersectionRatio>=.6)c.__vnvT=setTimeout(()=>vNvMarkSeen(c.querySelector('[data-vnv-open]')?.dataset.vnvOpen),1500)}},{root:track,threshold:[.6]});
+   track.querySelectorAll('.vnv-card').forEach(c=>vNvObserver.observe(c));
+  }
+ };
+ if(window.ViveNovedades&&window.__viveIntel)go();
+ else vIntelEnsure().then(()=>{if(window.ViveNovedades)go();else{const b=document.getElementById('vnv');if(b)b.hidden=true}});
+}
+function vNvMarkSeen(id){const rec=id&&vNvState().items[id];if(!rec||rec.seen)return;rec.seen=1;vNvDirty=true;vNvFlush();const d=document.querySelector('.vnv-open[data-vnv-open="'+CSS.escape(id)+'"] .vnv-new');d?.remove()}
+/* Hoja de análisis: explicación, datos usados, metodología, supuestos y acciones contextuales. */
+function vNvSheetClose(){const o=document.getElementById('vnv-sheet');if(!o)return;const back=o.__back;o.remove();document.documentElement.classList.remove('vnv-lock');try{back&&back.focus({preventScroll:true})}catch(_){}}
+function vNvOpen(id,trigger){
+ const list=vNvList(),row=[...list.rows,...list.past].find(r=>r.it.id===id);if(!row)return;
+ const it=row.it,N=window.ViveNovedades;vNvMarkSeen(id);
+ const e=sanitize,dl=a=>a.length?`<dl class="vnv-data">${a.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`:'';
+ const sim=it.sim?`<div class="vnv-sim"><span>Ahorro adicional sobre tus ingresos</span><div class="vnv-chips" role="group" aria-label="Porcentaje de ahorro adicional">${[5,10,15,20].map(p=>`<button type="button" data-vnv-sim="${p}" aria-pressed="${p===10}">${p} %</button>`).join('')}</div><output class="vnv-sim-out" aria-live="polite"></output></div>`:'';
+ const o=document.createElement('div');o.id='vnv-sheet';o.className='vnv-sheet vnv-k-'+it.kind;o.__back=trigger||null;o.dataset.id=id;
+ o.innerHTML=`<div class="vnv-back" data-vnv-close></div><div class="vnv-panel" role="dialog" aria-modal="true" aria-label="${e(it.title)}"><div class="vnv-grab" aria-hidden="true"></div>
+  <header><span class="vnv-eyebrow">INTELLIGENCE · ${e(it.tag)}</span><button type="button" class="vnv-x" data-vnv-close aria-label="Cerrar">×</button></header>
+  <h2>${e(it.title)}</h2>${it.metric?`<div class="vnv-metric is-big"><small>${e(it.metric.label)}</small><b>${e(it.metric.value)}</b></div>`:''}<p class="vnv-lead">${e(it.desc)}</p>
+  ${it.estimate?'<p class="vnv-flag">Estimación a partir de tu comportamiento reciente; no es un dato real.</p>':''}
+  ${it.viz&&it.viz.type!=='none'?`<div class="vnv-chart">${vNvViz(it.viz,true)}</div>`:''}
+  ${sim}
+  ${it.indicators.length?`<h3>Datos utilizados</h3>${dl(it.indicators)}`:''}
+  <div class="vnv-answer" id="vnv-answer" aria-live="polite" hidden></div>
+  <div class="vnv-actions" role="group" aria-label="Preguntas sobre este descubrimiento">
+   <button type="button" data-vnv-act="explain">Explícame esto</button><button type="button" data-vnv-act="how">¿Cómo llegaste a esta conclusión?</button>
+   ${it.improve&&it.improve.length?'<button type="button" data-vnv-act="improve">¿Cómo puedo mejorar?</button>':''}
+   ${it.page?'<button type="button" data-vnv-act="origin">Ver datos relacionados</button>':''}${it.wrapped?'<button type="button" data-vnv-act="wrapped">Abrir Wrapped</button>':''}
+   <button type="button" class="is-primary" data-vnv-act="chat">Conversar con Intelligence</button></div>
+  <p class="vnv-meta">Fuente: ${e((it.source||[]).join(' · '))} · Período: ${e(it.period)} · Generado ${e(vNvAge(vNvState().items[id]?.first||today()))}${row.updated!==vNvState().items[id]?.first?' · Actualizado '+e(vNvAge(row.updated)):''}</p></div>`;
+ document.body.append(o);document.documentElement.classList.add('vnv-lock');
+ if(it.sim)vNvSim(o,it,10);
+ requestAnimationFrame(()=>{o.classList.add('is-open');o.querySelector('.vnv-x')?.focus({preventScroll:true})});
+}
+function vNvSim(o,it,pct){
+ const r=window.ViveNovedades.simulate(it.sim,pct),N=window.ViveNovedades;
+ o.querySelectorAll('[data-vnv-sim]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.vnvSim)===pct)));
+ o.querySelector('.vnv-sim-out').textContent='Hipótesis: '+N.money(r.monthly)+' más al mes → '+N.money(r.year1)+' en 12 meses y '+N.money(r.year5)+' en 5 años (sin rendimientos). Escenario simulado, no real.';
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target;if(!t.closest)return;
+ const open=t.closest('[data-vnv-open]');if(open){ev.preventDefault();const id=open.dataset.vnvOpen,list=vNvList(),r=list.rows.find(x=>x.it.id===id);if(r&&r.it.wrapped&&window.ViveWrapped){vNvMarkSeen(id);try{window.ViveWrapped.open(r.it.wrapped.kind,'explorar',r.it.wrapped.date)}catch(_){}return}vNvOpen(id,open);return}
+ if(t.closest('[data-vnv-close]')){ev.preventDefault();vNvSheetClose();return}
+ const sheet=t.closest('#vnv-sheet');if(!sheet)return;
+ const id=sheet.dataset.id,row=[...vNvList().rows,...vNvList().past].find(x=>x.it.id===id);if(!row)return;
+ const it=row.it,sim=t.closest('[data-vnv-sim]');if(sim){vNvSim(sheet,it,Number(sim.dataset.vnvSim));return}
+ const b=t.closest('[data-vnv-act]');if(!b)return;
+ const out=sheet.querySelector('#vnv-answer'),say=(h,txt)=>{out.hidden=false;out.innerHTML='<strong>'+sanitize(h)+'</strong><p>'+sanitize(txt)+'</p>';out.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ switch(b.dataset.vnvAct){
+  case 'explain':say('Qué significa',it.desc+(it.metric?' '+it.metric.label+': '+it.metric.value+'.':'')+(it.estimate?' Es una estimación, no un dato real.':''));break;
+  case 'how':{out.hidden=false;out.innerHTML='<strong>Cómo se calculó</strong><p>'+sanitize(it.method)+'</p>'+(it.assumptions.length?'<strong>Supuestos y límites</strong><ul>'+it.assumptions.map(a=>'<li>'+sanitize(a)+'</li>').join('')+'</ul>':'');break}
+  case 'improve':out.hidden=false;out.innerHTML='<strong>Cómo mejorar</strong><ul>'+it.improve.map(a=>'<li>'+sanitize(a)+'</li>').join('')+'</ul>';break;
+  case 'origin':vNvSheetClose();window.__viveIntel?.go?.(it.page);break;
+  case 'wrapped':vNvSheetClose();try{window.ViveWrapped.open(it.wrapped.kind,'explorar',it.wrapped.date)}catch(_){}break;
+  case 'chat':{vNvSheetClose();vExploreOpenSearch();const f=document.getElementById('v154-mobile-search-input');if(f){f.value=it.ask;v154SearchResultsUpdate();vSearchIntelAsk('mobile')}break}
+ }
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('vnv-sheet')){ev.preventDefault();vNvSheetClose()}});
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-vx-submit]'))e.preventDefault()},true);
 document.addEventListener('click',e=>{
  const send=e.target.closest?.('[data-vx-submit]');if(!send)return;
@@ -18922,7 +19059,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">
   <div class="v154-search-heading v711-search-heading vx-head"><div><h1>Explorar</h1><p>Descubre, gestiona y entiende tus finanzas.</p></div><label class="vxm-period v990-month"><span>${esc(monthText())}</span><input id="monthFilter" type="month" value="${esc(monthKey())}" aria-label="Período de análisis"></label></div>
-  <div class="v154-search-discover" id="v154-mobile-discover"><div class="vx2-grid">${cards.join('')}</div></div>
+  <div class="v154-search-discover" id="v154-mobile-discover">${vNovedadesHtml()}<div class="vx2-grid">${cards.join('')}</div></div>
   <section class="v154-search-results" id="v154-mobile-search-results" aria-label="Resultados de búsqueda" aria-live="polite" hidden></section>
  </div>`;
   };
@@ -21796,7 +21933,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','ui.js?v=39'];
+ const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=6','discovery.js?v=11','novedades.js?v=2','ui.js?v=40'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }
