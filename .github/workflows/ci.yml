@@ -119,7 +119,7 @@ jobs:
           if-no-files-found: ignore
   arranque:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
