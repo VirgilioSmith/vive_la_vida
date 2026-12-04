@@ -4159,7 +4159,10 @@ function vLedgerFit(){
  const slack=window.innerHeight-(w.querySelector('.v51-desk-more').getBoundingClientRect().bottom+34);
  const avg=[...rows].reduce((s,r)=>s+r.getBoundingClientRect().height,0)/rows.length;
  const extra=Math.floor(slack/(avg*1.1));
- if(extra>=1){window.__vLedFit=Math.min(60,rows.length+extra);try{vLedgerUpdate()}finally{window.__vLedFit=0}}
+ if(extra>=1){let n=Math.min(60,rows.length+extra);
+  /* Si con la tipografía real el documento rebasa la ventana, se quita una fila a la vez (máx. 3) hasta que quepa sin scroll inicial. */
+  for(let i=0;i<4&&n>rows.length;i++){window.__vLedFit=n;try{vLedgerUpdate()}finally{window.__vLedFit=0}
+   const over=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)-window.innerHeight;if(over<=2)break;n--}}
 }
 let vLedgerResizeTimer=0;
 window.addEventListener('resize',()=>{clearTimeout(vLedgerResizeTimer);vLedgerResizeTimer=setTimeout(()=>{if(document.querySelector('#ledger-world.movement-desktop')&&!ui.v51DeskVisible)vLedgerUpdate()},200)},{passive:true});
