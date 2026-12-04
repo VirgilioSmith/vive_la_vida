@@ -16,7 +16,7 @@ let n=0,last='';const ok=(c,m)=>{assert.ok(c,m);n++;last=m},eq=(a,b,m)=>{assert.
    eq(await p.locator('.topbar .v936-web-settings').count(),0,'sin icono de ajustes');
    eq(await p.locator('.topbar .v36-notifications').count(),0,'sin campana en el encabezado');
    eq(await p.locator('#visionQuickSearch,.vision-global-search').count(),0,'sin la interfaz anterior del buscador');
-   ok(await p.locator('.topbar .v402-sync').isVisible()&&await p.locator('.topbar .v934-web-vive').isVisible()&&await p.locator('.topbar .ff-header-new').isVisible(),'sincronización, bienestar y Registrar conservados');
+   ok(await p.locator('.rail-sync').isVisible()&&await p.locator('.topbar .v934-web-vive').isVisible()&&await p.locator('.topbar .ff-header-new').isVisible(),'sincronización (barra lateral), bienestar y Registrar conservados');
    ok(await p.locator('.topbar .ff-header-new').evaluate(e=>getComputedStyle(e).position!=='fixed'),'Registrar no es flotante');
    ok(await p.locator('[data-act="navigate"][data-id="settings"]').first().isVisible(),'Configuración accesible desde el menú lateral');
    /* 2 · Atajos: Ctrl+K, Cmd+K, Escape */
