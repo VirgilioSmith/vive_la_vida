@@ -50173,3 +50173,17 @@ html body #modal-root#modal-root form.vxi-sal .vxi-calc dl{display:grid;grid-tem
 html body #modal-root#modal-root form.vxi-sal .vxi-calc dt{font-size:12px;color:var(--fl-mut);font-weight:500}
 html body #modal-root#modal-root form.vxi-sal .vxi-calc dd{margin:0;font-size:15px;font-weight:700;color:var(--fl-ink)}
 html body #modal-root#modal-root form.v901-steps .form-grid.v901-step1>*{flex:none}
+/* Móvil: el área táctil crece sin cambiar el diseño (acciones de texto en compromisos, endeudamiento, eliminar movimiento) */
+@media (max-width:790px){
+ html body #app#app :is(.v36-commitment-detail button[data-act]){min-height:44px;margin-top:-10px;margin-bottom:-10px;box-sizing:border-box}
+ html body #app#app .v51-delete-trigger{position:relative}
+ html body #app#app .v51-delete-trigger::after{content:"";position:absolute;inset:0 -8px}
+}
+/* Calidad: textos mínimos de 11 px y controles de al menos 24 px de alto (WCAG 2.5.8) */
+html body #app#app#app .v36-notification-count{font-size:11px!important}
+html body #app#app#app .v105-capacity-details>summary{min-height:24px!important;display:flex!important;align-items:center!important}
+html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
+/* Registrar cobro/salario (escritorio): todos los campos caben sin desplazamiento interno */
+@media (min-width:791px){
+ html body #modal-root#modal-root#modal-root form.v901-sal .form-grid.v901-step1:not(#vk-x){row-gap:6px!important;gap:6px 14px!important}
+}

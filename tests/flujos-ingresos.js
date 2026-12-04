@@ -6,7 +6,7 @@ const open = require('./harness.js');
 const results = [];
 const check = (n, name, ok, extra = '') => { results.push(!!ok); console.log(`${ok ? '✓' : '✕'} ${String(n).padStart(2)} ${name}${extra ? ' — ' + extra : ''}`); };
 
-const SCH = { id: 'sv-q', name: 'Claro Dominicana', kind: 'formal', active: true, nextDue: '2026-11-30', currency: 'DOP', grossMonthly: 50000, frequency: 'monthly', postingMode: 'manual' };
+const SCH = { id: 'sv-q', name: 'Claro Dominicana', kind: 'formal', active: true, nextDue: new Date(Date.now() + 27 * 864e5).toISOString().slice(0, 10), currency: 'DOP', grossMonthly: 50000, frequency: 'monthly', postingMode: 'manual' };
 
 async function session(b, w, h, dark) {
   process.env.THEME = dark ? 'dark' : 'light';
@@ -33,7 +33,7 @@ const count = p => p.evaluate(() => window.__T.dbg().transactions.filter(t => t.
     await p.evaluate(() => { const e = document.querySelector('#modal-root input[name="amount"]'); e.value = '20000'; e.dispatchEvent(new Event('input', { bubbles: true })); });
     await p.click('.v901-next'); await p.waitForTimeout(400);
     const c2 = await p.evaluate(() => ({ titulo: document.querySelector('#modal-root .modal h2,#modal-root .modal h3')?.textContent.trim(), txt: document.querySelector('.v901-confirm')?.innerText.replace(/\s+/g, ' '), botones: [...document.querySelectorAll('#modal-root .form-foot button')].filter(x => x.offsetParent).map(x => x.textContent.trim()) }));
-    check(2, 'Confirmación del cobro parcial: muestra importe, período vinculado y el pendiente real (RD$25,191.00)', /Confirmar salario/.test(c2.titulo) && /RD\$20,000\.00/.test(c2.txt) && /30 nov 2026/.test(c2.txt) && /Pendiente RD\$25,191\.00/.test(c2.txt) && c2.botones.join('|') === 'Volver|Confirmar registro' && /Banco Modelo/.test(c2.txt) && /Fecha del cobro/.test(c2.txt) && /Anticipado/.test(c2.txt) && /Importe recibido/.test(c2.txt), JSON.stringify(c2));
+    check(2, 'Confirmación del cobro parcial: muestra importe, período vinculado y el pendiente real (RD$25,191.00)', /Confirmar salario/.test(c2.titulo) && /RD\$20,000\.00/.test(c2.txt) && /Período vinculado \d{1,2} [a-z]{3} 20\d\d/.test(c2.txt) && /Pendiente RD\$25,191\.00/.test(c2.txt) && c2.botones.join('|') === 'Volver|Confirmar registro' && /Banco Modelo/.test(c2.txt) && /Fecha del cobro/.test(c2.txt) && /Anticipado/.test(c2.txt) && /Importe recibido/.test(c2.txt), JSON.stringify(c2));
     const antes = await count(p);
     await p.evaluate(() => { const s = document.querySelector('#modal-root .form-foot button[type="submit"]'); s.click(); s.click(); s.click(); }); await p.waitForTimeout(1800);
     const despues = await count(p);

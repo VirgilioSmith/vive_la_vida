@@ -97,7 +97,7 @@ html body.theme-black #app#app#app#app#app#app#app#app .vbd-face .vbd-kicker,htm
 #app#app .vbd-statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:900px){#app#app .vbd-statgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #app#app .vbd-stat{border-radius:18px;padding:12px 14px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(118deg,rgba(255,255,255,.36),transparent 40%),rgba(255,255,255,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 24px -16px rgba(20,30,60,.35);min-width:0;display:grid;align-content:start;gap:3px}
-#app#app .vbd-stat small{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--vbd-mute);line-height:1.25}
+#app#app .vbd-stat small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--vbd-mute);line-height:1.25}
 #app#app .vbd-stat strong{font-size:16.5px;font-variant-numeric:tabular-nums;color:var(--vbd-ink);overflow-wrap:anywhere}
 #app#app .vbd-stat strong i{font-style:normal;font-weight:600;color:var(--vbd-mute)}
 #app#app .vbd-stat em{font-style:normal;font-size:12px;color:var(--vbd-mute)}

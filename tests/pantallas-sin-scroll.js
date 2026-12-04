@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const open = require('./harness.js');
 let bad = 0; const W = +(process.env.W||390), H = +(process.env.H||844); const S = process.argv[2], tag = process.argv[3] || 'a';
-const SCH = { id: 'sv-q', name: 'Claro Dominicana', kind: 'formal', active: true, nextDue: '2026-11-30', currency: 'DOP', grossMonthly: 50000, frequency: 'monthly', postingMode: 'manual' };
+const SCH = { id: 'sv-q', name: 'Claro Dominicana', kind: 'formal', active: true, nextDue: new Date(Date.now() + 27 * 864e5).toISOString().slice(0, 10), currency: 'DOP', grossMonthly: 50000, frequency: 'monthly', postingMode: 'manual' };
 async function session(b, w, h) {
   const { p } = await open(b, W, H);
   await p.evaluate(s => { const d = window.__T.dbg(); s.accountId = (d.accounts.find(a => a.currency === 'DOP' && a.kind !== 'cash') || d.accounts[0]).id; d.incomeSchedules = [s]; }, SCH);
