@@ -38,6 +38,5 @@
  /* Resumen (PC): la línea de «Neto del mes» queda sobre «Resultado neto», sin cruzarlo */
  html body #app#app#app main.world-overview .ff-health-card>svg.ff-sparkline:not(#vk-x){top:auto!important;bottom:34px!important;height:46px!important}
  /* Encabezados PC homogéneos: mismo tamaño de título y misma distancia superior en todas las páginas */
- html body #app#app#app#app main.main:is(.world-wallet,.world-banks):not(#vk-x){padding-top:12px!important}
  html body #app#app#app#app main.main.world-overview .topbar .top-title:not(#vk-x){font-size:30.24px!important;line-height:1.08!important}
 }
