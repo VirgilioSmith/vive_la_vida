@@ -18891,7 +18891,6 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   // Image 4 is the exact visual/structural reference: two groups, 6 + 4 entries.
   /* Explorar unificado: ocho herramientas de gestión con la estética de cristal de Buscar; el campo de búsqueda vive en la barra inferior. */
   mobileHub=function(){
-    const totals=monthStats();
     const plan=v290BudgetSnapshot(monthKey());
     const people=personalTotals();
     const subs=activeRecurring();
@@ -18899,7 +18898,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const pending=Math.max(0,people.payable)+Math.max(0,people.receivable);
     const short=n=>{const x=Number(n)||0;return Math.abs(x)<10000?fmt(x):'RD$'+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(x/1000)+'K'};
     const snap=vsSnap();
-    const months=Array.from({length:6},(_,i)=>{const d=dateObj(monthKey()+'-01');d.setMonth(d.getMonth()-(5-i));return monthlyTotals(d.getFullYear(),d.getMonth()+1)});
+    /* Ingresos y Egresos de Explorar usan las mismas funciones que las páginas Ingresos y Egresos (vIncMonth / vExpMonth), no monthlyTotals: así coinciden con lo que se ve al abrirlas. */
+    const months=Array.from({length:6},(_,i)=>{const d=dateObj(monthKey()+'-01');d.setMonth(d.getMonth()-(5-i));const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return {income:vIncMonth(k).total,expense:vExpMonth(k).total}});
     const delta=(cur,prev)=>Number.isFinite(cur)&&Number.isFinite(prev)&&Math.abs(prev)>.005?(cur-prev)/Math.abs(prev)*100:null;
     const chip=(p,goodUp)=>p===null||Math.abs(p)<.05?'':`<span class="vx2-chip ${(p>=0)===goodUp?'is-good':'is-bad'}">${p>=0?'+':'−'}${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(Math.abs(p))}%</span>`;
     const ser=(snap.position?.series||[]).map(x=>x.net).filter(Number.isFinite).slice(-8);
@@ -18910,8 +18910,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const netChange=ser.length>=2?delta(ser[ser.length-1],ser[ser.length-2]):null;
     const card=({id,name,ic,val,unit,chipHtml,desc,viz})=>`<button type="button" class="vx2-card vx2-${id}" data-act="navigate" data-id="${id}" aria-label="Abrir ${esc(name)}. ${esc(val)}${unit?' '+esc(unit):''}"><span class="vx2-top"><span class="vx2-ic" aria-hidden="true">${icon(ic)}</span><strong>${esc(name)}</strong></span><span class="vx2-val">${esc(val)}${unit?`<small>${esc(unit)}</small>`:''}</span>${chipHtml||''}<span class="vx2-desc">${esc(desc)}</span>${viz||''}<span class="vx2-go" aria-hidden="true">${icon('arrow')}</span></button>`;
     const cards=[
-      card({id:'income',name:'Ingresos',ic:'up',val:fmt(totals.income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero'}),
-      card({id:'expenses',name:'Egresos',ic:'down',val:fmt(totals.expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero'}),
+      card({id:'income',name:'Ingresos',ic:'up',val:fmt(months[5].income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero'}),
+      card({id:'expenses',name:'Egresos',ic:'down',val:fmt(months[5].expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero'}),
       card({id:'budget',name:'Presupuesto',ic:'chart',val:budgetPct===null?'Sin presupuesto':v85Pct(plan.percent),unit:budgetPct===null?'':'Utilizado',desc:budgetPct===null?'Límites y ejecución':'Límites y ejecución',viz:budgetPct===null?'':`<span class="vx2-prog" aria-hidden="true"><i style="width:${budgetPct}%"></i></span>`}),
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
