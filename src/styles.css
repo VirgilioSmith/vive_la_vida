@@ -5792,14 +5792,12 @@ body.theme-dark #page .v27-budget-last strong{color:#8fe0c6!important}
  .vive-mobile-commitment-value{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-1.1px;line-height:1.12;color:var(--mob-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .vive-mobile-commitment-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mob-muted);line-height:1.4}
  .vive-mobile-commitment-foot span:last-child{font-weight:700;color:var(--mob-ink)}
- .vive-mobile-commitment-alert{display:inline-flex;margin:12px 0 0;padding:6px 9px;border-radius:11px;background:rgba(203,112,90,.1);color:#b45150;font-size:12px;font-weight:700}
  .vive-mobile-net-card{margin-bottom:10px}
  .vive-mobile-net-value{display:block;font-size:clamp(27px,8vw,39px);font-weight:700;letter-spacing:-1.3px;color:#158b75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.18}
  .vive-mobile-net-value.negative{color:#c56b6d}
  .vive-mobile-late-label{color:#c76356;font-weight:700}
  body.vision-mode .vive-mobile-net-value{color:#7dffce}
  body.vision-mode .vive-mobile-net-value.negative{color:#ffb8bb}
- body.vision-mode .vive-mobile-commitment-alert{color:#ffccbf;background:rgba(255,181,162,.13)}
  body.vision-mode .vive-mobile-late-label{color:#ffbdac}
  body.theme-dark:not(.vision-mode) .vive-mobile-net-value{color:#6de3bb}
  body.theme-dark:not(.vision-mode) .vive-mobile-net-value.negative{color:#ffadb0}
@@ -50195,4 +50193,18 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 /* Móvil: los títulos de página comparten tamaño (30 px); solo cambia el tamaño, no la posición */
 @media (max-width:790px){
  html body #app#app#app #page :is(header.v911-head,header.vflow-title,header.vwm-head,header.v242-settings-intro) h1{font-size:30px!important;line-height:1.1}
+}
+
+/* Móvil · Inicio y Wallet: Compromisos con dos píldoras (Endeudamiento y Pagos vencidos), Radar sin recuadro interior y acciones de tarjeta sin círculo ni fondo */
+@media (max-width:790px){
+ html body #app#app#app .vive-mobile-commitment-foot{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px!important}
+ html body #app#app#app .vive-mobile-commitment-foot .v82-burden{margin:0;font-size:13px;padding:5px 10px}
+ html body #app#app#app .v82-late-pill{display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;padding:5px 10px;border-radius:999px;border:1px solid #c9ddd6;background:#effaf6;color:#177d5c;font-size:13px;font-weight:700;white-space:nowrap}
+ html body #app#app#app .v82-late-pill.has-late{color:#b64752;background:#fff1f2;border-color:#f7c9cf}
+ html body.theme-dark #app#app#app .v82-late-pill,html body.theme-black #app#app#app .v82-late-pill{background:rgba(110,220,170,.12);border-color:rgba(110,220,170,.35);color:#8ee0b8}
+ html body.theme-dark #app#app#app .v82-late-pill.has-late,html body.theme-black #app#app#app .v82-late-pill.has-late{background:rgba(255,130,145,.13);border-color:rgba(255,130,145,.38);color:#ff9aa5}
+ html body #app#app#app .vive-mobile-home .v317-due-overview:not(#vk-x):not(#vk-y){background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:2px 0 0!important}
+ html body #app#app#app .vive-mobile-home .v317-due-overview:not(#vk-x):not(#vk-y)::before,html body #app#app#app .vive-mobile-home .v317-due-overview:not(#vk-x):not(#vk-y)::after{display:none!important}
+ html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y){background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y)::before,html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y)::after{display:none!important}
 }

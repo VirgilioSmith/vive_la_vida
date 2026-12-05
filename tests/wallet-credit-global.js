@@ -116,17 +116,18 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await read('.v565-secondary > b'),224000);
     assert.deepEqual(await parts('.v565-primary .v550-currency-breakdown b'),[150000,2600]);
     assert.equal(await read('.v565-primary > strong'),306000);
-    // Mayor límite en RD$ no equivale necesariamente a mayor límite consolidado.
+    // Móvil: las tarjetas se ordenan por deuda utilizada, de mayor a menor (RD$ + US$ convertido), no por límite.
     await p.evaluate(()=>{const t=window.__T;t.dbg().cards[0].limitDOP=250000;t.inv();t.go('wallet')});
-    assert.deepEqual(await cardOrder(),[GLOBAL,fixture.second,fixture.first]);
-    await openTools();await p.locator('.v68-wallet-dots button').nth(1).click();
-    await waitSelected(fixture.second);
-    // Si cambia el límite, se actualiza el orden sin cambiar la tarjeta seleccionada.
-    await p.evaluate(()=>{const t=window.__T;t.dbg().cards[0].limitDOP=270000;t.inv();t.go('wallet')});
     assert.deepEqual(await cardOrder(),[GLOBAL,fixture.first,fixture.second]);
+    await openTools();await p.locator('.v68-wallet-dots button').nth(1).click();
+    await waitSelected(fixture.first);
+    // Si cambia la deuda, se actualiza el orden sin cambiar la tarjeta seleccionada.
+    await p.evaluate(()=>{const t=window.__T;t.dbg().cards[1].openingDOP=400000;t.inv();t.go('wallet')});
+    assert.deepEqual(await cardOrder(),[GLOBAL,fixture.second,fixture.first]);
     assert.deepEqual(await dotOrder(),await cardOrder());
     await p.waitForTimeout(400);
-    assert.equal(await selected.getAttribute('data-id'),fixture.second);
+    await p.evaluate(()=>{const t=window.__T;t.dbg().cards[1].openingDOP=50000;t.dbg().cards[0].limitDOP=270000;t.inv();t.go('wallet')});
+    assert.equal(await selected.getAttribute('data-id'),fixture.first);
     assert.deepEqual(await p.evaluate(()=>window.__T.dbg().cards.map(c=>c.id)),[fixture.first,fixture.second],'No reordena los registros originales');
     // Cortes, beneficios y avances globales calculados con dos tarjetas y ambas monedas.
     const cuts=await p.evaluate(()=>{
