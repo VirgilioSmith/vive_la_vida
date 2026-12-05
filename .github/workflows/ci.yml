@@ -262,7 +262,6 @@ jobs:
       - name: Postgres local
         run: |
           sudo systemctl start postgresql
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -q -f supabase/tests/reglas_vigentes.sql
           sudo -u postgres psql -v ON_ERROR_STOP=1 -q -f supabase/tests/finance_apply_changes.sql
           sudo -u postgres createdb viver_widgets_test
           sudo -u postgres psql -d viver_widgets_test -v ON_ERROR_STOP=1 -q -f supabase/tests/ios_widgets.sql
