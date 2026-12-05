@@ -10251,7 +10251,6 @@ body.theme-black .v726-profile-state{color:color-mix(in srgb,var(--v726-accent,#
 #app .v766-app .v766-indicator{display:block!important;position:relative!important;flex-shrink:0!important;box-sizing:border-box!important;min-width:0!important;padding:0!important;margin-left:0!important}
 #app .v766-app .v766-info{display:block!important;min-width:0!important;text-align:left!important}
 #app .v766-app .v766-info h2{color:#f7f6ff!important;font-size:12.4px!important;line-height:14.3px!important;font-weight:700!important;letter-spacing:-.15px!important;margin:0 0 4px!important;text-transform:none!important}
-#app .v766-app .v766-info p{color:#bbc9ed!important;font-size:12px!important;line-height:12.7px!important;margin:0!important;letter-spacing:-.02px!important}
 #app .v766-app .v766-controls{display:flex!important;flex-wrap:nowrap!important;align-items:center!important}
 #app .v766-app button{font-family:inherit!important;min-width:0!important;flex:none!important}
 #app .v766-app .v766-switch{display:flex!important;align-items:center!important;padding:2px!important;min-height:0!important}
@@ -10262,7 +10261,6 @@ body.theme-black .v726-profile-state{color:color-mix(in srgb,var(--v726-accent,#
 #app .v766-app .v342-drop-target{outline:2px solid #a881ff!important;outline-offset:2px!important}
 @media(max-width:399px){
 #app .v766-app .v766-info h2{font-size:12px!important;line-height:13px!important}
-#app .v766-app .v766-info p{font-size:12px!important;line-height:11px!important}
 }
 /* ==== v767-uniform-svg-cards ==== */
 /* V767: all cards as uniform horizontal SVG illustrated tiles; not raster images. */
@@ -10277,7 +10275,6 @@ body.theme-black .v726-profile-state{color:color-mix(in srgb,var(--v726-accent,#
 #app .v766-app .v767-row .v767-icon-svg{width:96%;height:96%;display:block;filter:drop-shadow(0 3px 4px #0008)}
 #app .v766-app .v767-row .v766-info{position:absolute!important;top:50%!important;transform:translateY(-50%);left:clamp(97px,24.8vw,117px)!important;right:120px!important;width:auto!important;max-width:none!important;padding:0!important;min-width:0!important}
 #app .v766-app .v767-row .v766-info h2{font-size:clamp(12px,3.25vw,16px)!important;line-height:1.12!important;margin:0 0 4px!important;letter-spacing:-.2px!important;font-weight:700!important;overflow-wrap:normal!important;word-break:normal!important}
-#app .v766-app .v767-row .v766-info p{font-size:clamp(12px,2.38vw,12px)!important;line-height:1.18!important;letter-spacing:0!important;color:#bfc6e4!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 #app .v766-app .v767-row .v766-controls{right:8px!important;gap:5px!important;transform:translateY(-50%)!important}
 #app .v766-app .v767-row .v766-switch{width:33px!important;height:21px!important;min-width:33px!important;min-height:21px!important;border-radius:20px!important}
 #app .v766-app .v767-row .v766-move-btn{width:29px!important;height:32px!important;min-width:29px!important;border-radius:9px!important;background:#0d0d17!important}
@@ -28592,7 +28589,7 @@ body:is(.theme-black,.theme-dark) #modal-root .v359-bank-tag{color:#c6c6c6!impor
 @media screen and (max-width:790px){
   html body{
     --v367-dock-bottom:max(5px,calc(env(safe-area-inset-bottom,0px) - 20px));
-    --v367-dock-height:62px;
+    --v367-dock-height:56px;
   }
   html body .vive-mobile-dock{
     position:fixed!important;
@@ -50207,4 +50204,27 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
  html body #app#app#app .vive-mobile-home .v317-due-overview:not(#vk-x):not(#vk-y)::before,html body #app#app#app .vive-mobile-home .v317-due-overview:not(#vk-x):not(#vk-y)::after{display:none!important}
  html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y){background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y)::before,html body #app#app#app #page .v266-wallet-actions button>span:first-child:not(#vk-x):not(#vk-y)::after{display:none!important}
+}
+/* Móvil · Barra inferior más compacta (referencia: Instagram): píldora centrada y más estrecha, menos altura y menos separación entre iconos.
+   La altura táctil de cada pestaña sigue ≥ 44 px y la posición vertical conserva la zona segura (--v367-dock-bottom). */
+@media (max-width:790px){
+ html body #app#app#app nav.vive-mobile-dock.vive-mobile-dock{left:0!important;right:0!important;margin-inline:auto!important;width:min(calc(100vw - 56px),312px)!important;max-width:312px!important;padding:4px!important;gap:0!important}
+ html body #app#app#app nav.vive-mobile-dock>.vive-mobile-dock-item{height:46px!important;min-height:44px!important;max-height:46px!important;padding:2px 2px!important;gap:1px!important}
+ html body #app#app#app nav.vive-mobile-dock>.vive-mobile-dock-item .vive-mobile-dock-icon{height:26px!important;min-height:26px!important;display:grid;place-items:center}
+ html body #app#app#app nav.vive-mobile-dock>.vive-mobile-dock-item.active .vive-mobile-dock-icon{width:46px!important;min-width:46px!important;max-width:46px!important;height:26px!important;min-height:0!important;border-radius:13px}
+}
+/* Patrimonio: tres indicadores iguales (misma jerarquía que Suscripciones) y sin píldoras internas en móvil */
+@media (min-width:791px){
+ html body #app#app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-vision .analytic-hero-strip:not(#vk-x){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important}
+ html body #app#app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-position-part:not(#vk-x){padding:2px 18px!important;gap:4px!important}
+ html body #app#app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-position-part:first-child:not(#vk-x){padding-left:0!important}
+ html body #app#app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-position-part:not(#vk-x) small{font-size:12px!important;letter-spacing:.04em!important;text-transform:none!important}
+ html body #app#app#app#app#app#app#app main.world-patrimony #page#page .vPatrimony-position-part:not(#vk-x) strong{font-size:clamp(20px,1.9vw,28px)!important;letter-spacing:-.02em!important;line-height:1.1!important;white-space:nowrap;overflow-wrap:normal!important}
+}
+@media (max-width:790px){
+ html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:4px 0!important}
+ html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .analytic-hero-strip:not(#vk-x){gap:10px 14px!important}
+ html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:nth-child(n+2):not(#vk-x){border-top:1px solid rgba(255,255,255,.22)!important;padding-top:10px!important}
+ html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x) small{letter-spacing:.02em!important;text-transform:none!important;font-size:12px!important}
+ html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x)::before,html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x)::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
 }
