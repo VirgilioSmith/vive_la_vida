@@ -2330,7 +2330,7 @@ function vBanksPcCardConsumption(cards,mobile=false){
  const totalLine=!chart?`<div class="vBanksPc-consumption-total"><span>Consumo total</span><strong>${totals.missingFx?'—':money(totals.equivalent)}</strong></div>`:'';
  const body=rows.length?`<div class="vBanks-consumption-body${chart?' with-chart':''}">${chart}${totalLine}<div class="vBanksPc-consumption-rows">${rows.map(([type,amount],index)=>{
   const share=comparable?100*amount.equivalent/totals.equivalent:0;
-  return `<div class="vBanksPc-crow" data-eq="${num(amount.equivalent)}" data-dop="${num(amount.DOP)}" data-usd="${num(amount.USD)}"><span class="vBanksPc-category-icon">${mobile&&chart?`<i style="--swatch:${palette[index%palette.length]}"></i>`:icon(V255_TAXONOMY.gasto.categories[type]||'bag')}</span><strong>${sanitize(type)}</strong>${comparable?`<span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span>`:''}<span class="vBanksPc-consumption-amount"><b>${amount.missingFx?'—':money(amount.equivalent,'DOP',0)}</b>${amount.USD?`<small>${vWalletPcSplit(amount.DOP,amount.USD)}</small>`:''}</span>${comparable?`<small>${share.toFixed(1)}%</small>`:''}</div>`;
+  return `<div class="vBanksPc-crow" data-eq="${num(amount.equivalent)}" data-dop="${num(amount.DOP)}" data-usd="${num(amount.USD)}"><span class="vBanksPc-category-icon">${mobile&&chart?`<i style="--swatch:${palette[index%palette.length]}"></i>`:icon(V255_TAXONOMY.gasto.categories[type]||'bag')}</span><strong>${sanitize(type)}</strong>${comparable?`<span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span>`:''}<span class="vBanksPc-consumption-amount"><b>${amount.missingFx?'—':money(amount.equivalent,'DOP',0)}</b></span>${comparable?`<small>${share.toFixed(1)}%</small>`:''}</div>`;
  }).join('')}</div></div>`:'<p class="vBanksPc-empty">Sin consumos registrados.</p>';
  return v1301ConsumptionDisclosure('Consumo por tipo','','',body,{glyph:'analytics',open:true});
 }
@@ -2689,7 +2689,7 @@ function vBanksFitConsumption(){
  let hid=0,eq=0,dop=0,usd=0;
  const hiddenRows=[];
  const render=()=>{const share=eq/total*100;
-  const detail=hiddenRows.map(r=>{const n=r.querySelector('strong').textContent,e=num(r.dataset.eq),d=num(r.dataset.dop),u=num(r.dataset.usd);return `<li><span>${sanitize(n)}</span><b>${money(e,'DOP',0)}${u?` <small>${vWalletPcSplit(d,u)}</small>`:''}</b><em>${(e/total*100).toFixed(1)}%</em></li>`}).join('');
+  const detail=hiddenRows.map(r=>{const n=r.querySelector('strong').textContent,e=num(r.dataset.eq),d=num(r.dataset.dop),u=num(r.dataset.usd);return `<li><span>${sanitize(n)}</span><b>${money(e,'DOP',0)}</b><em>${(e/total*100).toFixed(1)}%</em></li>`}).join('');
   gen.innerHTML=`<span class="vBanksPc-category-icon">${icon('bag')}</span><strong>Otros gastos</strong><span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span><span class="vBanksPc-consumption-amount"><b>${money(eq,'DOP',0)}</b>${usd?`<small>${vWalletPcSplit(dop,usd)}</small>`:''}</span><small>${share.toFixed(1)}%</small><div class="vBanksPc-others" role="region" aria-label="Detalle de otros gastos" hidden><ul>${detail}</ul></div>`;
   gen.setAttribute('role','button');gen.tabIndex=0;gen.setAttribute('aria-expanded',gen.getAttribute('aria-expanded')||'false');gen.setAttribute('aria-label',`Otros gastos, ${hiddenRows.length} categorías. Ver detalle`)};
  const toggle=()=>{const o=gen.querySelector('.vBanksPc-others'),on=o.hidden;o.hidden=!on;gen.setAttribute('aria-expanded',String(on))};
@@ -17408,8 +17408,7 @@ function v309ExtraCharts(){
   const circles=coords.map((p,i)=>p?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.7"><title>${series[i].period}: ${displayMoney(series[i].snapshot.net)}</title></circle>`:'').join('');
   const dClass=delta===null?'':delta>=0?'v315-positive':'v315-negative';
   historyHTML=`<div class="v315-wealth-summary"><div><small>PATRIMONIO NETO · ${last.period}</small><strong class="${last.snapshot.net<0?'v315-warn':''}">${displayMoney(last.snapshot.net)}</strong></div><span class="v315-wealth-delta ${dClass}">${delta===null?'Sin comparación':(delta>0?'+':'')+displayMoney(delta)}${percentage===null?'':' · '+(percentage>0?'+':'')+pctText(percentage)}</span></div>
-  <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de los últimos seis cierres disponibles. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="14" x2="316" y1="111" y2="111" class="v315-wealth-axis"/><g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg><div class="v315-wealth-labels">${months.map(x=>`<span>${x.label}</span>`).join('')}</div></div>
-  <p class="v315-small-note">Cierres de activos menos obligaciones registrados; no incluye límites disponibles como patrimonio.${observed.some(x=>x.snapshot.estimatedLoan)?' Algún préstamo histórico es estimado.':''}</p>`;
+  <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de los últimos seis cierres disponibles. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="14" x2="316" y1="111" y2="111" class="v315-wealth-axis"/><g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg><div class="v315-wealth-labels">${months.map(x=>`<span>${x.label}</span>`).join('')}</div></div>`;
  }
  const wealthSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget" data-v105-widget="patrimonyTrend" aria-label="Tendencia de patrimonio neto"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PATRIMONIO · EVOLUCIÓN</span><h2>Tendencia de patrimonio</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="patrimony" aria-label="Abrir detalle del patrimonio">Ver detalle ${icon('arrow')}</button></div>${historyHTML}</section>`;
  /* V316 · Gráfico 03/04 — El costo de mañana.
@@ -17434,7 +17433,6 @@ function v309ExtraCharts(){
   <div class="v316-tomorrow-pair"><div><small>HOY · DISPONIBLE</small><strong>${displayMoney(fStart)}</strong></div><span class="v316-tomorrow-arrow" aria-hidden="true">→</span><div><small>EN 30 DÍAS · ESTIMADO</small><strong class="${fEnd<0?'v316-negative':''}">${displayMoney(fEnd)}</strong></div></div>
   ${fTimeline}
   <div class="v316-tomorrow-foot"><span>${fMinLabel} <b class="${fMin<0?'v316-negative':''}">${displayMoney(Math.abs(fMin))}</b></span><span>${fCritical?'Primer día crítico: '+prettyDate(fCritical):'Sin días críticos previstos'}</span></div>
-  <p class="v315-small-note">Proyección, no saldo garantizado: solo incluye cobros y pagos con fecha registrada. Simular no crea movimientos.</p>
  </section>`;
 
  /* V316 · Gráfico 04/04 — Pulso de ejecución presupuestaria.
@@ -17454,7 +17452,6 @@ function v309ExtraCharts(){
    <div class="v316-budget-money"><div><small>ASIGNADO</small><strong>${displayMoney(budget.allocated)}</strong></div><div><small>EJECUTADO</small><strong>${displayMoney(budget.spent)}</strong></div><div><small>${budget.remaining<0?'EXCESO':'DISPONIBLE'}</small><strong class="${budget.remaining<0?'v316-negative':''}">${displayMoney(Math.abs(budget.remaining))}</strong></div></div></div>
   <div class="v316-budget-pace"><span class="v316-pace-dot ${bTone}" aria-hidden="true"></span><span>${bPace}${budget.pace!==null?' · '+displayMoney(Math.abs(budget.pace))+' de diferencia':''}</span></div>
   ${bRows?`<div class="v316-budget-categories"><div class="v316-mini-eyebrow">CATEGORÍAS CON MAYOR CONSUMO</div>${bRows}</div>`:'<p class="v315-empty">Define un presupuesto para ver cómo se distribuye tu gasto.</p>'}
-  <p class="v315-small-note">El porcentaje representa gasto / límite asignado. Los gastos sin presupuesto quedan fuera del porcentaje; no se duplican subcategorías.</p>
  </section>`;
  /* V317 · NUEVOS GRÁFICOS: radar de vencimientos y huella de gasto registrado.
     Se calculan en el dispositivo a partir de las mismas fuentes de la app. */
@@ -17475,7 +17472,6 @@ function v309ExtraCharts(){
   <div class="v317-due-overview"><span>COMPROMETIDO PRÓXIMOS 30 DÍAS</span><strong>${displayMoney(v317DueTotal)}</strong><small>Incluye únicamente cargos calendarizados y pendientes conocidos.</small></div>
   <div class="v317-due-chart" role="group" aria-label="Vencimientos previstos por periodos: ${v317Buckets.map(d=>d.label+' '+displayMoney(d.total)).join(', ')}">${v317DueBars}</div>
   ${v317Upcoming?`<div class="v317-next-pays"><span class="v316-mini-eyebrow">PRÓXIMOS VENCIMIENTOS</span>${v317Upcoming}</div>`:'<p class="v315-empty">No se han registrado obligaciones futuras en este periodo.</p>'}
-  <p class="v315-small-note">Montos por fecha de vencimiento; no equivale a deuda total. Pueden incluir estimaciones y no duplica pagos ya conciliados por el motor.</p>
  </section>`;
  const v317Today=today();
  const v317Start=v119DateAfter(-27);
@@ -17503,7 +17499,6 @@ function v309ExtraCharts(){
   <div class="v317-heat-grid" aria-label="Gastos diarios. Toca un día para ver los movimientos">${v317Cells}</div>
   <div class="v317-heat-foot"><span>Sin gasto registrado</span><div class="v317-heat-legend"><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i></div><span>Mayor gasto</span></div>
   ${v317ActiveDays?`<div class="v317-peak"><span>Día de mayor consumo · ${sanitize(prettyDate(v317Peak.date))}</span><strong>${displayMoney(v317Peak.amount)}</strong></div>`:''}
-  <p class="v315-small-note">Solo movimientos de gasto y compras registrados; reembolsos reducen el importe del día. Excluye transferencias y pagos de tarjeta para no contabilizar dos veces. No registra actividad nueva.</p>
  </section>`;
  return wealthSection+tomorrowSection+budgetSection+dueSection+fingerprintSection;
 }

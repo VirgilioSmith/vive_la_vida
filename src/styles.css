@@ -25654,7 +25654,6 @@ body.theme-black :is(.subtle,.muted,.subtitle,.kpi-foot){
   .v315-wealth-path polyline{fill:none;stroke:var(--v876-trend-main,var(--vive-theme-color,#7066ee));stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .v315-wealth-dots circle{fill:var(--v876-trend-main,var(--vive-theme-color,#7066ee));stroke:#fff;stroke-width:1.6}
   .v315-wealth-labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:1px;color:#71839c;font-size:12px;text-align:center}
-  .v315-small-note{font-size:12px;color:#6a7e97;line-height:1.5;margin:12px 0 0}
   .v315-empty{padding:13px 0;font-size:12px;line-height:1.55;color:#657995}
   /* Descender el dock sin perder su zona segura ni cambiar el estilo Liquid Glass. */
   body .vive-mobile-dock{bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 17px))!important}
@@ -25662,7 +25661,7 @@ body.theme-black :is(.subtle,.muted,.subtitle,.kpi-foot){
   /* Fondo legible y consistente en Black oscuro, sin recuadros azules luminosos. */
   body.theme-black .v315-chart-widget{background:#0f1115!important;border:1px solid #2d333d!important;box-shadow:none!important}
   body.theme-black .v315-chart-widget :is(h2,.v315-credit-hero strong,.v315-credit-row-head,.v315-credit-row-head strong,.v315-wealth-summary strong){color:#f4f7fd!important}
-  body.theme-black .v315-chart-widget :is(.vive-mobile-eyebrow,.v315-credit-overall>div:first-child,.v315-credit-row-foot,.v315-small-note,.v315-credit-hero small,.v315-wealth-summary small,.v315-wealth-labels,.v315-empty){color:#b7c4d7!important}
+  body.theme-black .v315-chart-widget :is(.vive-mobile-eyebrow,.v315-credit-overall>div:first-child,.v315-credit-row-foot,.v315-credit-hero small,.v315-wealth-summary small,.v315-wealth-labels,.v315-empty){color:#b7c4d7!important}
   body.theme-black .v315-chart-widget .v315-wealth-axis{stroke:#374457!important}
   body.theme-black .v315-chart-widget .v315-wealth-dots circle{stroke:#121823}
   body.theme-black .v315-chart-widget .v315-wealth-delta.v315-positive{color:#48d6a6!important}
@@ -25807,7 +25806,7 @@ body.theme-dark :is(.btn.ghost,.btn.soft,.top-hint,.v32-tool-button,.v242-style-
   background:#151517!important;background-image:none!important;color:#e7e9ee!important;border-color:#343439!important;
 }
 body.theme-dark :is(.v273-overview-widget,.v294-finance-widget,.v315-chart-widget,.v316-chart-widget,.v317-chart-widget) :is(h2,h3,h4,strong,b){color:#f5f6f8}
-body.theme-dark :is(.v273-overview-widget,.v294-finance-widget,.v315-chart-widget,.v316-chart-widget,.v317-chart-widget) :is(p,small,.v315-small-note,.v315-credit-row-foot,.v315-wealth-labels,.v316-cash-axis,.v316-budget-money small,.v316-tomorrow-foot span,.v316-budget-pace){color:#b7bdc7!important}
+body.theme-dark :is(.v273-overview-widget,.v294-finance-widget,.v315-chart-widget,.v316-chart-widget,.v317-chart-widget) :is(p,small,.v315-credit-row-foot,.v315-wealth-labels,.v316-cash-axis,.v316-budget-money small,.v316-tomorrow-foot span,.v316-budget-pace){color:#b7bdc7!important}
 body.theme-dark :is(.v315-credit-track,.v316-budget-track,.v316-budget-orbit,.v317-due-tower,.v317-heat-cell.heat-0){background-color:#272729!important}
 body.theme-dark .v316-budget-orbit{background:conic-gradient(var(--vive-theme-color,#6e62e9) var(--v316-angle),color-mix(in srgb,var(--vive-theme-color,#6e62e9) 14%,#121212) 0)!important}
 body.theme-dark .v316-budget-orbit.warn{background:conic-gradient(#ff758c var(--v316-angle),#272729 0)!important}
@@ -47078,7 +47077,7 @@ html body #app#app .v1124-matrix-kpi .v985-matrix{margin:0}
 /* V1126 · Visuales de Inicio (Radar, Huella de gastos, Calendario…): menos aire entre bloques para que el contenido suba. */
 html body #app#app .v315-chart-widget{gap:6px!important}
 html body #app#app .v315-chart-widget>.vive-mobile-card-head{margin-bottom:0!important}
-html body #app#app .v315-chart-widget>:is(.v317-due-overview,.v317-heat-summary,.v315-small-note,.v318-chart-content){margin-top:0!important}
+html body #app#app .v315-chart-widget>:is(.v317-due-overview,.v317-heat-summary,.v318-chart-content){margin-top:0!important}
 html body #app#app .v315-chart-widget>.v317-due-chart{margin-top:2px!important;margin-bottom:0!important}
 html body #app#app .v315-chart-widget>.v317-heat-summary{margin-bottom:0!important}
 html body #app#app .v315-chart-widget>.v317-heat-foot{margin:2px 0 0!important}
@@ -50227,4 +50226,11 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
  html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:nth-child(n+2):not(#vk-x){border-top:1px solid rgba(255,255,255,.22)!important;padding-top:10px!important}
  html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x) small{letter-spacing:.02em!important;text-transform:none!important;font-size:12px!important}
  html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x)::before,html body #app#app#app#app#app#app#app#app#app #page#page .vPatrimony-vision .vPatrimony-position-part:not(#vk-x)::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+}
+/* Dock compacto (Inicio · centro estratégico · Buscar / campo de búsqueda): píldoras separadas, no pegadas */
+@media (max-width:790px){
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{gap:8px!important;width:min(calc(100vw - 32px),358px)!important;max-width:358px!important}
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{gap:10px!important}
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-item[aria-label="Inicio"],.vive-mobile-dock-item[aria-label="Buscar"]){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important}
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-center,.vx-dock-field){height:48px!important;min-height:48px!important}
 }
