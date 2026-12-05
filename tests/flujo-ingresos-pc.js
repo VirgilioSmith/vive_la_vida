@@ -103,7 +103,7 @@ async function movil(browser){
  const {ctx,p}=await open(browser,390,844);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(()=>window.__T.go('overview'));await fixture(p);
  for(const r of ['flow','income','expenses']){await p.evaluate(v=>window.__T.go(v),r);await p.waitForTimeout(400);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`móvil ${r}: sin desborde`)}
- await p.evaluate(()=>window.__T.go('flow'));assert.ok(await p.locator('.vflow-kpi').count()===3,'móvil: Flujo muestra tres KPI');
+ await p.evaluate(()=>window.__T.go('flow'));assert.ok(await p.locator('.vflow-kpi').count()===4,'móvil: Flujo muestra cuatro KPI (Ingresos, Egresos, Neto, Saldo final)');
  assert.deepEqual(errors,[]);await ctx.close();delete process.env.TOUCH;
 }
 module.exports=async function flujoIngresosPc(browser){

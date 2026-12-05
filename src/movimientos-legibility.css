@@ -5,6 +5,7 @@
  html body #app#app#app #page#page .movement-metric-income .movement-metric-icon{color:#0f8a5a!important}
  html body #app#app#app #page#page .movement-metric-expense .movement-metric-icon{color:#c9303a!important}
  html body #app#app#app #page#page .movement-metric-net .movement-metric-icon{color:#2f5fcf!important}
+ html body #app#app#app #page#page .movement-metric-ending .movement-metric-icon{color:#7a4fd0!important}
  html body #app#app#app #page#page .movement-metric-icon svg{width:26px;height:26px;stroke-width:2!important;filter:none!important}
  html body #app#app#app #page#page .movement-metric-count .movement-metric-icon{color:var(--lg-accent-deep,#4f5bd5)!important}
  html body #app#app#app #page#page .movement-metric-icon:after{display:none}

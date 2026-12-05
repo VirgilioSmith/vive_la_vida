@@ -3919,14 +3919,17 @@ const vLedgerMetrics=new WeakMap();
 function vLedgerTotals(rows){
  if(vLedgerMetrics.has(rows))return vLedgerMetrics.get(rows);
  const totals=v102MonthlyTotalsRaw(null,null,rows,false);
- const result={...totals,count:rows.length,transfer:rows.reduce((sum,t)=>sum+(t.type==='transfer'?txDop(t):0),0)};
+ const result={...totals,count:rows.length};
  vLedgerMetrics.set(rows,result);return result;
 }
 function movementMonthSummary(movements){
  const period=ui.ledgerMonth||ui.month;
- const current=vLedgerTotals(movements);
  const monthly=ui.txPeriod==='month';
- const previous=monthly?vLedgerTotals(vLedgerVisibleTransactions(plusMonths(period+'-01',-1).slice(0,7))):null;
+ const closing=key=>{const t=monthlyTotals(+key.slice(0,4),+key.slice(5,7));return Number.isFinite(Number(t.ending))?Number(t.ending):0};
+ const lastMonth=monthly?period:(movements.map(t=>t.date).sort().pop()||period+'-01').slice(0,7);
+ const current={...vLedgerTotals(movements),ending:closing(lastMonth)};
+ const prevKey=plusMonths(period+'-01',-1).slice(0,7);
+ const previous=monthly?{...vLedgerTotals(vLedgerVisibleTransactions(prevKey)),ending:closing(prevKey)}:null;
  const days=[...new Set(movements.map(t=>t.date))].sort();
  const step=Math.max(1,Math.ceil(days.length/6));
  const index=new Map(days.map((day,i)=>[day,Math.floor(i/step)]));
@@ -3937,7 +3940,7 @@ function movementMonthSummary(movements){
  const bars=key=>{
   const values=series.map(item=>item[key]);
   const max=Math.max(1,...values.map(Math.abs));
-  if(values.length<2||values.every(value=>value===0))return '';
+  if(key==='ending'||values.length<2||values.every(value=>value===0))return '';
   const mixed=values.some(value=>value<0)&&values.some(value=>value>0);
   return `<span class="movement-bars${key==='net'?' movement-bars-net':''}${mixed?' mixed':''}" aria-hidden="true">${values.map(value=>`<i class="${value<0?'is-negative':''}" style="--bar:${Math.abs(value)/max*100}%"></i>`).join('')}</span>`;
  };
@@ -3961,7 +3964,7 @@ function movementMonthSummary(movements){
   return `<article class="movement-metric movement-metric-${key}" title="${sanitize(title)}"><span class="movement-metric-icon">${icon(glyph)}</span><div class="movement-metric-content"><span>${label}</span><strong class="${key==='count'?'':'money'}">${value}</strong>${previous?`<small class="movement-metric-variation">${variation}</small>`:""}</div>${key==='net'?sparkline():bars(key)}</article>`;
  };
  return `<section class="movement-summary" aria-label="Resumen de ${title}"><div class="movement-metrics">${[
-  ['count','Total movimientos','layers'],['income','Ingresos','up'],['expense','Egresos','down'],['transfer','Transferencias','r803-own'],['net','Balance neto','wallet']
+  ['count','Total movimientos','layers'],['income','Ingresos','up'],['expense','Egresos','down'],['net','Neto','wallet'],['ending','Saldo final','landmark']
  ].map(render).join('')}</div></section>`;
 }
 
@@ -11013,7 +11016,9 @@ function vFlowPage(){
  const prevT=rnd(S.months.reduce((a,m)=>a+vExpMonth(m).prev,0)),capT=rnd(S.months.reduce((a,m)=>a+vExpMonth(m).cap,0));
  const mode=ui.vFlowChart==='trend'?'trend':'amounts';
  const series=vFlowSeries();
- const kp=[['Ingresos',cur,pInc,'coins2',false,'is-inc'],['Egresos',exp,pExp,'wallet',true,'is-exp'],['Resultado neto',net,pNet,'chart',false,'is-net']].map(([l,v,pv,g,inv,c])=>`<article class="vflow-kpi ${c}"><span class="vexp-ico">${icon(g)}</span><div><span>${l}</span><strong>${money(v)}</strong>${vFlowKpiVar(v,pv,pl,inv)}</div></article>`).join('');
+ const closeOf=m=>{if(!m)return null;const t=monthlyTotals(+m.slice(0,4),+m.slice(5,7));return Number.isFinite(Number(t.ending))?Number(t.ending):null};
+ const endNow=closeOf(S.months[S.months.length-1])??0,endPrev=S.prior?closeOf(S.prior[S.prior.length-1]):null;
+ const kp=[['Ingresos',cur,pInc,'coins2',false,'is-inc'],['Egresos',exp,pExp,'wallet',true,'is-exp'],['Neto',net,pNet,'chart',false,'is-net'],['Saldo final',endNow,endPrev,'landmark',false,'is-end']].map(([l,v,pv,g,inv,c])=>`<article class="vflow-kpi ${c}"><span class="vexp-ico">${icon(g)}</span><div><span>${l}</span><strong>${money(v)}</strong>${vFlowKpiVar(v,pv,pl,inv)}</div></article>`).join('');
  const noun=S.mode==='month'?'del mes':S.mode==='year'?'del año':'histórico';
  const pp=rate!==null&&pRate!==null?rnd(rate-pRate):null;
  const arc=rate===null?0:Math.max(0,Math.min(100,rate));

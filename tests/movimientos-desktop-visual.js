@@ -28,7 +28,9 @@ async function verifyFilters(p){
  await dialog.locator('[data-value="accounts:'+first+'"]').click();
  await dialog.locator('[data-value="accounts:'+second+'"]').click();
  await dialog.getByRole('button',{name:'Aplicar selección'}).click();
- assert.equal(await amount('transfer'),'180','Una transferencia vinculada a las dos cuentas solo se suma una vez');
+ assert.equal(await p.locator('.movement-metric-transfer').count(),0,'Sin KPI de transferencias');
+ assert.equal(await amount('count'),'4','Una transferencia vinculada a las dos cuentas cuenta una sola vez');
+ assert.ok(await p.locator('.movement-metric-ending strong').count()===1,'Saldo final presente');
  await p.locator('#ledgerCurrency').selectOption('DOP');
  assert.equal(await amount('count'),'3');
  assert.equal(await amount('income'),'1000');

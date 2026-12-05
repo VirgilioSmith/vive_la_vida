@@ -54,6 +54,7 @@
  .vflow .vflow-kpi>div>span:first-child{font-size:13px;font-weight:600;color:var(--m-mut)}
  .vflow .vflow-kpi strong{font-size:clamp(19px,5.6vw,24px);font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--m-ink);white-space:nowrap}
  .vflow .vflow-kpi.is-net{grid-column:1/-1;order:-1;flex-direction:row;align-items:center;gap:12px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--m-acc) 16%,var(--m-glass)),var(--m-glass))!important}
+ .vflow .vflow-kpi.is-end{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:16px}
  .vflow .vflow-kpi.is-net strong{font-size:clamp(26px,8vw,34px)}
  .vflow .vflow-kpi.is-inc strong{color:var(--m-good)}.vflow .vflow-kpi.is-exp strong{color:var(--m-ink)}
  .vflow .vflow-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--vx-gap-card)}

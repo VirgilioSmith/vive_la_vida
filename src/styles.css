@@ -50272,3 +50272,9 @@ body.theme-black .v315-chart-widget .v315-wealth-path path{stroke:#9d97ff}
 @media (max-width:790px){
  html body #app#app#app .vx-explore .vx2-grid{min-height:calc(100dvh - 250px);grid-auto-rows:minmax(0,1fr)}
 }
+/* Flujo: Ingresos · Egresos · Neto · Saldo final */
+@media (min-width:791px){
+ html body #app#app#app #page#page .vflow-kpis:not(#vk-x){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Ingresos: los cuatro indicadores recortan su degradado al borde redondeado (formal e informal incluidos) */
+html body #app#app#app #page#page .vinc-kpi:not(#vk-x){overflow:hidden!important}
