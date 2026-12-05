@@ -203,7 +203,7 @@ function oracleCard(c,ccy,txs,today){const open=ccy==='USD'?+c.openingUSD||0:+c.
     for(const w of W){await q.evaluate(id=>document.querySelector('[data-act="v68WalletSelect"][data-id="'+id+'"]')?.click(),w.id);await q.waitForTimeout(600);
      const t=await q.evaluate(()=>document.querySelector('.v266-selected-balance')?.innerText||'');
      ok(t.includes(fmt(w.ad+w.au*w.fx)),`Wallet móvil · ${w.name}: crédito disponible total = ${fmt(w.ad+w.au*w.fx)}`);ok(t.includes(fmt(w.dd+w.du*w.fx)),`Wallet móvil · ${w.name}: deuda utilizada total = ${fmt(w.dd+w.du*w.fx)}`);
-     ok(t.includes(f2(w.ad))&&t.includes(f2(w.au))&&t.includes(f2(w.dd))&&t.includes(f2(w.du)),`Wallet móvil · ${w.name}: desglose RD$/US$ de disponible y deuda`)}}
+     ok(!/US\$\s?[\d,]+\.\d\d/.test(t),`Wallet móvil · ${w.name}: sin desglose RD$/US$ (una sola cifra equivalente)`)}}
    /* Cambio de mes: cada mes seleccionado muestra SUS totales (no los del mes actual) en Inicio y Explorar */
    for(const m of ['2026-06','2026-09','2026-10','2026-11','2026-12']){
     const T=await q.evaluate(m=>{const x=window.__T.x;const t=x.monthlyTotals(+m.slice(0,4),+m.slice(5,7));window.__T.ui().month=m;return {inc:t.income,exp:t.expense}},m);

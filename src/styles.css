@@ -50238,3 +50238,37 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 @media (max-width:790px){
  html body #modal-root#modal-root .v260-service-layer .v260-service-picker-dialog{height:auto!important;min-height:0!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top,0px)))!important}
 }
+/* Wallet móvil: sin desglose RD$/US$ por tarjeta (una sola cifra equivalente) */
+@media (max-width:790px){
+ html body #app#app#app .v68-wallet .v1301-split{display:none!important}
+}
+/* Wallet móvil · Evolución del crédito utilizado: períodos arriba y variación pegada, sin espacio vacío */
+@media (max-width:790px){
+ html body #app#app#app #page#page .vce-fold[open]{padding-bottom:12px}
+ html body #app#app#app #page#page .vce-fold .vce-fold-top{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:4px 0 0}
+ html body #app#app#app #page#page .vce-fold .vce-fold-top .vce-fold-badge{margin:0;justify-content:flex-start}
+ html body #app#app#app #page#page .vce-fold .vce-plot{margin-top:2px}
+ html body #app#app#app #page#page .v1244-cutpanel .v1244-cuthead strong{color:#0b1220!important}
+ html body.theme-black #app#app#app #page#page .v1244-cutpanel .v1244-cuthead strong,html body.theme-dark #app#app#app #page#page .v1244-cutpanel .v1244-cuthead strong{color:#fff!important}
+}
+/* Wallet móvil en negro verdadero: paneles en gris neutro puro, sin matiz azul ni brillo */
+@media (max-width:790px){
+ html body.theme-black #app#app#app#app .v68-wallet :is(.v266-wallet-panel,.v1244-cutpanel,.v1244-state,.v266-selected-balance,.v371-card-return,.vce-fold){background:#0b0b0b!important;background-image:none!important;border:1px solid #262626!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html body.theme-black #app#app#app#app .v68-wallet :is(.v266-wallet-panel,.v1244-cutpanel,.v1244-state,.v266-selected-balance,.v371-card-return,.vce-fold)::before,html body.theme-black #app#app#app#app .v68-wallet :is(.v266-wallet-panel,.v1244-cutpanel,.v1244-state,.v266-selected-balance,.v371-card-return,.vce-fold)::after{content:none!important;display:none!important}
+}
+/* Balance del mes: Neto y Saldo final en la misma fila, del mismo tamaño que Ingresos y Egresos */
+.v36-month-closing{margin-top:8px}
+.v36-month-closing .vive-mobile-net-value{font-size:clamp(13px,3.75vw,18px)!important;margin:0!important}
+/* Tendencia de patrimonio (Inicio): enero–diciembre con ejes, como la evolución de Patrimonio */
+.v315-wealth-chart svg{height:auto;aspect-ratio:360/176}
+.v315-wealth-path path{fill:none;stroke:var(--v876-trend-main,var(--vive-theme-color,#4f4aa8));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.v315-wealth-grid{stroke:#d4dfed;stroke-width:1;stroke-dasharray:4 5}
+.v315-wealth-ytick,.v315-wealth-xtick{font-size:11px;font-weight:600;fill:#52657f;font-family:inherit}
+.v315-wealth-unit{font-weight:700}
+body.theme-black .v315-chart-widget .v315-wealth-grid{stroke:#2a2a2a}
+body.theme-black .v315-chart-widget :is(.v315-wealth-ytick,.v315-wealth-xtick){fill:#a8a8a8}
+body.theme-black .v315-chart-widget .v315-wealth-path path{stroke:#9d97ff}
+/* Explorar (móvil): la cuadrícula ocupa el alto disponible y reparte el espacio entre las filas, sin hueco al pie */
+@media (max-width:790px){
+ html body #app#app#app .vx-explore .vx2-grid{min-height:calc(100dvh - 250px);grid-auto-rows:minmax(0,1fr)}
+}

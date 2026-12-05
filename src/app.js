@@ -1332,8 +1332,6 @@ function mobileHome(){
  const v64Compare=v64PositionComparison();
  const balancePanel=vis?`<section class="vive-mobile-balance vive-mobile-net-balance" aria-label="Posición neta y evolución"><div class="vive-mobile-balance-light"></div><div class="vive-mobile-balance-top"><span>Tu posición financiera</span><span>${icon('wallet')}</span></div><button type="button" class="vive-mobile-balance-amount v186-mobile-amount" data-act="v186Deep" data-id="net" title="Ver composición de la posición neta · ${money(net,'DOP',2)}">${money(net)}</button><div class="vive-mobile-balance-sub">${v105BubblePercent(net,v64Compare.position?.net,v64Compare)}</div><div class="vive-mobile-balance-sub">Evolución de la posición neta registrada</div><div class="vive-mobile-vision-trend">${visionPositionHistory(5,net).graph}</div><div class="vive-mobile-balance-foot"><span><small>Liquidez</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="liquidity" title="Ver cuentas y efectivo · ${money(liquid,'DOP',2)}"><b>${money(liquid)}</b></button></span><span><small>Deudas totales</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="debt" title="Ver todas las deudas · ${money(debt,'DOP',2)}"><b>${money(debt)}</b></button></span></div></section>`:`<section class="vive-mobile-balance" aria-label="Posición financiera"><div class="vive-mobile-balance-light"></div><div class="vive-mobile-balance-top"><span>Liquidez disponible</span><span>${icon('wallet')}</span></div><button type="button" class="vive-mobile-balance-amount v186-mobile-amount" data-act="v186Deep" data-id="liquidity" title="Ver cuentas con saldo · ${money(liquid)}">${money(liquid)}</button><div class="vive-mobile-balance-sub">${v105BubblePercent(liquid,v64Compare.position?.liquid,v64Compare)}</div><div class="vive-mobile-balance-sub">Disponible registrado en pesos equivalentes</div><div class="vive-mobile-balance-divider"></div><div class="vive-mobile-balance-foot"><span><small>Deudas</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="debt" title="Ver detalle de deudas · ${money(debt)}"><b>${money(debt)}</b></button></span><span><small>Posición neta</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="net" title="Ver composición neta · ${money(net)}"><b>${money(net)}</b></button></span></div></section>`;
  const v242BalancePanel=db.settings.mobilePositionStyle==='matrix'?`<div class="v742-primary-kpi v1124-matrix-kpi">${v985SimplificationWidget(true)}</div>`:v342CreativePositionMobile(liquid,debt,net);/* V965: «Original móvil» eliminado; el estilo por defecto es Balance y posición neta */
- const netRatio=m.income>0?100*m.net/m.income:null;
- const netLabel=netRatio===null?'Sin ingresos registrados':`${netRatio.toLocaleString('es-DO',{maximumFractionDigits:1,minimumFractionDigits:1})}% del ingreso del mes`;
  const paymentsHtml=upcomingPayments.map(o=>{
    const overdue=o.date<today();
    const kindName=o.kind==='card'?'Tarjeta':o.kind==='loan'?'Préstamo':o.kind==='personal'?'Entre personas':'Suscripción';
@@ -1348,7 +1346,7 @@ function mobileHome(){
    <!-- V319: tarjeta resumen redundante eliminada; presupuesto sigue en su módulo. -->
    <section data-v105-widget="commitments" class="vive-mobile-commitments" aria-label="Desglose de compromisos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TUS OBLIGACIONES</span><h2>Compromisos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div><div class="vive-mobile-commitment-value" title="Total comprometido: ${money(monthlyBurden,'DOP',2)}">${money(monthlyBurden)}</div><div class="vive-mobile-commitment-foot">${v82CapacityBadge(monthlyBurden)}<span class="v82-late-pill${late.length?' has-late':''}">${late.length?late.length+' pago'+(late.length===1?'':'s')+' vencido'+(late.length===1?'':'s'):'Sin pagos vencidos'}</span></div><div class="v36-commitment-list" aria-label="Pagos desglosados por tipo">${commitmentBreakdown}</div></section>
    <section data-v105-widget="payments" class="vive-mobile-dues" aria-label="Próximos pagos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TU CALENDARIO</span><h2>Próximos pagos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div>${paymentsHtml||'<p class="vive-mobile-empty-dues">No tienes pagos pendientes registrados.</p>'}</section>
-   <section data-v105-widget="net" class="vive-mobile-net-card v36-month-capsule" aria-label="Balance del mes"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RESUMEN MENSUAL</span><h2>Balance del mes</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="advanced">Ver análisis ${icon('up')}</button></div><div class="v36-month-columns"><span><small>Ingresos</small><strong class="v36-income">${money(m.income)}</strong></span><span><small>Egresos</small><strong class="v36-expense">${money(m.expense)}</strong></span></div><div class="v36-month-net"><span><small>Neto</small><strong class="vive-mobile-net-value ${m.net<0?'negative':''}" title="Ingresos menos egresos: ${money(m.net,'DOP',2)}">${money(m.net)}</strong></span><small>${netLabel}</small></div></section>
+   <section data-v105-widget="net" class="vive-mobile-net-card v36-month-capsule" aria-label="Balance del mes"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RESUMEN MENSUAL</span><h2>Balance del mes</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="advanced">Ver análisis ${icon('up')}</button></div><div class="v36-month-columns"><span><small>Ingresos</small><strong class="v36-income">${money(m.income)}</strong></span><span><small>Egresos</small><strong class="v36-expense">${money(m.expense)}</strong></span></div><div class="v36-month-columns v36-month-closing"><span><small>Neto</small><strong class="vive-mobile-net-value ${m.net<0?'negative':''}" title="Ingresos menos egresos: ${money(m.net,'DOP',2)}">${money(m.net)}</strong></span><span><small>Saldo final</small><strong title="Efectivo y cuentas: ${money(liquid,'DOP',2)}">${money(liquid)}</strong></span></div></section>
    <section data-v105-widget="chart" class="v105-mobile-extra" aria-label="Gráfico de ingresos y egresos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">EVOLUCIÓN</span><h2>Ingresos y egresos</h2></div></div>${mobileMiniTrend()}</section>
    <section data-v105-widget="people" class="v105-mobile-extra" aria-label="Compromisos entre personas"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RELACIONES</span><h2>Entre personas</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="personal">Ver relaciones ${icon('up')}</button></div><div class="v105-mobile-people"><span><small>Por cobrar</small><strong>${money(personalTotals().receivable)}</strong></span><span><small>Por devolver</small><strong>${money(personalTotals().payable)}</strong></span></div></section>
    ${v273OverviewExtraWidgets()}
@@ -1777,10 +1775,10 @@ function vCreditEvolution(cards,opts={}){
   const first=s.pts[0],last=s.pts[s.pts.length-1];
   const summary=`Crédito utilizado: ${money(first.v,'DOP',2)} el ${vCeDateText(first.d)} y ${money(last.v,'DOP',2)} el ${vCeDateText(last.d)}.`;
   const data=sanitize(JSON.stringify({p:s.pts.map(x=>[x.d,x.v,x.dop,x.usd]),r:range}));
-  body=`<div class="vce-plot" data-vce="${data}" role="group" aria-label="${sanitize(summary)}" tabindex="0"></div>${s.hasUsd?`<p class="vce-note">Los saldos en US$ se convierten a la tasa vigente (RD$${s.rate.toLocaleString('es-DO',{maximumFractionDigits:3})}).</p>`:''}`;
+  body=`<div class="vce-plot" data-vce="${data}" role="group" aria-label="${sanitize(summary)}" tabindex="0"></div>`;
  }
  /* Móvil: píldora plegable al final de Wallet (cerrada por defecto), como «Consumo por tarjeta». PC conserva el panel abierto. */
- if(!pc)return `<details class="${cls} vce-fold" data-vce-ids="${ids}" data-vce-pc="0"${ui.vCreditEvoOpen?' open':''}><summary><div><h2 id="vce-title">${icon('analytics')}Evolución del crédito utilizado</h2></div><span class="v1301-disclose-arrow" aria-hidden="true">${icon('arrow')}</span></summary>${badge?`<div class="vce-fold-badge">${badge}</div>`:''}${chips}${body}</details>`;
+ if(!pc)return `<details class="${cls} vce-fold" data-vce-ids="${ids}" data-vce-pc="0"${ui.vCreditEvoOpen?' open':''}><summary><div><h2 id="vce-title">${icon('analytics')}Evolución del crédito utilizado</h2></div><span class="v1301-disclose-arrow" aria-hidden="true">${icon('arrow')}</span></summary><div class="vce-fold-top">${chips}${badge?`<div class="vce-fold-badge">${badge}</div>`:''}</div>${body}</details>`;
  return `<section class="${cls}" data-vce-ids="${ids}" data-vce-pc="${pc?1:0}" aria-labelledby="vce-title"><header class="vce-head"><h2 id="vce-title">Evolución del crédito utilizado</h2>${badge}</header>${chips}${body}</section>`;
 }
 function vCeNice(max,ticks){
@@ -2131,10 +2129,8 @@ function v68Wallet(){
  <div class="v266-gallery" aria-label="Selecciona una tarjeta"><div class="v68-wallet-gallery v266-gallery-track">${gallery}</div><div class="v68-wallet-dots v266-dots">${dots.map(c=>`<button type="button" data-act="v68WalletSelect" data-id="${sanitize(c.id)}" class="${c.id===active.id?'active':''}" aria-label="Seleccionar ${sanitize(c.name)}"></button>`).join('')}</div></div>
  <div class="v266-selected-balance v550-currency-balance v565-credit-dashboard" aria-label="Resumen de crédito por moneda de la tarjeta seleccionada">
    <div class="v550-balance-column v565-primary"><span>CRÉDITO DISPONIBLE</span><strong>${money(available)}</strong>
-    <div class="v550-currency-breakdown" aria-label="Disponible en pesos y dólares"><span><i>RD$</i><b>${num(availableDOP).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span><span><i>US$</i><b>${num(availableUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span></div>
    </div>
    <div class="v266-selected-debt v550-balance-column v565-secondary"><small>DEUDA UTILIZADA</small><b>${money(debt)}</b>
-    <div class="v550-currency-breakdown" aria-label="Deuda en pesos y dólares"><span><i>RD$</i><b>${num(dop.debt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span><span><i>US$</i><b>${num(usd.debt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span></div>
    </div>
   </div>
  <div class="v266-wallet-actions" aria-label="Acciones de tarjeta"><button type="button" ${action('pay',`data-act="payCard" data-id="${sanitize(active.id)}"`)}><span>${icon('wallet')}</span><b>Pagar</b></button><button type="button" ${action('cuts',`data-act="goCard" data-id="${sanitize(active.id)}"`)}><span>${icon('calendar')}</span><b>Corte</b></button><button type="button" ${action('advance',`data-v900-action="advance" data-id="${sanitize(active.id)}"`)} aria-label="Solicitar avance de efectivo"><span>${icon('cashAdvance')}</span><b>Avance</b></button><button type="button" ${action('edit',`data-act="editCard" data-id="${sanitize(active.id)}"`)}><span>${icon('settings')}</span><b>Editar</b></button></div>`;
@@ -2145,7 +2141,7 @@ function v68Wallet(){
   <div class="wallet-mobile-tools-content">${walletMobileControls}</div>
  </details>
  <div class="v1244-main"><div class="v1244-gauge ${usage>=75?'is-high':usage>=50?'is-mid':''}" role="meter" aria-label="Porcentaje utilizado del límite" aria-valuemin="0" aria-valuemax="${Math.max(100,usage).toFixed(1)}" aria-valuenow="${usage.toFixed(1)}" style="--u:${Math.min(100,usage)}"><div><b>${usage.toFixed(1)}%</b><small>utilizado</small></div></div>
- <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong><div class="v1244-ccy"><span><i>RD$</i>${num(active.limitDOP).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span><span><i>US$</i>${num(active.limitUSD).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span></div></div></div>
+ <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong></div></div>
  ${global?v1301WalletLimitRows(cards):''}
 </section>
  <section class="v266-wallet-panel v1244-cutpanel" aria-label="Cortes pendientes">
@@ -2154,8 +2150,7 @@ function v68Wallet(){
 </section>
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
- ${vCreditEvolution(global?cards:[active],{pc:false})}
- <p class="v266-wallet-note">Una compra con tarjeta aumenta tu deuda; pagarla reduce el saldo pendiente sin duplicar el gasto.</p></section>`;
+ ${vCreditEvolution(global?cards:[active],{pc:false})}</section>`;
 }
 
 function v68WalletBenefits(cards){
@@ -17380,10 +17375,10 @@ function v309ExtraCharts(){
  const pctText=n=>n===null?'—':new Intl.NumberFormat('es-DO',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n)+'%';
  const fill=n=>Math.max(0,Math.min(100,n||0));
  const displayMoney=n=>money(n,'DOP',0);
- // Máximo 6 cierres recientes; un mes sin histórico real queda sin punto.
+ // Enero a diciembre del año en curso; un mes sin histórico real queda sin punto.
  const now=today();const [y,m]=now.slice(0,7).split('-').map(Number);
  const labels=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
- const months=Array.from({length:6},(_,i)=>{const d=new Date(y,m-1-(5-i),1);return {p:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:labels[d.getMonth()]}});
+ const months=Array.from({length:12},(_,i)=>({p:y+'-'+String(i+1).padStart(2,'0'),label:labels[i]}));
  const series=months.map(x=>({label:x.label,period:x.p,snapshot:v134WealthMonth(x.p).snapshot}));
  const observed=series.filter(x=>x.snapshot&&Number.isFinite(x.snapshot.net));
  const last=observed.at(-1),prev=observed.length>1?observed.at(-2):null;
@@ -17394,18 +17389,25 @@ function v309ExtraCharts(){
   const percentage=delta!==null&&Math.abs(prev.snapshot.net)>.005?delta/Math.abs(prev.snapshot.net)*100:null;
   const vals=observed.map(x=>x.snapshot.net);
   const low=Math.min(...vals),high=Math.max(...vals),spread=Math.max(1,high-low);
-  const W=330,H=125,pad=14;
-  const xy=(r,i)=>({x:pad+i*(W-2*pad)/(series.length-1),y:pad+(high-r.snapshot.net)/spread*(H-2*pad)});
-  const coords=series.map((r,i)=>r.snapshot&&Number.isFinite(r.snapshot.net)?xy(r,i):null);
+  const W=360,H=176,pl=50,pr=12,pt=16,pb=26;
+  const rawStep=Math.max(1,high-low)/4,mag=Math.pow(10,Math.floor(Math.log10(rawStep))),step=([1,2,2.5,5,10].find(k=>k*mag>=rawStep)||10)*mag;
+  const yMin=Math.floor(low/step)*step,yMax=Math.max(yMin+step*2,Math.ceil(high/step)*step),ticks=[];
+  for(let v=yMin;v<=yMax+step*.01;v+=step)ticks.push(v);
+  const short=v=>{const a=Math.abs(v),sign=v<0?'−':'',f=(n,u)=>sign+(Math.round(n*10)/10).toString().replace(/\.0$/,'')+u;return a>=1e6?f(a/1e6,'M'):a>=1e3?f(a/1e3,'K'):sign+Math.round(a)};
+  const X=i=>pl+i*(W-pl-pr)/(series.length-1),Y=v=>pt+(yMax-v)/(yMax-yMin)*(H-pt-pb);
+  const coords=series.map((r,i)=>r.snapshot&&Number.isFinite(r.snapshot.net)?{x:X(i),y:Y(r.snapshot.net)}:null);
   // No unir meses sin información; evita interpretar huecos como meses de cero.
   const runs=[];let current=[];
   for(const c of coords){if(c)current.push(c);else if(current.length){runs.push(current);current=[]}}
   if(current.length)runs.push(current);
-  const path=runs.map(run=>'<polyline points="'+run.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')+'"/>').join('');
-  const circles=coords.map((p,i)=>p?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.7"><title>${series[i].period}: ${displayMoney(series[i].snapshot.net)}</title></circle>`:'').join('');
+  const smooth=run=>run.length<2?'':run.reduce((d,pt2,k)=>{if(!k)return 'M'+pt2.x.toFixed(1)+','+pt2.y.toFixed(1);const p0=run[k-2]||run[k-1],p1=run[k-1],p3=run[k+1]||pt2,c1x=p1.x+(pt2.x-p0.x)/6,c1y=p1.y+(pt2.y-p0.y)/6,c2x=pt2.x-(p3.x-p1.x)/6,c2y=pt2.y-(p3.y-p1.y)/6;return d+' C'+c1x.toFixed(1)+','+c1y.toFixed(1)+' '+c2x.toFixed(1)+','+c2y.toFixed(1)+' '+pt2.x.toFixed(1)+','+pt2.y.toFixed(1)},'');
+  const path=runs.map(run=>`<path d="${smooth(run)}"/>`).join('');
+  const circles=coords.map((p,i)=>p?`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"><title>${series[i].period}: ${displayMoney(series[i].snapshot.net)}</title></circle>`:'').join('');
+  const grid=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="v315-wealth-grid"/><text x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="v315-wealth-ytick">${short(v)}</text>`).join('');
+  const xl=series.map((r,i)=>`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="v315-wealth-xtick">${r.label}</text>`).join('');
   const dClass=delta===null?'':delta>=0?'v315-positive':'v315-negative';
   historyHTML=`<div class="v315-wealth-summary"><div><small>PATRIMONIO NETO · ${last.period}</small><strong class="${last.snapshot.net<0?'v315-warn':''}">${displayMoney(last.snapshot.net)}</strong></div><span class="v315-wealth-delta ${dClass}">${delta===null?'Sin comparación':(delta>0?'+':'')+displayMoney(delta)}${percentage===null?'':' · '+(percentage>0?'+':'')+pctText(percentage)}</span></div>
-  <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de los últimos seis cierres disponibles. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="14" x2="316" y1="111" y2="111" class="v315-wealth-axis"/><g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg><div class="v315-wealth-labels">${months.map(x=>`<span>${x.label}</span>`).join('')}</div></div>`;
+  <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de enero a diciembre. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><text x="2" y="9" class="v315-wealth-ytick v315-wealth-unit">RD$</text>${grid}${xl}<g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg></div>`;
  }
  const wealthSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget" data-v105-widget="patrimonyTrend" aria-label="Tendencia de patrimonio neto"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PATRIMONIO · EVOLUCIÓN</span><h2>Tendencia de patrimonio</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="patrimony" aria-label="Abrir detalle del patrimonio">Ver detalle ${icon('arrow')}</button></div>${historyHTML}</section>`;
  /* V316 · Gráfico 03/04 — El costo de mañana.
