@@ -50187,3 +50187,8 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 @media (min-width:791px){
  html body #modal-root#modal-root#modal-root form.v901-sal .form-grid.v901-step1:not(#vk-x){row-gap:6px!important;gap:6px 14px!important}
 }
+/* Móvil: chip de endeudamiento y filas «Pagar» con objetivo táctil de 32 px (WCAG 2.5.8 y guía táctil) */
+@media (max-width:790px){
+ html body #app#app#app .v82-burden{min-height:32px;display:inline-flex;align-items:center}
+ html body #app#app#app .v317-next-pay.v1127-payable{min-height:32px;align-items:center}
+}
