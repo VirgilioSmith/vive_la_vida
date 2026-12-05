@@ -6,7 +6,7 @@
    3) La misma cifra en todas las vistas que la muestran (PC y móvil).
    Uso: node tests/coherencia-cruzada.js   (CRUZ_BROWSER=webkit para WebKit; SEMILLA=n) */
 const assert=require('node:assert/strict');const {chromium,webkit}=require('playwright');const open=require('./harness.js');
-process.env.EXTRA_T="x:{money,fx,monthStats,vsSnap,v134WealthSnapshot,getAccountBalance,v102AccountBalanceRaw,cardStatus,v102CardStatusRaw,monthlyTotals,v102MonthlyTotalsRaw,v99Invalidate,v290BudgetSnapshot,v80RecurringMonthly,loanAccounting,v49LoanPeriodInterest,personalBalance,today,rnd,uuid}";
+process.env.EXTRA_T="snap:()=>JSON.parse(JSON.stringify(vIntelSnapshot())),x:{money,fx,monthStats,vsSnap,v134WealthSnapshot,getAccountBalance,v102AccountBalanceRaw,cardStatus,v102CardStatusRaw,monthlyTotals,v102MonthlyTotalsRaw,v99Invalidate,v290BudgetSnapshot,v80RecurringMonthly,loanAccounting,v49LoanPeriodInterest,personalBalance,today,rnd,uuid}";
 const CLOCK=async c=>{await c.clock.install({time:new Date('2026-12-02T10:00:00-04:00')})};
 let n=0;const fails=[];
 const ok=(c,m)=>{n++;if(!c)fails.push(m)};
@@ -154,6 +154,9 @@ function oracleCard(c,ccy,txs,today){const open=ccy==='USD'?+c.openingUSD||0:+c.
    near(r.settle.dnet,100,'personas: cobrar principal+interés sube el patrimonio solo por el interés');near(r.settle.drec,-2000,'personas: por cobrar baja el capital abonado');near(r.settle.dbal,2100,'personas: la cuenta sube capital + interés');near(r.settle.pb,3000,'personas: saldo pendiente = principal − capital abonado');
    near(r.borrowed.dnet,0,'personas: recibir un préstamo no cambia el patrimonio neto');near(r.borrowed.dpay,8000,'personas: por pagar sube el principal recibido');near(r.borrowed.dbal,8000,'personas: la cuenta sube el principal recibido')}
   /* 4c · Viver Intelligence cita cifras que cuadran con el motor financiero */
+  /* 4c-0 · El libro de Intelligence suma lo mismo que Egresos en cada mes completo (incluye intereses, seguros y comisiones) */
+  {const L=await p.evaluate(()=>{const s=window.__T.snap(),by={};for(const l of s.ledger)if(l.k==='x')by[l.d.slice(0,7)]=(by[l.d.slice(0,7)]||0)+l.a;return s.months.filter(m=>!m.partial&&m.expense>0).map(m=>({ym:m.ym,e:m.expense,l:by[m.ym]||0}))});
+   ok(L.length>=3,'libro de Intelligence: hay meses completos para comparar');for(const m of L)near(m.l,m.e,`libro de Intelligence = Egresos de ${m.ym}`,1)}
   {await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(3000);
    const I=await p.evaluate(()=>{const x=window.__T.x,db=window.__T.dbg(),run=window.__viveIntel.run(),all=[...(run.all||[]),...(run.findings||[])];const f=k=>all.find(a=>a.key===k||String(a.key||'').startsWith(k+':'));
     const mt=(y,m)=>{const t=x.monthlyTotals(y,m);return {income:t.income,expense:t.expense,net:t.net,by:t.expenseBy}};

@@ -21581,14 +21581,19 @@ function vIntelBuildSnapshot(date){
  /* Libro mayor normalizado para el motor de descubrimiento (mismas reglas contables que monthlyTotals):
     gasto = gasto + compra con tarjeta − devolución; ingreso = ingreso. Se EXCLUYEN transferencias propias, pagos de tarjeta,
     cuotas (capital), ajustes y cashback: ya fueron reconocidos en su movimiento original (sin doble contabilización). */
- const dLed=addDays(t,-400);snap.ledger=[];
+ const dLed=addDays(t,-400);snap.ledger=[];const extra={};
  for(const x of txs){if(!x||!x.date||x.date<dLed||x.date>t||(x.pendingStatus==='pending')||x.postingStatus==='pending')continue;
-  const a=cvt(x.amount,x.currency||'DOP');if(!(a>0)&&x.type!=='card_refund')continue;
+  let a=cvt(x.amount,x.currency||'DOP');if(!(a>0)&&x.type!=='card_refund')continue;
+  /* Intereses, seguros y comisiones: Egresos (monthlyTotals) los cuenta como gasto; se calculan con la misma función para que ambos totales coincidan */
+  if(x.type==='expense'||x.type==='loan_payment'||x.type==='transfer'||x.type==='card_advance'||x.type==='card_payment'||x.type==='personal_settlement'){
+   let cost=0;try{const r=v102MonthlyTotalsRaw(null,null,[x],false);cost=num(r.expense)-(x.type==='expense'?num(x.amount)*(x.currency==='USD'?num(x.fxRateSnapshot||F):1):0)}catch(_){}
+   if(cost>0.005){if(x.type==='expense')a+=cost;else extra[x.date]=(extra[x.date]||0)+cost}}
   if(x.type==='expense')snap.ledger.push({d:x.date,a,k:'x',c:x.category||'',l:String(x.note||x.payee||'').slice(0,40),p:'a'});
   else if(x.type==='card_charge')snap.ledger.push({d:x.date,a,k:'x',c:x.category||'',l:String(x.note||x.payee||'').slice(0,40),p:'c'});
   else if(x.type==='card_refund')snap.ledger.push({d:x.date,a:-a,k:'x',c:x.category||'',l:'devolución',p:'c'});
   else if(x.type==='income')snap.ledger.push({d:x.date,a,k:'i',c:x.category||'',l:String(x.note||'').slice(0,40),p:'a'});
   if(snap.ledger.length>=6000)break;}
+ for(const d in extra)snap.ledger.push({d,a:extra[d],k:'x',c:'Deudas e intereses',l:'Intereses y cargos',p:'a'});
  return snap;
 }
 function vIntelRun(){
