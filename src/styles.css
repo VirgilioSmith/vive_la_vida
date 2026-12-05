@@ -50229,8 +50229,8 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 }
 /* Dock compacto (Inicio · centro estratégico · Buscar / campo de búsqueda): píldoras separadas, no pegadas */
 @media (max-width:790px){
- html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{gap:8px!important;width:min(calc(100vw - 32px),358px)!important;max-width:358px!important}
- html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{gap:10px!important}
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{width:min(calc(100vw - 56px),312px)!important;max-width:312px!important;padding:0!important}
+ html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact{gap:8px!important}
  html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-item[aria-label="Inicio"],.vive-mobile-dock-item[aria-label="Buscar"]){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important}
  html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-center,.vx-dock-field){height:48px!important;min-height:48px!important}
 }
