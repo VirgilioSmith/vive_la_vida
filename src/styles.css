@@ -50234,3 +50234,7 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
  html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-item[aria-label="Inicio"],.vive-mobile-dock-item[aria-label="Buscar"]){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important}
  html body #app#app#app nav.vive-mobile-dock.is-compact.is-compact :is(.vive-mobile-dock-center,.vx-dock-field){height:48px!important;min-height:48px!important}
 }
+/* Pagar servicios (móvil): la hoja se ajusta al contenido y queda anclada abajo, como «Pagar tarjeta» */
+@media (max-width:790px){
+ html body #modal-root#modal-root .v260-service-layer .v260-service-picker-dialog{height:auto!important;min-height:0!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top,0px)))!important}
+}
