@@ -225,7 +225,7 @@ async function testBanks(browser,width,theme='light'){
   }else{
   assert.equal(await certDd(0),'RD$40,000');
   assert.match(await usage.locator('.vBanksPc-consumption-amount').innerText(),/6,600/);
-  assert.match(await usage.locator('.vBanksPc-consumption-amount small').innerText(),/800\.00.*100\.00/);
+  assert.equal(await usage.locator('.vBanksPc-consumption-amount small').count(),0);
   assert.doesNotMatch(await usage.innerText(),/Transporte/);
   assert.deepEqual(await root.locator('.v371-return-tile strong').allTextContents(),['RD$4,500.00','RD$11,320.00','+RD$6,820.00','+151.6%']);
   }
