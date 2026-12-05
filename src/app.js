@@ -17598,7 +17598,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v361-pressure-day-dialog')){e.preventDefault();v361ClosePressureDay();}});
 
-function v318ChartFrame(body,foot=''){return `<div class="v318-chart-content">${body}${foot?`<p class="v318-chart-note">${foot}</p>`:''}</div>`}
+function v318ChartFrame(body){return `<div class="v318-chart-content">${body}</div>`}
 function v318Curve(values,width=600,height=175,pad=16,range=null){
  const finite=values.map(x=>Number.isFinite(x)?x:null);const known=finite.filter(x=>x!==null);
  if(!known.length)return '';
@@ -17621,20 +17621,20 @@ function v318Graph(id){const c=v318Context(),t=c.thirty,Y=c.year;
   const total=Math.max(1,available,due);
   const cover=due>0?available/due:null;
   const row=(label,value,cls)=>`<div class="v343-compare-row"><div><span>${sanitize(label)}</span><strong>${v318Money(value)}</strong></div><div class="v343-compare-track"><i class="${cls}" style="width:${Math.max(0,Math.min(100,value/total*100)).toFixed(2)}%"></i></div></div>`;
-  return v318ChartFrame(`<div class="v343-coverage">${row('Disponible y cobros previstos',available,'is-funds')}${row('Obligaciones previstas',due,'is-due')}</div>`+v318SmallStats([['Cobertura',cover===null?'Sin vencimientos':v318Pct(cover*100)],['Margen estimado',v318Money(available-due),available<due?'v318-danger':'v318-good']]),'30 días. Solo incluye saldos y pagos identificados; no anticipa gastos que todavía no se registraron.');
+  return v318ChartFrame(`<div class="v343-coverage">${row('Disponible y cobros previstos',available,'is-funds')}${row('Obligaciones previstas',due,'is-due')}</div>`+v318SmallStats([['Cobertura',cover===null?'Sin vencimientos':v318Pct(cover*100)],['Margen estimado',v318Money(available-due),available<due?'v318-danger':'v318-good']]));
  }
  if(id==='futurePulse'){
   const bins=Array.from({length:4},(_,i)=>({name:`Semana ${i+1}`,income:0,due:0}));
   const anchor=dateObj(today());
   for(const event of t.events||[]){const date=dateObj(event.date);const diff=Math.round((date-anchor)/(24*60*60*1000));if(!Number.isFinite(diff)||diff<0||diff>=28)continue;const b=bins[Math.floor(diff/7)];if(event.type==='income')b.income+=v318N(event.amount);else if(event.type==='expense')b.due+=v318N(event.amount)}
   const max=Math.max(1,...bins.flatMap(b=>[b.income,b.due]));
-  return v318ChartFrame(`<div class="v343-pulse">${bins.map(b=>`<div class="v343-pulse-week"><small>${b.name}</small><div class="v343-pulse-bars"><span title="Cobros ${v318Money(b.income)}" style="height:${Math.max(2,b.income/max*100)}%"></span><i title="Obligaciones ${v318Money(b.due)}" style="height:${Math.max(2,b.due/max*100)}%"></i></div></div>`).join('')}</div><div class="v343-chart-key"><span><i class="is-income"></i>Cobros programados</span><span><i class="is-due"></i>Pagos calendarizados</span></div>`,'Cuatro semanas desde hoy. Se usan solamente fechas e importes identificados por el motor de proyección.');
+  return v318ChartFrame(`<div class="v343-pulse">${bins.map(b=>`<div class="v343-pulse-week"><small>${b.name}</small><div class="v343-pulse-bars"><span title="Cobros ${v318Money(b.income)}" style="height:${Math.max(2,b.income/max*100)}%"></span><i title="Obligaciones ${v318Money(b.due)}" style="height:${Math.max(2,b.due/max*100)}%"></i></div></div>`).join('')}</div><div class="v343-chart-key"><span><i class="is-income"></i>Cobros programados</span><span><i class="is-due"></i>Pagos calendarizados</span></div>`);
  }
  if(id==='futureBuffer'){
   const safeSigned=x=>Number.isFinite(x)?x:0;const start=safeSigned(t.initial),minimum=safeSigned(t.minimum),ending=safeSigned(t.ending);
   const range=Math.max(1,Math.abs(start),Math.abs(minimum),Math.abs(ending));
   const bars=[['Hoy',start],['Mínimo previsto',minimum],['Día 30',ending]];
-  return v318ChartFrame(`<div class="v343-buffer">${bars.map(([label,value])=>`<div class="v343-buffer-item"><span>${label}</span><strong>${v318Money(value)}</strong><div class="v343-buffer-track"><i class="${value<0?'is-negative':''}" style="width:${Math.max(2,Math.min(100,Math.abs(value)/range*100)).toFixed(2)}%"></i></div></div>`).join('')}</div>`+v318SmallStats([['Caída máxima estimada',v318Money(Math.max(0,start-minimum))],['Saldo al final',v318Money(ending),ending<0?'v318-danger':'']]),'Escenario de 30 días. No incluye ingresos o consumos no programados.');
+  return v318ChartFrame(`<div class="v343-buffer">${bars.map(([label,value])=>`<div class="v343-buffer-item"><span>${label}</span><strong>${v318Money(value)}</strong><div class="v343-buffer-track"><i class="${value<0?'is-negative':''}" style="width:${Math.max(2,Math.min(100,Math.abs(value)/range*100)).toFixed(2)}%"></i></div></div>`).join('')}</div>`+v318SmallStats([['Caída máxima estimada',v318Money(Math.max(0,start-minimum))],['Saldo al final',v318Money(ending),ending<0?'v318-danger':'']]));
  }
  if(id==='futureCostKpi'){
   const activeRecurring=v339ActiveRecurring();
@@ -17655,12 +17655,12 @@ function v318Graph(id){const c=v318Context(),t=c.thirty,Y=c.year;
   const active=days.filter(x=>x.amount>0);
   const total=active.reduce((s,x)=>s+x.amount,0);
   const cells=days.map(d=>{const level=d.amount<=0?0:Math.max(1,Math.ceil(d.amount/max*4));return `<button type="button" class="v322-cal-cell level-${level}" data-v705-due-day="${d.date}" ${v318Tip(prettyDate(d.date),'Compromisos: '+money(d.amount,'DOP',2),'Tocar para ver obligaciones del día')} aria-label="Ver compromisos del ${sanitize(prettyDate(d.date))}; ${money(d.amount,'DOP',2)}"><span>${d.day}</span></button>`}).join('');
-  return v318ChartFrame(v318SmallStats([['Días con vencimientos',`${active.length} / 30`],['Obligaciones',v318Money(total)]])+`<div class="v322-cal-grid">${cells}</div>${v705ScaleLegend(total>0?max:0)}`,`Cada cuadrícula corresponde a un día futuro. Se excluyen movimientos ya pagados según el motor de compromisos.`);
+  return v318ChartFrame(v318SmallStats([['Días con vencimientos',`${active.length} / 30`],['Obligaciones',v318Money(total)]])+`<div class="v322-cal-grid">${cells}</div>${v705ScaleLegend(total>0?max:0)}`);
  }
  if(id==='futureFlow'){
   const funds=v318N(t.initial),inc=v318N(t.incomes),dues=v318N(t.dues),net=t.ending,base=Math.max(1,funds+inc,dues),th=x=>Math.max(5,Math.min(41,40*x/base));
   const body=`<svg class="v318-svg" viewBox="0 0 620 190" role="img" aria-label="Flujo de liquidez inicial, ingresos calendarizados, vencimientos y saldo estimado"><path d="M116 49 C215 49 218 89 314 89" stroke="#60a5fa" stroke-width="${th(funds)}" fill="none" stroke-opacity=".74"/><path d="M116 139 C214 139 221 98 314 98" stroke="#3dd6bc" stroke-width="${th(inc)}" fill="none" stroke-opacity=".74"/><path d="M342 90 C430 90 436 50 498 50" stroke="#ff6c84" stroke-width="${th(dues)}" fill="none" stroke-opacity=".75"/><path d="M342 98 C430 98 438 143 498 143" stroke="#60a5fa" stroke-width="${th(v318N(net))}" fill="none" stroke-opacity=".75"/><rect x="6" y="24" width="114" height="54" rx="10"/><rect x="6" y="115" width="114" height="54" rx="10"/><rect x="287" y="67" width="67" height="55" rx="12"/><rect x="497" y="24" width="119" height="54" rx="10"/><rect x="497" y="115" width="119" height="54" rx="10"/><g class="v318-svg-caption"><text x="14" y="41">LIQUIDEZ HOY</text><text x="14" y="57">${sanitize(v318Money(funds))}</text><text x="14" y="132">COBROS PREVISTOS</text><text x="14" y="148">${sanitize(v318Money(inc))}</text><text x="297" y="90">30 DÍAS</text><text x="505" y="41">VENCIMIENTOS</text><text x="505" y="57">${sanitize(v318Money(dues))}</text><text x="505" y="132">SALDO PREVISTO</text><text x="505" y="148">${sanitize(v318Money(net))}</text></g></svg>`;
-  return v318ChartFrame(body+v318SmallStats([['Disponible inicial',v318Money(funds)],['Déficit máximo',v318Money(Math.max(0,-t.minimum)),t.minimum<0?'v318-danger':'']]),'30 días · Solo cobros y obligaciones con fechas verificables. El ancho de cada flujo representa su magnitud relativa.');
+  return v318ChartFrame(body+v318SmallStats([['Disponible inicial',v318Money(funds)],['Déficit máximo',v318Money(Math.max(0,-t.minimum)),t.minimum<0?'v318-danger':'']]));
  }
  if(id==='futureWaterfall'){
   const first=t.initial,after=t.initial+t.incomes,last=t.ending,low=Math.min(0,first,after,last),high=Math.max(1,first,after,last),span=high-low||1;
@@ -17671,7 +17671,7 @@ function v318Graph(id){const c=v318Context(),t=c.thirty,Y=c.year;
  }
  if(id==='futureDebt'){
   const road=v318LoanRoadmap(c);if(!road.hasLoan&&!c.otherDebt)return v318Empty('Agrega tarjetas, deudas personales o préstamos para analizar tu saldo pendiente.');
-  return v318ChartFrame(v318SmallStats([['Deuda de referencia',v318Money(road.current)],['En 12 meses*',v318Money(road.last)],['Cambio estimado',v318Money(road.last-road.current),(road.last-road.current)<0?'v318-good':'']])+road.markup,'*Solo los préstamos con plan contractual se amortizan. Se mantiene constante la deuda actual de tarjetas y personas; no se anticipan compras nuevas.');
+  return v318ChartFrame(v318SmallStats([['Deuda de referencia',v318Money(road.current)],['En 12 meses*',v318Money(road.last)],['Cambio estimado',v318Money(road.last-road.current),(road.last-road.current)<0?'v318-good':'']])+road.markup);
  }
  if(id==='futureBubbles'){
   const first=new Map();for(const e of c.dueEvents){const name=e.name||'Compromiso';if(!first.has(name))first.set(name,e)}
@@ -17679,14 +17679,14 @@ function v318Graph(id){const c=v318Context(),t=c.thirty,Y=c.year;
   if(!events.length)return v318Empty('No existen vencimientos próximos con fecha e importe para construir la matriz.');
   const upper=Math.max(1,...events.map(x=>x.amount));
   const bubbles=events.map((x,i)=>{const days=Math.max(0,diffDays(x.date,today()));const cx=35+days/90*520,cy=172-(x.amount/upper)*138,r=7+Math.sqrt(x.amount/upper)*13;return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="${days<=7?'is-urgent':''}" ${v318Tip(x.name,prettyDate(x.date),'Importe: '+v318Money(x.amount),'En '+days+' días')}><title>${sanitize(x.name)} · ${v318Money(x.amount)} · ${days} días</title></circle>`}).join('');
-  return v318ChartFrame(`<svg viewBox="0 0 600 215" class="v318-svg v318-bubbles" role="img" aria-label="Matriz de fechas próximas e importes pendientes"><line x1="35" y1="22" x2="35" y2="172"/><line x1="35" y1="172" x2="565" y2="172"/><rect x="35" y="22" width="42" height="150" class="v318-bubble-urgent"/><g class="v318-bubble-label"><text x="43" y="12">Mayor importe</text><text x="35" y="193">Hoy</text><text x="288" y="193">45 días</text><text x="516" y="193">90 días</text></g>${bubbles}</svg>`+v318SmallStats([['Obligaciones distintas',String(events.length)],['Mayor importe',v318Money(events[0].amount)]]),'Cada burbuja es un compromiso identificado; a la izquierda vence antes, más arriba tiene mayor importe. Naranja = 7 días o menos.');
+  return v318ChartFrame(`<svg viewBox="0 0 600 215" class="v318-svg v318-bubbles" role="img" aria-label="Matriz de fechas próximas e importes pendientes"><line x1="35" y1="22" x2="35" y2="172"/><line x1="35" y1="172" x2="565" y2="172"/><rect x="35" y="22" width="42" height="150" class="v318-bubble-urgent"/><g class="v318-bubble-label"><text x="43" y="12">Mayor importe</text><text x="35" y="193">Hoy</text><text x="288" y="193">45 días</text><text x="516" y="193">90 días</text></g>${bubbles}</svg>`+v318SmallStats([['Obligaciones distintas',String(events.length)],['Mayor importe',v318Money(events[0].amount)]]));
  }
  if(id==='futureFreedom'){
   const balances=[v119AvailableToday()],months=Array.from({length:12},(_,i)=>v318MonthEnd(i));
   for(const end of months){const days=Y.dayByDay.filter(row=>row.date<=end);balances.push(days.length?days.at(-1).balance:Y.ending)}
   const debt=c.loans.map(x=>x+c.otherDebt);const all=[...balances,...debt],low=Math.min(0,...all),high=Math.max(1,...all),range=[low,high];
   const ending=balances.at(-1),future=debt.at(-1);
-  return v318ChartFrame(`<svg class="v318-svg" viewBox="0 0 600 180" role="img" aria-label="Liquidez futura identificada y deuda contractual proyectada a doce meses"><path d="${v318Curve(balances,600,180,16,range)}" class="v318-green-stroke"/><path d="${v318Curve(debt,600,180,16,range)}" class="v318-amber-stroke"/></svg><div class="v318-inline-legend"><span><i class="green"></i>Liquidez prevista</span><span><i class="amber"></i>Deudas de referencia</span></div>`+v318SmallStats([['Liquidez al final*',v318Money(ending),ending<0?'v318-danger':''],['Deuda estimada*',v318Money(future)],['Diferencia',v318Money(ending-future),(ending-future)<0?'v318-danger':'v318-good']]),'*Visualización orientativa: ingresos sin programación no se incluyen; tarjetas/personas se conservan al saldo actual si no hay amortización contractual.');
+  return v318ChartFrame(`<svg class="v318-svg" viewBox="0 0 600 180" role="img" aria-label="Liquidez futura identificada y deuda contractual proyectada a doce meses"><path d="${v318Curve(balances,600,180,16,range)}" class="v318-green-stroke"/><path d="${v318Curve(debt,600,180,16,range)}" class="v318-amber-stroke"/></svg><div class="v318-inline-legend"><span><i class="green"></i>Liquidez prevista</span><span><i class="amber"></i>Deudas de referencia</span></div>`+v318SmallStats([['Liquidez al final*',v318Money(ending),ending<0?'v318-danger':''],['Deuda estimada*',v318Money(future)],['Diferencia',v318Money(ending-future),(ending-future)<0?'v318-danger':'v318-good']]));
  }
  return v318Empty('El gráfico solicitado no está disponible.');
 }
