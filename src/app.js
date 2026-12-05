@@ -2686,17 +2686,17 @@ function vBanksFitConsumption(){
  if(!over())return;
  const total=rows.reduce((n,r)=>n+num(r.dataset.eq),0)||1;
  const gen=document.createElement('div');gen.className='vBanksPc-crow is-gen';
- let hid=0,eq=0,dop=0,usd=0;
+ let hid=0,eq=0;
  const hiddenRows=[];
  const render=()=>{const share=eq/total*100;
-  const detail=hiddenRows.map(r=>{const n=r.querySelector('strong').textContent,e=num(r.dataset.eq),d=num(r.dataset.dop),u=num(r.dataset.usd);return `<li><span>${sanitize(n)}</span><b>${money(e,'DOP',0)}</b><em>${(e/total*100).toFixed(1)}%</em></li>`}).join('');
-  gen.innerHTML=`<span class="vBanksPc-category-icon">${icon('bag')}</span><strong>Otros gastos</strong><span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span><span class="vBanksPc-consumption-amount"><b>${money(eq,'DOP',0)}</b>${usd?`<small>${vWalletPcSplit(dop,usd)}</small>`:''}</span><small>${share.toFixed(1)}%</small><div class="vBanksPc-others" role="region" aria-label="Detalle de otros gastos" hidden><ul>${detail}</ul></div>`;
+  const detail=hiddenRows.map(r=>{const n=r.querySelector('strong').textContent,e=num(r.dataset.eq);return `<li><span>${sanitize(n)}</span><b>${money(e,'DOP',0)}</b><em>${(e/total*100).toFixed(1)}%</em></li>`}).join('');
+  gen.innerHTML=`<span class="vBanksPc-category-icon">${icon('bag')}</span><strong>Otros gastos</strong><span class="vBanksPc-meter" aria-hidden="true"><i style="--use:${Math.min(100,share)}%"></i></span><span class="vBanksPc-consumption-amount"><b>${money(eq,'DOP',0)}</b></span><small>${share.toFixed(1)}%</small><div class="vBanksPc-others" role="region" aria-label="Detalle de otros gastos" hidden><ul>${detail}</ul></div>`;
   gen.setAttribute('role','button');gen.tabIndex=0;gen.setAttribute('aria-expanded',gen.getAttribute('aria-expanded')||'false');gen.setAttribute('aria-label',`Otros gastos, ${hiddenRows.length} categorías. Ver detalle`)};
  const toggle=()=>{const o=gen.querySelector('.vBanksPc-others'),on=o.hidden;o.hidden=!on;gen.setAttribute('aria-expanded',String(on))};
  gen.addEventListener('click',toggle);gen.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}else if(e.key==='Escape'&&gen.getAttribute('aria-expanded')==='true')toggle()});
  box.appendChild(gen);
  for(let i=rows.length-1;i>=2&&over();i--){
-  const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);dop+=num(r.dataset.dop);usd+=num(r.dataset.usd);render();
+  const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);render();
   /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
   if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
  }

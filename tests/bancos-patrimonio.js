@@ -404,7 +404,7 @@ async function testDesktopDashboardScroll(browser){
   await p.locator('.vBanksPc-bank[data-id="bank-a"]').click();
   const insights=p.locator('.vBanksPc-insights');
   const rows=insights.locator('.vBanksPc-consumption-rows > div');
-  assert.equal(await rows.count(),4);
+  assert.equal(await rows.count(),5);
   const geometry=()=>insights.evaluate(el=>({
    overflow:getComputedStyle(el).overflowY,
    bottom:el.getBoundingClientRect().bottom,
