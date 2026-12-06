@@ -50276,3 +50276,8 @@ html body #app#app#app :is(.v28-card-face,.v266-physical-card,.v68-wallet-face,.
 html body #app#app#app :is(.v28-card-face,.v266-physical-card,.v68-wallet-face,.v144-card-face,.v58m-card,.v239-card-face).tier-worldelite,
 html body #app#app#app .world-cards #page .bank-card .v28-card-face.tier-black,
 html body #app#app#app .v266-wallet .v266-physical-card.tier-black{background:var(--tier-black)!important;border-color:rgba(255,255,255,.14)!important}
+
+/* Entre personas · detalle: acciones del acuerdo (Registrar abono · Perdonar deuda) en su propia fila */
+html body #app#app #page .v1200-ag .v1200-ag-btns{flex:none;display:flex;flex-direction:row;gap:8px}
+html body #app#app #page .v1200-ag button.is-soft{border-color:var(--v-line);color:var(--v-mut)}
+@media(max-width:790px){html body #app#app #page .v1200-ag{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:10px}html body #app#app #page .v1200-ag .v1200-ag-btns{grid-column:1/-1}html body #app#app #page .v1200-ag .v1200-ag-btns button{flex:1}}
