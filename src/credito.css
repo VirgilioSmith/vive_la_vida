@@ -182,3 +182,18 @@ html body #app #page .vcr .vcr-tabs button.is-on:not(#vk-x) svg{color:inherit!im
 .vcr-event-current{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:0;padding:10px 12px;border-radius:var(--vx-r-sm);background:var(--vx-glass-2)}
 .vcr-event-current dt{color:var(--vx-text-2);font-size:.75rem}
 .vcr-event-current dd{margin:3px 0 0;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+/* Registro crediticio: una sola zona de desplazamiento con la acción siempre visible. */
+html body #modal-root .v-reconcile-layer .vcr-sheet:has(>#credEventForm){
+ max-height:min(100%,calc(100dvh - 16px - env(safe-area-inset-top,0px)))!important;
+ overflow:hidden;
+}
+#modal-root #credEventForm{
+ display:flex;flex-direction:column;max-height:inherit;min-height:0;min-width:0;
+}
+#modal-root #credEventForm .v-reconcile-scroll{min-width:0;flex:1 1 auto;overflow-y:auto}
+#modal-root #credEventForm .v-reconcile-foot{flex:0 0 auto}
+#modal-root #credEventForm :is(.field,.vab-field){box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+#modal-root #credEventForm .field{min-height:44px}
+#modal-root #credEventForm .vcr-event-current{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal-root #credEventForm .vcr-event-current>div:last-child{grid-column:1/-1}
