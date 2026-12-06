@@ -50238,10 +50238,6 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 @media (max-width:790px){
  html body #modal-root#modal-root .v260-service-layer .v260-service-picker-dialog{height:auto!important;min-height:0!important;max-height:calc(100dvh - max(10px,env(safe-area-inset-top,0px)))!important}
 }
-/* Wallet móvil: sin desglose RD$/US$ por tarjeta (una sola cifra equivalente) */
-@media (max-width:790px){
- html body #app#app#app .v68-wallet .v1301-split{display:none!important}
-}
 /* Wallet móvil · Evolución del crédito utilizado: períodos arriba y variación pegada, sin espacio vacío */
 @media (max-width:790px){
  html body #app#app#app #page#page .vce-fold[open]{padding-bottom:12px}

@@ -66,7 +66,9 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await read('.v565-primary > strong'),386000);
     assert.equal(await read('.v565-secondary > b'),94000);
     assert.equal(await read('.v1244-limits > strong'),480000);
-    assert.equal(await p.locator('.v550-currency-breakdown,.v1244-ccy').count(),0,'Wallet móvil no muestra desglose RD$/US$');
+    assert.deepEqual(await parts('.v565-primary .v550-currency-breakdown b'),[230000,2600]);
+    assert.deepEqual(await parts('.v565-secondary .v550-currency-breakdown b'),[70000,400]);
+    assert.deepEqual(await parts('.v1244-ccy > span'),[300000,3000]);
     assert.equal(await read('.v1244-gauge b'),19.6);
     assert.equal(await p.locator('.v266-activity').count(),0);
     assert.equal(await p.locator('.v266-wallet-actions button').count(),4);
@@ -112,6 +114,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     // El sobregiro en una tarjeta no consume el disponible de otra.
     await p.evaluate(()=>{const t=window.__T;t.dbg().cards[0].openingDOP=150000;t.inv();t.go('wallet')});
     assert.equal(await read('.v565-secondary > b'),224000);
+    assert.deepEqual(await parts('.v565-primary .v550-currency-breakdown b'),[150000,2600]);
     assert.equal(await read('.v565-primary > strong'),306000);
     // Móvil: las tarjetas se ordenan por deuda utilizada, de mayor a menor (RD$ + US$ convertido), no por límite.
     await p.evaluate(()=>{const t=window.__T;t.dbg().cards[0].limitDOP=250000;t.inv();t.go('wallet')});
@@ -280,7 +283,9 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(moneyText(await consumption.locator('.v1301-total strong').innerText()),47952);
     assert.equal(moneyText(await state.locator('.v1244-limits strong').innerText()),650002);
     assert.match(await state.locator('.v1244-limits strong').innerText(),/^RD\$[\d,]+$/);
+    assert.ok((await state.locator('.v1244-ccy span').allTextContents()).every(v=>/^(RD\$|US\$)[\d,]+$/.test(v)));
     assert.deepEqual(await consumption.locator('.v1301-total .v1301-split span').allTextContents().then(a=>a.map(moneyText)),[11951,600]);
+    assert.deepEqual(await state.locator('.v1244-ccy span').allTextContents().then(a=>a.map(moneyText)),[470001,3000]);
     assert.deepEqual(await limits.locator('.v1301-equivalent').allTextContents().then(a=>a.map(moneyText)),[330001,320001]);
     const share=await consumption.locator('.v1301-rank .v1301-meter i').first().evaluate(el=>parseFloat(el.style.width));
     assert.ok(Math.abs(share-(30951.09/47952.18*100))<1e-3,'Participación calculada con los centavos (la barra guarda 4 decimales)');
@@ -359,6 +364,8 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
      assert.equal(await read('.v565-secondary > b'),debt);
      assert.equal(await read('.v565-primary > strong'),available);
      assert.equal(await read('.v1244-limits > strong'),limit);
+     assert.deepEqual(await parts('.v565-secondary .v550-currency-breakdown b'),debtParts);
+     assert.deepEqual(await parts('.v1244-ccy > span'),limitParts);
      assert.equal(await read('.v1244-gauge b'),Number((100*debt/limit).toFixed(1)));
      individual.push({debt,available,limit,cuts:await parts('.v1244-pill em')});
     }
