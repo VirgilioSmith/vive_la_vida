@@ -6,7 +6,7 @@
  const B=()=>window.__viveIntel;
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  /* página de la app → etiquetas de módulo que la hacen relevante */
- const MAP={overview:['overview'],mobilehub:['overview'],mobilesearch:['overview'],register:['register'],expenses:['register'],categories:['register'],income:['income'],
+ const MAP={overview:['overview'],mobilehub:['overview'],mobilesearch:['overview'],register:['register'],expenses:['register'],balance:['register','accounts'],categories:['register'],income:['income'],
   banks:['banks','accounts'],accounts:['accounts','banks'],wallet:['cards','wallet'],cards:['cards','wallet'],loans:['loans'],patrimony:['patrimony'],
   certificates:['patrimony'],recurring:['recurring'],payments:['pressure','recurring'],pressure:['pressure'],budget:['budget'],personal:['personal'],benefits:['cards'],kpis:['overview'],advanced:['analytics','income'],analytics:['analytics','income'],annual:['analytics','income'],flow:['analytics','income'],projection:['patrimony'],vision:['patrimony'],score:['score','cards'],transactions:['register']};
  const ICON={critical:'!',attention:'!',opportunity:'↗',info:'i',recognition:'✓'};
@@ -106,7 +106,7 @@
   if(od.length)out.push({id:'sc-od',key:'sc-od',rule:'scoped.overdue',engine:'risk',kind:'fact',priority:'critical',modules:[page],title:`${od.length} pago${od.length===1?'':'s'} ${ks.length===1?w[0]+' ':''}vencido${od.length===1?'':'s'} por ${f(od.reduce((s,x)=>s+x.amountDop,0))}`,confidence:{level:'alta'}});
   else if(soon.length)out.push({id:'sc-soon',key:'sc-soon',rule:'scoped.soon',engine:'risk',kind:'fact',priority:'attention',modules:[page],title:`${soon[0].name} vence ${soon[0].days===0?'hoy':'en '+soon[0].days+' día'+(soon[0].days===1?'':'s')}: ${f(soon[0].amountDop)}`,confidence:{level:'alta'}});
   return out}
- const LENS={personal:'personal',advanced:'analytics',analytics:'analytics',annual:'analytics',flow:'analytics',projection:'patrimony',vision:'patrimony',score:'score',transactions:'register',budget:'budget',wallet:'cards',cards:'cards',benefits:'cards',loans:'loans',recurring:'recurring',payments:'recurring',banks:'banks',accounts:'banks',register:'register',expenses:'register',categories:'register',income:'income',patrimony:'patrimony',certificates:'patrimony'};
+ const LENS={personal:'personal',advanced:'analytics',analytics:'analytics',annual:'analytics',flow:'analytics',projection:'patrimony',vision:'patrimony',score:'score',transactions:'register',budget:'budget',wallet:'cards',cards:'cards',benefits:'cards',loans:'loans',recurring:'recurring',payments:'recurring',banks:'banks',accounts:'banks',register:'register',expenses:'register',balance:'register',categories:'register',income:'income',patrimony:'patrimony',certificates:'patrimony'};
  const lensScore=h=>2.3+(h.valence==='risk'?.7:h.valence==='positive'?.3:.1)+(h.urgency||0)*2+(h.confidence?h.confidence.score*.4:0);
  /* De lo macro a lo micro: Inicio (todo viver) → módulo (su escenario) → producto o persona abierta (su detalle) */
  const lensFor=(page,d)=>{if(STRATEGIC.has(page))return d&&d.digest?[...d.digest]:[];const dom=LENS[page];const list=dom&&d&&d.lens&&d.lens[dom]?d.lens[dom]:[];if(!list.length)return [];

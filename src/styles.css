@@ -50281,3 +50281,16 @@ html body #app#app#app .v266-wallet .v266-physical-card.tier-black{background:va
 html body #app#app #page .v1200-ag .v1200-ag-btns{flex:none;display:flex;flex-direction:row;gap:8px}
 html body #app#app #page .v1200-ag button.is-soft{border-color:var(--v-line);color:var(--v-mut)}
 @media(max-width:790px){html body #app#app #page .v1200-ag{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:10px}html body #app#app #page .v1200-ag .v1200-ag-btns{grid-column:1/-1}html body #app#app #page .v1200-ag .v1200-ag-btns button{flex:1}}
+
+/* Flujo · Saldo final: tres cifras y distribución por cuenta */
+@media (min-width:791px){html body #app#app#app #page#page .vflow-kpis.is-three:not(#vk-x){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:790px){html body #app#app#app #page#page .vflow-kpis.is-three .vflow-kpi.is-end{order:-1}}
+html body #app#app #page .vbal-accounts{display:flex;flex-direction:column}
+html body #app#app #page .vbal-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;row-gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--v-line,rgba(120,120,160,.18))}
+html body #app#app #page .vbal-name{display:flex;flex-direction:column;min-width:0}
+html body #app#app #page .vbal-name strong{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #app#app #page .vbal-name small{font-size:12px;opacity:.65}
+html body #app#app #page .vbal-row b{font-size:14px;font-weight:700;white-space:nowrap}
+html body #app#app #page .vbal-row em{font-style:normal;font-size:12px;opacity:.65;min-width:42px;text-align:right}
+html body #app#app #page .vbal-bar{grid-column:1/-1;display:block;height:5px;border-radius:99px;background:rgba(124,92,240,.14);overflow:hidden}
+html body #app#app #page .vbal-bar u{display:block;height:100%;border-radius:99px;background:var(--vexp-acc,#6c5ce7);text-decoration:none}

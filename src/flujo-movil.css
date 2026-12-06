@@ -15,9 +15,10 @@
  .vinc .vinc-hact .btn{flex:1 1 auto;min-height:44px;border-radius:999px;font-size:14px;font-weight:600;justify-content:center}
  /* Navegación Flujo | Ingresos | Egresos: una sola píldora de vidrio de tres segmentos + período secundario */
  .vexp .vflow-head{order:-1;display:grid;gap:10px}
- .vexp .vflow-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;border-radius:999px;background:var(--m-glass);box-shadow:inset 0 0 0 1px var(--m-edge),inset 0 1px 0 var(--m-edge)}
+ .vexp .vflow-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px;border-radius:999px;background:var(--m-glass);box-shadow:inset 0 0 0 1px var(--m-edge),inset 0 1px 0 var(--m-edge)}
  .vexp .vflow-tabs button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:999px;font-size:14px;font-weight:600;color:var(--m-mut);cursor:pointer;text-align:center}
- .vexp .vflow-tabs button svg{width:16px;height:16px;flex:none}
+ .vexp .vflow-tabs button svg{display:none}
+ .vexp .vflow-tabs button{font-size:13px;padding:0 4px;white-space:nowrap}
  .vexp .vflow-tabs button.is-on{background:var(--m-acc);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--m-acc) 28%,transparent)}
  .vexp .vflow-tabs button:focus-visible{outline:2px solid var(--m-acc);outline-offset:2px}
  .vexp .vflow-period{display:flex;align-items:center;justify-content:space-between;gap:10px}

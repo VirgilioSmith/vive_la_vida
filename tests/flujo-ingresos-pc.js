@@ -41,7 +41,7 @@ async function run(browser,{theme,palhex,width=1440,height=900,shot}){
  const top=await p.locator('.module-switch-tabs button').allInnerTexts();
  ok(top.includes('Flujo')&&!top.includes('Ingresos')&&!top.includes('Egresos'),'Movimientos → Flujo reemplaza Ingresos y Egresos: '+top.join('|'));
  await p.locator('.module-switch-tabs button',{hasText:'Flujo'}).click();await p.waitForSelector('.vflow-kpi');
- assert.deepEqual(await p.locator('.vflow-tabs button').allInnerTexts(),['Flujo','Ingresos','Egresos'],'tres vistas');
+ assert.deepEqual(await p.locator('.vflow-tabs button').allInnerTexts(),['Flujo','Ingresos','Egresos','Saldo final'],'cuatro vistas');
  ok(await p.locator('.vflow-tabs .is-on').innerText()==='Flujo','Flujo es la vista predeterminada');
  // Flujo: consistencia contable
  let k=await p.locator('.vflow-kpi strong').allInnerTexts();
