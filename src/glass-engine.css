@@ -707,7 +707,7 @@ html body #app#app#app #page .v137-wealth-month-control.vmes:not(#vk-x){border:1
 html body #app#app#app #page .hero-explainer .v134-change:not(#vk-x){-webkit-text-fill-color:currentColor}
 html body #app#app#app .vmes>input[type=month]:not(#vk-x){position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;opacity:0!important;cursor:pointer;font-size:16px;margin:0!important;padding:0!important;border:0!important}
 html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month){display:inline-flex;align-items:center;gap:8px;min-height:40px}
-html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month)>.vmes-txt{display:inline-flex;align-items:center;color:var(--vx-text,inherit);font-weight:650;font-size:14px;letter-spacing:-.01em}
+html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month)>.vmes-txt{display:inline-flex;align-items:center;color:var(--vx-text,inherit);font-weight:600;font-size:14px;letter-spacing:-.01em}
 html body #app .vmes>.vmes-txt{white-space:nowrap}
 html body #app#app .vmes.v911-month{width:auto!important;max-width:none!important;flex:none!important}
 html body #app .vmes.vmes-otro>.vmes-txt{color:var(--vx-accent-strong,var(--ui-accent,#5b58c8))}
@@ -721,7 +721,7 @@ html body #app .vmes>.vmes-hoy:active{transform:scale(.94)}
 html body #app .vmes-ctl{display:inline-flex;align-items:center;gap:8px;min-height:40px;min-width:172px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.64);background:rgba(255,255,255,.47);color:var(--vx-text,inherit);cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html body:is(.theme-dark,.theme-black) #app .vmes-ctl{border-color:var(--vx-hairline,rgba(255,255,255,.14));background:var(--vx-glass-1,rgba(255,255,255,.06))}
 html body #app .vmes-ctl>svg{width:14px;height:14px;flex:none;color:var(--vx-text-2,#576c94)}
-html body #app .vmes-ctl>.vmes-txt{font-weight:650;font-size:14px}
+html body #app .vmes-ctl>.vmes-txt{font-weight:600;font-size:14px}
 /* Wallet y Bancos PC: el selector sube a la fila de la línea de Intelligence (esquina derecha, sin ocupar alto): los KPI no se desplazan */
 html body #app :is(.vWalletPc,.vBanksPc):not(.vBanks-mobile){position:relative}
 html body #app .vWalletPc-period{position:absolute;top:-56px;right:0;margin:0;z-index:3;display:flex;justify-content:flex-end}

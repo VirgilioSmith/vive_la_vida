@@ -91,7 +91,7 @@
  html body #app#app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z)>.vBanksPc-overview-tile{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;min-height:196px!important;padding:20px 22px!important;border:1px solid var(--bw-edge)!important;border-radius:26px!important;gap:12px!important;grid-template-columns:none!important}
  html body #app#app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z)>.vBanksPc-overview-tile .vBanksPc-overview-top{display:flex!important;align-items:center!important;gap:12px!important}
  html body #app#app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z)>.vBanksPc-overview-tile .vBanksPc-overview-metric{padding:0!important;border:0!important;margin-top:auto!important;text-align:left!important;justify-items:start!important}
- html body #app#app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z)>.vBanksPc-overview-tile .vBanksPc-overview-metric strong{font-size:clamp(20px,1.7vw,26px)!important;white-space:nowrap!important}
+ html body #app#app#app#app#app#app main.vBanksPc-world #page#page .vBanksPc-center>.vBanksPc-mp-all>.vBanksPc-overview:not(#vk-x):not(#vk-y):not(#vk-z)>.vBanksPc-overview-tile .vBanksPc-overview-metric strong{font-size:clamp(17px,1.5vw,26px)!important;white-space:nowrap!important}
 }
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong{white-space:nowrap!important;font-size:clamp(17px,1.35vw,22px)!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong em{font-size:.6em!important}
@@ -101,3 +101,5 @@
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong.is-line{white-space:normal!important;font-size:clamp(14px,1.1vw,17px)!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-top{align-self:stretch!important;justify-self:stretch!important;width:100%!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric{align-self:stretch!important;margin-top:auto!important}
+/* Wallet PC: «Estado del crédito» con altura estable al elegir un banco (la gráfica inferior no salta) */
+ html body #app#app#app main.vWalletPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vWalletPc-state{min-height:372px}

@@ -311,7 +311,7 @@ function ensureDefaultCashAccounts(data){
  }
  return data;
 }
-const init=()=>({version:4,settings:{fx:60,fxAcknowledged:false,menuLayout:'rail',theme:'light',transferTaxPct:0.20,transferFeeDOP:0,transferFeeUSD:0,paletteChoice:'original',paletteHex:'#6866f3',mobilePositionStyle:'creative'},banks:[],ruleVersions:[],recordSnapshots:[],auditLog:[],customCategories:[],hiddenTaxonomy:{categories:[],subcategories:[]},accounts:defaultCashAccounts(),cards:[],loans:[],transactions:[],recurring:[],statements:[],budgets:[],certificates:[],perkUses:[],personalLoans:[],personalContacts:[],txRevisions:[],pendingOperations:[],demo:false});
+const init=()=>({version:4,settings:{fx:60,fxAcknowledged:false,menuLayout:'rail',theme:'light',transferTaxPct:0.20,transferFeeDOP:0,transferFeeUSD:0,paletteChoice:'original',paletteHex:'#6866f3',mobilePositionStyle:'creative'},banks:[],ruleVersions:[],recordSnapshots:[],auditLog:[],customCategories:[],hiddenTaxonomy:{categories:[],subcategories:[]},accounts:defaultCashAccounts(),cards:[],loans:[],transactions:[],recurring:[],statements:[],budgets:[],certificates:[],perkUses:[],personalLoans:[],personalContacts:[],txRevisions:[],pendingOperations:[],creditEvents:[],creditNegotiations:[],demo:false});
 let db=(()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.accounts)&&Array.isArray(x.transactions))return {...init(),...x,settings:{...init().settings,...(x.settings||{})}}}catch(e){}return init()})();
 let privacyMode=false;
 const ui={projectionMenu:false,movementTab:'all',navExpanded:null,showHidden:false,kpiBank:'',kpiEditing:false,page:'overview',expenseRange:'month',bankId:null,bankScope:'all',month:today().slice(0,7),year:nowYear(),search:'',transType:'all',txPeriod:'all',reviewFilter:'all',v361Category:'all',cardId:null,cardDetailTab:'status',cardHistoryCurrency:'DOP',cardHistoryYear:nowYear(),accountId:null,loanId:null,annualDetails:true,annualCurrency:'DOP',forecastScenario:'base',forecastHorizon:12,mobile:false};
@@ -651,7 +651,7 @@ const NAV_FAMILIES=[
 const NAV_SECTIONS={
  register:{title:'Movimientos',hint:'Historial, conciliación y análisis financiero; usa Registrar para crear operaciones.',tabs:[['register','Movimientos','cycle'],['flow','Flujo','analytics'],['budget','Presupuestos','chart'],['categories','Categorías','receipt']]},
 };
-function navFamilyForPage(page){if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(page==='patrimony')return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
+function navFamilyForPage(page){if(page==='credit')return 'wallet';if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(page==='patrimony')return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
 /* Four clear navigation worlds; contextual horizontal switches remain unchanged. */
 const RAIL_DESTINATIONS=[
  ['overview','Resumen','home','Inicio, suscripciones y entre personas'],
@@ -947,7 +947,7 @@ document.addEventListener('click',e=>{
 });
 function mobileHeader(){
  if(ui.page!=='overview')return '';
- const pageName={pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
+ const pageName={credit:'Evolución crediticia',pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
  return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
 }
 /* Momentos · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
@@ -993,7 +993,7 @@ function mobileBottomNavigation(){
  if((window.scrollY||0)<24)vDockCompact=false;
  // Cada producto bancario pertenece al espacio Bancos; no debe marcar Explorar por error.
  const bankingPages=['banks','accounts','cards','loans','certificates','benefits'];
- const current=ui.page==='cards'?'wallet':bankingPages.includes(ui.page)?'banks':(['overview','wallet','mobilehub'].includes(ui.page)?ui.page:'mobilehub');
+ const current=ui.page==='cards'||ui.page==='credit'?'wallet':bankingPages.includes(ui.page)?'banks':(['overview','wallet','mobilehub'].includes(ui.page)?ui.page:'mobilehub');
  const items=[['overview','Inicio','home'],['wallet','Wallet','card'],['banks','Bancos','landmark'],['mobilehub','Explorar','grid'],['mobilesearch','Buscar','search']];
  const explore=ui.page==='mobilehub'; // Explorar: la barra se transforma en Inicio · centro estratégico · Buscar (o campo de búsqueda)
  const field=explore?`<label class="vx-dock-field" data-vx-field="1">${icon('search')}<input type="search" id="v154-mobile-search-input" placeholder="Explora tus finanzas…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Explora tus finanzas" aria-controls="v154-mobile-search-results" value="${sanitize(ui.v154MobileSearchQuery||'')}"><button type="button" class="vx-dock-send" data-vx-submit="1" aria-label="Buscar o preguntar a viver Intelligence">${icon('arrow')}</button></label>`:'';
@@ -1897,6 +1897,7 @@ function vWalletPcStrategic(){
      <button type="button" data-act="walletPcSelect" aria-pressed="${!selected}"><span class="vWalletPc-product-mark is-global" aria-hidden="true">${v153DockIcon('layers')}</span><span><strong>Créditos generales</strong><small>Todas tus tarjetas</small></span>${icon('arrow')}</button>
      ${Array.from(groups).map(groupButton).join('')}
     </div>
+    ${all.length?vCrEntry():''}
    </section>
    <section class="vWalletPc-panel vWalletPc-state" aria-labelledby="vWalletPc-state-title">
     <header><h2 id="vWalletPc-state-title">${icon('card')}Estado del crédito</h2>${active?`<div class="vWalletPc-bank-context">${mark(active)}<div><strong>${sanitize(bankOf(active))}</strong><small>${list.length} ${list.length===1?'tarjeta':'tarjetas'}</small></div></div>`:''}${list.length?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" aria-label="Ver ${selected?'estado del banco':'estado consolidado del crédito'}">${icon('arrow')}</button>`:''}</header>
@@ -2150,6 +2151,7 @@ function v68Wallet(){
  <div class="v1244-cutbox">${(()=>{const L=[[dop,'DOP','RD$'],[usd,'USD','US$']].map(([st,cc,sym])=>{const bill=num(st.billed),has=bill>.005&&!!st.nextDue;return {st,cc,sym,bill,has,late:has&&st.nextDue<today(),date:has?st.nextDue:''}});const act=L.filter(x=>x.has),lateL=act.filter(x=>x.late),isLate=lateL.length>0,cutStatus=vWalletCutStatus(dop.billed,usd.billed,act.map(x=>x.date).sort()[0]),title=global?(isLate?'CORTES ATRASADOS':'CORTES PENDIENTES'):(isLate?'CORTE ATRASADO':'CORTE PENDIENTE');
  return `<div class="v1244-cuthead ${isLate?'is-late':act.length?'is-soon':'is-ok'}"><strong>${icon('calendar')}${title}</strong>${vWalletCutBadge(cutStatus)}</div><div class="v1244-pills">${L.map(x=>{const amt=num(x.bill).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return `<button type="button" class="v1244-pill" ${x.has?`${action('pay-cut',`data-act="payCard" data-id="${sanitize(active.id)}"`)} data-ccy="${x.cc}"`:'disabled'} title="${x.has?(x.late?'Venció ':'Vence ')+prettyDate(x.date):''}" aria-label="${x.has?'Pagar corte en '+x.sym+' '+amt+' · '+prettyDate(x.date):'Sin saldo facturado en '+x.sym}"><span class="v1244-pill-top">${icon(x.cc==='DOP'?'wallet':'card')}<b>${x.sym}</b><em>${amt}</em></span><span class="v1244-pill-go">${icon('arrow')}</span></button>`}).join('')}</div>`})()}</div>
 </section>
+ ${vCrEntry()}
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
  ${vCreditEvolution(global?cards:[active],{pc:false})}</section>`;
@@ -2188,14 +2190,14 @@ function main(){
  }
  if(isMobileViewport()&&ui.page==='kpis')ui.page='overview';
  if(ui.page==='personalize' && !isMobileViewport()){ui.page='settings';v242SettingsPane='home';}
- const heads={balance:['Saldo final','Cómo cierra tu dinero cada período'],flow:['Flujo','Ingresos, egresos y resultado neto'],score:['viver Score','Tu comportamiento crediticio, explicado.'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
+ const heads={credit:['Evolución crediticia','Cómo has construido tu capacidad crediticia'],balance:['Saldo final','Cómo cierra tu dinero cada período'],flow:['Flujo','Ingresos, egresos y resultado neto'],score:['viver Score','Tu comportamiento crediticio, explicado.'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
  let h=heads[ui.page]||heads.overview;
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
  h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
   <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><div class="vhd-period" data-vhd-period></div>${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
  
- ${bankView||ui.page==='wallet'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
+ ${bankView||ui.page==='wallet'||ui.page==='credit'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
 }
 function shellKpi(title,v,foot,ico,tone=''){return `<div class="kpi"><div class="kpi-head">${sanitize(title)}<span class="kpi-icon">${icon(ico)}</span></div><div class="kpi-value ${tone}">${v}</div><div class="kpi-foot">${foot}</div></div>`}
@@ -2695,7 +2697,7 @@ function vBanksFitConsumption(){
  for(let i=rows.length-1;i>=2&&over();i--){
   const r=rows[i],before=bottom();r.hidden=true;r.style.setProperty('display','none','important');hid++;hiddenRows.unshift(r);eq+=num(r.dataset.eq);render();
   /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
-  if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);dop-=num(r.dataset.dop);usd-=num(r.dataset.usd);render();break}
+  if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);render();break}
  }
  if(!hid)gen.remove();
 }
@@ -5552,6 +5554,7 @@ function cardForm(id,preBank){
  ${moreStart}
  ${formItem('acquiredOn','Mes y año en que la adquiriste (antigüedad)',String(o.acquiredOn||'').slice(0,7),'month','max="'+today().slice(0,7)+'"')}
  ${formItem('last4','Últimos 4 dígitos (opcional)',o.last4,'text','maxlength="4" pattern="[0-9]{0,4}" placeholder="1234"')}
+ ${(db.cards||[]).some(x=>x.id!==id&&!x.archived)?formSelect('sharedLimitWith','¿Comparte el límite con otra tarjeta? (adicional o doble marca)',[['','No, tiene límite propio'],...(db.cards||[]).filter(x=>x.id!==id&&!x.archived).map(x=>[x.id,x.name+' · '+bankOf(x)])],o.sharedLimitWith||''):''}
  ${formItem('annualFeeRenewal','Renovación de anualidad (opcional)',o.annualFeeRenewal||'','date','')}
  <div class="form-full smart-mini-heading">Saldos al comenzar</div>
  ${formItem('openingDOP','Deuda inicial · RD$',o.openingDOP,'number','min="0" step="0.01" required')}
@@ -7815,7 +7818,7 @@ document.addEventListener('focusout',ev=>{if(ev.target.closest?.('[data-chart-ti
 document.addEventListener('pointerleave',hideChartTip);
 
 /* V394 · Pila de navegación de interfaz, sin mutaciones financieras. */
-const V394_TITLES={balance:'Saldo final',flow:'Flujo',score:'Score',overview:'Inicio',banks:'Instituciones',accounts:'Cuentas',cards:'Tarjetas',loans:'Préstamos',certificates:'Certificados',register:'Movimientos',income:'Ingresos',expenses:'Egresos',budget:'Presupuestos',categories:'Categorías',recurring:'Suscripciones',personal:'Entre personas',pressure:'Presión financiera',advanced:'Analítica',patrimony:'Patrimonio',settings:'Configuración',mobilehub:'Explorar',wallet:'Wallet',analytics:'Análisis',vision:'Visión global'};
+const V394_TITLES={credit:'Evolución crediticia',balance:'Saldo final',flow:'Flujo',score:'Score',overview:'Inicio',banks:'Instituciones',accounts:'Cuentas',cards:'Tarjetas',loans:'Préstamos',certificates:'Certificados',register:'Movimientos',income:'Ingresos',expenses:'Egresos',budget:'Presupuestos',categories:'Categorías',recurring:'Suscripciones',personal:'Entre personas',pressure:'Presión financiera',advanced:'Analítica',patrimony:'Patrimonio',settings:'Configuración',mobilehub:'Explorar',wallet:'Wallet',analytics:'Análisis',vision:'Visión global'};
 let v394PreviousPage=null;
 let v394Stack=[];
 let v394SkipNext=false;
@@ -8545,7 +8548,7 @@ case 'categoryForm':{
  break;
 }
 case 'accountForm':{let prev=account(id),use=prev&&db.transactions.some(t=>t.accountId===id||t.toAccountId===id);if(use&&prev.currency!==v.currency)throw Error('No cambies la moneda de una cuenta con movimientos; crea otra cuenta para evitar distorsión histórica.');let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',kind:v.kind,currency:v.currency,opening:rnd(v.opening),opened:v.opened,last4:v.last4||'',annualRate:num(v.annualRate),acquiredOn:validAcquiredOn(v.acquiredOn)};if(!entry.name||!bank(entry.bankId))throw Error('Indica el nombre y banco de la cuenta.');if(id){financeAuditDiff('cuenta',prev.id,prev,entry,['name','kind','annualRate','last4','acquiredOn']);Object.assign(prev,entry)}else{db.accounts.push(entry);try{financeSnapshot('cuenta',entry.id,{currency:entry.currency,kind:entry.kind,opened:entry.opened,annualRate:num(entry.annualRate)},{opening:rnd(entry.opening)})}catch(_){}}break}
-case 'cardForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',last4:v.last4||'',acquiredOn:validAcquiredOn(v.acquiredOn),network:v.network||'other',tier:v.tier||'classic',cutDay:num(v.cutDay),dueDay:num(v.dueDay),limitDOP:rnd(v.limitDOP),limitUSD:rnd(v.limitUSD),openingDOP:rnd(v.openingDOP),openingUSD:rnd(v.openingUSD),openingBilledDOP:rnd(v.openingBilledDOP),openingBilledUSD:rnd(v.openingBilledUSD),overdraftDOP:rnd(num(v.limitDOP)*num(v.overdraftPctDOP)/100),overdraftUSD:rnd(num(v.limitUSD)*num(v.overdraftPctUSD)/100),overdraftPctDOP:num(v.overdraftPctDOP),overdraftPctUSD:num(v.overdraftPctUSD),cashbackPct:card(id)?.cashbackPct||0,annualFeeDOP:v.annualFeeCurrency==='DOP'?rnd(v.annualFeeAmount):0,annualFeeUSD:v.annualFeeCurrency==='USD'?rnd(v.annualFeeAmount):0,annualFeeAmount:rnd(v.annualFeeAmount),annualFeeCurrency:v.annualFeeCurrency,annualFeeRenewal:v.annualFeeRenewal||'',rewardsProgram:card(id)?.rewardsProgram||'cashback',rewardsName:card(id)?.rewardsName||'',benefitsDescription:card(id)?.benefitsDescription||'',benefitRules:card(id)?.benefitRules||[],opened:v.opened,minPct:num(v.minPct),minFloor:Math.max(0,num(v.minFloor)),aprDOP:num(v.aprDOP),aprUSD:num(v.aprUSD),advanceFeePct:Number(v.advanceFeePct)};if(!entry.name||!bank(entry.bankId))throw Error('Indica el nombre y banco de la tarjeta.');if(!Number.isFinite(entry.advanceFeePct)||entry.advanceFeePct<0||entry.advanceFeePct>100)throw Error('La comisión de avance debe estar entre 0% y 100%.');if([entry.limitDOP,entry.limitUSD,entry.openingDOP,entry.openingUSD].some(x=>x<0))throw Error('Los límites y deudas iniciales no pueden ser negativos.');if([entry.openingBilledDOP,entry.openingBilledUSD,entry.overdraftDOP,entry.overdraftUSD,entry.annualFeeDOP,entry.annualFeeUSD].some(x=>x<0)||entry.overdraftPctDOP>1000||entry.overdraftPctUSD>1000||entry.openingBilledDOP>entry.openingDOP||entry.openingBilledUSD>entry.openingUSD)throw Error('La deuda al corte no puede superar la deuda inicial; los sobregiros no pueden ser negativos.');if(!Number.isInteger(entry.cutDay)||entry.cutDay<1||entry.cutDay>31||!Number.isInteger(entry.dueDay)||entry.dueDay<1||entry.dueDay>31)throw Error('El día de corte y el de pago deben ser enteros entre 1 y 31.');
+case 'cardForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',last4:v.last4||'',acquiredOn:validAcquiredOn(v.acquiredOn),network:v.network||'other',tier:v.tier||'classic',cutDay:num(v.cutDay),dueDay:num(v.dueDay),limitDOP:rnd(v.limitDOP),limitUSD:rnd(v.limitUSD),openingDOP:rnd(v.openingDOP),openingUSD:rnd(v.openingUSD),openingBilledDOP:rnd(v.openingBilledDOP),openingBilledUSD:rnd(v.openingBilledUSD),overdraftDOP:rnd(num(v.limitDOP)*num(v.overdraftPctDOP)/100),overdraftUSD:rnd(num(v.limitUSD)*num(v.overdraftPctUSD)/100),overdraftPctDOP:num(v.overdraftPctDOP),overdraftPctUSD:num(v.overdraftPctUSD),cashbackPct:card(id)?.cashbackPct||0,annualFeeDOP:v.annualFeeCurrency==='DOP'?rnd(v.annualFeeAmount):0,annualFeeUSD:v.annualFeeCurrency==='USD'?rnd(v.annualFeeAmount):0,annualFeeAmount:rnd(v.annualFeeAmount),annualFeeCurrency:v.annualFeeCurrency,annualFeeRenewal:v.annualFeeRenewal||'',rewardsProgram:card(id)?.rewardsProgram||'cashback',rewardsName:card(id)?.rewardsName||'',benefitsDescription:card(id)?.benefitsDescription||'',benefitRules:card(id)?.benefitRules||[],opened:v.opened,minPct:num(v.minPct),minFloor:Math.max(0,num(v.minFloor)),aprDOP:num(v.aprDOP),aprUSD:num(v.aprUSD),advanceFeePct:Number(v.advanceFeePct),sharedLimitWith:v.sharedLimitWith&&v.sharedLimitWith!==id&&card(v.sharedLimitWith)?v.sharedLimitWith:''};if(!entry.name||!bank(entry.bankId))throw Error('Indica el nombre y banco de la tarjeta.');if(!Number.isFinite(entry.advanceFeePct)||entry.advanceFeePct<0||entry.advanceFeePct>100)throw Error('La comisión de avance debe estar entre 0% y 100%.');if([entry.limitDOP,entry.limitUSD,entry.openingDOP,entry.openingUSD].some(x=>x<0))throw Error('Los límites y deudas iniciales no pueden ser negativos.');if([entry.openingBilledDOP,entry.openingBilledUSD,entry.overdraftDOP,entry.overdraftUSD,entry.annualFeeDOP,entry.annualFeeUSD].some(x=>x<0)||entry.overdraftPctDOP>1000||entry.overdraftPctUSD>1000||entry.openingBilledDOP>entry.openingDOP||entry.openingBilledUSD>entry.openingUSD)throw Error('La deuda al corte no puede superar la deuda inicial; los sobregiros no pueden ser negativos.');if(!Number.isInteger(entry.cutDay)||entry.cutDay<1||entry.cutDay>31||!Number.isInteger(entry.dueDay)||entry.dueDay<1||entry.dueDay>31)throw Error('El día de corte y el de pago deben ser enteros entre 1 y 31.');
  if(!/^\d{0,4}$/.test(entry.last4||''))throw Error('Los últimos dígitos deben contener hasta cuatro números.');
  if(entry.annualFeeRenewal&&!/^\d{4}-\d{2}-\d{2}$/.test(entry.annualFeeRenewal))throw Error('La fecha de renovación de anualidad no es válida.');
  if(id){
@@ -8566,7 +8569,7 @@ case 'cardForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,ban
    if(!financeRuleList('tarjeta.pago_minimo',id).length)financeRuleAdd('tarjeta.pago_minimo',id,{pct:num(prior.minPct||5),floor:num(prior.minFloor||0)},'2000-01-01');
    financeRuleAdd('tarjeta.pago_minimo',id,{pct:num(entry.minPct||5),floor:num(entry.minFloor||0)},today());
   }
-  financeAuditDiff('tarjeta',prior.id,prior,entry,['acquiredOn','name','limitDOP','limitUSD','aprDOP','aprUSD','advanceFeePct','minPct','minFloor','annualFeeAmount','annualFeeCurrency','network','tier','overdraftDOP','overdraftUSD','last4']);
+  financeAuditDiff('tarjeta',prior.id,prior,entry,['acquiredOn','name','limitDOP','limitUSD','aprDOP','aprUSD','advanceFeePct','minPct','minFloor','annualFeeAmount','annualFeeCurrency','network','tier','overdraftDOP','overdraftUSD','last4','sharedLimitWith']);
   Object.assign(prior,entry);
  }else{db.cards.push(entry);try{financeRuleAdd('tarjeta.condiciones',entry.id,Object.fromEntries(CONDICIONES_TARJETA.map(k=>[k,entry[k]??null])),entry.opened||today())}catch(_){}try{financeSnapshot('tarjeta',entry.id,{cutDay:entry.cutDay,dueDay:entry.dueDay,minPct:entry.minPct,minFloor:entry.minFloor||0,advanceFeePct:entry.advanceFeePct,aprDOP:entry.aprDOP,aprUSD:entry.aprUSD,limitDOP:entry.limitDOP,limitUSD:entry.limitUSD,annualFee:{amount:num(entry.annualFeeAmount),currency:entry.annualFeeCurrency||'DOP'}},{limitDOP:entry.limitDOP,limitUSD:entry.limitUSD})}catch(_){}}break}
 case 'certificateForm':{let entry={id:id||uuid(),name:String(v.name||'').trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',currency:v.currency,principal:rnd(v.principal),rate:num(v.rate),startDate:v.startDate,maturityDate:v.maturityDate,taxPct:num(v.taxPct),payoutFrequency:v.payoutFrequency,capitalMode:v.capitalMode==='pending'?'pending':'already',note:String(v.note||'').trim(),acquiredOn:validAcquiredOn(v.acquiredOn)};if(!entry.name||!bank(entry.bankId)||entry.principal<=0||entry.maturityDate<=entry.startDate)throw Error('Verifica banco, capital y fechas: vencimiento posterior al inicio.');
@@ -9677,7 +9680,7 @@ const v405ArrayCollections=new Set([
  'certificates','perkUses','personalLoans','personalContacts','txRevisions',
  'pendingOperations','rewardBalances','customCategories','automationEvents',
  'budgetVersions','fiscalRulesVersions','incomeSchedules','extraIncomes','institutionBenefits',
- 'v144PendingBenefits','v144ScheduledCosts','ruleVersions','recordSnapshots','auditLog'
+ 'v144PendingBenefits','v144ScheduledCosts','ruleVersions','recordSnapshots','auditLog','creditEvents','creditNegotiations'
 ]);
 let v405Base={},v405Revision=0,v405Loaded=false;
 const v405Clone=v=>JSON.parse(JSON.stringify(v));
@@ -10148,7 +10151,7 @@ window.__f360Test={phase:()=>f33Phase,ready:()=>f33Active,cloudUser:()=>f33User?
 const v717PaymentsReady=f33Ready;
 f33Ready=function(){v717PaymentsReady();
  const target=new URLSearchParams(location.search).get('open');
- const allowed=new Set(['overview','patrimony','wallet','payments','pressure','banks','accounts','loans','recurring','personal','income','expenses','categories','budget','register','settings','certificates','transactions','benefits','analytics','projection','score','flow','balance','annual']);
+ const allowed=new Set(['overview','patrimony','wallet','payments','pressure','banks','accounts','loans','recurring','personal','income','expenses','categories','budget','register','settings','certificates','transactions','benefits','analytics','projection','score','flow','balance','annual','credit']);
  if(!f33SafeBoot()&&allowed.has(target)){try{ui.page=target;render();window.scrollTo(0,0)}catch(err){console.warn('[viver] Enlace a sección:',err?.message||String(err));ui.page='overview';f33CoreRender();}}
 };
 
@@ -11057,6 +11060,335 @@ function vBalancePage(){
    <section class="vexp-panel vbal-accounts"><header><span class="vexp-ico">${icon('wallet')}</span><div><h2>Saldo por cuenta</h2><p>Al ${sanitize(prettyDate(asOf))}</p></div></header>${list}</section></div></div>`;
 }
 pages.balance=vBalancePage;
+/* Evolución crediticia · viver Estratega (módulo Tarjetas).
+   Motor: src/intelligence/credito.js (ViveCredito, puro y sin red). Aquí solo: adaptador de datos, vista y formularios.
+   Fuentes: vigencias de límites que viver ya guarda al editar una tarjeta (tarjeta.condiciones), cambios de categoría del
+   registro de auditoría, historial manual (db.creditEvents) y negociaciones (db.creditNegotiations). Nada se envía fuera. */
+const VCR_VIEWS=[['evo','Evolución','chart'],['pos','Posicionamiento','landmark'],['str','Estratega','sparkles'],['sim','Simulador','analytics'],['neg','Negociaciones','list']];
+const VCR_PERIODS=[['3m','3 M'],['6m','6 M'],['1y','1 A'],['3y','3 A'],['5y','5 A'],['all','Inicio']];
+let vCrMemo={sig:'',model:null};
+function vCrInput(){
+ const prod=(list,kind)=>(list||[]).filter(x=>x&&x.bankId).map(x=>({bankId:x.bankId,date:String(acquiredOnOf(x,kind)||'').slice(0,10)})).filter(x=>x.date);
+ return {today:today(),banks:(db.banks||[]).map(b=>({id:b.id,name:b.name})),
+  cards:(db.cards||[]).map(c=>({id:c.id,name:c.name,bankId:c.bankId,tier:cardTierKey(c),network:c.network||'',acquiredOn:c.acquiredOn||'',opened:c.opened||'',limitDOP:num(c.limitDOP),limitUSD:num(c.limitUSD),archived:!!c.archived,sharedWith:c.sharedLimitWith||''})),
+  rules:(db.ruleVersions||[]).filter(r=>r.clave==='tarjeta.condiciones').map(r=>({subject:r.sujeto,desde:r.desde,valor:r.valor})),
+  tierChanges:(db.auditLog||[]).filter(a=>a&&a.entidad==='tarjeta'&&a.despues&&a.despues.tier!==undefined).map(a=>({cardId:a.idRegistro,date:String(a.en||'').slice(0,10),from:a.antes?.tier||null,to:a.despues.tier})),
+  events:db.creditEvents||[],negotiations:db.creditNegotiations||[],
+  relationships:[...prod(db.accounts,'account'),...prod(db.loans,'loan'),...prod(db.certificates,'certificate')]};
+}
+function vCrModel(){
+ if(!window.ViveCredito)return null;
+ const input=vCrInput(),sig=JSON.stringify(input);
+ if(sig!==vCrMemo.sig)vCrMemo={sig,model:window.ViveCredito.build(input)};
+ return vCrMemo.model;
+}
+const vCrCur=()=>ui.credCur==='USD'?'USD':'DOP';
+const vCrSym=k=>k==='USD'?'US$':'RD$';
+const vCrMoney=(v,k)=>money(v,k,0);
+const vCrPct=v=>v===null||v===undefined||!Number.isFinite(v)?'—':(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString('es-DO')+' %';
+const vCrEv={alta:['Evidencia alta','is-high'],media:['Evidencia media','is-mid'],baja:['Evidencia baja','is-low']};
+const vCrChip=(t,cls='')=>`<span class="vcr-chip ${cls}">${sanitize(t)}</span>`;
+function vCrSeriesChart(series,k,partialFrom){
+ const pts=series.filter(p=>p.value!==null);
+ if(pts.length<1)return '<p class="vcr-empty">Aún no hay límites registrados en esta moneda.</p>';
+ const mob=isMobileViewport(),W=mob?360:640,H=mob?200:220,L=mob?48:62,R=mob?12:18,T=26,B=30,iw=W-L-R,ih=H-T-B;
+ const max=Math.max(1,...pts.map(p=>p.value))*1.12,min=0;
+ const xs=i=>pts.length===1?L+iw/2:L+i*(iw/(pts.length-1)),ys=v=>T+ih-(v-min)/(max-min)*ih;
+ let d='';pts.forEach((p,i)=>{const x=xs(i),y=ys(p.value);d+=i?` H${x.toFixed(1)} V${y.toFixed(1)}`:`M${x.toFixed(1)} ${y.toFixed(1)}`});
+ const area=`${d} V${T+ih} H${L} Z`;
+ const grid=[0,.5,1].map(f=>{const v=max*f,y=ys(v);return `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="vcr-grid"/><text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" class="vcr-ax">${shorten(v)}</text>`}).join('');
+ const every=Math.max(1,Math.ceil(pts.length/(mob?4:6))),lastLab=Math.floor((pts.length-1)/every)*every;
+ const labels=pts.map((p,i)=>(i%every||(i===lastLab&&pts.length-1-i<every*.6&&i!==pts.length-1))&&i!==pts.length-1?'':`<text x="${xs(i).toFixed(1)}" y="${H-8}" text-anchor="${i===pts.length-1&&pts.length>1?'end':i===0&&pts.length>1?'start':'middle'}" class="vcr-ax">${sanitize(window.ViveCredito.monthName(p.date))}</text>`).join('');
+ const dots=pts.map((p,i)=>i&&i!==pts.length-1&&pts[i-1].value===p.value?'':`<circle cx="${xs(i).toFixed(1)}" cy="${ys(p.value).toFixed(1)}" r="${i===pts.length-1?5:3}" class="vcr-dot${i===pts.length-1?' is-last':''}" data-chart-tip="${sanitize(window.ViveCredito.monthName(p.date))}|Capacidad: ${vCrMoney(p.value,k)}" tabindex="0"/>`).join('');
+ let shade='';
+ if(partialFrom&&pts[0].date<partialFrom){const idx=pts.findIndex(p=>p.date>=partialFrom);const x=idx<0?W-R:xs(idx);shade=`<rect x="${L}" y="${T}" width="${Math.max(0,x-L).toFixed(1)}" height="${ih}" class="vcr-partial"/><text x="${(L+6)}" y="${T+14}" class="vcr-ax">Datos incompletos</text>`}
+ return `<svg class="vcr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de la capacidad crediticia en ${vCrSym(k)}"><defs><linearGradient id="vcrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--vcr-acc)" stop-opacity=".30"/><stop offset="1" stop-color="var(--vcr-acc)" stop-opacity="0"/></linearGradient></defs>${grid}${shade}<path d="${area}" fill="url(#vcrArea)"/><path d="${d}" class="vcr-line" fill="none"/>${dots}${labels}</svg>`;
+}
+function vCrSpark(tl){
+ if(!tl||tl.length<2)return '';
+ const W=96,H=28,max=Math.max(...tl.map(p=>p.value)),min=Math.min(...tl.map(p=>p.value)),span=Math.max(1,max-min);
+ let d='';tl.forEach((p,i)=>{const x=i*(W/(tl.length-1)),y=H-3-(p.value-min)/span*(H-6);d+=i?` H${x.toFixed(1)} V${y.toFixed(1)}`:`M0 ${y.toFixed(1)}`});
+ return `<svg class="vcr-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none"/></svg>`;
+}
+function vCrInsights(M,kinds,title='viver Intelligence'){
+ const list=M.insights.filter(i=>!kinds||kinds.includes(i.kind));
+ if(!list.length)return '';
+ return `<section class="vcr-panel vcr-intel" aria-label="${sanitize(title)}"><header><span class="vcr-ico">${icon('sparkles')}</span><div><h2>${sanitize(title)}</h2><p>Conclusiones sobre tus límites y entidades, con su nivel de evidencia</p></div></header>
+  <div class="vcr-intel-list">${list.map(i=>`<article class="vcr-insight is-${i.tone}"><div><strong>${sanitize(i.title)}</strong><p>${sanitize(i.body)}</p></div>${vCrChip(vCrEv[i.evidence][0],vCrEv[i.evidence][1])}</article>`).join('')}</div></section>`;
+}
+function vCrHead(M,k){
+ const tab=ui.credView||'evo',per=ui.credPeriod||'all';
+ const tabs=`<nav class="vcr-tabs" aria-label="Perspectivas de Evolución crediticia">${VCR_VIEWS.map(([id,l,g])=>`<button type="button" data-act="credView" data-id="${id}" class="${tab===id?'is-on':''}" ${tab===id?'aria-current="page"':''}>${icon(g)}<span>${l}</span></button>`).join('')}</nav>`;
+ const cur=`<div class="vcr-seg" role="group" aria-label="Moneda">${['DOP','USD'].map(c=>`<button type="button" data-act="credCur" data-id="${c}" aria-pressed="${k===c}" class="${k===c?'is-on':''}">${vCrSym(c)}</button>`).join('')}</div>`;
+ const period=['evo','pos'].includes(tab)?`<div class="vcr-seg" role="group" aria-label="Período">${VCR_PERIODS.map(([id,l])=>`<button type="button" data-act="credPeriod" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}" title="${id==='all'?'Desde la primera apertura':l}">${l}</button>`).join('')}</div>`:'';
+ return `<div class="vcr-top"><button type="button" class="vcr-back" data-act="navigate" data-id="wallet">${icon('arrow')}<span>Wallet</span></button>${tabs}<div class="vcr-controls">${cur}${period}</div></div>`;
+}
+function vCrKpis(M,k){
+ const per=ui.credPeriod||'all',ma=M.monthlyAnnual(k),g=M.periodGrowth(k,per),s=M.series(k,'all');
+ const peak=s.length?Math.max(...s.map(p=>p.value)):0;
+ const firstOpen=M.cards.map(c=>c.acquired).filter(Boolean).sort()[0]||null;
+ const last=M.milestones.find(m=>m.kind==='up'&&m.currency===k);
+ const cards=M.cards.filter(c=>c.cur[k]),shared=cards.filter(c=>c.sharedWith).length;
+ const kpi=(ico,label,value,foot,cls='')=>`<article class="vcr-kpi ${cls}"><span class="vcr-ico">${icon(ico)}</span><div><span>${label}</span><strong>${value}</strong><small>${foot}</small></div></article>`;
+ const perLabel=(VCR_PERIODS.find(p=>p[0]===per)||[])[1];
+ return `<section class="vcr-kpis" aria-label="Indicadores de evolución crediticia">
+  ${kpi('card','Capacidad actual',vCrMoney(ma.current,k),`${cards.length} ${cards.length===1?'tarjeta':'tarjetas'}${shared?` · ${shared} con límite compartido (no se duplica)`:''}`,'is-main')}
+  ${kpi('up',per==='all'?'Crecimiento acumulado':'Crecimiento · '+perLabel,g?(g.delta>0?'+':'')+vCrMoney(g.delta,k):'—',g?`${vCrPct(g.pct)}${g.multiple&&g.multiple>=1.05?` · ×${(Math.round(g.multiple*10)/10).toLocaleString('es-DO')}`:''}${g.partial?' · datos incompletos al inicio':''}`:'Sin historial suficiente')}
+  ${kpi('chart','Máximo histórico',vCrMoney(peak,k),peak>ma.current?'Tu capacidad llegó a ser mayor':'Estás en tu máximo')}
+  ${(()=>{const mo=firstOpen?window.ViveCredito.monthsBetween(firstOpen,M.today):null;return kpi('calendar','Antigüedad crediticia',mo===null?'Sin fecha':(mo>=12?Math.floor(mo/12)+(Math.floor(mo/12)===1?' año':' años'):mo+(mo===1?' mes':' meses')),mo===null?'Indica el mes de adquisición de tus tarjetas':`${mo>=12&&mo%12?'y '+(mo%12)+(mo%12===1?' mes':' meses')+' · ':''}desde ${window.ViveCredito.monthName(firstOpen)}`)})()}
+  ${kpi('history','Último aumento',last?window.ViveCredito.monthName(last.date):'Sin registro',last?`Hace ${window.ViveCredito.monthsBetween(last.date,M.today)} meses · ${sanitize(last.bank)}`:'Aún no hay aumentos en '+vCrSym(k))}
+ </section>`;
+}
+function vCrEvolution(M,k){
+ const per=ui.credPeriod||'all',s=M.series(k,per),ma=M.monthlyAnnual(k),cf=M.completeFrom(k);
+ const C=window.ViveCredito;
+ const all=M.cards.filter(c=>c.cur[k]);
+ const ups=all.flatMap(c=>c.cur[k].changes.filter(x=>x.up)),avg=ups.filter(u=>u.pct!==null);
+ const growth=`<section class="vcr-panel vcr-growth"><header><span class="vcr-ico">${icon('up')}</span><div><h2>Crecimiento</h2><p>Capacidad total en ${vCrSym(k)}, sin duplicar límites compartidos</p></div></header>
+  <dl class="vcr-dl">
+   <div><dt>Último mes</dt><dd>${(ma.monthly>0?'+':'')+vCrMoney(ma.monthly,k)}</dd></div>
+   <div><dt>Últimos 12 meses</dt><dd>${(ma.annual>0?'+':'')+vCrMoney(ma.annual,k)}</dd></div>
+   <div><dt>Desde la primera tarjeta</dt><dd>${(ma.cumulative>0?'+':'')+vCrMoney(ma.cumulative,k)}</dd></div>
+   <div><dt>Aumentos registrados</dt><dd>${ups.length}${avg.length?` · promedio ${vCrPct(avg.reduce((a,u)=>a+u.pct,0)/avg.length)}`:''}</dd></div>
+  </dl>${cf?`<p class="vcr-note">Antes de ${C.monthName(cf)} hay tarjetas abiertas cuyo límite no está registrado; ese tramo se marca como incompleto.</p>`:''}</section>`;
+ const rows=all.slice().sort((a,b)=>b.cur[k].current-a.cur[k].current).map(c=>{const m=c.cur[k];
+  return `<article class="vcr-card-row"><div class="vcr-card-id"><strong>${sanitize(c.name)}</strong><small>${sanitize(c.bank)} · ${sanitize(C.tierName(c.tier))}${c.tenure!==null?' · '+C.yearsTxt(c.tenure):''}</small>${c.sharedWith?vCrChip('Límite compartido','is-low'):''}${m.hasApprox?vCrChip('Incluye datos aproximados','is-mid'):''}</div>
+   ${vCrSpark(m.timeline)}
+   <dl><div><dt>Inicial</dt><dd>${vCrMoney(m.initial,k)}</dd></div><div><dt>Actual</dt><dd>${vCrMoney(m.current,k)}</dd></div><div><dt>Máximo</dt><dd>${vCrMoney(m.max,k)}</dd></div><div><dt>Aumentos</dt><dd>${m.increases}${m.decreases?' · '+m.decreases+' red.':''}</dd></div><div><dt>Último aumento</dt><dd>${m.lastIncrease?C.monthName(m.lastIncrease):'—'}</dd></div></dl>
+   <button type="button" class="vcr-mini" data-act="credAddEvent" data-id="${sanitize(c.id)}">${icon('plus')}<span>Historial</span></button></article>`}).join('');
+ const ms=M.milestones.filter(m=>!m.currency||m.currency===k);
+ const cut=s.length?s[0].date:null;
+ const shown=ms.filter(m=>per==='all'||!cut||m.date>=cut);
+ const tline=shown.length?`<ol class="vcr-timeline">${shown.slice(0,40).map(m=>`<li class="is-${m.kind}"><span class="vcr-tl-dot" aria-hidden="true"></span><div><time datetime="${m.date}">${sanitize(prettyDate(m.date))}</time><strong>${sanitize(m.title)}</strong><small>${sanitize(m.detail)}${m.confirmed?'':' · aproximado'}</small></div></li>`).join('')}</ol>`:'<p class="vcr-empty">Sin hitos en este período.</p>';
+ const manual=(db.creditEvents||[]).filter(e=>!e.deleted);
+ const manualList=manual.length?`<details class="vcr-manual"><summary>Historial incorporado manualmente (${manual.length})</summary><ul>${manual.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>{const c=card(e.cardId);return `<li><span><strong>${sanitize(c?.name||'Tarjeta')}</strong><small>${sanitize(C.monthName(String(e.date).slice(0,7)+'-01'))} · ${e.limit!==null&&e.limit!==undefined?vCrMoney(e.limit,e.currency):''}${e.tier?' · '+sanitize(C.tierName(e.tier)):''} · ${e.status==='approx'?'aproximado':'confirmado'}</small></span><button type="button" class="vcr-icon-btn" data-act="credDelEvent" data-id="${sanitize(e.id)}" aria-label="Eliminar este registro manual">${icon('trash')}</button></li>`}).join('')}</ul></details>`:'';
+ return `<div class="vcr-grid">
+  <section class="vcr-panel vcr-chart"><header><span class="vcr-ico">${icon('chart')}</span><div><h2>Cómo ha crecido tu capacidad crediticia</h2><p>${vCrSym(k)} · ${per==='all'?'Desde la primera apertura':'Últimos '+(VCR_PERIODS.find(p=>p[0]===per)||[])[1]}</p></div></header>${vCrSeriesChart(s,k,cf)}</section>
+  ${growth}
+ </div>
+ ${vCrInsights(M,['evolucion','temporal','oportunidad','datos'])}
+ <div class="vcr-grid">
+  <section class="vcr-panel vcr-cards"><header><span class="vcr-ico">${icon('card')}</span><div><h2>Evolución por tarjeta</h2><p>Desde la apertura de cada tarjeta, en ${vCrSym(k)}</p></div><button type="button" class="vcr-add" data-act="credAddEvent">${icon('plus')}<span>Agregar historial</span></button></header>${rows||`<p class="vcr-empty">No hay tarjetas con límite en ${vCrSym(k)}.</p>`}${manualList}</section>
+  <section class="vcr-panel vcr-milestones"><header><span class="vcr-ico">${icon('history')}</span><div><h2>Línea de tiempo</h2><p>Aperturas, aumentos, reducciones y cambios de categoría</p></div></header>${tline}</section>
+ </div>`;
+}
+function vCrPosition(M,k){
+ const C=window.ViveCredito,rank=M.ranking(k);
+ if(!rank.length)return `<section class="vcr-panel"><p class="vcr-empty">No hay entidades con límites en ${vCrSym(k)}.</p></section>`;
+ const max=Math.max(...rank.map(b=>b.per[k].current));
+ const bars=rank.map((b,i)=>`<div class="vcr-rank"><span class="vcr-rank-n">${i+1}</span><div class="vcr-rank-main"><div class="vcr-rank-top"><strong>${sanitize(b.name)}</strong><b>${vCrMoney(b.per[k].current,k)}</b></div><span class="vcr-bar"><i style="width:${(b.per[k].current/max*100).toFixed(1)}%"></i></span><small>${Math.round(b.per[k].share)} % de tu capacidad · ${b.cardCount} ${b.cardCount===1?'tarjeta':'tarjetas'} · ${sanitize(C.tierName(b.topTier))}</small></div></div>`).join('');
+ const table=`<div class="vcr-table" role="table" aria-label="Comparativo de entidades"><div class="vcr-tr is-head" role="row"><span role="columnheader">Entidad</span><span role="columnheader">Antigüedad</span><span role="columnheader">Crecimiento</span><span role="columnheader">Aporte al crecimiento</span><span role="columnheader">Capacidad por año de relación</span><span role="columnheader">Último aumento</span></div>
+  ${rank.map(b=>{const p=b.per[k];return `<div class="vcr-tr" role="row"><span role="cell"><strong>${sanitize(b.name)}</strong></span><span role="cell">${b.tenure!==null?C.yearsTxt(b.tenure):'Sin fecha'}</span><span role="cell">${vCrPct(p.growthPct)}</span><span role="cell">${p.growthShare===null?'—':Math.round(p.growthShare)+' %'}</span><span role="cell">${p.perYearOfRelationship===null?'—':vCrMoney(p.perYearOfRelationship,k)}</span><span role="cell">${p.lastIncrease?C.monthName(p.lastIncrease)+(p.monthsSinceIncrease!==null?' · hace '+p.monthsSinceIncrease+' m':''):'—'}</span></div>`}).join('')}</div>`;
+ /* antigüedad frente a capacidad: cada entidad es un punto */
+ const dated=rank.filter(b=>b.tenure!==null);
+ let scatter='<p class="vcr-empty">Indica el mes de adquisición de tus tarjetas para comparar antigüedad y capacidad.</p>';
+ if(dated.length){
+  const W=560,H=230,L=64,R=24,T=20,B=36,iw=W-L-R,ih=H-T-B,mx=Math.max(12,...dated.map(b=>b.tenure))*1.1,my=Math.max(...dated.map(b=>b.per[k].current))*1.15;
+  const x=v=>L+v/mx*iw,y=v=>T+ih-v/my*ih;
+  scatter=`<svg class="vcr-svg vcr-scatter" viewBox="0 0 ${W} ${H}" role="img" aria-label="Antigüedad frente a capacidad por entidad"><line x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}" class="vcr-grid"/><line x1="${L}" x2="${L}" y1="${T}" y2="${T+ih}" class="vcr-grid"/>
+   <text x="${L+iw/2}" y="${H-6}" text-anchor="middle" class="vcr-ax">Antigüedad de la relación (años)</text><text x="${L-8}" y="${T+8}" text-anchor="end" class="vcr-ax">${shorten(my)}</text>
+   ${dated.map(b=>{const cx=x(b.tenure),cy=y(b.per[k].current),left=cx>W*.62;return `<g><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9" class="vcr-dot is-last" data-chart-tip="${sanitize(b.name)}|${vCrMoney(b.per[k].current,k)} · ${C.yearsTxt(b.tenure)}" tabindex="0"/><text x="${(left?cx-13:cx+13).toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="${left?'end':'start'}" class="vcr-pt">${sanitize(b.name)}</text></g>`}).join('')}
+   ${[0,.5,1].map(f=>`<text x="${(L+f*iw).toFixed(1)}" y="${T+ih+16}" text-anchor="middle" class="vcr-ax">${(Math.round(mx*f/12*10)/10).toLocaleString('es-DO')}</text>`).join('')}</svg>`;
+ }
+ const tiers=`<div class="vcr-tiers">${rank.map(b=>`<div><span>${sanitize(b.name)}</span>${vCrChip(C.tierName(b.topTier),'tier-'+b.topTier)}</div>`).join('')}</div>`;
+ return `<div class="vcr-grid">
+  <section class="vcr-panel"><header><span class="vcr-ico">${icon('landmark')}</span><div><h2>Ranking por capacidad otorgada</h2><p>Concentración de tus límites por entidad · ${vCrSym(k)}</p></div></header>${bars}</section>
+  <section class="vcr-panel"><header><span class="vcr-ico">${icon('analytics')}</span><div><h2>Antigüedad frente a capacidad</h2><p>¿Quién te ha dado más en menos tiempo?</p></div></header>${scatter}</section>
+ </div>
+ ${vCrInsights(M,['posicion','riesgo'],'viver Intelligence · posicionamiento')}
+ <section class="vcr-panel"><header><span class="vcr-ico">${icon('list')}</span><div><h2>Comparativo entre entidades</h2><p>Antigüedad, crecimiento obtenido y contribución a tu capacidad total</p></div></header>${table}</section>
+ <section class="vcr-panel"><header><span class="vcr-ico">${icon('star')}</span><div><h2>Categorías otorgadas</h2><p>La categoría más alta que te asignó cada entidad</p></div></header>${tiers}</section>`;
+}
+function vCrStrategist(M){
+ const list=M.strategies;
+ const field=(t,b)=>`<div class="vcr-field"><dt>${t}</dt><dd>${b}</dd></div>`;
+ const card=s=>{const open=ui.credOpen===s.id;const ev=vCrEv[s.evidence]||vCrEv.baja;
+  return `<article class="vcr-strategy is-${s.priority}"><header><div><span class="vcr-kicker">${sanitize(s.typeLabel)}</span><h3>${sanitize(s.entity)}</h3></div><div class="vcr-chips">${vCrChip('Prioridad '+s.priority,'is-'+(s.priority==='alta'?'high':s.priority==='media'?'mid':'low'))}${vCrChip(ev[0],ev[1])}</div></header>
+   <p class="vcr-situation">${sanitize(s.situation)}</p>
+   <dl class="vcr-fields">${field('Oportunidad estratégica',sanitize(s.opportunity))}${field('Movimiento recomendado',sanitize(s.move))}${field('Momento oportuno',`<strong>${sanitize(s.timing)}</strong> · ${sanitize(s.timingWhy)}`)}</dl>
+   <details class="vcr-more" ${open?'open':''} data-cred-open="${sanitize(s.id)}"><summary>Cartas, objetivo y alternativas</summary><dl class="vcr-fields">
+    ${field('Cartas a favor',`<ul>${s.cards.map(c=>`<li>${sanitize(c)}</li>`).join('')}</ul>`)}
+    ${field('Entidad objetivo',sanitize(s.entity))}
+    ${field('Objetivo de negociación',sanitize(s.target))}
+    ${field('Escenarios alternativos',`<ul>${s.alternatives.map(c=>`<li>${sanitize(c)}</li>`).join('')}</ul>`)}
+    ${field('Nivel de evidencia',sanitize(ev[0]+'. '+s.evidenceWhy))}</dl></details>
+   <footer><button type="button" class="vcr-btn" data-act="credSimFrom" data-id="${sanitize(s.id)}">${icon('analytics')}<span>Simular</span></button><button type="button" class="vcr-btn is-ghost" data-act="credNegFrom" data-id="${sanitize(s.id)}">${icon('plus')}<span>Registrar negociación</span></button></footer></article>`};
+ return `<section class="vcr-panel vcr-str-intro"><header><span class="vcr-ico">${icon('sparkles')}</span><div><h2>viver Estratega</h2><p>Cada dato es una carta. La inteligencia está en saber cuándo jugarla.</p></div></header>
+  <p class="vcr-note">Estrategias construidas solo con tus límites, categorías, antigüedad e historial de negociaciones. No garantizan aprobaciones ni buscan que acumules crédito sin propósito: si tu capacidad actual cubre lo que necesitas, no hacer nada también es una buena decisión.</p></section>
+  ${list.length?`<div class="vcr-strategies">${list.map(card).join('')}</div>`:`<section class="vcr-panel"><p class="vcr-empty">Con los datos actuales no hay diferencias entre entidades que justifiquen una estrategia. Registra el mes de adquisición de tus tarjetas y el historial de límites para descubrir oportunidades.</p></section>`}`;
+}
+function vCrSimulator(M,k){
+ const C=window.ViveCredito,q=ui.credSim||{},banks=M.banks.filter(b=>b.per[k]);
+ if(!banks.length)return `<section class="vcr-panel"><p class="vcr-empty">No hay entidades con límites en ${vCrSym(k)} para simular.</p></section>`;
+ const bankId=banks.some(b=>b.id===q.bankId)?q.bankId:banks[0].id;
+ const tiers=[['','Sin cambio de categoría'],...Object.keys(C.TIER_NAME).filter(t=>t!=='other').map(t=>[t,C.tierName(t)])];
+ const presets=(()=>{const top=M.ranking(k)[0];const out=[];if(top&&top.id!==bankId)out.push(['limit',top.per[k].current,`Igualar ${vCrMoney(top.per[k].current,k)}`]);out.push(['tier','black','Categoría Black']);out.push(['tier','infinite','Categoría Infinite']);return out})();
+ const form=`<form id="credSimForm" class="vcr-panel vcr-sim-form" novalidate><header><span class="vcr-ico">${icon('analytics')}</span><div><h2>Simulador de estrategia y negociación</h2><p>Explora escenarios antes de hacer cualquier gestión</p></div></header>
+  <div class="vcr-form-grid">
+   <label><span>Entidad</span><select class="field" name="bankId">${banks.map(b=>`<option value="${sanitize(b.id)}" ${b.id===bankId?'selected':''}>${sanitize(b.name)}</option>`).join('')}</select></label>
+   <label><span>Límite que quieres plantear · ${vCrSym(k)}</span><input class="field" name="limit" type="number" min="0" step="1000" inputmode="decimal" value="${q.limit?sanitize(q.limit):''}" placeholder="Ej. 2000000"></label>
+   <label><span>Categoría que quieres plantear</span><select class="field" name="tier">${tiers.map(([v,l])=>`<option value="${v}" ${q.tier===v?'selected':''}>${sanitize(l)}</option>`).join('')}</select></label>
+   <label class="vcr-check"><input type="checkbox" name="mentionPeer" value="1" ${q.mentionPeer?'checked':''}><span>Usar como argumento el límite que me otorga otra entidad</span></label>
+  </div>
+  <div class="vcr-presets">${presets.map(([t,v,l])=>`<button type="button" class="vcr-chip-btn" data-act="credPreset" data-kind="${t}" data-id="${sanitize(String(v))}">${sanitize(l)}</button>`).join('')}</div>
+  <footer><button type="submit" class="vcr-btn">${icon('check')}<span>Simular escenario</span></button></footer></form>`;
+ if(!q.run)return form+`<section class="vcr-panel"><p class="vcr-empty">Elige una entidad y plantea un límite o una categoría. viver separará los datos reales, el escenario hipotético y las recomendaciones.</p></section>`;
+ const r=C.simulate(M,{bankId,currency:k,limit:q.limit,tier:q.tier});
+ if(r.error)return form+`<section class="vcr-panel"><p class="vcr-empty">${sanitize(r.error)}</p></section>`;
+ const d=C.drafts(M,r,{mentionPeer:!!q.mentionPeer});
+ const li=a=>a.length?`<ul>${a.map(x=>`<li>${sanitize(x)}</li>`).join('')}</ul>`:'<p class="vcr-empty">Sin elementos con los datos disponibles.</p>';
+ const sc=r.scenario;
+ const hypo=sc?`<dl class="vcr-dl"><div><dt>Cambio en ${sanitize(r.bank)}</dt><dd>${(sc.deltaBank>0?'+':'')+vCrMoney(sc.deltaBank,k)} (${vCrPct((sc.ratio-1)*100)})</dd></div><div><dt>Nueva capacidad total</dt><dd>${vCrMoney(sc.newTotal,k)}</dd></div><div><dt>Participación de la entidad</dt><dd>${Math.round(sc.shareNow||0)} % → ${Math.round(sc.shareAfter)} %</dd></div><div><dt>Posición en tu ranking</dt><dd>${sc.rankNow}.º → ${sc.rankAfter}.º</dd></div>${sc.multipleAfter?`<div><dt>Frente a tu primera capacidad</dt><dd>×${(Math.round(sc.multipleAfter*10)/10).toLocaleString('es-DO')}</dd></div>`:''}</dl>`:(r.tier?`<p class="vcr-note">Escenario de categoría: ${sanitize(C.tierName(r.tier))} en ${sanitize(r.bank)}.</p>`:'<p class="vcr-note">Plantea un límite o una categoría para ver el escenario.</p>');
+ const lev=`<ol class="vcr-leverage">${r.leverage.map(x=>`<li><strong>${sanitize(x.name)}</strong><span class="vcr-bar"><i style="width:${Math.max(4,Math.min(100,x.score)).toFixed(0)}%"></i></span></li>`).join('')}</ol>`;
+ const draft=(id,t,txt)=>`<div class="vcr-draft"><div class="vcr-draft-head"><strong>${t}</strong><button type="button" class="vcr-mini" data-act="credCopy" data-id="${id}">${icon('check')}<span>Copiar</span></button></div><pre id="${id}">${sanitize(txt)}</pre></div>`;
+ return form+`<div class="vcr-sim-out">
+  <section class="vcr-panel vcr-real"><header><span class="vcr-tag is-real">Datos reales</span><h2>Lo que muestran tus registros</h2></header>${li(r.real)}</section>
+  <section class="vcr-panel vcr-hypo"><header><span class="vcr-tag is-hypo">Escenario hipotético</span><h2>Si lo obtuvieras</h2></header>${hypo}</section>
+  <section class="vcr-panel vcr-reco"><header><span class="vcr-tag is-reco">Recomendación</span><h2>Argumentos y puntos débiles</h2></header><h3>Cartas a favor</h3>${li(r.pros)}<h3>Puntos débiles</h3>${li(r.cons)}<h3>Si rechazan o contraofertan</h3>${li(r.alternatives)}</section>
+  <section class="vcr-panel"><header><span class="vcr-tag is-reco">Comparativo</span><h2>¿Con qué entidad tienes mejores argumentos?</h2></header>${lev}<p class="vcr-note">Combina antigüedad, distancia frente a tu mejor referencia, tiempo sin aumentos y tus resultados anteriores. No es una probabilidad de aprobación.</p></section>
+ </div>
+ <section class="vcr-panel vcr-drafts"><header><span class="vcr-ico">${icon('edit')}</span><div><h2>Propuesta de negociación</h2><p>${sanitize(d.note)}</p></div></header><div class="vcr-drafts-grid">${draft('vcrDraftEmail','Correo electrónico',d.email)}${draft('vcrDraftChat','Mensaje para tu ejecutivo',d.chat)}</div></section>
+ <p class="vcr-disclaimer">${sanitize(r.disclaimer)}</p>`;
+}
+function vCrNegotiations(M){
+ const C=window.ViveCredito,st=M.negStats,list=M.negotiations;
+ const stat=(l,v,f)=>`<article class="vcr-kpi"><div><span>${l}</span><strong>${v}</strong><small>${f}</small></div></article>`;
+ const row=n=>{const k=n.currency||'DOP',c=n.cardId?card(n.cardId):null;
+  return `<article class="vcr-neg is-${sanitize(n.status)}"><header><div><span class="vcr-kicker">${sanitize(C.NEG_TYPES[n.type]||'Gestión')}</span><h3>${sanitize(M.bankName(n.bankId))}${c?` · <small>${sanitize(c.name)}</small>`:''}</h3></div>${vCrChip(C.NEG_STATUS[n.status]||n.status,'st-'+n.status)}</header>
+   <dl class="vcr-dl"><div><dt>Fecha</dt><dd>${sanitize(prettyDate(n.date))}</dd></div>${n.prevLimit!=null&&n.prevLimit!==''?`<div><dt>Límite anterior</dt><dd>${vCrMoney(n.prevLimit,k)}</dd></div>`:''}${n.requestedLimit!=null&&n.requestedLimit!==''?`<div><dt>Solicitado</dt><dd>${vCrMoney(n.requestedLimit,k)}</dd></div>`:''}${n.approvedLimit!=null&&n.approvedLimit!==''?`<div><dt>${n.status==='offer'?'Ofrecido':'Aprobado'}</dt><dd>${vCrMoney(n.approvedLimit,k)}</dd></div>`:''}${n.tierRequested||n.tierObtained?`<div><dt>Categoría</dt><dd>${sanitize(n.tierRequested?C.tierName(n.tierRequested):'—')} → ${sanitize(n.tierObtained?C.tierName(n.tierObtained):'—')}</dd></div>`:''}${n.followUp?`<div><dt>Seguimiento</dt><dd>${sanitize(prettyDate(n.followUp))}</dd></div>`:''}</dl>
+   ${n.arguments?`<p><b>Argumentos:</b> ${sanitize(n.arguments)}</p>`:''}${n.counter?`<p><b>Contrapropuesta:</b> ${sanitize(n.counter)}</p>`:''}${n.result?`<p><b>Resultado:</b> ${sanitize(n.result)}</p>`:''}
+   <footer><button type="button" class="vcr-mini" data-act="credEditNeg" data-id="${sanitize(n.id)}">${icon('edit')}<span>Editar</span></button><button type="button" class="vcr-mini is-danger" data-act="credDelNeg" data-id="${sanitize(n.id)}">${icon('trash')}<span>Eliminar</span></button></footer></article>`};
+ const fu=st.followUps.length?`<section class="vcr-panel"><header><span class="vcr-ico">${icon('calendar')}</span><div><h2>Seguimientos pendientes</h2><p>Gestiones abiertas con fecha de seguimiento</p></div></header><ul class="vcr-fu">${st.followUps.map(n=>`<li><strong>${sanitize(M.bankName(n.bankId))}</strong><span>${sanitize(C.NEG_TYPES[n.type]||'Gestión')}</span><time>${sanitize(prettyDate(n.followUp))}</time></li>`).join('')}</ul></section>`:'';
+ return `<section class="vcr-kpis is-neg">
+  ${stat('Gestiones registradas',st.total,`${st.pending} pendiente${st.pending===1?'':'s'}`)}
+  ${stat('Aprobadas',st.approved,`${st.rejected} rechazada${st.rejected===1?'':'s'}`)}
+  ${stat('Tasa de éxito',st.rate===null?'—':Math.round(st.rate)+' %','Sobre gestiones con respuesta')}
+  ${stat('Obtenido frente a solicitado',st.avgObtained===null?'—':Math.round(st.avgObtained)+' %',st.bestType?'Mejor estrategia: '+sanitize(st.bestType.label.toLowerCase()):'Aún sin patrón suficiente')}
+ </section>${fu}
+ <section class="vcr-panel"><header><span class="vcr-ico">${icon('list')}</span><div><h2>Historial de negociaciones</h2><p>viver Estratega aprende de tus resultados para priorizar las próximas estrategias</p></div><button type="button" class="vcr-add" data-act="credAddNeg">${icon('plus')}<span>Registrar negociación</span></button></header>
+  ${list.length?`<div class="vcr-negs">${list.map(row).join('')}</div>`:'<p class="vcr-empty">Aún no has registrado negociaciones. Documentar cada solicitud (incluso las rechazadas) mejora las recomendaciones futuras.</p>'}</section>`;
+}
+function vCreditPage(){
+ const M=vCrModel();
+ if(!M)return `<div class="vcr"><section class="vcr-panel"><p class="vcr-empty">Cargando Evolución crediticia…</p></section></div>`;
+ const k=vCrCur(),tab=VCR_VIEWS.some(v=>v[0]===ui.credView)?ui.credView:'evo';
+ if(!M.cards.length)return `<div class="vcr">${vFlowMobileTitle('Evolución crediticia','Cómo has construido tu crédito.')}${vCrHead(M,k)}<section class="vcr-panel"><p class="vcr-empty">Añade tus tarjetas en Wallet para conocer tu evolución crediticia.</p><button type="button" class="vcr-btn" data-act="addCard">${icon('plus')}<span>Añadir tarjeta</span></button></section></div>`;
+ const body=tab==='evo'?vCrEvolution(M,k):tab==='pos'?vCrPosition(M,k):tab==='str'?vCrStrategist(M):tab==='sim'?vCrSimulator(M,k):vCrNegotiations(M);
+ return `<div class="vcr" data-view="${tab}">${vFlowMobileTitle('Evolución crediticia','Cómo has construido tu crédito.')}${vCrHead(M,k)}${tab==='neg'||tab==='str'?'':vCrKpis(M,k)}${body}
+  <p class="vcr-disclaimer">Solo límites, categorías, antigüedad y negociaciones. ${vCrSym(k)} y ${vCrSym(k==='DOP'?'USD':'DOP')} se analizan por separado y los límites compartidos cuentan una vez.</p></div>`;
+}
+pages.credit=vCreditPage;
+function vCrEntry(){
+ return `<button type="button" class="vcr-entry" data-act="navigate" data-id="credit"><span class="vcr-entry-ico" aria-hidden="true">${icon('chart')}</span><span><strong>Evolución crediticia</strong><small>viver Estratega · límites, entidades y oportunidades</small></span>${icon('arrow')}</button>`;
+}
+/* ---- formularios (hoja estándar de viver) ---- */
+function vCrSheet(id,title,sub,body,submit){
+ document.getElementById('modal-root').innerHTML=`<div class="modal-layer v-reconcile-layer vab-layer" data-backdrop="true"><section class="v-reconcile-dialog vab-dialog vcr-sheet" role="dialog" aria-modal="true" aria-label="${sanitize(title)}">
+ <form id="${id}" novalidate><div class="v-reconcile-scroll"><header class="v-reconcile-head"><button type="button" class="v-reconcile-back vab-back" data-act="closeModal" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div class="vab-title"><h2>${sanitize(title)}</h2><small>${sanitize(sub)}</small></div></header>
+ ${body}<div id="formError" class="input-error" role="alert"></div></div><footer class="v-reconcile-foot"><button type="submit" class="v-reconcile-submit">${icon('check')} ${sanitize(submit)}</button></footer></form></section></div>`;
+}
+const vCrField=(label,inner,cls='')=>`<label class="vab-field ${cls}"><span class="vab-label">${label}</span>${inner}</label>`;
+const vCrSelect=(name,opts,val,attrs='')=>`<select class="field" name="${name}" ${attrs}>${opts.map(([v,l])=>`<option value="${sanitize(v)}" ${String(v)===String(val??'')?'selected':''}>${sanitize(l)}</option>`).join('')}</select>`;
+function vCrEventForm(cardId){
+ const cards=(db.cards||[]).filter(c=>!c.archived);if(!cards.length){toast('Primero añade una tarjeta.');return}
+ const C=window.ViveCredito;
+ vCrSheet('credEventForm','Agregar historial crediticio','Solo límites y categorías anteriores que puedas respaldar',
+  vCrField('Tarjeta',vCrSelect('cardId',cards.map(c=>[c.id,c.name+' · '+bankOf(c)]),cardId||cards[0].id,'required'))+
+  vCrField('Mes del cambio',`<input class="field" name="date" type="month" required max="${today().slice(0,7)}">`)+
+  vCrField('Moneda del límite',vCrSelect('currency',[['DOP','Pesos · RD$'],['USD','Dólares · US$']],vCrCur()))+
+  vCrField('Límite vigente desde ese mes (opcional si solo registras categoría)',`<input class="field" name="limit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej. 250000">`)+
+  vCrField('Categoría desde ese mes (opcional)',vCrSelect('tier',[['','Sin cambio de categoría'],...Object.keys(C.TIER_NAME).filter(t=>t!=='other').map(t=>[t,C.tierName(t)])],''))+
+  vCrField('¿Qué tan seguro es el dato?',vCrSelect('status',[['confirmed','Confirmado (estado de cuenta, carta o app del banco)'],['approx','Aproximado (lo recuerdo, sin documento)']],'confirmed'))+
+  vCrField('Nota (opcional)',`<input class="field" name="note" type="text" maxlength="160" autocomplete="off" placeholder="Ej. Aumento por antigüedad">`)+
+  `<p class="vcr-note">No inventes fechas ni montos: si no tienes el dato, déjalo sin registrar. viver distingue lo confirmado de lo aproximado.</p>`,'Guardar historial');
+}
+function vCrNegForm(id,prefill){
+ const n=(db.creditNegotiations||[]).find(x=>x.id===id)||prefill||{};
+ const C=window.ViveCredito,banks=(db.banks||[]).filter(b=>(db.cards||[]).some(c=>c.bankId===b.id)||b.id===n.bankId);
+ if(!banks.length){toast('Primero añade una tarjeta con su banco.');return}
+ const tiers=[['','—'],...Object.keys(C.TIER_NAME).filter(t=>t!=='other').map(t=>[t,C.tierName(t)])];
+ const numIn=(name,ph)=>`<input class="field" name="${name}" type="number" min="0" step="0.01" inputmode="decimal" value="${n[name]!==undefined&&n[name]!==null?sanitize(String(n[name])):''}" placeholder="${ph}">`;
+ vCrSheet('credNegForm',id?'Editar negociación':'Registrar negociación','Historial de gestiones con entidades financieras',
+  `<input type="hidden" name="negId" value="${sanitize(id||'')}">`+
+  vCrField('Entidad financiera',vCrSelect('bankId',banks.map(b=>[b.id,b.name]),n.bankId||banks[0].id,'required'))+
+  vCrField('Tarjeta (opcional)',vCrSelect('cardId',[['','Ninguna en particular'],...(db.cards||[]).filter(c=>!c.archived).map(c=>[c.id,c.name+' · '+bankOf(c)])],n.cardId||''))+
+  vCrField('Fecha de solicitud',`<input class="field" name="date" type="date" required max="${today()}" value="${sanitize(n.date||today())}">`)+
+  vCrField('Tipo de negociación',vCrSelect('type',Object.entries(C.NEG_TYPES),n.type||'incremento'))+
+  vCrField('Moneda',vCrSelect('currency',[['DOP','Pesos · RD$'],['USD','Dólares · US$']],n.currency||vCrCur()))+
+  vCrField('Límite anterior',numIn('prevLimit','Ej. 400000'))+vCrField('Límite solicitado',numIn('requestedLimit','Ej. 950000'))+vCrField('Límite aprobado u ofrecido',numIn('approvedLimit','Vacío si aún no hay respuesta'))+
+  vCrField('Categoría solicitada',vCrSelect('tierRequested',tiers,n.tierRequested||''))+vCrField('Categoría obtenida',vCrSelect('tierObtained',tiers,n.tierObtained||''))+
+  vCrField('Argumentos utilizados',`<textarea class="field" name="arguments" maxlength="600" rows="3">${sanitize(n.arguments||'')}</textarea>`)+
+  vCrField('Contrapropuesta recibida',`<input class="field" name="counter" type="text" maxlength="240" value="${sanitize(n.counter||'')}">`)+
+  vCrField('Estado',vCrSelect('status',Object.entries(C.NEG_STATUS),n.status||'pending'))+
+  vCrField('Fecha de seguimiento (opcional)',`<input class="field" name="followUp" type="date" value="${sanitize(n.followUp||'')}">`)+
+  vCrField('Resultado final',`<input class="field" name="result" type="text" maxlength="240" value="${sanitize(n.result||'')}">`),id?'Guardar cambios':'Registrar');
+}
+const vCrAmt=v=>{const t=String(v??'').trim();if(!t)return null;const x=Number(t);if(!Number.isFinite(x)||x<0||x>1e12)throw Error('Revisa los montos: deben ser números positivos.');return Math.round(x*100)/100};
+document.addEventListener('submit',e=>{
+ const f=e.target;if(!f||!['credEventForm','credNegForm','credSimForm'].includes(f.id))return;
+ e.preventDefault();e.stopPropagation();
+ const v=Object.fromEntries(new FormData(f).entries()),err=m=>{const n=f.querySelector('#formError');if(n)n.textContent=m;else toast(m)};
+ try{
+  if(f.id==='credSimForm'){ui.credSim={run:true,bankId:v.bankId,limit:v.limit?vCrAmt(v.limit):null,tier:v.tier||'',mentionPeer:!!v.mentionPeer};render();document.querySelector('.vcr-sim-out')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(f.id==='credEventForm'){
+   const c=card(v.cardId);if(!c)throw Error('Elige una tarjeta.');
+   if(!/^\d{4}-\d{2}$/.test(v.date||'')||v.date>today().slice(0,7))throw Error('Indica un mes válido que no sea futuro.');
+   const limit=vCrAmt(v.limit),tier=v.tier||'';
+   if(limit===null&&!tier)throw Error('Registra un límite, una categoría o ambos.');
+   if(limit!==null&&limit<=0)throw Error('El límite debe ser mayor que cero.');
+   const cur=v.currency==='USD'?'USD':'DOP';
+   /* sin duplicados: mismo mes, moneda y valor ya registrado (vigencias o historial manual) */
+   const M=vCrModel(),cm=M&&M.cards.find(x=>x.id===c.id),tl=cm&&cm.cur[cur]?cm.cur[cur].timeline:[];
+   if(limit!==null&&tl.some(p=>p.date.slice(0,7)===v.date&&Math.abs(p.value-limit)<.005))throw Error('Ese límite ya está registrado para ese mes.');
+   if(limit===null&&(db.creditEvents||[]).some(x=>!x.deleted&&x.cardId===c.id&&String(x.date).slice(0,7)===v.date&&x.tier===tier))throw Error('Esa categoría ya está registrada para ese mes.');
+   db.creditEvents=Array.isArray(db.creditEvents)?db.creditEvents:[];
+   db.creditEvents.push({id:uuid(),cardId:c.id,date:v.date,currency:limit!==null?cur:null,limit,tier,status:v.status==='approx'?'approx':'confirmed',note:String(v.note||'').trim().slice(0,160),createdAt:new Date().toISOString()});
+   persist();closeModal();render();toast('Historial incorporado. viver lo distingue de los registros automáticos.');return;
+  }
+  if(f.id==='credNegForm'){
+   const C=window.ViveCredito;
+   if(!bank(v.bankId))throw Error('Elige la entidad financiera.');
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')||v.date>today())throw Error('La fecha de solicitud no puede ser futura.');
+   if(v.followUp&&!/^\d{4}-\d{2}-\d{2}$/.test(v.followUp))throw Error('La fecha de seguimiento no es válida.');
+   if(!C.NEG_TYPES[v.type]||!C.NEG_STATUS[v.status])throw Error('Revisa el tipo y el estado.');
+   const entry={bankId:v.bankId,cardId:v.cardId&&card(v.cardId)?v.cardId:'',date:v.date,type:v.type,currency:v.currency==='USD'?'USD':'DOP',prevLimit:vCrAmt(v.prevLimit),requestedLimit:vCrAmt(v.requestedLimit),approvedLimit:vCrAmt(v.approvedLimit),
+    tierRequested:v.tierRequested||'',tierObtained:v.tierObtained||'',arguments:String(v.arguments||'').trim().slice(0,600),counter:String(v.counter||'').trim().slice(0,240),status:v.status,followUp:v.followUp||'',result:String(v.result||'').trim().slice(0,240)};
+   if(['approved','partial'].includes(entry.status)&&entry.approvedLimit===null&&!entry.tierObtained)throw Error('Indica el límite aprobado o la categoría obtenida.');
+   db.creditNegotiations=Array.isArray(db.creditNegotiations)?db.creditNegotiations:[];
+   const prev=v.negId&&db.creditNegotiations.find(x=>x.id===v.negId&&!x.deleted);
+   if(prev){const {rev,...snap}=prev;Object.assign(prev,entry,{updatedAt:new Date().toISOString(),rev:[...(rev||[]),snap].slice(-20)})}   /* trazabilidad: se conserva la versión anterior */
+   else{
+    if(db.creditNegotiations.some(x=>!x.deleted&&x.bankId===entry.bankId&&x.date===entry.date&&x.type===entry.type&&x.requestedLimit===entry.requestedLimit))throw Error('Esta negociación ya está registrada.');
+    db.creditNegotiations.push({id:uuid(),...entry,createdAt:new Date().toISOString()});
+   }
+   persist();closeModal();ui.credView='neg';render();toast(prev?'Negociación actualizada.':'Negociación registrada. viver Estratega la tendrá en cuenta.');return;
+  }
+ }catch(ex){err(ex.message||'No se pudo guardar.')}
+},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-cred-open]'))ui.credOpen=d.open?d.dataset.credOpen:(ui.credOpen===d.dataset.credOpen?null:ui.credOpen)},true);
+document.addEventListener('click',e=>{
+ const el=e.target.closest&&e.target.closest('[data-act^="cred"]');if(!el)return;
+ const act=el.dataset.act,id=el.dataset.id||'';
+ const M=()=>vCrModel();
+ switch(act){
+  case 'credView':ui.credView=id;render();window.scrollTo(0,0);break;
+  case 'credCur':ui.credCur=id==='USD'?'USD':'DOP';if(ui.credSim)ui.credSim.run=false;render();break;
+  case 'credPeriod':ui.credPeriod=VCR_PERIODS.some(p=>p[0]===id)?id:'all';render();break;
+  case 'credAddEvent':vCrEventForm(id);break;
+  case 'credAddNeg':vCrNegForm('');break;
+  case 'credEditNeg':vCrNegForm(id);break;
+  case 'credDelNeg':{const n=(db.creditNegotiations||[]).find(x=>x.id===id);if(!n||!confirm('¿Eliminar esta negociación de tu historial?'))break;n.deleted=true;n.deletedAt=new Date().toISOString();persist();render();toast('Negociación eliminada del historial.');break}
+  case 'credDelEvent':{const x=(db.creditEvents||[]).find(y=>y.id===id);if(!x||!confirm('¿Eliminar este registro de historial manual?'))break;x.deleted=true;x.deletedAt=new Date().toISOString();persist();render();toast('Registro manual eliminado.');break}
+  case 'credSimFrom':{const s=M()?.strategies.find(x=>x.id===id);if(!s)break;if(s.currency)ui.credCur=s.currency;ui.credSim={run:true,bankId:s.bankId,limit:s.targetValue||null,tier:s.type==='categoria'?(M().banks.filter(b=>b.id!==s.bankId).sort((a,b)=>b.topTierRank-a.topTierRank)[0]||{}).topTier||'':'',mentionPeer:['antiguedad','condiciones','oferta'].includes(s.type)};ui.credView='sim';render();window.scrollTo(0,0);break}
+  case 'credNegFrom':{const s=M()?.strategies.find(x=>x.id===id);if(!s)break;const b=M().banks.find(x=>x.id===s.bankId);const k=s.currency||'DOP';
+   vCrNegForm('',{bankId:s.bankId,type:['antiguedad','condiciones','categoria','oferta'].includes(s.type)?s.type:'incremento',currency:k,prevLimit:b&&b.per[k]?b.per[k].current:null,requestedLimit:s.targetValue||null,arguments:s.cards.join(' '),status:'pending'});break}
+  case 'credPreset':{const q=ui.credSim||{};const form=document.getElementById('credSimForm');if(form){q.bankId=form.elements.bankId.value;q.mentionPeer=form.elements.mentionPeer.checked}
+   if(el.dataset.kind==='limit')q.limit=Number(id);else q.tier=id;q.run=true;ui.credSim=q;render();break}
+  case 'credCopy':{const t=document.getElementById(id)?.textContent||'';try{navigator.clipboard.writeText(t).then(()=>toast('Texto copiado.'),()=>toast('No se pudo copiar; selecciona el texto manualmente.'))}catch(_){toast('No se pudo copiar; selecciona el texto manualmente.')}break}
+  default:return;
+ }
+ e.preventDefault();
+});
 pages.expenses=vExpensesPc;
 pages.flow=vFlowPage;
 
@@ -21496,7 +21828,7 @@ window.viveIdleTest=(sec=30)=>new Promise(res=>{let busy=0,n=0;const ob='Perform
  window.addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const y=window.scrollY||0,d=y-last;if(Math.abs(d)<8)return;set(d>0&&y>120);last=y})},{passive:true});
  document.addEventListener('touchstart',()=>{if(hid)setTimeout(()=>set(false),600)},{passive:true})}
 /* V1279 · UX: título de pestaña por pantalla, inicio de pantalla al cambiar de vista, avisos accesibles y salto al contenido. */
-{const NAMES={balance:'Saldo final',flow:'Flujo',overview:'Resumen',advanced:'Analítica avanzada',patrimony:'Patrimonio',recurring:'Suscripciones',personal:'Entre personas',banks:'Instituciones',accounts:'Cuentas',cards:'Tarjetas',loans:'Préstamos',certificates:'Certificados',register:'Movimientos',income:'Ingresos',expenses:'Egresos',budget:'Presupuestos',categories:'Categorías',wallet:'Wallet',score:'Score',settings:'Configuración',mobilehub:'Explorar',};
+{const NAMES={credit:'Evolución crediticia',balance:'Saldo final',flow:'Flujo',overview:'Resumen',advanced:'Analítica avanzada',patrimony:'Patrimonio',recurring:'Suscripciones',personal:'Entre personas',banks:'Instituciones',accounts:'Cuentas',cards:'Tarjetas',loans:'Préstamos',certificates:'Certificados',register:'Movimientos',income:'Ingresos',expenses:'Egresos',budget:'Presupuestos',categories:'Categorías',wallet:'Wallet',score:'Score',settings:'Configuración',mobilehub:'Explorar',};
  let lastPage=null;const _r=render;
  const scrollPositions=new Map();
  render=function(){
