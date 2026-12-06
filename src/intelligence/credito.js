@@ -59,15 +59,16 @@
   for(const e of ctx.events||[]){
    if(e.cardId!==card.id||e.currency!==cur||!isNum(e.limit))continue;
    const d=day(e.date);if(!d||d>today)continue;
-   pts.push({date:d,value:cents(e.limit),source:'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
+   pts.push({date:d,value:cents(e.limit),source:e.kind==='open'?'apertura-manual':'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
   }
   if(!pts.length&&num(card[key])>0)pts.push({date:day(card.acquiredOn)||day(card.opened)||today,value:cents(card[key]),source:'aprox',confirmed:false});
   /* orden y deduplicación: mismo mes y mismo valor = un solo punto (gana la fuente confirmada) */
-  const rank=p=>p.source==='registro'?0:p.confirmed?1:2;
+  const rank=p=>p.source==='apertura-manual'?-1:p.source==='registro'?0:p.confirmed?1:2;
   pts.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b));
   const out=[];
   for(const p of pts){
-   const dup=out.find(q=>ym(q.date)===ym(p.date)&&q.value===p.value);
+   const previous=out.at(-1);
+   const dup=previous&&ym(previous.date)===ym(p.date)&&previous.value===p.value?previous:null;
    if(dup){if(rank(p)<rank(dup))Object.assign(dup,p);continue}
    const same=out.find(q=>q.date===p.date);
    if(same){if(rank(p)<rank(same))Object.assign(same,p);continue}  /* misma fecha y distinto valor: prevalece la fuente más confiable */

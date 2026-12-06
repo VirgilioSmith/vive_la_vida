@@ -56,18 +56,25 @@ const engine=process.env.ENGINE||'chromium';
   await p.evaluate(()=>{const t=window.__T,db=t.dbg();db.cards=db.cards.filter(c=>c.id!=='cx-ui');t.inv();t.go('credit')});await p.waitForTimeout(300);
   /* historial manual: alta, duplicado bloqueado, baja con trazabilidad */
   await p.locator('[data-act="credAddEvent"]').first().click();await p.waitForTimeout(300);
-  const fill=async()=>{await p.evaluate(a=>{const f=document.getElementById('credEventForm');f.elements.cardId.value=a;f.elements.date.value='2020-05';f.elements.currency.value='DOP';f.elements.limit.value='100000';f.requestSubmit()},seed.a);await p.waitForTimeout(400)};
+  const fill=async()=>{await p.evaluate(a=>{const f=document.getElementById('credEventForm');f.elements.cardId.value=a;f.elements.date.value='2024-08-01';f.elements.currency.value='DOP';f.elements.limit.value=String(window.__T.dbg().cards.find(c=>c.id===a).limitDOP+10000);f.requestSubmit()},seed.a);await p.waitForTimeout(400)};
   await fill();
   let ev=await p.evaluate(()=>window.__T.dbg().creditEvents.filter(e=>!e.deleted));
   assert.strictEqual(ev.length,1,tag+': historial manual guardado');
-  assert.ok(ev[0].limit===100000&&ev[0].currency==='DOP'&&ev[0].status==='confirmed',tag+': monto y moneda exactos');
+  assert.ok(ev[0].limit===seed.la+10000&&ev[0].currency==='DOP'&&ev[0].status==='confirmed',tag+': monto y moneda exactos');
   await p.locator('[data-act="credAddEvent"]').first().click();await p.waitForTimeout(300);await fill();
-  assert.ok(/ya está registrado/.test(await p.locator('#formError').innerText()),tag+': duplicado bloqueado');
+  assert.ok(/Ya existe un evento equivalente/.test(await p.locator('#formError').innerText()),tag+': duplicado bloqueado');
   assert.strictEqual(await p.evaluate(()=>window.__T.dbg().creditEvents.length),1,tag+': sin registros duplicados');
   await p.evaluate(()=>document.querySelector('[data-act="closeModal"]')?.click());await p.waitForTimeout(200);
   await p.evaluate(()=>{const f=document.createElement('form');f.id='credEventForm';f.innerHTML='<input name="cardId" value="x"><input name="date" value="2099-01"><input name="limit" value="5">';document.body.appendChild(f);f.requestSubmit();f.remove()});
   assert.strictEqual(await p.evaluate(()=>window.__T.dbg().creditEvents.length),1,tag+': fecha futura o tarjeta inexistente rechazadas');
   /* viver usa su propio diálogo de confirmación (V1011): se acepta con su botón */
+  await p.locator('.vcr-manual summary').click();
+  await p.locator('[data-act="credEditEvent"]').click();
+  const edit=p.locator('#credEventForm');
+  assert.equal(await edit.locator('[name="date"]').inputValue(),'2024-08-01');
+  await edit.locator('[name="limit"]').fill(String(seed.la+20000));
+  await edit.getByRole('button',{name:'Guardar cambios'}).click();
+  assert.equal(await p.evaluate(()=>window.__T.dbg().creditEvents[0].limit),seed.la+20000);
   await p.evaluate(()=>{document.querySelector('.vcr-manual')?.setAttribute('open','');document.querySelector('[data-act="credDelEvent"]').click()});await p.waitForTimeout(300);
   await p.locator('.v1011-ok').click();await p.waitForTimeout(400);
   ev=await p.evaluate(()=>window.__T.dbg().creditEvents);
