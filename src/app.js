@@ -18817,6 +18817,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const cards=[
       card({id:'income',name:'Ingresos',ic:'up',val:fmt(months[5].income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero'}),
       card({id:'expenses',name:'Egresos',ic:'down',val:fmt(months[5].expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero'}),
+      card({id:'flow',name:'Flujo',ic:'trend',val:fmt(months[5].income-months[5].expense),chipHtml:chip(delta(months[5].income-months[5].expense,months[4].income-months[4].expense),true),desc:'Resultado neto del mes'}),
       card({id:'budget',name:'Presupuesto',ic:'chart',val:budgetPct===null?'Sin presupuesto':v85Pct(plan.percent),unit:budgetPct===null?'':'Utilizado',desc:budgetPct===null?'Límites y ejecución':'Límites y ejecución',viz:budgetPct===null?'':`<span class="vx2-prog" aria-hidden="true"><i style="width:${budgetPct}%"></i></span>`}),
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
