@@ -50274,3 +50274,9 @@ body.theme-black .v315-chart-widget .v315-wealth-path path{stroke:#9d97ff}
 }
 /* Ingresos: los cuatro indicadores recortan su degradado al borde redondeado (formal e informal incluidos) */
 html body #app#app#app #page#page .vinc-kpi:not(#vk-x){overflow:hidden!important}
+/* Tarjetas: categoría Black = negro real; Platinum/Titanium = gris neutro, en todas las vistas (web y móvil) */
+:root{--tier-black:linear-gradient(125deg,#030405 0%,#0b0c0f 58%,#1a1c20 100%)}
+html body #app#app#app :is(.v28-card-face,.v266-physical-card,.v68-wallet-face,.v144-card-face,.v58m-card,.v239-card-face).tier-black,
+html body #app#app#app :is(.v28-card-face,.v266-physical-card,.v68-wallet-face,.v144-card-face,.v58m-card,.v239-card-face).tier-worldelite,
+html body #app#app#app .world-cards #page .bank-card .v28-card-face.tier-black,
+html body #app#app#app .v266-wallet .v266-physical-card.tier-black{background:var(--tier-black)!important;border-color:rgba(255,255,255,.14)!important}
