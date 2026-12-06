@@ -95,3 +95,9 @@
 }
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong{white-space:nowrap!important;font-size:clamp(17px,1.35vw,22px)!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong em{font-size:.6em!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-tile{display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;text-align:left!important;padding:20px 22px!important;gap:12px!important;min-width:0!important;overflow:hidden!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-top{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:0!important;min-width:0!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-items:start!important;text-align:left!important;margin:0!important;padding:0!important;border:0!important;width:100%!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong.is-line{white-space:normal!important;font-size:clamp(14px,1.1vw,17px)!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-top{align-self:stretch!important;justify-self:stretch!important;width:100%!important}
+ html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric{align-self:stretch!important;margin-top:auto!important}
