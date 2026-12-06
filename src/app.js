@@ -18821,8 +18821,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
       card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
-      card({id:'patrimony',name:'Patrimonio',ic:'',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución',viz:spark}),
-      ...(window.ViveScoreHost?[card({id:'score',name:'Score',ic:'',val:Number.isFinite(scoreNum)?String(scoreNum):'Ver mi score',unit:Number.isFinite(scoreNum)?'/ 1,000':'',desc:'Perfil crediticio',viz:arc})]:[])
+      card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución',viz:spark}),
+      ...(window.ViveScoreHost?[card({id:'score',name:'Score',ic:'shield',val:Number.isFinite(scoreNum)?String(scoreNum):'Ver mi score',unit:Number.isFinite(scoreNum)?'/ 1,000':'',desc:'Perfil crediticio',viz:arc})]:[])
     ];
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">

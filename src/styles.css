@@ -50264,10 +50264,6 @@ html body #app#app#app #page .vBanksPc-benefits-link{min-height:24px}
 body.theme-black .v315-chart-widget .v315-wealth-grid{stroke:#2a2a2a}
 body.theme-black .v315-chart-widget :is(.v315-wealth-ytick,.v315-wealth-xtick){fill:#a8a8a8}
 body.theme-black .v315-chart-widget .v315-wealth-path path{stroke:#9d97ff}
-/* Explorar (móvil): la cuadrícula ocupa el alto disponible y reparte el espacio entre las filas, sin hueco al pie */
-@media (max-width:790px){
- html body #app#app#app .vx-explore .vx2-grid{min-height:calc(100dvh - 250px);grid-auto-rows:minmax(0,1fr)}
-}
 /* Flujo: Ingresos · Egresos · Neto · Saldo final */
 @media (min-width:791px){
  html body #app#app#app #page#page .vflow-kpis:not(#vk-x){grid-template-columns:repeat(4,minmax(0,1fr))}
