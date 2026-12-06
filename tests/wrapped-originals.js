@@ -54,11 +54,6 @@ process.env.FREEZE='2026-11-28T13:00:00Z';
     if(!await archive.evaluate(el=>el.open))await archive.locator('summary').click();
     await archive.locator('[data-vwrapped="special"]').click();
     assert.equal(await dialog.getAttribute('data-scene'),'cover');
-    await dialog.locator('[data-vw-travel]').click();
-    assert.equal(await p.locator('.vt-dialog [data-vt-field="date"]').inputValue(),'2026-11-27');
-    await p.keyboard.press('Escape');
-    await p.locator('.vt-dialog').waitFor({state:'detached'});
-    assert.equal(await dialog.getAttribute('data-scene'),'cover');
     await p.keyboard.press('Escape');
     await bell.locator('[data-vn-tab="wrapped"]').click();
     if(!await archive.evaluate(el=>el.open))await archive.locator('summary').click();
@@ -74,7 +69,7 @@ process.env.FREEZE='2026-11-28T13:00:00Z';
     assert.equal(await dialog.getAttribute('data-scene'),dailyScene);
     await p.keyboard.press('Escape');
     assert.deepEqual(errors,[]);
-    console.log('✓ Originals · especial, reanudación, replay y Time Machine · '+width+' px');
+    console.log('✓ Originals · especial, reanudación y replay · '+width+' px');
    }finally{await ctx.close()}
   }
  }finally{await browser.close()}

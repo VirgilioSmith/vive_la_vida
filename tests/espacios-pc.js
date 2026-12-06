@@ -6,7 +6,7 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 const open=require('./harness');
 
-const routes=['wallet','banks','overview','register','flow','income','expenses','accounts','cards','loans','certificates','benefits','personal','payments','transactions','recurring','budget','annual','analytics','categories','advanced','patrimony','projection','pressure','mobilehub','mobilesearch','settings','score','vision','personalize','antExpenses'];
+const routes=['wallet','banks','overview','register','flow','income','expenses','accounts','cards','loans','certificates','benefits','personal','payments','transactions','recurring','budget','annual','analytics','categories','advanced','patrimony','projection','pressure','mobilehub','mobilesearch','settings','vision','personalize','antExpenses'];
 const configurations=[[1024,768],[1440,900],[2560,1080]];
 const baseline=process.env.SPACING_BASELINE;
 

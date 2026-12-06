@@ -97,10 +97,8 @@
  function visual(s,p){const d=s.data||{};switch(s.scene){case 'cover':return '<div class="vw-cover-art">'+illustration(p.kind)+'</div>';case 'income':case 'expense':return '<div class="vw-flow-symbol" aria-hidden="true">'+(s.scene==='income'?'↗':'↘')+'</div>'+bars([['Ingresos',d.income,'in'],['Egresos',d.expense,'out']]);case 'balance':return bars([['Ingresos',d.income,'in'],['Egresos',d.expense,'out']]);case 'category':return bars((d.items||[]).map(([label,value],i)=>[label,value,i===0?'accent':'muted']));case 'plot':case 'whatif':case 'comparison':return bars([[s.scene==='whatif'?'Flujo observado':'Período anterior',d.previous,'muted'],[s.scene==='whatif'?'Flujo simulado':'Este período',d.current,'accent']]);case 'arc':return bars(d.items.map(([label,value],i)=>[label,value,i===d.items.length-1?'accent':'muted']));case 'director':return '<details class="vw-evidence-note"><summary>Ver registros que lo sustentan</summary><dl class="vw-evidence">'+d.evidence.map(e=>'<div><dt>'+esc(e.label)+'</dt><dd>'+esc(e.value)+'</dd></div>').join('')+'</dl></details>';case 'credits':case 'milestone':return '<ul class="vw-milestones">'+d.events.map(e=>'<li><time datetime="'+esc(e.date)+'">'+esc(date(e.date))+'</time><strong>'+esc(e.title)+'</strong></li>').join('')+'</ul>';case 'final':return '<div class="vw-finale-art" aria-hidden="true">✳</div>';default:return '<div class="vw-empty-art" aria-hidden="true">◌</div>'}}
  function render(){const {dialog,p,slides,i}=active,s=slides[i];dialog.dataset.kind=p.kind;dialog.dataset.theme=s.theme;dialog.dataset.scene=s.scene;remember();
  dialog.querySelector('.vw-progress').innerHTML=slides.map((_,j)=>'<i class="'+(j<=i?'done':'')+'"></i>').join('');
- const story=dialog.querySelector('.vw-story-copy'),travelDate=s.date||p.end;
- const first=window.ViveTimeHost?.history().first;
- const travel=first&&travelDate>=first?'<button class="vw-travel" type="button" data-vw-travel>Viajar a '+esc(date(travelDate))+' →</button>':'';
- story.innerHTML='<article class="vw-scene"><div class="vw-scene-kicker"><span>'+sceneNames[s.scene]+'</span><span>'+String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')+'</span></div><div class="vw-scene-head"><small>'+esc(range(p))+'</small><h2 id="vw-title">'+esc(s.title)+'</h2></div><div class="vw-scene-metric"><div class="vw-value">'+esc(s.value)+'</div><p>'+esc(s.detail)+'</p></div><div class="vw-scene-visual">'+visual(s,p)+'</div>'+travel+'</article>';story.scrollTop=0;
+ const story=dialog.querySelector('.vw-story-copy');
+ story.innerHTML='<article class="vw-scene"><div class="vw-scene-kicker"><span>'+sceneNames[s.scene]+'</span><span>'+String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')+'</span></div><div class="vw-scene-head"><small>'+esc(range(p))+'</small><h2 id="vw-title">'+esc(s.title)+'</h2></div><div class="vw-scene-metric"><div class="vw-value">'+esc(s.value)+'</div><p>'+esc(s.detail)+'</p></div><div class="vw-scene-visual">'+visual(s,p)+'</div></article>';story.scrollTop=0;
  dialog.querySelector('.vw-count').textContent=(i+1)+' / '+slides.length;dialog.querySelector('[data-vw-prev]').disabled=i===0;dialog.querySelector('[data-vw-next]').textContent=i===slides.length-1?'Finalizar':'Continuar →';const newer=dialog.querySelector('[data-vw-newer]'),older=dialog.querySelector('[data-vw-older]');if(newer)newer.disabled=p.offset===0;if(older)older.disabled=p.offset>=1199;
  const end=dialog.querySelector('[data-vw-next]');if(slides[i+1]?.scene==='credits')end.textContent='Ver postcréditos';}
 
@@ -145,10 +143,8 @@
    if(active===state){
     active=null;
     const center=opener?.closest?.('.vn-dialog');
-    if(!document.querySelector('.vt-dialog[open]')){
-     const focus=event&&opener?.closest('.vw-special-new')?center?.querySelector('[aria-pressed="true"]'):opener;
-     focus?.focus?.({preventScroll:true});
-    }
+    const focus=event&&opener?.closest('.vw-special-new')?center?.querySelector('[aria-pressed="true"]'):opener;
+    focus?.focus?.({preventScroll:true});
     manageTimer();
    }
   });
@@ -156,11 +152,7 @@
    const b=ev.target.closest('button');
    if(!b||active!==state)return;
    if(b.hasAttribute('data-vw-close'))d.close();
-   else if(b.hasAttribute('data-vw-travel')){
-    const target=state.slides[state.i].date||state.p.end;
-    if(window.ViveTimeMachine?.travel(target))d.close();
-    else window.ViveTimeMachine?.open(target,b);
-   }else if(b.hasAttribute('data-vw-prev'))shift(-1);
+   else if(b.hasAttribute('data-vw-prev'))shift(-1);
    else if(b.hasAttribute('data-vw-next')){
     if(state.i===state.slides.length-1){remember(true);d.close()}else shift(1);
    }else if(b.hasAttribute('data-vw-older'))load(state,kind,state.p.offset+1);

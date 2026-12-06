@@ -31,7 +31,6 @@ jobs:
           node tests/remediacion-03.js
           node tests/experiencia-04.js
           node tests/rendimiento.js
-          node tests/vive-score.js
           node tests/flujos-ingresos.js
           node tests/logica/run.js
           node tests/sincronizacion-v1.js
@@ -180,7 +179,6 @@ jobs:
       - name: VIVE Wrapped móvil y PC
         run: |
           node tests/wrapped-browser.js
-          node tests/time-machine.js
           node tests/wrapped-originals.js
           node tests/notifications-center.js
         env:

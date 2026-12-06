@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const open = require('./harness.js');
 const AXE = process.env.AXE ? fs.readFileSync(process.env.AXE, 'utf8') : null;
-const PAGES = ['overview', 'register', 'income', 'expenses', 'wallet', 'banks', 'accounts', 'cards', 'loans', 'certificates', 'benefits', 'personal', 'payments', 'transactions', 'recurring', 'budget', 'annual', 'analytics', 'categories', 'advanced', 'patrimony', 'projection', 'pressure', 'mobilehub', 'mobilesearch', 'settings', 'score'];
+const PAGES = ['overview', 'register', 'income', 'expenses', 'wallet', 'banks', 'accounts', 'cards', 'loans', 'certificates', 'benefits', 'personal', 'payments', 'transactions', 'recurring', 'budget', 'annual', 'analytics', 'categories', 'advanced', 'patrimony', 'projection', 'pressure', 'mobilehub', 'mobilesearch', 'settings'];
 (async () => {
   const b = await chromium.launch(); const out = [];
   for (const [w, h, lab] of [[390, 844, 'móvil'], [1440, 900, 'escritorio']]) {

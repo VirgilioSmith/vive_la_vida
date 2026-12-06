@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const open=require('./harness');
 const OUT=path.join(__dirname,'..','test-results','auditoria','fase01');
 require('fs').mkdirSync(OUT,{recursive:true});
-const PAGES=['overview','register','flow','income','expenses','wallet','banks','accounts','cards','loans','certificates','mobilehub','budget','categories','recurring','personal','patrimony','advanced','score','settings','mobilesearch'];
+const PAGES=['overview','register','flow','income','expenses','wallet','banks','accounts','cards','loans','certificates','mobilehub','budget','categories','recurring','personal','patrimony','advanced','settings','mobilesearch'];
 const PROBE=()=>{
  const vw=innerWidth,vh=innerHeight,r={};
  const vis=e=>{const b=e.getBoundingClientRect();if(b.width<2||b.height<2)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>0.05};
@@ -47,7 +47,7 @@ async function pass(browser,{w,h,theme,pal,pages,dir}){
  const res={};
  if(pal)await p.evaluate(h=>{const t=window.__T,d=t.dbg();d.settings.paletteChoice='custom';d.settings.paletteHex='#'+h;t.inv()},pal);
  for(const pg of pages){
-  try{await p.evaluate(id=>window.__T.go(id),pg);await p.waitForTimeout(pg==='score'?2500:450);
+  try{await p.evaluate(id=>window.__T.go(id),pg);await p.waitForTimeout(450);
    const exists=await p.evaluate(()=>!!document.querySelector('#page')&&document.querySelector('#page').innerText.trim().length>20);
    if(!exists){res[pg]={vacia:true};continue}
    const tag=`${pg}-${theme}${pal?'-'+pal:''}`;

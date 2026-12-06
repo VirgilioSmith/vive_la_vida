@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const open = require('./harness.js');
 const BASE = path.join(__dirname, 'regresion-visual.base.json');
-const PAGES = ['overview', 'advanced', 'patrimony', 'recurring', 'personal', 'banks', 'accounts', 'cards', 'loans', 'certificates', 'register', 'income', 'expenses', 'budget', 'categories', 'vision', 'pressure', 'score'];
+const PAGES = ['overview', 'advanced', 'patrimony', 'recurring', 'personal', 'banks', 'accounts', 'cards', 'loans', 'certificates', 'register', 'income', 'expenses', 'budget', 'categories', 'vision', 'pressure'];
 const STILL = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html{scroll-behavior:auto!important}';
 /* No deterministas (hora visible o animaciones de gráfico): se excluyen de la línea base */
 const NOISY = ['light/390/register', 'black/390/register', 'black/1440/patrimony', 'black/1440/recurring', 'black/1440/personal'];
@@ -18,7 +18,7 @@ const NOISY = ['light/390/register', 'black/390/register', 'black/1440/patrimony
     process.env.THEME = theme; process.env.TOUCH = t;
     const { p } = await open(b, w, h); await p.addStyleTag({ content: STILL });
     for (const pg of PAGES) {
-      await p.evaluate(x => window.__T.go(x), pg); await p.waitForTimeout(pg === 'score' ? 1800 : 800);
+      await p.evaluate(x => window.__T.go(x), pg); await p.waitForTimeout(800);
       const buf = await p.screenshot({ fullPage: false });
       got[`${theme}/${w}/${pg}`] = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16);
     }

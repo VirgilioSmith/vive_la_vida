@@ -8,7 +8,6 @@
      registro    vigencias que viver guarda al editar una tarjeta (tarjeta.condiciones) → confirmado
      categoria   cambios de categoría tomados del registro de auditoría                    → confirmado
      manual      historial incorporado por el titular (confirmado o aproximado, lo declara él)
-     declarado   aumentos de límite declarados en VIVE Score (anterior → nuevo, mes y año)
      apertura    el primer límite conocido se extiende hasta el mes de adquisición de la tarjeta → aproximado
      cierre      tarjeta cancelada: su límite deja de contar desde la fecha de cancelación
    DOP y USD se analizan por separado; «ALL» suma ambas convirtiendo US$ a RD$ con la tasa vigente de viver.
@@ -62,15 +61,9 @@
    const d=day(e.date);if(!d||d>today)continue;
    pts.push({date:d,value:cents(e.limit),source:'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
   }
-  for(const e of ctx.declared||[]){
-   if(e.cardId!==card.id||e.currency!==cur)continue;
-   const d=day(e.date);if(!d||d>today)continue;
-   if(isNum(e.next)&&num(e.next)>0)pts.push({date:d,value:cents(e.next),source:'declarado',confirmed:true});
-   if(isNum(e.prev)&&num(e.prev)>0){const t=new Date(Date.parse(d+'T00:00:00Z')-86400000).toISOString().slice(0,10);pts.push({date:t,value:cents(e.prev),source:'declarado',confirmed:true})}
-  }
   if(!pts.length&&num(card[key])>0)pts.push({date:day(card.acquiredOn)||day(card.opened)||today,value:cents(card[key]),source:'aprox',confirmed:false});
   /* orden y deduplicación: mismo mes y mismo valor = un solo punto (gana la fuente confirmada) */
-  const rank=p=>p.source==='registro'||p.source==='declarado'?0:p.confirmed?1:2;
+  const rank=p=>p.source==='registro'?0:p.confirmed?1:2;
   pts.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b));
   const out=[];
   for(const p of pts){
@@ -107,7 +100,7 @@
     ---------------------------------------------------------------------------- */
  function build(input){
   const today=day(input.today)||new Date().toISOString().slice(0,10);
-  const ctx={today,rules:input.rules||[],events:(input.events||[]).filter(e=>e&&!e.deleted),declared:input.declared||[]};
+  const ctx={today,rules:input.rules||[],events:(input.events||[]).filter(e=>e&&!e.deleted)};
   const fx=num(input.fx)>0?num(input.fx):0;
   const KS=fx?[...CUR,'ALL']:CUR.slice();
   const bankName=id=>((input.banks||[]).find(b=>b.id===id)||{}).name||'Entidad sin nombre';
@@ -143,7 +136,7 @@
      lastIncrease:lastUp,monthsSinceIncrease:lastUp?monthsBetween(lastUp,today):null,firstDate:tl[0].date,spanMonths:span,
      perYear:span>=6?ups.length/(span/12):null,
      /* el tramo de apertura es una extensión del primer límite conocido: no rebaja la evidencia de los cambios registrados */
-     confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual'),hasDeclared:tl.some(p=>p.source==='declarado')};
+     confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual')};
    }
    const th=[...tierHist(c.id),...manualTier(c.id)].sort((a,b)=>a.date.localeCompare(b.date));
    return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
@@ -241,12 +234,6 @@
     for(const x of m.changes)milestones.push({date:x.date,kind:x.up?'up':'down',cardId:c.id,bank:c.bank,currency:k,title:(x.up?'Aumento':'Reducción')+' de límite · '+c.name,detail:fmt(x.from,k)+' → '+fmt(x.to,k)+(x.pct!==null?' ('+(x.up?'+':'')+pct(x.pct)+')':''),confirmed:x.confirmed,delta:x.delta});
    }
    for(const t of c.tierHistory)milestones.push({date:t.date,kind:'tier',cardId:c.id,bank:c.bank,title:'Categoría · '+c.name,detail:(t.from?tierName(t.from)+' → ':'')+tierName(t.to),confirmed:t.source!=='manual'});
-  }
-  /* productos declarados en VIVE Score que ya no existen en viver (cancelados antes de usar la app): solo hitos, sin capacidad inventada */
-  for(const x of input.declaredProducts||[]){
-   const o=day(x.opened),cl=day(x.closed);
-   if(o)milestones.push({date:o,kind:'open',bank:x.bank||'',title:'Apertura · '+(x.name||'producto declarado'),detail:'Declarado en VIVE Score',confirmed:false,declared:true});
-   if(cl)milestones.push({date:cl,kind:'close',bank:x.bank||'',title:'Cancelación · '+(x.name||'producto declarado'),detail:'Declarado en VIVE Score',confirmed:false,declared:true});
   }
   milestones.sort((a,b)=>b.date.localeCompare(a.date));
 

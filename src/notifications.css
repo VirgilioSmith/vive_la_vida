@@ -73,7 +73,7 @@ body:has(.vn-dialog[open]:not(.vn-side)) :is(.vive-mobile-dock,.topbar,.vive-mob
 .vn-pager button {width:34px;height:34px;border-radius:50%;border:1px solid var(--vn-edge);background:var(--vn-glass);color:var(--vn-ink);font-size:18px;line-height:1}
 .vn-pager button:disabled {opacity:.4;cursor:default}.vn-pageinfo {font-size:13px;color:var(--vn-muted);font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
 /* Accesos rápidos y Wrapped (compactos) */
-.vn-quick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.vn-quick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
 .vn-quick button span{white-space:nowrap}
 .vn-quick button {display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:36px;border-radius:999px;padding:4px 6px;color:var(--vn-tone);font-size:12px;line-height:1.1;background:var(--vn-glass);border:1px solid var(--vn-edge)}
 .vn-quick svg {width:16px;height:16px;flex:none}

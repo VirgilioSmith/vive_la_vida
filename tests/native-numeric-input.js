@@ -115,7 +115,7 @@ async function auditNaturalJourney(browser) {
     'accounts', 'cards', 'loans', 'certificates', 'benefits', 'personal',
     'payments', 'transactions', 'recurring', 'budget', 'annual', 'analytics',
     'categories', 'advanced', 'patrimony', 'projection', 'pressure',
-    'mobilehub', 'mobilesearch', 'settings', 'score'];
+    'mobilehub', 'mobilesearch', 'settings'];
   const report = [], problems = [], errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await ctx.tracing.start({ screenshots: true, snapshots: true, sources: true });

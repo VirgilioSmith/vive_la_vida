@@ -9,7 +9,7 @@ const go=(p,route)=>p.evaluate(route=>window.__T.go(route),route);
 const style=(p,selector,prop)=>p.locator(selector).first().evaluate((el,prop)=>getComputedStyle(el)[prop],prop);
 const token=(p,selector,name)=>p.locator(selector).first().evaluate((el,name)=>getComputedStyle(el).getPropertyValue(name).trim(),name);
 const palettes=['coral','ocean','emerald','amber'];
-const appRoutes=['overview','register','income','expenses','wallet','banks','accounts','cards','loans','certificates','benefits','personal','payments','transactions','recurring','budget','annual','analytics','categories','advanced','patrimony','projection','pressure','mobilehub','mobilesearch','settings','score'];
+const appRoutes=['overview','register','income','expenses','wallet','banks','accounts','cards','loans','certificates','benefits','personal','payments','transactions','recurring','budget','annual','analytics','categories','advanced','patrimony','projection','pressure','mobilehub','mobilesearch','settings'];
 async function checkApplicationRoutes(browser,width,mode){
  process.env.THEME=mode;
  delete process.env.TOUCH;

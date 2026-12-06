@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const open=require('./harness');
-const ROUTES=['overview','wallet','banks','accounts','cards','loans','certificates','register','income','expenses','budget','categories','recurring','personal','patrimony','advanced','score','settings','mobilehub','mobilesearch','projection','payments'];
+const ROUTES=['overview','wallet','banks','accounts','cards','loans','certificates','register','income','expenses','budget','categories','recurring','personal','patrimony','advanced','settings','mobilehub','mobilesearch','projection','payments'];
 async function run(browser,{mob,theme}){
  if(mob)process.env.TOUCH='1';else delete process.env.TOUCH;process.env.THEME=theme;
  const {ctx,p}=await open(browser,mob?390:1440,mob?844:900);

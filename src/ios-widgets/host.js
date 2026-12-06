@@ -29,7 +29,7 @@
   }
   async function loadScript(c){
    if(script)return script;
-   const response=await fetch('./src/ios-widgets/scriptable.js?v=18',{cache:'no-cache'});
+   const response=await fetch('./src/ios-widgets/scriptable.js?v=19',{cache:'no-cache'});
    if(!response.ok)throw Error('No se pudo cargar el script');
    const source=await response.text();
    if(!source.includes('__VIVER_PUBLIC_KEY__'))throw Error('Script no válido');

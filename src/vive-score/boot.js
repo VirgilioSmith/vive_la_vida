@@ -1,1 +1,0 @@
-'use strict';VSHost.boot();

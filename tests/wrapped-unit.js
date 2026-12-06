@@ -35,7 +35,7 @@ assert.equal(E.containing('month',anchor,'2024-02-29').start,'2024-02-01');
 assert.equal(E.containing('day',anchor,anchor),null);
 assert.equal(E.containing('day',anchor,'2026-02-31'),null);
 const milestone={date:'2026-11-22',title:'Cuenta · Viaje'};
-assert.equal(E.story(p('day'),{count:0},null,[milestone])[0].date,milestone.date);
+assert.equal(E.story(p('day'),{count:0},null,[milestone])[0].scene,'milestone');
 assert.equal(E.story(p('week'),a,b,[milestone]).find(s=>s.scene==='milestone').data.events[0],milestone);
 
 const annual=p('year','2027-01-02');
@@ -50,7 +50,7 @@ assert.match(E.story(p('day'),{...a,estimatedFx:true},b).find(s=>s.scene==='inco
 const intelligence=require('../src/intelligence/engine');
 const payoff={kind:'payoff',id:'loan',date:'2026-11-27',title:'Capital liquidado',currency:'DOP',principal:90000,months:6};
 assert.deepEqual(intelligence.originalEvents([payoff,{...payoff,id:'trivial',principal:20},{...payoff,id:'short',months:5},{...payoff,id:'opening',kind:'opening'}]),[payoff]);
-assert.equal(E.specialStory(payoff)[1].date,payoff.date);
+assert.equal(E.specialStory(payoff)[1].data.events[0],payoff);
 const observed={income:8000,expense:7000,net:1000,count:8,byCategory:{Comida:4000}};
 const earlier={income:7800,expense:3500,net:4300,count:9,byCategory:{Comida:2000}};
 const week=p('week');

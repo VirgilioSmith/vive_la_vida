@@ -1,6 +1,6 @@
 'use strict';
 /* Centro de notificaciones: panel lateral en PC (sin sol/luna ni campana en el encabezado; campana con contador en la barra lateral) y hoja en móvil,
-   4 pestañas, lectura persistida, paginación dinámica sin scroll, Wrapped/Time Machine y continuar en el buscador. Datos simulados. */
+   4 pestañas, lectura persistida, paginación dinámica sin scroll, Wrapped, accesos rápidos y continuar en el buscador. Datos simulados. */
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
 const open=require('./harness');
@@ -59,9 +59,7 @@ let n=0;const ok=(c,m)=>{assert.ok(c,m);n++},eq=(a,b,m)=>{assert.equal(a,b,m);n+
     await d.locator('[data-vn-tab="alerts"]').click();ok(await d.locator('.vn-item').count()>=2,'Alertas lista avisos');
     await d.locator('[data-vn-tab="wrapped"]').click();ok(await d.locator('.vw-inbox').isVisible(),'Wrapped muestra estrenos y archivo');ok(await d.locator('.vw-archive summary').isVisible(),'archivo de Wrapped disponible');
     eq(await d.locator('[data-vw-countdown]').innerText(),'23 h 00 min','cuenta regresiva dinámica');
-    await d.locator('[data-vn-tab="all"]').click();ok(await d.locator('[data-vtime-open]').isVisible(),'Time Machine accesible');
-    await d.locator('[data-vtime-open]').click();await p.locator('.vt-dialog[open]').waitFor();await p.locator('.vt-dialog [data-vt-close]').click();await p.locator('.vt-dialog[open]').waitFor({state:'detached'});
-    eq(await d.locator('[data-vn-tab="all"]').getAttribute('aria-selected'),'true','tras Time Machine se conserva la pestaña');
+    await d.locator('[data-vn-tab="all"]').click();eq((await d.locator('.vn-quick button').allInnerTexts()).join('|'),'Ver Wrapped|Ver todo','accesos rápidos: Wrapped y Ver todo');
     /* marcar todas y «Estás al día» */
     ok((await p.evaluate(()=>window.__badge)).some(v=>v>0),'insignia del icono con los avisos sin leer (Badging API)');
     await d.locator('[data-vn-markall]').click();eq(await p.evaluate(()=>window.__T.unread()),0,'marcar todas como leídas');

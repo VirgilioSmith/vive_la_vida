@@ -122,7 +122,7 @@ function bar(w,util,p){
   const used=Math.min(100,Math.max(0,util));d.setFillColor(util>=90?p.red:util>=60?p.amber:p.green);if(used>0)d.fillRect(new Rect(0,0,W*used/100,H));
   const i=w.addImage(d.getImage());i.imageSize=new Size(W,H);i.cornerRadius=4;
 }
-const routes=["overview","patrimony","wallet","payments","pressure","banks","accounts","loans","recurring","personal","income","expenses","categories","budget","register","settings","certificates","transactions","benefits","analytics","projection","score","flow","annual"];
+const routes=["overview","patrimony","wallet","payments","pressure","banks","accounts","loans","recurring","personal","income","expenses","categories","budget","register","settings","certificates","transactions","benefits","analytics","projection","flow","annual"];
 function route(target){return APP+(APP.includes("?")?"&":"?")+"open="+encodeURIComponent(routes.includes(target)?target:"overview");}
 function refreshURL(){
   if(typeof URLScheme==='undefined'||typeof URLScheme.forRunningScript!=='function')return null;

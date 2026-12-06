@@ -51,9 +51,9 @@
  const money=(n,currency='DOP')=>new Intl.NumberFormat('es-DO',{style:'currency',currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(n);
  function specialStory(event){
   return [
-   {scene:'cover',theme:'hero',title:'El día que cerraste una deuda',value:event.productName||event.title,detail:'El último abono registrado dejó el capital en cero.',date:event.date},
-   {scene:'milestone',theme:'growth',title:'La trayectoria detrás del último abono',value:money(event.principal,event.currency),detail:'Principal original, con abonos de capital registrados en '+event.months+' meses distintos.',date:event.date,data:{events:[event]}},
-   {scene:'final',theme:'calm',title:'El siguiente capítulo',value:'Un compromiso menos',detail:'Puedes volver a ese día y comparar tu posición financiera con otro corte.',date:event.date}
+   {scene:'cover',theme:'hero',title:'El día que cerraste una deuda',value:event.productName||event.title,detail:'El último abono registrado dejó el capital en cero.'},
+   {scene:'milestone',theme:'growth',title:'La trayectoria detrás del último abono',value:money(event.principal,event.currency),detail:'Principal original, con abonos de capital registrados en '+event.months+' meses distintos.',data:{events:[event]}},
+   {scene:'final',theme:'calm',title:'El siguiente capítulo',value:'Un compromiso menos',detail:'Ese capital ya no forma parte de tus obligaciones. Vive el hoy con un compromiso menos.'}
   ];
  }
  function story(p,a,b,events=[],series=[],editorial=null){
@@ -71,7 +71,6 @@
   const comparison=b&&!b.unavailable&&b.count?s(labels[5],fmt(a.net-b.net),a.net>b.net?'Tu balance registrado mejoró.':a.net<b.net?'Tu balance registrado disminuyó.':'Tu balance registrado se mantuvo.','calm','comparison',{previous:b.net,current:a.net}):null;
   const chapter=events.length?s(events[0].kind==='payoff'?'Terminaste de amortizar un préstamo':p.kind==='year'?'Aperturas de tu año':'Un nuevo producto en tu historia',events[0].title,
    events.length===1?(events[0].kind==='payoff'?'El capital llegó a cero tras el abono registrado.':'Apertura con fecha registrada.'):events.length+' acontecimientos con fecha registrada en este período.','growth','milestone',{events:events.slice(0,4)}):null;
-  if(chapter)chapter.date=events[0].date;
   if(!a.count)return [chapter];
   const discovery=top&&b?.count&&b.byCategory?.[top[0]]>0&&p.kind!=='day'&&Math.abs(top[1]/b.byCategory[top[0]]-1)>=.25
    ?s(top[1]>b.byCategory[top[0]]?'Subió el gasto de tu categoría principal':'El gasto de tu categoría principal bajó',top[0],
@@ -86,8 +85,7 @@
   const detail=editorial?.detail;
   const director=detail?s(detail.title,'La evidencia',detail.explanation,'calm','director',{evidence:detail.evidence}):null;
   const record=editorial?.record;
-  const credits=record?s(record.title,'Un cierre destacado','Récord entre los cierres mensuales comparables consultados por Time Machine.','growth','credits',{events:[record]}):null;
-  if(credits)credits.date=record.date;
+  const credits=record?s(record.title,'Un cierre destacado','Récord entre tus cierres mensuales comparables.','growth','credits',{events:[record]}):null;
   const order={day:[hero,income,expense,balance,category,comparison],week:[hero,category,balance,comparison,income,expense],month:[hero,balance,income,expense,category,comparison],quarter:[hero,comparison,balance,category,income,expense],year:[hero,balance,comparison,category,income,expense]}[p.kind];
   if(editorial){
    if(chapter){hero.title=events[0].kind==='payoff'?'El período en que cerraste una deuda':'Un nuevo comienzo en tu historia';hero.theme='growth'}

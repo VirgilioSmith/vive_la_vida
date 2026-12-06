@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const open=require('./harness.js');
-const PAGES=['overview','wallet','banks','mobilehub','income','personal','budget','payments','patrimony','recurring','loans','advanced','score','annual','flow','projection','transactions'];
+const PAGES=['overview','wallet','banks','mobilehub','income','personal','budget','payments','patrimony','recurring','loans','advanced','annual','flow','projection','transactions'];
 let ok=0;const t=(c,m)=>{assert.ok(c,m);ok++;console.log('✓',m)};
 (async()=>{
  const b=await chromium.launch();const errs=[];
