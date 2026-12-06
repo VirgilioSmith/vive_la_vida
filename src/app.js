@@ -11265,7 +11265,8 @@ function vCrEventFields(f,event){
  }else if(kind==='tier'){
   html=vCrField('Nueva categoría',vCrSelect('tier',Object.keys(C.TIER_NAME).map(t=>[t,C.tierName(t)]),event?.tier||cardTierKey(c)));
  }else html='<p class="vcr-note">La cancelación se reflejará en Evolución crediticia. La tarjeta y sus movimientos permanecen disponibles en Wallet.</p>';
- f.querySelector('[data-credit-fields]').innerHTML=html;
+ const current=`<dl class="vcr-event-current"><div><dt>Límite en ficha · RD$</dt><dd>${money(c.limitDOP,'DOP',2)}</dd></div><div><dt>Límite en ficha · US$</dt><dd>${money(c.limitUSD,'USD',2)}</dd></div><div><dt>Categoría en ficha</dt><dd>${sanitize(C.tierName(cardTierKey(c)))}</dd></div></dl>`;
+ f.querySelector('[data-credit-fields]').innerHTML=current+html;
  vCrEventPreview(f);
 }
 function vCrEventPrevious(f){
@@ -11279,8 +11280,9 @@ function vCrEventPrevious(f){
 function vCrEventPreview(f){
  const output=f.querySelector('[data-credit-before]');if(!output)return;
  const prev=vCrEventPrevious(f),cur=f.elements.currency.value,raw=f.elements.limit.value;
+ const change=raw&&Number.isFinite(Number(raw))?Number(raw)-prev:null;
  output.textContent=prev===null?'Límite anterior sin historial verificable':
-  'Límite anterior: '+money(prev,cur,2)+(raw&&Number.isFinite(Number(raw))?' · Variación: '+money(Number(raw)-prev,cur,2):'');
+  'Límite anterior: '+money(prev,cur,2)+(change===null?'':' · Variación: '+money(change,cur,2)+(prev>0?' ('+vCrPct(100*change/prev)+')':''));
 }
 document.addEventListener('change',e=>{
  const f=e.target.form;if(f?.id!=='credEventForm')return;

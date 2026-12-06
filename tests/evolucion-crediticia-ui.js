@@ -2,6 +2,8 @@
    Datos simulados del arnés. ENGINE=webkit para Safari. */
 const assert=require('assert');const open=require('./harness');const pw=require('playwright');
 const engine=process.env.ENGINE||'chromium';
+const {Servidor}=require('./lib-servidor');
+process.env.EXTRA_T='creditChanges:(events)=>v405Changes({}, {creditEvents:events}),creditDecode:v405Unflatten';
 (async()=>{
  for(const mobile of [false,true]){
   if(mobile)process.env.TOUCH='1';else delete process.env.TOUCH;
@@ -61,6 +63,8 @@ const engine=process.env.ENGINE||'chromium';
   let ev=await p.evaluate(()=>window.__T.dbg().creditEvents.filter(e=>!e.deleted));
   assert.strictEqual(ev.length,1,tag+': historial manual guardado');
   assert.ok(ev[0].limit===seed.la+10000&&ev[0].currency==='DOP'&&ev[0].status==='confirmed',tag+': monto y moneda exactos');
+  assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+(seed.la+seed.lb+10000).toLocaleString('en-US')),tag+': el aumento actualiza el consolidado');
+
   await p.locator('[data-act="credAddEvent"]').first().click();await p.waitForTimeout(300);await fill();
   assert.ok(/Ya existe un evento equivalente/.test(await p.locator('#formError').innerText()),tag+': duplicado bloqueado');
   assert.strictEqual(await p.evaluate(()=>window.__T.dbg().creditEvents.length),1,tag+': sin registros duplicados');
@@ -79,6 +83,13 @@ const engine=process.env.ENGINE||'chromium';
   await p.locator('.v1011-ok').click();await p.waitForTimeout(400);
   ev=await p.evaluate(()=>window.__T.dbg().creditEvents);
   assert.ok(ev.length===1&&ev[0].deleted===true&&ev[0].deletedAt,tag+': eliminación conserva trazabilidad');
+  const server=new Servidor();
+  const changes=await p.evaluate(events=>window.__T.creditChanges(events),ev);
+  const stored=await server.rpc({p_expected_revision:0,p_client_version:1,p_changes:changes},'credit-test');
+  assert.equal(stored.data,1);
+  const rows=server.read({table:'finance_values'}).data.filter(r=>r.collection==='creditEvents');
+  assert.deepEqual(await p.evaluate(values=>window.__T.creditDecode(values),rows),ev[0],tag+': escritura y lectura relacional del evento');
+
   await p.locator('.vcr-head-actions [data-act="credAddPast"]').click();await p.waitForTimeout(300);
   const pf=async(o)=>{await p.evaluate(o=>{const f=document.getElementById('credPastForm');f.elements.bankId.value='__new';f.elements.bankId.dispatchEvent(new Event('change',{bubbles:true}));
     f.elements.bankName.value='Banco Popular';f.elements.name.value='Visa Clásica';f.elements.opened.value=o.opened;f.elements.closed.value=o.closed;f.elements.limitDOP.value=o.lim;

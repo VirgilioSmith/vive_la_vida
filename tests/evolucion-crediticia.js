@@ -104,6 +104,20 @@ ok('estrategias ordenadas por prioridad',M.strategies.every((x,i,a)=>!i||a[i-1].
 /* Negociaciones */
 ok('estadística de negociaciones',M.negStats.closed===2&&M.negStats.approved===1&&M.negStats.rate===50&&Math.round(M.negStats.avgObtained)===80,M.negStats);
 
+/* Un ajuste explícito permanece vigente hasta una vigencia posterior. */
+const creditCard={id:'effective',bankId:'old',tier:'gold',acquiredOn:'2023-01',limitDOP:100000,limitUSD:2000};
+const effectiveEvents=[
+ {id:'u',cardId:'effective',kind:'up',date:'2024-05-01',currency:'DOP',limit:125000},
+ {id:'d',cardId:'effective',kind:'down',date:'2024-05-16',currency:'USD',limit:0},
+ {id:'t',cardId:'effective',kind:'tier',date:'2024-05-20',tier:'black'}
+];
+const effective=C.build({today,banks,cards:[creditCard],events:effectiveEvents,fx:60});
+ok('aumento queda vigente en el KPI',effective.cards[0].cur.DOP.current===125000);
+ok('reducción a cero se conserva por moneda',effective.cards[0].cur.USD.current===0&&effective.cards[0].cur.ALL.current===125000);
+ok('categoría efectiva se refleja en la tarjeta',effective.cards[0].tier==='black');
+const superseded=C.build({today,banks,cards:[creditCard],events:effectiveEvents,rules:[{subject:'effective',desde:'2024-06-01',valor:{limitDOP:100000,limitUSD:2000}}]});
+ok('una vigencia posterior reemplaza el ajuste anterior',superseded.cards[0].cur.DOP.current===100000&&superseded.cards[0].cur.USD.current===2000);
+
 /* sin datos: no inventa */
 const E=C.build({today,banks:[],cards:[],rules:[]});
 ok('sin tarjetas: sin conclusiones ni estrategias inventadas',!E.insights.length&&!E.strategies.length&&!E.series('DOP','all').length);

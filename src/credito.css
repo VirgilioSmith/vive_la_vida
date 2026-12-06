@@ -179,3 +179,6 @@ html body #app #page .vcr .vcr-tabs button.is-on:not(#vk-x) svg{color:inherit!im
 .vcr-sheet [data-credit-card]>.vab-field:only-child{grid-column:1/-1}
 .vcr-sheet .vcr-event-fields output{font-size:.875rem;color:var(--vx-text-2);overflow-wrap:anywhere}
 .vcr-sheet .field{min-width:0;max-width:100%}
+.vcr-event-current{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:0;padding:10px 12px;border-radius:var(--vx-r-sm);background:var(--vx-glass-2)}
+.vcr-event-current dt{color:var(--vx-text-2);font-size:.75rem}
+.vcr-event-current dd{margin:3px 0 0;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}

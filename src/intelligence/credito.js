@@ -59,7 +59,7 @@
   for(const e of ctx.events||[]){
    if(e.cardId!==card.id||e.currency!==cur||!isNum(e.limit))continue;
    const d=day(e.date);if(!d||d>today)continue;
-   pts.push({date:d,value:cents(e.limit),source:e.kind==='open'?'apertura-manual':'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
+   pts.push({date:d,value:cents(e.limit),source:e.kind==='open'?'apertura-manual':'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||'',effectiveLimit:e.kind==='up'||e.kind==='down'});
   }
   if(!pts.length&&num(card[key])>0)pts.push({date:day(card.acquiredOn)||day(card.opened)||today,value:cents(card[key]),source:'aprox',confirmed:false});
   /* orden y deduplicación: mismo mes y mismo valor = un solo punto (gana la fuente confirmada) */
@@ -68,7 +68,7 @@
   const out=[];
   for(const p of pts){
    const previous=out.at(-1);
-   const dup=previous&&ym(previous.date)===ym(p.date)&&previous.value===p.value?previous:null;
+   const dup=previous&&!p.effectiveLimit&&ym(previous.date)===ym(p.date)&&previous.value===p.value?previous:null;
    if(dup){if(rank(p)<rank(dup))Object.assign(dup,p);continue}
    const same=out.find(q=>q.date===p.date);
    if(same){if(rank(p)<rank(same))Object.assign(same,p);continue}  /* misma fecha y distinto valor: prevalece la fuente más confiable */
@@ -85,7 +85,7 @@
   }
   /* el valor vigente de la ficha es la verdad actual */
   const curVal=cents(card[key]);
-  if(out[out.length-1].value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
+  if(!out.at(-1).effectiveLimit&&out.at(-1).value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
   return out;
  }
  function valueAt(tl,d){let v=null;for(const p of tl){if(p.date<=d)v=p.value;else break}return v}
@@ -130,8 +130,7 @@
     const tl=k==='ALL'?((cur.DOP||cur.USD)?combined(cur.DOP&&cur.DOP.timeline,cur.USD&&cur.USD.timeline):[]):timeline(c,k,ctx);
     if(!tl.length||(!closed&&tl.every(p=>p.value<=0)&&!(num(k==='ALL'?num(c.limitDOP)+num(c.limitUSD):c['limit'+k])>0))){cur[k]=null;continue}  /* sin línea en esa moneda */
     const ch=changesOf(tl),ups=ch.filter(x=>x.up),downs=ch.filter(x=>!x.up);
-    const live=k==='ALL'?cents(num(c.limitDOP)+num(c.limitUSD)*fx):cents(c['limit'+k]);
-    const initial=tl[0].value,current=closed?0:(live||tl[tl.length-1].value),max=Math.max(...tl.map(p=>p.value),current);
+    const initial=tl[0].value,current=closed?0:tl.at(-1).value,max=Math.max(...tl.map(p=>p.value),current);
     const lastUp=ups.length?ups[ups.length-1].date:null;
     const span=monthsBetween(tl[0].date,today)||0;
     cur[k]={timeline:tl,changes:ch,initial,current,max,growth:cents(current-initial),growthPct:initial>0?(current-initial)/initial*100:null,multiple:initial>0?current/initial:null,
@@ -142,7 +141,7 @@
      confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual')};
    }
    const th=[...tierHist(c.id),...manualTier(c.id)].sort((a,b)=>a.date.localeCompare(b.date));
-   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
+   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:th.at(-1)?.to||c.tier||'classic',tierRank:tierRank(th.at(-1)?.to||c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
   };
   const cardModels=cards.map(c=>modelOf(c,false));
   const closedModels=closedCards.map(c=>modelOf(c,true));
