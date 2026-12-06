@@ -146,7 +146,7 @@
      confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual'),hasDeclared:tl.some(p=>p.source==='declarado')};
    }
    const th=[...tierHist(c.id),...manualTier(c.id)].sort((a,b)=>a.date.localeCompare(b.date));
-   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null};
+   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
   };
   const cardModels=cards.map(c=>modelOf(c,false));
   const closedModels=closedCards.map(c=>modelOf(c,true));
@@ -222,6 +222,15 @@
    for(const b of banks)if(b.per[k]){b.per[k].share=tot>0?b.per[k].current/tot*100:0;b.per[k].growthShare=gr>0?Math.max(0,b.per[k].growth)/gr*100:null}
   }
   const ranking=k=>banks.filter(b=>b.per[k]).sort((a,b)=>b.per[k].current-a.per[k].current);
+  /* entidades con las que ya no tienes tarjetas: forman parte de tu historia, no del ranking ni de las estrategias */
+  const formerBanks=[...new Set(closedModels.map(c=>c.bankId))].filter(id=>!bankIds.includes(id)).map(id=>{
+   const cs=closedModels.filter(c=>c.bankId===id),rel=relStart[id]||null,end=cs.map(c=>c.closedOn).sort().pop();
+   const per={};
+   for(const k of KS){const own=cs.filter(c=>c.cur[k]);if(!own.length){per[k]=null;continue}
+    const f=firstDate(k,id),pts=series(k,'all',id),ups=own.flatMap(c=>c.cur[k].changes.filter(x=>x.up)),last=ups.map(u=>u.date).sort().pop()||null;
+    per[k]={current:0,startValue:f?portfolioAt(k,f,id).value:0,firstDate:f,peak:pts.length?Math.max(...pts.map(p=>p.value)):0,increases:ups.length,lastIncrease:last,closedCards:own.length,share:0}}
+   return {id,name:bankName(id)!=='Entidad sin nombre'?bankName(id):cs[0].bank,former:true,cards:[],cardCount:0,closedCount:cs.length,relationshipStart:rel,relationshipEnd:end,tenure:rel&&end?monthsBetween(rel,end):null,per};
+  });
 
   /* hitos: aperturas, aumentos, reducciones, categorías */
   const milestones=[];
@@ -249,7 +258,7 @@
    withHistory:cardModels.filter(c=>CUR.some(k=>c.cur[k]&&c.cur[k].timeline.length>1)).length,
    approxOnly:cardModels.filter(c=>CUR.some(k=>c.cur[k])&&CUR.every(k=>!c.cur[k]||c.cur[k].timeline.every(p=>!p.confirmed))).length,
    shared:cardModels.filter(c=>c.sharedWith).length};
-  const model={today,fx,currencies:KS,closedCards:closedModels,history,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,milestones,negotiations:negs,negStats,coverage,bankName,valueAt,portfolioAt};
+  const model={today,fx,currencies:KS,closedCards:closedModels,history,formerBanks,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,milestones,negotiations:negs,negStats,coverage,bankName,valueAt,portfolioAt};
   model.insights=insights(model);
   model.strategies=strategies(model);
   return model;
@@ -327,7 +336,7 @@
   /* calidad de los datos: reconocer lo que falta */
   const cv=M.coverage;
   if(cv.cards&&cv.withAcquired<cv.cards)add({id:'data-acq',kind:'datos',tone:'info',title:`${cv.cards-cv.withAcquired} de ${cv.cards} tarjetas no tienen mes de adquisición`,body:'Sin esa fecha no es posible medir su antigüedad ni compararla con otras entidades.',evidence:'alta',score:30});
-  if(cv.cards&&cv.withHistory===0)add({id:'data-hist',kind:'datos',tone:'info',title:'Aún no hay cambios de límite registrados',body:'viver guarda cada cambio de límite desde ahora. Puedes incorporar aumentos anteriores como historial manual.',evidence:'alta',score:28});
+  if(cv.cards&&cv.withHistory===0&&!M.history.some(c=>c.closed&&CUR.some(k=>c.cur[k]&&c.cur[k].changes.length)))add({id:'data-hist',kind:'datos',tone:'info',title:'Aún no hay cambios de límite registrados',body:'viver guarda cada cambio de límite desde ahora. Puedes incorporar aumentos anteriores como historial manual.',evidence:'alta',score:28});
   return mergeCurrencies(out).sort((a,b)=>b.score-a.score);
  }
  /* memoria: la misma conclusión en RD$ y US$ se comunica una sola vez (la segunda moneda se añade como detalle) */

@@ -82,6 +82,36 @@ const engine=process.env.ENGINE||'chromium';
   negs=await p.evaluate(()=>window.__T.dbg().creditNegotiations);
   assert.ok(negs.length===1&&negs[0].status==='partial'&&negs[0].approvedLimit===450000&&negs[0].rev?.[0]?.status==='rejected',tag+': edición conserva la versión anterior');
   assert.ok(/100 %/.test(await p.locator('.vcr-kpis.is-neg').innerText()),tag+': tasa de éxito recalculada');
+  /* tarjetas anteriores (canceladas): alta con aumentos, validaciones, edición con trazabilidad y baja */
+  await p.locator('[data-act="credView"][data-id="evo"]').click();await p.waitForTimeout(300);
+  await p.locator('.vcr-head-actions [data-act="credAddPast"]').click();await p.waitForTimeout(300);
+  const pf=async(o)=>{await p.evaluate(o=>{const f=document.getElementById('credPastForm');f.elements.bankId.value='__new';f.elements.bankId.dispatchEvent(new Event('change',{bubbles:true}));
+    f.elements.bankName.value='Banco Popular';f.elements.name.value='Visa Clásica';f.elements.opened.value=o.opened;f.elements.closed.value=o.closed;f.elements.limitDOP.value=o.lim;
+    const r=f.querySelector(`[name=raised][value=${o.inc?'yes':'no'}]`);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));
+    if(o.inc){f.querySelector('[name=incDate]').value=o.inc[0];f.querySelector('[name=incLimit]').value=o.inc[1]}
+    f.requestSubmit()},o);await p.waitForTimeout(400)};
+  await pf({opened:'2004-03',closed:'2003-01',lim:'30000'});
+  assert.ok(/no puede ser anterior/.test(await p.locator('#formError').innerText()),tag+': cancelación antes de la apertura rechazada');
+  await pf({opened:'2004-03',closed:'2013-08',lim:'30000',inc:['2007-05','20000']});
+  assert.ok(/debe ser mayor/.test(await p.locator('#formError').innerText()),tag+': un aumento menor que el límite anterior se rechaza');
+  await pf({opened:'2004-03',closed:'2013-08',lim:'30000',inc:['2007-05','60000']});
+  let pc=await p.evaluate(()=>window.__T.dbg().creditPastCards);
+  assert.ok(pc.length===1&&pc[0].bankName==='Banco Popular'&&pc[0].increases.length===1&&pc[0].increases[0].limit===60000,tag+': tarjeta anterior guardada con su aumento');
+  assert.ok(await p.locator('.vcr-entity.is-former').count()===1,tag+': la entidad anterior aparece en Evolución por entidad');
+  assert.ok(/Fuiste cliente de mar 2004 a ago 2013/.test(await p.locator('.vcr-entity.is-former').innerText()),tag+': periodo como cliente');
+  assert.ok(/Aumento de límite · Visa Clásica/.test(await p.locator('.vcr-timeline').innerText()),tag+': el aumento aparece en la línea de tiempo');
+  const capNow=await p.evaluate(()=>window.__T.dbg().cards.filter(c=>!c.archived).length);
+  assert.ok(capNow===2&&!(await p.evaluate(()=>window.__T.dbg().cards.some(c=>c.name==='Visa Clásica'))),tag+': no crea tarjetas en Wallet');
+  await p.locator('[data-act="credAddPast"][data-id^="past-bank"]').first().click({force:true}).catch(()=>{});await p.waitForTimeout(300);
+  await p.evaluate(()=>document.querySelector('[data-act="closeModal"]')?.click());await p.waitForTimeout(200);
+  await p.evaluate(()=>{document.querySelector('.vcr-entity.is-former')?.setAttribute('open','');document.querySelector('[data-act="credEditPast"]').click()});await p.waitForTimeout(300);
+  await p.evaluate(()=>{const f=document.getElementById('credPastForm');f.elements.limitDOP.value='35000';f.requestSubmit()});await p.waitForTimeout(400);
+  pc=await p.evaluate(()=>window.__T.dbg().creditPastCards);
+  assert.ok(pc.length===1&&pc[0].limitDOP===35000&&pc[0].rev?.[0]?.limitDOP===30000,tag+': edición conserva la versión anterior');
+  await p.evaluate(()=>{document.querySelector('.vcr-entity.is-former')?.setAttribute('open','');document.querySelector('[data-act="credDelPast"]').click()});await p.waitForTimeout(300);
+  await p.locator('.v1011-ok').click();await p.waitForTimeout(400);
+  pc=await p.evaluate(()=>window.__T.dbg().creditPastCards);
+  assert.ok(pc.length===1&&pc[0].deleted===true&&pc[0].deletedAt&&!(await p.locator('.vcr-entity.is-former').count()),tag+': quitar conserva trazabilidad y la saca de la historia');
   /* Estratega → Simulador con datos reales separados de hipótesis */
   await p.locator('[data-act="credView"][data-id="sim"]').click();await p.waitForTimeout(300);
   await p.evaluate(()=>{const f=document.getElementById('credSimForm');f.elements.limit.value='2000000';f.elements.tier.value='black';f.requestSubmit()});await p.waitForTimeout(500);
