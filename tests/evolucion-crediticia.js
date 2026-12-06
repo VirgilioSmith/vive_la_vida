@@ -48,7 +48,7 @@ ok('c1: 29 meses desde el último aumento (jun 2024 → dic 2026)',c1.cur.DOP.mo
 ok('c1: antigüedad 10 años (120 meses)',c1.tenure===120,c1.tenure);
 ok('USD independiente de DOP',c1.cur.USD.initial===1000&&c1.cur.USD.current===2000&&c1.cur.USD.increases===2);
 const c4=M.cards.find(c=>c.id==='c4');
-ok('c4: historial manual confirmado anterior al registro',c4.cur.DOP.initial===200000&&c4.cur.DOP.timeline[0].source==='manual'&&c4.cur.DOP.confirmed);
+ok('c4: historial manual confirmado anterior al registro',c4.cur.DOP.initial===200000&&c4.cur.DOP.timeline[0].source==='apertura'&&c4.cur.DOP.timeline[0].date==='2021-06-01'&&c4.cur.DOP.timeline[1].source==='manual'&&c4.cur.DOP.confirmed&&c4.cur.DOP.fromOpening);
 ok('c4: sin línea USD (límite 0)',c4.cur.USD===null||c4.cur.USD.current===0);
 ok('c4: historial de categoría (auditoría + manual)',c4.tierHistory.length===2&&c4.tierHistory[1].to==='platinum');
 
@@ -117,6 +117,34 @@ ok('estadística de negociaciones',M.negStats.closed===2&&M.negStats.approved===
 /* sin datos: no inventa */
 const E=C.build({today,banks:[],cards:[],rules:[]});
 ok('sin tarjetas: sin conclusiones ni estrategias inventadas',!E.insights.length&&!E.strategies.length&&!E.series('DOP','all').length);
+
+/* historia completa: desde la primera apertura, tarjetas canceladas, VIVE Score y «Todo» */
+{
+ const H=C.build({today,fx:60,banks,
+  cards:[
+   {id:'h1',name:'Primera',bankId:'old',acquiredOn:'2004-05',opened:'2026-11-15',limitDOP:300000,limitUSD:1000},
+   {id:'h2',name:'Cancelada',bankId:'old',acquiredOn:'2010-01',limitDOP:80000,archived:true,closedOn:'2020-06-30'},
+   {id:'h3',name:'Sin fecha de cierre',bankId:'old',acquiredOn:'2012-01',limitDOP:70000,archived:true},
+   {id:'h4',name:'Nueva',bankId:'new',acquiredOn:'2024-02',opened:'2026-11-15',limitDOP:500000,limitUSD:0}],
+  rules:[{subject:'h1',desde:'2026-11-15',valor:{limitDOP:300000,limitUSD:1000}},{subject:'h4',desde:'2026-11-15',valor:{limitDOP:500000,limitUSD:0}}],
+  declared:[{cardId:'h1',currency:'DOP',date:'2015-03',prev:50000,next:150000},{cardId:'h1',currency:'DOP',date:'2022-08',prev:150000,next:300000}],
+  declaredProducts:[{name:'Tarjeta Club',bank:'Banco X',opened:'2001-02',closed:'2008-09'}]});
+ const h1=H.cards.find(c=>c.id==='h1');
+ ok('historia: el primer límite rige desde el mes de adquisición (2004-05)',h1.cur.DOP.timeline[0].date==='2004-05-01'&&h1.cur.DOP.initial===50000,h1.cur.DOP.timeline);
+ ok('historia: aumentos declarados en VIVE Score (50k → 150k → 300k)',h1.cur.DOP.increases===2&&h1.cur.DOP.hasDeclared&&h1.cur.DOP.confirmed);
+ ok('historia: la serie empieza en la primera apertura, sin tramo «incompleto»',H.series('DOP','all')[0].date==='2004-05-01'&&H.completeFrom('DOP')===null);
+ ok('cancelada: cuenta mientras existió (2015: 150k + 80k)',H.portfolioAt('DOP','2015-06-30').value===230000);
+ ok('cancelada: deja de contar desde su cancelación',H.portfolioAt('DOP','2020-07-01').value===150000);
+ ok('cancelada: fuera de la capacidad actual y de las tarjetas vigentes',!H.cards.some(c=>c.id==='h2')&&H.portfolioAt('DOP',today).value===800000);
+ ok('cancelada sin fecha de cancelación: no se inventa su historia',!H.history.some(c=>c.id==='h3'));
+ ok('cancelación: hito propio, no se cuenta como reducción',H.milestones.some(m=>m.kind==='close'&&m.cardId==='h2')&&!H.milestones.some(m=>m.kind==='down'&&m.cardId==='h2'));
+ ok('antigüedad de la entidad desde la tarjeta más antigua (incluye canceladas)',H.banks.find(b=>b.id==='old').relationshipStart==='2004-05-01');
+ ok('productos declarados en Score: hitos sin capacidad inventada',H.milestones.filter(m=>m.declared).length===2&&H.portfolioAt('DOP','2005-01-01').value===50000);
+ ok('Todo = RD$ + US$ × tasa (800,000 + 1,000 × 60)',H.portfolioAt('ALL',today).value===860000);
+ ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===360000&&H.ranking('ALL')[0].id==='new');
+ ok('serie por entidad: Banco Antiguo en 2015 = 230,000',H.portfolioAt('DOP','2015-06-30','old').value===230000&&H.series('DOP','all','new')[0].date==='2024-02-01'&&H.series('DOP','all','old').at(-1).value===300000);
+ ok('sin tasa: no hay «Todo»',!C.build({today,banks,cards:[{id:'z',bankId:'old',limitDOP:1,limitUSD:1}],rules:[]}).currencies.includes('ALL'));
+}
 
 /* privacidad */
 ok('el motor no usa red',!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(__dirname+'/../src/intelligence/credito.js','utf8')));

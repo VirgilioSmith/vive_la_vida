@@ -180,3 +180,32 @@ html body #app #page .vcr *{box-sizing:border-box}
  #page .vcr-dl{grid-template-columns:repeat(2,minmax(0,1fr))}
  #page .vcr-insight{flex-direction:column;gap:6px}
 }
+/* Evolución por entidad y capas de la gráfica */
+#page .vcr-layer{opacity:.42;stroke:none}
+#page .vcr-legend{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 0;padding:0;font-size:12px;color:var(--vcr-mut)}
+#page .vcr-legend li{display:inline-flex;align-items:center;gap:6px}
+#page .vcr-legend i{width:10px;height:10px;border-radius:3px;opacity:.8}
+#page .vcr-entity{border-top:1px solid color-mix(in srgb,var(--vcr-mut) 18%,transparent)}
+#page .vcr-entity:first-of-type{border-top:0}
+#page .vcr-entity>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'dot id spark' 'dl dl dl';align-items:center;gap:10px 12px;padding:14px 4px}
+#page .vcr-entity>summary::-webkit-details-marker{display:none}
+#page .vcr-entity-dot{grid-area:dot;width:12px;height:12px;border-radius:50%}
+#page .vcr-entity-id{grid-area:id;min-width:0}
+#page .vcr-entity-id strong{display:block;font-size:16px}
+#page .vcr-entity-id small{color:var(--vcr-mut);font-size:12px}
+#page .vcr-entity>summary .vcr-spark{grid-area:spark}
+#page .vcr-entity>summary>dl{grid-area:dl;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+#page .vcr-entity>summary>dl>div{padding:8px 10px;border-radius:12px;background:var(--vcr-glass2);min-width:0}
+#page .vcr-entity>summary dt{font-size:11px;color:var(--vcr-mut)}
+#page .vcr-entity>summary dd{margin:2px 0 0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page .vcr-entity[open]>summary{padding-bottom:6px}
+#page .vcr-entity-cards{padding:0 0 10px 24px}
+#page .vcr-card-row.is-closed{opacity:.72}
+@media (max-width:790px){
+ #page .vcr-entity>summary>dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page .vcr-entity>summary>dl>div:nth-child(5){display:none}
+ #page .vcr-entity-cards{padding-left:0}
+}
+/* El tema Black redefine el fondo de los botones de la página: la selección conserva el acento en todos los temas */
+html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x),html body #app #page .vcr .vcr-tabs button.is-on:not(#vk-x){background:var(--vcr-acc)!important;color:var(--vx-on-accent,#fff)!important}
+html body #app #page .vcr .vcr-tabs button.is-on:not(#vk-x) svg{color:inherit!important}

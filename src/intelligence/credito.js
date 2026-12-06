@@ -8,14 +8,17 @@
      registro    vigencias que viver guarda al editar una tarjeta (tarjeta.condiciones) → confirmado
      categoria   cambios de categoría tomados del registro de auditoría                    → confirmado
      manual      historial incorporado por el titular (confirmado o aproximado, lo declara él)
-     aprox       límite vigente sin fecha exacta (primera vigencia sin fecha)             → aproximado
-   DOP y USD nunca se mezclan ni se convierten. Los límites compartidos cuentan una sola vez.
+     declarado   aumentos de límite declarados en VIVE Score (anterior → nuevo, mes y año)
+     apertura    el primer límite conocido se extiende hasta el mes de adquisición de la tarjeta → aproximado
+     cierre      tarjeta cancelada: su límite deja de contar desde la fecha de cancelación
+   DOP y USD se analizan por separado; «ALL» suma ambas convirtiendo US$ a RD$ con la tasa vigente de viver.
+   Los límites compartidos cuentan una sola vez.
    No inventa historia, condiciones bancarias ni probabilidades de aprobación.
    ========================================================================== */
 (function(root){
  'use strict';
  const CUR=['DOP','USD'];
- const SYM={DOP:'RD$',USD:'US$'};
+ const SYM={DOP:'RD$',USD:'US$',ALL:'RD$'};
  const TIER_RANK={classic:1,gold:2,titanium:2,platinum:3,business:3,signature:4,world:4,black:5,worldelite:6,infinite:6,diamond:6,other:0};
  const TIER_NAME={classic:'Clásica',gold:'Gold',platinum:'Platinum',black:'Black',infinite:'Infinite',signature:'Signature',world:'World',worldelite:'World Elite',diamond:'Diamond',business:'Business',titanium:'Titanium',other:'Otra'};
  const PERIODS={'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,all:null};
@@ -48,8 +51,8 @@
    const undated=!r.desde||r.desde<='2000-01-01';
    let date=day(r.desde);
    if(undated){
-    /* primera vigencia sin fecha: el valor existía antes del primer cambio; se ubica en la fecha de registro (aproximada) */
-    const next=rules[i+1]&&day(rules[i+1].desde);date=day(card.opened)||next||today;
+    /* primera vigencia sin fecha: el valor existía antes del primer cambio; se ubica en el mes de adquisición (aproximada) */
+    const next=rules[i+1]&&day(rules[i+1].desde);date=day(card.acquiredOn)||day(card.opened)||next||today;
     if(next&&date>=next){const t=new Date(Date.parse(next+'T00:00:00Z')-86400000);date=t.toISOString().slice(0,10)}  /* «antes del» primer cambio */
    }
    pts.push({date,value:cents(r.valor[key]),source:undated?'aprox':'registro',confirmed:!undated});
@@ -59,9 +62,15 @@
    const d=day(e.date);if(!d||d>today)continue;
    pts.push({date:d,value:cents(e.limit),source:'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
   }
-  if(!pts.length&&num(card[key])>0)pts.push({date:day(card.opened)||day(card.acquiredOn)||today,value:cents(card[key]),source:'aprox',confirmed:false});
+  for(const e of ctx.declared||[]){
+   if(e.cardId!==card.id||e.currency!==cur)continue;
+   const d=day(e.date);if(!d||d>today)continue;
+   if(isNum(e.next)&&num(e.next)>0)pts.push({date:d,value:cents(e.next),source:'declarado',confirmed:true});
+   if(isNum(e.prev)&&num(e.prev)>0){const t=new Date(Date.parse(d+'T00:00:00Z')-86400000).toISOString().slice(0,10);pts.push({date:t,value:cents(e.prev),source:'declarado',confirmed:true})}
+  }
+  if(!pts.length&&num(card[key])>0)pts.push({date:day(card.acquiredOn)||day(card.opened)||today,value:cents(card[key]),source:'aprox',confirmed:false});
   /* orden y deduplicación: mismo mes y mismo valor = un solo punto (gana la fuente confirmada) */
-  const rank=p=>p.source==='registro'?0:p.confirmed?1:2;
+  const rank=p=>p.source==='registro'||p.source==='declarado'?0:p.confirmed?1:2;
   pts.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b));
   const out=[];
   for(const p of pts){
@@ -71,16 +80,24 @@
    if(same){if(rank(p)<rank(same))Object.assign(same,p);continue}  /* misma fecha y distinto valor: prevalece la fuente más confiable */
    out.push({...p});
   }
+  if(!out.length)return [];
+  /* la tarjeta existe desde su adquisición: el primer límite conocido rige desde ese mes (aproximado) */
+  const start=day(card.acquiredOn);
+  if(start&&start<out[0].date)out.unshift({date:start,value:out[0].value,source:'apertura',confirmed:false});
+  const closed=card.archived?day(card.closedOn):'';
+  if(closed){
+   const keep=out.filter(p=>p.date<closed);if(!keep.length)return [];
+   keep.push({date:closed,value:0,source:'cierre',confirmed:true,closure:true});return keep;
+  }
   /* el valor vigente de la ficha es la verdad actual */
   const curVal=cents(card[key]);
-  if(out.length&&out[out.length-1].value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
-  if(!out.length)return [];
+  if(out[out.length-1].value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
   return out;
  }
  function valueAt(tl,d){let v=null;for(const p of tl){if(p.date<=d)v=p.value;else break}return v}
  function changesOf(tl){
   const ch=[];
-  for(let i=1;i<tl.length;i++){const a=tl[i-1],b=tl[i];if(a.value===b.value)continue;
+  for(let i=1;i<tl.length;i++){const a=tl[i-1],b=tl[i];if(a.value===b.value||b.closure)continue;   /* la cancelación no es una reducción */
    ch.push({date:b.date,from:a.value,to:b.value,delta:cents(b.value-a.value),pct:a.value>0?(b.value-a.value)/a.value*100:null,up:b.value>a.value,confirmed:a.confirmed&&b.confirmed,source:b.source})}
   return ch;
  }
@@ -90,59 +107,81 @@
     ---------------------------------------------------------------------------- */
  function build(input){
   const today=day(input.today)||new Date().toISOString().slice(0,10);
-  const ctx={today,rules:input.rules||[],events:(input.events||[]).filter(e=>e&&!e.deleted)};
+  const ctx={today,rules:input.rules||[],events:(input.events||[]).filter(e=>e&&!e.deleted),declared:input.declared||[]};
+  const fx=num(input.fx)>0?num(input.fx):0;
+  const KS=fx?[...CUR,'ALL']:CUR.slice();
   const bankName=id=>((input.banks||[]).find(b=>b.id===id)||{}).name||'Entidad sin nombre';
   const cards=(input.cards||[]).filter(c=>c&&c.id&&!c.archived);
+  /* tarjetas canceladas con fecha de cancelación: forman parte de la historia, no de la capacidad actual */
+  const closedCards=(input.cards||[]).filter(c=>c&&c.id&&c.archived&&day(c.closedOn));
   const byId=new Map(cards.map(c=>[c.id,c]));
   /* límites compartidos: una tarjeta marcada como «comparte límite con» otra no suma capacidad propia */
   const sharedOf=c=>{const t=c.sharedWith&&byId.get(c.sharedWith);return t&&t.id!==c.id&&!(t.sharedWith===c.id&&t.id>c.id)?t.id:null};
   const tierHist=id=>(input.tierChanges||[]).filter(t=>t.cardId===id&&t.date).sort((a,b)=>a.date.localeCompare(b.date));
   const manualTier=id=>ctx.events.filter(e=>e.cardId===id&&e.tier&&day(e.date)).map(e=>({cardId:id,date:day(e.date),from:null,to:e.tier,source:'manual'}));
 
-  const cardModels=cards.map(c=>{
+  /* línea combinada: RD$ + US$ convertidos a la tasa vigente */
+  function combined(a,b){
+   const ds=[...new Set([...(a||[]),...(b||[])].map(p=>p.date))].sort();
+   return ds.map(d=>{const va=a?valueAt(a,d):null,vb=b?valueAt(b,d):null,src=[...(a||[]),...(b||[])].filter(p=>p.date===d);
+    return {date:d,value:cents(num(va)+num(vb)*fx),source:src[0]?src[0].source:'registro',confirmed:src.every(p=>p.confirmed),closure:src.length>0&&src.every(p=>p.closure)}});
+  }
+  const modelOf=(c,closed)=>{
    const acquired=day(c.acquiredOn),start=acquired||day(c.opened)||today;
-   const tenure=acquired?monthsBetween(acquired,today):null;
+   const tenure=acquired?monthsBetween(acquired,closed?day(c.closedOn):today):null;
    const cur={};
-   for(const k of CUR){
-    const tl=timeline(c,k,ctx);if(!tl.length||tl.every(p=>p.value<=0)&&!(num(c['limit'+k])>0)){cur[k]=null;continue}  /* sin línea en esa moneda */
+   for(const k of KS){
+    const tl=k==='ALL'?((cur.DOP||cur.USD)?combined(cur.DOP&&cur.DOP.timeline,cur.USD&&cur.USD.timeline):[]):timeline(c,k,ctx);
+    if(!tl.length||(!closed&&tl.every(p=>p.value<=0)&&!(num(k==='ALL'?num(c.limitDOP)+num(c.limitUSD):c['limit'+k])>0))){cur[k]=null;continue}  /* sin línea en esa moneda */
     const ch=changesOf(tl),ups=ch.filter(x=>x.up),downs=ch.filter(x=>!x.up);
-    const initial=tl[0].value,current=cents(c['limit'+k]||tl[tl.length-1].value),max=Math.max(...tl.map(p=>p.value),current);
+    const live=k==='ALL'?cents(num(c.limitDOP)+num(c.limitUSD)*fx):cents(c['limit'+k]);
+    const initial=tl[0].value,current=closed?0:(live||tl[tl.length-1].value),max=Math.max(...tl.map(p=>p.value),current);
     const lastUp=ups.length?ups[ups.length-1].date:null;
     const span=monthsBetween(tl[0].date,today)||0;
     cur[k]={timeline:tl,changes:ch,initial,current,max,growth:cents(current-initial),growthPct:initial>0?(current-initial)/initial*100:null,multiple:initial>0?current/initial:null,
      increases:ups.length,decreases:downs.length,avgIncreasePct:ups.filter(u=>u.pct!==null).length?ups.filter(u=>u.pct!==null).reduce((s,u)=>s+u.pct,0)/ups.filter(u=>u.pct!==null).length:null,
      lastIncrease:lastUp,monthsSinceIncrease:lastUp?monthsBetween(lastUp,today):null,firstDate:tl[0].date,spanMonths:span,
-     perYear:span>=6?ups.length/(span/12):null,confirmed:tl.every(p=>p.confirmed),hasApprox:tl.some(p=>!p.confirmed),hasManual:tl.some(p=>p.source==='manual')};
+     perYear:span>=6?ups.length/(span/12):null,
+     /* el tramo de apertura es una extensión del primer límite conocido: no rebaja la evidencia de los cambios registrados */
+     confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual'),hasDeclared:tl.some(p=>p.source==='declarado')};
    }
    const th=[...tierHist(c.id),...manualTier(c.id)].sort((a,b)=>a.date.localeCompare(b.date));
-   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:sharedOf(c),cur,tierHistory:th};
-  });
+   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null};
+  };
+  const cardModels=cards.map(c=>modelOf(c,false));
+  const closedModels=closedCards.map(c=>modelOf(c,true));
+  const history=[...cardModels,...closedModels];
 
   /* antigüedad de la relación bancaria: el producto más antiguo registrado en esa entidad */
   const relStart={};
   for(const p of input.relationships||[]){const d=day(p.date);if(!p.bankId||!d)continue;if(!relStart[p.bankId]||d<relStart[p.bankId])relStart[p.bankId]=d}
-  for(const c of cardModels)if(c.acquired&&(!relStart[c.bankId]||c.acquired<relStart[c.bankId]))relStart[c.bankId]=c.acquired;
+  for(const c of history)if(c.acquired&&(!relStart[c.bankId]||c.acquired<relStart[c.bankId]))relStart[c.bankId]=c.acquired;
 
   /* serie del portafolio por moneda (sin duplicar límites compartidos) */
-  function portfolioAt(k,d){
+  function portfolioAt(k,d,bankId){
    let t=0,known=0;
-   for(const c of cardModels){if(c.sharedWith)continue;const m=c.cur[k];if(!m)continue;const v=valueAt(m.timeline,d);if(v!==null){t+=Math.round(v*100);known++}}
+   for(const c of history){if(c.sharedWith||(bankId&&c.bankId!==bankId))continue;const m=c.cur[k];if(!m)continue;const v=valueAt(m.timeline,d);if(v!==null){t+=Math.round(v*100);known++}}
    return {value:cents(t/100),known};
   }
-  const firstDate=k=>{const ds=cardModels.filter(c=>!c.sharedWith&&c.cur[k]).map(c=>c.cur[k].firstDate);return ds.length?ds.sort()[0]:null};
-  function series(k,period){
-   const f=firstDate(k);if(!f)return [];
+  const firstDate=(k,bankId)=>{const ds=history.filter(c=>!c.sharedWith&&c.cur[k]&&(!bankId||c.bankId===bankId)).map(c=>c.cur[k].firstDate);return ds.length?ds.sort()[0]:null};
+  function series(k,period,bankId){
+   const f=firstDate(k,bankId);if(!f)return [];
    const n=PERIODS[period];let from=n?addMonths(today,-n):f;if(from<f)from=f;
    const months=Math.max(1,monthsBetween(from.slice(0,7)+'-01',today.slice(0,7)+'-01')+1);
    const step=months>72?12:months>36?3:1,out=[];
-   for(let i=0;i<months;i+=step){const m=addMonths(from.slice(0,7)+'-01',i);const d=i===0?from:m.slice(0,7)===today.slice(0,7)?today:monthEnd(m);out.push({date:d,...portfolioAt(k,d)})}  /* el primer punto es la fecha exacta de inicio */
-   if(out[out.length-1].date!==today)out.push({date:today,...portfolioAt(k,today)});
+   for(let i=0;i<months;i+=step){const m=addMonths(from.slice(0,7)+'-01',i);const d=i===0?from:m.slice(0,7)===today.slice(0,7)?today:monthEnd(m);out.push({date:d,...portfolioAt(k,d,bankId)})}  /* el primer punto es la fecha exacta de inicio */
+   if(out[out.length-1].date!==today)out.push({date:today,...portfolioAt(k,today,bankId)});
+   /* cada apertura, cambio de límite o cancelación entra en su fecha exacta (la rejilla mensual o anual no los desplaza) */
+   const have=new Set(out.map(p=>p.date));
+   for(const c of history){if(c.sharedWith||!c.cur[k]||(bankId&&c.bankId!==bankId))continue;
+    for(const p of c.cur[k].timeline){if(p.date>from&&p.date<=today&&!have.has(p.date)){have.add(p.date);out.push({date:p.date,...portfolioAt(k,p.date,bankId)})}}}
+   out.sort((a,b)=>a.date.localeCompare(b.date));
    return out;
   }
   /* desde cuándo el portafolio es comparable: antes de esa fecha existían tarjetas cuyo límite no está registrado */
   function completeFrom(k){
    let d=null;
-   for(const c of cardModels){if(c.sharedWith||!c.cur[k])continue;const known=c.cur[k].firstDate,exists=c.acquired||known;
+   for(const c of history){if(c.sharedWith||!c.cur[k])continue;const known=c.cur[k].firstDate,exists=c.acquired||known;
     if(ym(exists)<ym(known)&&(!d||known>d))d=known}
    return d;
   }
@@ -163,7 +202,7 @@
   const banks=bankIds.map(id=>{
    const cs=cardModels.filter(c=>c.bankId===id),rel=relStart[id]||null,tenure=rel?monthsBetween(rel,today):null;
    const per={};
-   for(const k of CUR){
+   for(const k of KS){
     const own=cs.filter(c=>c.cur[k]&&!c.sharedWith);if(!own.length){per[k]=null;continue}
     const current=sum(own.map(c=>c.cur[k].current)),initial=sum(own.map(c=>c.cur[k].initial));
     const ups=own.flatMap(c=>c.cur[k].changes.filter(x=>x.up));
@@ -172,12 +211,13 @@
     const spanM=monthsBetween(first,today)||0;
     per[k]={current,initial,growth:cents(current-initial),growthPct:initial>0?(current-initial)/initial*100:null,increases:ups.length,lastIncrease:last,monthsSinceIncrease:last?monthsBetween(last,today):null,
      maxCard:Math.max(...own.map(c=>c.cur[k].current)),perYearOfRelationship:tenure&&tenure>=6?current/(tenure/12):null,observedMonths:spanM,
-     confirmed:own.every(c=>c.cur[k].confirmed)};
+     confirmed:own.every(c=>c.cur[k].confirmed),firstDate:firstDate(k,id),startValue:(()=>{const f=firstDate(k,id);return f?portfolioAt(k,f,id).value:0})(),
+     closedCards:closedModels.filter(c=>c.bankId===id&&c.cur[k]).length};
    }
    const top=cs.reduce((b,c)=>c.tierRank>b.tierRank?c:b,cs[0]);
    return {id,name:cs[0].bank,cards:cs.map(c=>c.id),cardCount:cs.length,relationshipStart:rel,tenure,topTier:top.tier,topTierRank:top.tierRank,per};
   });
-  for(const k of CUR){
+  for(const k of KS){
    const tot=sum(banks.map(b=>b.per[k]?b.per[k].current:0)),gr=sum(banks.map(b=>b.per[k]?Math.max(0,b.per[k].growth):0));
    for(const b of banks)if(b.per[k]){b.per[k].share=tot>0?b.per[k].current/tot*100:0;b.per[k].growthShare=gr>0?Math.max(0,b.per[k].growth)/gr*100:null}
   }
@@ -185,12 +225,19 @@
 
   /* hitos: aperturas, aumentos, reducciones, categorías */
   const milestones=[];
-  for(const c of cardModels){
+  for(const c of history){
+   if(c.closed)milestones.push({date:c.closedOn,kind:'close',cardId:c.id,bank:c.bank,title:'Cancelación de '+c.name,detail:c.bank+' · su límite deja de contar',confirmed:true});
    if(c.acquired)milestones.push({date:c.acquired,kind:'open',cardId:c.id,bank:c.bank,title:'Apertura de '+c.name,detail:c.bank+' · '+tierName(c.tier),confirmed:true});
    for(const k of CUR){const m=c.cur[k];if(!m)continue;
     for(const x of m.changes)milestones.push({date:x.date,kind:x.up?'up':'down',cardId:c.id,bank:c.bank,currency:k,title:(x.up?'Aumento':'Reducción')+' de límite · '+c.name,detail:fmt(x.from,k)+' → '+fmt(x.to,k)+(x.pct!==null?' ('+(x.up?'+':'')+pct(x.pct)+')':''),confirmed:x.confirmed,delta:x.delta});
    }
    for(const t of c.tierHistory)milestones.push({date:t.date,kind:'tier',cardId:c.id,bank:c.bank,title:'Categoría · '+c.name,detail:(t.from?tierName(t.from)+' → ':'')+tierName(t.to),confirmed:t.source!=='manual'});
+  }
+  /* productos declarados en VIVE Score que ya no existen en viver (cancelados antes de usar la app): solo hitos, sin capacidad inventada */
+  for(const x of input.declaredProducts||[]){
+   const o=day(x.opened),cl=day(x.closed);
+   if(o)milestones.push({date:o,kind:'open',bank:x.bank||'',title:'Apertura · '+(x.name||'producto declarado'),detail:'Declarado en VIVE Score',confirmed:false,declared:true});
+   if(cl)milestones.push({date:cl,kind:'close',bank:x.bank||'',title:'Cancelación · '+(x.name||'producto declarado'),detail:'Declarado en VIVE Score',confirmed:false,declared:true});
   }
   milestones.sort((a,b)=>b.date.localeCompare(a.date));
 
@@ -202,7 +249,7 @@
    withHistory:cardModels.filter(c=>CUR.some(k=>c.cur[k]&&c.cur[k].timeline.length>1)).length,
    approxOnly:cardModels.filter(c=>CUR.some(k=>c.cur[k])&&CUR.every(k=>!c.cur[k]||c.cur[k].timeline.every(p=>!p.confirmed))).length,
    shared:cardModels.filter(c=>c.sharedWith).length};
-  const model={today,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,milestones,negotiations:negs,negStats,coverage,bankName,valueAt,portfolioAt};
+  const model={today,fx,currencies:KS,closedCards:closedModels,history,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,milestones,negotiations:negs,negStats,coverage,bankName,valueAt,portfolioAt};
   model.insights=insights(model);
   model.strategies=strategies(model);
   return model;
@@ -256,7 +303,7 @@
     if(p.monthsSinceIncrease!==null&&p.monthsSinceIncrease>=12)
      add({id:`stall-${k}-${b.id}`,group:'stall-'+b.id,kind:'temporal',tone:'warn',title:`Llevas ${p.monthsSinceIncrease} meses sin incrementos en ${b.name} (${SYM[k]})`,body:`Último aumento registrado: ${monthName(p.lastIncrease)}. Límite actual: ${fmt(p.current,k)}.`,evidence:evidenceOf(p.confirmed,p.increases),score:60+Math.min(20,p.monthsSinceIncrease-12),bankId:b.id});
     else if(p.lastIncrease===null&&b.tenure!==null&&b.tenure>=12&&p.observedMonths>=12)
-     add({id:`noinc-${k}-${b.id}`,group:'noinc-'+b.id,kind:'temporal',tone:'warn',title:`No hay aumentos registrados en ${b.name} en ${yearsTxt(p.observedMonths)} de historial`,body:`Si hubo aumentos que no están en viver, incorpóralos al historial para que el análisis sea exacto.`,evidence:'baja',score:45,bankId:b.id});
+     add({id:`noinc-${k}-${b.id}`,group:'noinc-'+b.id,kind:'temporal',tone:'warn',title:`No hay aumentos registrados en ${b.name} en ${yearsTxt(p.observedMonths)} de historial (${SYM[k]})`,body:`Si hubo aumentos que no están en viver, incorpóralos al historial para que el análisis sea exacto.`,evidence:'baja',score:45,bankId:b.id});
    }
    if(bs.length>=2){
     const top=bs.filter(b=>b.per[k].growthShare!==null).sort((a,b)=>b.per[k].growthShare-a.per[k].growthShare)[0];
@@ -289,7 +336,7 @@
   for(const x of list){
    if(seen.has(x.id))continue;seen.add(x.id);
    const g=x.group&&by.get(x.group);
-   if(g){g.body+=` En ${SYM[x.cur]||''}: ${x.body}`;g.title=g.title.replace('(RD$)','(RD$ y US$)').replace(' en RD$ ',' en RD$ y US$ ');if(g.cards&&x.cards)g.cards.push(...x.cards.map(c=>(SYM[x.cur]||'')+' · '+c));g.score=Math.max(g.score,x.score);continue}
+   if(g){if(x.body!==g.body)g.body+=` En ${SYM[x.cur]||''}: ${x.body}`;g.title=g.title.replace(/\((RD\$|US\$)\)$/,'(RD$ y US$)').replace(' en RD$ ',' en RD$ y US$ ');if(g.cards&&x.cards)g.cards.push(...x.cards.map(c=>(SYM[x.cur]||'')+' · '+c));g.score=Math.max(g.score,x.score);continue}
    if(x.group)by.set(x.group,x);out.push(x);
   }
   return out;

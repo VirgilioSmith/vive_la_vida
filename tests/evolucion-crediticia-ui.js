@@ -27,6 +27,16 @@ const engine=process.env.ENGINE||'chromium';
   }
   /* capacidad sin duplicar y monedas independientes */
   await p.locator('[data-act="credView"][data-id="evo"]').click();await p.waitForTimeout(300);
+  /* «Todo» viene seleccionado: RD$ + US$ a la tasa de viver */
+  assert.strictEqual(await p.locator('[data-act="credCur"][data-id="ALL"]').getAttribute('aria-pressed'),'true',tag+': «Todo» seleccionado por defecto');
+  const all=await p.evaluate(()=>{const db=window.__T.dbg(),cs=db.cards.filter(c=>!c.archived);return cs.reduce((a,c)=>a+Number(c.limitDOP||0)+Number(c.limitUSD||0)*Number(db.settings.fx),0)});
+  assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+all.toLocaleString('en-US')),tag+': «Todo» = RD$ + US$ × tasa ('+all+')');
+  /* evolución organizada por entidad, con sus tarjetas */
+  const ents=await p.locator('.vcr-entity').count();
+  assert.ok(ents>=2,tag+': una fila por entidad ('+ents+')');
+  await p.locator('.vcr-entity summary').first().click();await p.waitForTimeout(300);
+  assert.ok(await p.locator('.vcr-entity[open] .vcr-card-row').count()>=1,tag+': la entidad muestra sus tarjetas');
+  await p.locator('[data-act="credCur"][data-id="DOP"]').click();await p.waitForTimeout(300);
   const kpi=await p.locator('.vcr-kpi.is-main strong').innerText();
   assert.ok(kpi.replace(/\s/g,'').includes('RD$'+(seed.la+seed.lb).toLocaleString('en-US')),tag+': capacidad RD$ = suma de límites ('+kpi+')');
   await p.locator('[data-act="credCur"][data-id="USD"]').click();await p.waitForTimeout(300);
@@ -37,6 +47,12 @@ const engine=process.env.ENGINE||'chromium';
   await p.evaluate(b=>{const t=window.__T,db=t.dbg();db.cards.find(c=>c.id===b).sharedLimitWith=db.cards.find(c=>c.id!==b&&!c.archived).id;t.inv();t.go('credit')},seed.b);await p.waitForTimeout(400);
   assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+seed.la.toLocaleString('en-US')),tag+': límite compartido contado una vez');
   await p.evaluate(b=>{const t=window.__T,db=t.dbg();delete db.cards.find(c=>c.id===b).sharedLimitWith;t.inv();t.go('credit')},seed.b);await p.waitForTimeout(300);
+  /* tarjeta cancelada: cuenta en la historia hasta su cancelación, no en la capacidad actual */
+  await p.evaluate(()=>{const t=window.__T,db=t.dbg();db.cards.push({id:'cx-ui',name:'Clásica cancelada',bankId:db.cards[0].bankId,tier:'classic',acquiredOn:'2010-01',limitDOP:40000,limitUSD:0,archived:true,cancelledAt:'2015-06-01T00:00:00Z'});t.inv();t.go('credit')});await p.waitForTimeout(400);
+  assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+(seed.la+seed.lb).toLocaleString('en-US')),tag+': la cancelada no suma a la capacidad actual');
+  assert.ok(/Cancelación de Clásica cancelada/.test(await p.locator('.vcr-timeline').innerText()),tag+': la cancelación aparece en la línea de tiempo');
+  assert.ok(/2010/.test(await p.locator('.vcr-kpi').nth(3).innerText()),tag+': la antigüedad parte de la tarjeta más antigua (incluida la cancelada)');
+  await p.evaluate(()=>{const t=window.__T,db=t.dbg();db.cards=db.cards.filter(c=>c.id!=='cx-ui');t.inv();t.go('credit')});await p.waitForTimeout(300);
   /* historial manual: alta, duplicado bloqueado, baja con trazabilidad */
   await p.locator('[data-act="credAddEvent"]').first().click();await p.waitForTimeout(300);
   const fill=async()=>{await p.evaluate(a=>{const f=document.getElementById('credEventForm');f.elements.cardId.value=a;f.elements.date.value='2020-05';f.elements.currency.value='DOP';f.elements.limit.value='100000';f.requestSubmit()},seed.a);await p.waitForTimeout(400)};
