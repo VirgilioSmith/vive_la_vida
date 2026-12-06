@@ -101,16 +101,6 @@ const T=C.build({today,banks,cards:[{id:'t1',bankId:'old',tier:'gold',acquiredOn
 ok('misma capacidad, categoría inferior: estrategia de migración de categoría',T.strategies.some(x=>x.type==='categoria'&&x.bankId==='old'),T.strategies.map(x=>x.id));
 ok('estrategias ordenadas por prioridad',M.strategies.every((x,i,a)=>!i||a[i-1].score>=x.score));
 
-/* Simulador */
-const sim=C.simulate(M,{bankId:'old',currency:'DOP',limit:2000000,tier:'infinite'});
-ok('simulador separa datos reales, escenario y advertencias',sim.real.length&&sim.scenario&&sim.disclaimer.includes('No es una aprobación'));
-ok('escenario: nuevo total sin duplicar',sim.scenario.newTotal===C.cents(1650000-400000+2000000),sim.scenario);
-ok('advierte que supera cualquier límite otorgado',sim.cons.some(c=>/supera el mayor límite/.test(c)));
-ok('ranking de entidades con mejores argumentos',sim.leverage.length===3);
-const d=C.drafts(M,sim,{mentionPeer:true});
-ok('borradores usan solo datos verificables',d.email.includes('RD$400,000')&&d.chat.includes('RD$2,000,000')&&!/aprobad[oa] seguro/i.test(d.email));
-ok('simulador rechaza entidad sin línea en la moneda',!!C.simulate(M,{bankId:'mid',currency:'USD',limit:10}).error);
-
 /* Negociaciones */
 ok('estadística de negociaciones',M.negStats.closed===2&&M.negStats.approved===1&&M.negStats.rate===50&&Math.round(M.negStats.avgObtained)===80,M.negStats);
 

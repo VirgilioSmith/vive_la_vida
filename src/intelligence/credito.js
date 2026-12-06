@@ -104,10 +104,12 @@
   const fx=num(input.fx)>0?num(input.fx):0;
   const KS=fx?[...CUR,'ALL']:CUR.slice();
   const bankName=id=>((input.banks||[]).find(b=>b.id===id)||{}).name||'Entidad sin nombre';
-  const cards=(input.cards||[]).filter(c=>c&&c.id&&!c.archived);
+  const active=(input.cards||[]).filter(c=>c&&c.id&&!c.archived);
+  const inBank=c=>!input.bankFilter||c.bankId===input.bankFilter;
+  const cards=active.filter(inBank);
   /* tarjetas canceladas con fecha de cancelación: forman parte de la historia, no de la capacidad actual */
-  const closedCards=(input.cards||[]).filter(c=>c&&c.id&&c.archived&&day(c.closedOn));
-  const byId=new Map(cards.map(c=>[c.id,c]));
+  const closedCards=(input.cards||[]).filter(c=>c&&c.id&&c.archived&&day(c.closedOn)&&inBank(c));
+  const byId=new Map(active.map(c=>[c.id,c]));
   /* límites compartidos: una tarjeta marcada como «comparte límite con» otra no suma capacidad propia */
   const sharedOf=c=>{const t=c.sharedWith&&byId.get(c.sharedWith);return t&&t.id!==c.id&&!(t.sharedWith===c.id&&t.id>c.id)?t.id:null};
   const tierHist=id=>(input.tierChanges||[]).filter(t=>t.cardId===id&&t.date).sort((a,b)=>a.date.localeCompare(b.date));
@@ -231,7 +233,7 @@
    if(c.closed)milestones.push({date:c.closedOn,kind:'close',cardId:c.id,bank:c.bank,title:'Cancelación de '+c.name,detail:c.bank+' · su límite deja de contar',confirmed:true});
    if(c.acquired)milestones.push({date:c.acquired,kind:'open',cardId:c.id,bank:c.bank,title:'Apertura de '+c.name,detail:c.bank+' · '+tierName(c.tier),confirmed:true});
    for(const k of CUR){const m=c.cur[k];if(!m)continue;
-    for(const x of m.changes)milestones.push({date:x.date,kind:x.up?'up':'down',cardId:c.id,bank:c.bank,currency:k,title:(x.up?'Aumento':'Reducción')+' de límite · '+c.name,detail:fmt(x.from,k)+' → '+fmt(x.to,k)+(x.pct!==null?' ('+(x.up?'+':'')+pct(x.pct)+')':''),confirmed:x.confirmed,delta:x.delta});
+    for(const x of m.changes)milestones.push({date:x.date,kind:x.up?'up':'down',cardId:c.id,bank:c.bank,currency:k,title:(x.up?'Aumento':'Reducción')+' de límite · '+c.name,detail:fmt(x.from,k)+' → '+fmt(x.to,k)+(x.pct!==null?' ('+(x.up?'+':'')+pct(x.pct)+')':''),confirmed:x.confirmed,delta:x.delta,from:x.from,to:x.to});
    }
    for(const t of c.tierHistory)milestones.push({date:t.date,kind:'tier',cardId:c.id,bank:c.bank,title:'Categoría · '+c.name,detail:(t.from?tierName(t.from)+' → ':'')+tierName(t.to),confirmed:t.source!=='manual'});
   }
@@ -247,7 +249,9 @@
    shared:cardModels.filter(c=>c.sharedWith).length};
   const model={today,fx,currencies:KS,closedCards:closedModels,history,formerBanks,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,milestones,negotiations:negs,negStats,coverage,bankName,valueAt,portfolioAt};
   model.insights=insights(model);
-  model.strategies=strategies(model);
+  const display=input.displayCurrency;
+  const format=(n,k)=>!display||k===display?fmt(n,k):fx?fmt(display==='USD'?n/fx:n*fx,display):'—';
+  model.strategies=strategies(model,format);
   return model;
  }
 
@@ -348,7 +352,7 @@
   if(st&&st.lastRejected&&monthsBetween(st.lastRejected,M.today)<6){const d=addMonths(st.lastRejected,6);return {when:'A partir de '+monthName(d),why:`Registraste un rechazo en ${monthName(st.lastRejected)}. viver sugiere, como criterio prudente, esperar seis meses y llegar con un argumento nuevo.`,ready:false}}
   return {when:'Ahora es un momento razonable',why:base||'No hay solicitudes pendientes ni rechazos recientes registrados con esta entidad.',ready:true};
  }
- function strategies(M){
+ function strategies(M,fmt){
   const out=[];
   const add=s=>{s.priority=priorityOf(s.score);out.push(s)};
   for(const k of CUR){
@@ -453,80 +457,6 @@
   return res.sort((a,b)=>b.score-a.score);
  }
 
- /* ----------------------------------------------------------------------------
-    5) Simulador (escenarios hipotéticos — nunca aprobaciones)
-    ---------------------------------------------------------------------------- */
- function simulate(M,q){
-  const k=CUR.includes(q.currency)?q.currency:'DOP',b=M.banks.find(x=>x.id===q.bankId);
-  if(!b||!b.per[k])return {error:'Elige una entidad con tarjetas en '+SYM[k]+'.'};
-  const p=b.per[k],target=isNum(q.limit)&&num(q.limit)>0?cents(q.limit):null,tierT=q.tier&&TIER_RANK[q.tier]!==undefined?q.tier:'';
-  const total=M.portfolioAt(k,M.today).value;
-  const others=M.banks.filter(o=>o.id!==b.id&&o.per[k]);
-  const bestPeer=others.slice().sort((x,y)=>y.per[k].current-x.per[k].current)[0]||null;
-  const real=[
-   `Límite vigente en ${b.name}: ${fmt(p.current,k)}.`,
-   b.tenure!==null?`Antigüedad con ${b.name}: ${yearsTxt(b.tenure)}.`:`La antigüedad con ${b.name} no está registrada.`,
-   `Aumentos registrados con ${b.name}: ${p.increases}${p.lastIncrease?' (último en '+monthName(p.lastIncrease)+')':''}.`,
-   `Capacidad total en ${SYM[k]}: ${fmt(total,k)}.`];
-  if(bestPeer)real.push(`Mejor referencia en otra entidad: ${bestPeer.name}, ${fmt(bestPeer.per[k].current,k)}${bestPeer.tenure!==null?' con '+yearsTxt(bestPeer.tenure):''}.`);
-  const pros=[],cons=[];
-  if(b.tenure!==null&&bestPeer&&bestPeer.tenure!==null&&b.tenure>bestPeer.tenure)pros.push(`Tienes más antigüedad con ${b.name} que con ${bestPeer.name}.`);
-  if(bestPeer&&bestPeer.per[k].current>p.current)pros.push(`${bestPeer.name} ya te otorga ${fmt(bestPeer.per[k].current,k)}: es una referencia verificable.`);
-  if(p.increases)pros.push(`Tu historial con ${b.name} incluye ${p.increases} aumento${p.increases>1?'s':''}.`);
-  if(p.monthsSinceIncrease!==null&&p.monthsSinceIncrease>=12)pros.push(`Han pasado ${p.monthsSinceIncrease} meses desde tu último aumento.`);
-  const st=M.negStats.byBank[b.id];
-  if(st&&st.ok)pros.push(`${st.ok} gestión${st.ok>1?'es':''} aprobada${st.ok>1?'s':''} antes con esta entidad.`);
-  if(st&&st.lastRejected&&monthsBetween(st.lastRejected,M.today)<6)cons.push(`Registraste un rechazo reciente (${monthName(st.lastRejected)}).`);
-  if(b.tenure===null)cons.push('Sin mes de adquisición no puedes argumentar antigüedad con precisión.');
-  let scenario=null;
-  if(target){
-   const ratio=target/p.current,newTotal=cents(total-p.current+target);
-   const rankNow=M.ranking(k).findIndex(x=>x.id===b.id)+1;
-   const rankAfter=[...others.map(o=>o.per[k].current),target].sort((x,y)=>y-x).indexOf(target)+1;
-   const peakEver=Math.max(...M.banks.filter(o=>o.per[k]).map(o=>o.per[k].current));
-   if(target>peakEver)cons.push(`El monto supera el mayor límite que te ha otorgado cualquier entidad (${fmt(peakEver,k)}): no hay una referencia propia que lo respalde.`);
-   const ownAvg=M.cards.filter(c=>c.bankId===b.id&&c.cur[k]&&c.cur[k].avgIncreasePct!==null).map(c=>c.cur[k].avgIncreasePct);
-   const avg=ownAvg.length?ownAvg.reduce((s,x)=>s+x,0)/ownAvg.length:null;
-   if(avg!==null&&(ratio-1)*100>avg*2)cons.push(`Pides +${pct((ratio-1)*100)}; tus aumentos con esta entidad han promediado +${pct(avg)}.`);
-   scenario={target,ratio,deltaBank:cents(target-p.current),newTotal,shareAfter:newTotal>0?target/newTotal*100:0,shareNow:p.share,rankNow,rankAfter,
-    multipleAfter:(()=>{const f=M.monthlyAnnual(k).first;return f>0?newTotal/f:null})()};
-  }
-  if(tierT){
-   const peerTier=M.banks.filter(o=>o.id!==b.id).sort((x,y)=>y.topTierRank-x.topTierRank)[0];
-   if(peerTier&&peerTier.topTierRank>=tierRank(tierT))pros.push(`Ya tienes categoría ${tierName(peerTier.topTier)} en ${peerTier.name}.`);
-   else cons.push(`Ninguna entidad te ha asignado todavía una categoría ${tierName(tierT)} o equivalente.`);
-   if(tierRank(tierT)<=b.topTierRank)cons.push(`Ya tienes ${tierName(b.topTier)} en ${b.name}: no sería una mejora de categoría.`);
-  }
-  const alternatives=[];
-  if(bestPeer&&bestPeer.per[k].current>p.current)alternatives.push(`Si ${b.name} rechaza: tu mejor posición sigue siendo ${bestPeer.name} (${fmt(bestPeer.per[k].current,k)}); no necesitas cambiar nada si tu capacidad actual cubre tus necesidades.`);
-  else alternatives.push(`Si ${b.name} rechaza: conservas tu línea actual de ${fmt(p.current,k)}, que ya es tu mayor referencia; registra la respuesta y vuelve con un argumento nuevo más adelante.`);
-  alternatives.push('Si hacen una contrapropuesta: acepta solo si responde a una necesidad real y pide por escrito la fecha de la próxima revisión.');
-  if(target&&bestPeer&&target>bestPeer.per[k].current)alternatives.push(`Plantea un monto intermedio anclado en tu referencia real: ${fmt(bestPeer.per[k].current,k)}.`);
-  /* ¿con qué entidad tendría mejores argumentos? */
-  const leverage=M.banks.filter(o=>o.per[k]).map(o=>{const s=M.negStats.byBank[o.id];const gap=bestPeer&&o.id!==(M.ranking(k)[0]||{}).id?M.ranking(k)[0].per[k].current/o.per[k].current:1;
-   const score=(o.tenure||0)/12*6+Math.min(40,(gap-1)*40)+Math.min(20,(o.per[k].monthsSinceIncrease||0)/2)+(s?s.ok*4-s.rejected*6:0);return {id:o.id,name:o.name,score:Math.round(score)}}).sort((a,b)=>b.score-a.score);
-  return {currency:k,bank:b.name,bankId:b.id,real,pros,cons,scenario,tier:tierT,alternatives,leverage,disclaimer:'Escenario hipotético basado en tus datos. No es una aprobación ni una probabilidad: la decisión es de cada entidad.'};
- }
-
- /* Borradores de comunicación: solo hechos verificables del titular */
- function drafts(M,sim,opts){
-  if(!sim||sim.error)return null;
-  const k=sim.currency,b=M.banks.find(x=>x.id===sim.bankId),p=b.per[k];
-  const wantLimit=sim.scenario?fmt(sim.scenario.target,k):null,wantTier=sim.tier?tierName(sim.tier):null;
-  const ask=[wantLimit?`una revisión de mi límite en ${SYM[k]} hasta ${wantLimit}`:'',wantTier?`la evaluación para migrar a categoría ${wantTier}`:''].filter(Boolean).join(' y ')||`una revisión de mi línea de crédito en ${SYM[k]}`;
-  const facts=[];
-  if(b.tenure!==null)facts.push(`mantengo una relación de ${yearsTxt(b.tenure)} con ${b.name}`);
-  if(p.increases)facts.push(`he recibido ${p.increases} aumento${p.increases>1?'s':''} de límite con ustedes${p.lastIncrease?', el último en '+monthName(p.lastIncrease):''}`);
-  const peer=M.banks.filter(o=>o.id!==b.id&&o.per[k]).sort((x,y)=>y.per[k].current-x.per[k].current)[0];
-  const usePeer=opts&&opts.mentionPeer&&peer&&peer.per[k].current>p.current;
-  if(usePeer)facts.push(`otra entidad financiera me ha otorgado un límite de ${fmt(peer.per[k].current,k)}`);
-  const factsTxt=facts.length?facts.join('; ')+'.':'';
-  const email=`Asunto: Solicitud de revisión de mi tarjeta de crédito\n\nBuen día,\n\nMe gustaría solicitar ${ask}.\n\n${factsTxt?'Como referencia, '+factsTxt+'\n\n':''}Mi límite vigente con ${b.name} es de ${fmt(p.current,k)}. Agradezco que evalúen la solicitud y me indiquen si requieren alguna documentación adicional.\n\nQuedo atento(a) a su respuesta.\n\nSaludos cordiales,`;
-  const chat=`Hola, ¿cómo estás? Quisiera solicitar ${ask}. ${factsTxt?factsTxt.charAt(0).toUpperCase()+factsTxt.slice(1)+' ':''}Mi límite actual es ${fmt(p.current,k)}. ¿Me ayudas a evaluarlo? Gracias.`;
-  const args=[...sim.pros];
-  return {email,chat,args,note:'Revisa y ajusta el texto antes de enviarlo. viver no envía nada ni comparte tus datos.'};
- }
-
- const api={build,simulate,drafts,timeline,changesOf,valueAt,TIER_RANK,TIER_NAME,PERIODS,NEG_TYPES,NEG_STATUS,tierName,fmt,monthName,yearsTxt,cents,sum,monthsBetween};
+  const api={build,timeline,changesOf,valueAt,TIER_RANK,TIER_NAME,PERIODS,NEG_TYPES,NEG_STATUS,tierName,fmt,monthName,yearsTxt,cents,sum,monthsBetween};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ViveCredito=api;
 })(typeof window!=='undefined'?window:globalThis);

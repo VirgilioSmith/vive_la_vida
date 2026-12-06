@@ -1,4 +1,4 @@
-/* Evolución crediticia (Tarjetas) — vista en PC y móvil, formularios, duplicados, trazabilidad y simulador.
+/* Evolución crediticia (Tarjetas) — vista en PC y móvil, formularios, duplicados, trazabilidad.
    Datos simulados del arnés. ENGINE=webkit para Safari. */
 const assert=require('assert');const open=require('./harness');const pw=require('playwright');
 const engine=process.env.ENGINE||'chromium';
@@ -18,31 +18,32 @@ const engine=process.env.ENGINE||'chromium';
    db.ruleVersions.push({id:'t1',clave:'tarjeta.condiciones',sujeto:cs[0].id,valor:{limitDOP:150000,limitUSD:2000},desde:'2023-02-10',creada:'x'},{id:'t2',clave:'tarjeta.condiciones',sujeto:cs[0].id,valor:{limitDOP:cs[0].limitDOP,limitUSD:cs[0].limitUSD},desde:'2024-07-01',creada:'x'});
    t.inv();t.go('credit');return {a:cs[0].id,b:cs[1].id,la:cs[0].limitDOP,lb:cs[1].limitDOP}});
   await p.waitForTimeout(500);
-  /* cinco perspectivas */
-  for(const v of ['evo','pos','str','sim','neg']){
-   await p.locator(`[data-act="credView"][data-id="${v}"]`).click();await p.waitForTimeout(350);
-   assert.strictEqual(await p.locator('.vcr').getAttribute('data-view'),v,tag+': perspectiva '+v);
-   const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
-   assert.ok(over<=1,tag+': sin desbordamiento horizontal en '+v+' ('+over+'px)');
-  }
-  /* capacidad sin duplicar y monedas independientes */
-  await p.locator('[data-act="credView"][data-id="evo"]').click();await p.waitForTimeout(300);
-  /* «Todo» viene seleccionado: RD$ + US$ a la tasa de viver */
-  assert.strictEqual(await p.locator('[data-act="credCur"][data-id="ALL"]').getAttribute('aria-pressed'),'true',tag+': «Todo» seleccionado por defecto');
-  const all=await p.evaluate(()=>{const db=window.__T.dbg(),cs=db.cards.filter(c=>!c.archived);return cs.reduce((a,c)=>a+Number(c.limitDOP||0)+Number(c.limitUSD||0)*Number(db.settings.fx),0)});
-  assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+all.toLocaleString('en-US')),tag+': «Todo» = RD$ + US$ × tasa ('+all+')');
+  assert.equal(await p.locator('[data-act="credView"]').count(),0);
+  assert.equal(await p.locator('[data-cred-display]').inputValue(),'USD');
+  assert.match(await p.locator('.vcr-kpi.is-main strong').innerText(),/US\$/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const consolidated=await p.evaluate(()=>{
+   const db=window.__T.dbg();
+   return db.cards.filter(c=>!c.archived).reduce((sum,c)=>sum+Number(c.limitDOP||0)/db.settings.fx+Number(c.limitUSD||0),0);
+  });
+  assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).includes(Math.round(consolidated).toLocaleString('en-US')));
+  const institution=await p.locator('.vcr-entity').first().getAttribute('data-cred-entity');
+  await p.locator('[data-cred-bank]').selectOption(institution);
+  assert.equal(await p.locator('.vcr-entity').count(),1);
+  await p.locator('[data-cred-bank]').selectOption('');
+  await p.locator('[data-cred-original]').selectOption('DOP');
   /* evolución organizada por entidad, con sus tarjetas */
   const ents=await p.locator('.vcr-entity').count();
   assert.ok(ents>=2,tag+': una fila por entidad ('+ents+')');
   await p.locator('.vcr-entity summary').first().click();await p.waitForTimeout(300);
   assert.ok(await p.locator('.vcr-entity[open] .vcr-card-row').count()>=1,tag+': la entidad muestra sus tarjetas');
-  await p.locator('[data-act="credCur"][data-id="DOP"]').click();await p.waitForTimeout(300);
+  await p.locator('[data-cred-display]').selectOption('DOP');await p.waitForTimeout(300);
   const kpi=await p.locator('.vcr-kpi.is-main strong').innerText();
   assert.ok(kpi.replace(/\s/g,'').includes('RD$'+(seed.la+seed.lb).toLocaleString('en-US')),tag+': capacidad RD$ = suma de límites ('+kpi+')');
-  await p.locator('[data-act="credCur"][data-id="USD"]').click();await p.waitForTimeout(300);
+  await p.locator('[data-cred-display]').selectOption('USD');await p.waitForTimeout(300);
   assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).includes('US$'),tag+': vista en US$ independiente');
-  await p.locator('[data-act="credCur"][data-id="DOP"]').click();await p.waitForTimeout(300);
-  for(const per of ['3m','6m','1y','3y','5y','all']){await p.locator(`[data-act="credPeriod"][data-id="${per}"]`).click();await p.waitForTimeout(150)}
+  await p.locator('[data-cred-display]').selectOption('DOP');await p.waitForTimeout(300);
+  for(const per of ['3m','6m','1y','3y','5y','all']){await p.locator('[data-cred-period]').selectOption(per);await p.waitForTimeout(150)}
   /* límite compartido: la tarjeta B comparte con A → la capacidad no se duplica */
   await p.evaluate(b=>{const t=window.__T,db=t.dbg();db.cards.find(c=>c.id===b).sharedLimitWith=db.cards.find(c=>c.id!==b&&!c.archived).id;t.inv();t.go('credit')},seed.b);await p.waitForTimeout(400);
   assert.ok((await p.locator('.vcr-kpi.is-main strong').innerText()).replace(/\s/g,'').includes('RD$'+seed.la.toLocaleString('en-US')),tag+': límite compartido contado una vez');
@@ -71,19 +72,6 @@ const engine=process.env.ENGINE||'chromium';
   await p.locator('.v1011-ok').click();await p.waitForTimeout(400);
   ev=await p.evaluate(()=>window.__T.dbg().creditEvents);
   assert.ok(ev.length===1&&ev[0].deleted===true&&ev[0].deletedAt,tag+': eliminación conserva trazabilidad');
-  /* negociaciones: alta, edición con versión anterior conservada */
-  await p.locator('[data-act="credView"][data-id="neg"]').click();await p.waitForTimeout(300);
-  await p.locator('[data-act="credAddNeg"]').click();await p.waitForTimeout(300);
-  await p.evaluate(()=>{const f=document.getElementById('credNegForm');f.elements.date.value='2026-06-01';f.elements.prevLimit.value='350000';f.elements.requestedLimit.value='600000';f.elements.status.value='rejected';f.elements.arguments.value='Antigüedad de 10 años';f.requestSubmit()});await p.waitForTimeout(400);
-  let negs=await p.evaluate(()=>window.__T.dbg().creditNegotiations);
-  assert.ok(negs.length===1&&negs[0].requestedLimit===600000&&negs[0].status==='rejected',tag+': negociación registrada');
-  await p.locator('[data-act="credEditNeg"]').click();await p.waitForTimeout(300);
-  await p.evaluate(()=>{const f=document.getElementById('credNegForm');f.elements.status.value='partial';f.elements.approvedLimit.value='450000';f.requestSubmit()});await p.waitForTimeout(400);
-  negs=await p.evaluate(()=>window.__T.dbg().creditNegotiations);
-  assert.ok(negs.length===1&&negs[0].status==='partial'&&negs[0].approvedLimit===450000&&negs[0].rev?.[0]?.status==='rejected',tag+': edición conserva la versión anterior');
-  assert.ok(/100 %/.test(await p.locator('.vcr-kpis.is-neg').innerText()),tag+': tasa de éxito recalculada');
-  /* tarjetas anteriores (canceladas): alta con aumentos, validaciones, edición con trazabilidad y baja */
-  await p.locator('[data-act="credView"][data-id="evo"]').click();await p.waitForTimeout(300);
   await p.locator('.vcr-head-actions [data-act="credAddPast"]').click();await p.waitForTimeout(300);
   const pf=async(o)=>{await p.evaluate(o=>{const f=document.getElementById('credPastForm');f.elements.bankId.value='__new';f.elements.bankId.dispatchEvent(new Event('change',{bubbles:true}));
     f.elements.bankName.value='Banco Popular';f.elements.name.value='Visa Clásica';f.elements.opened.value=o.opened;f.elements.closed.value=o.closed;f.elements.limitDOP.value=o.lim;
@@ -112,15 +100,8 @@ const engine=process.env.ENGINE||'chromium';
   await p.locator('.v1011-ok').click();await p.waitForTimeout(400);
   pc=await p.evaluate(()=>window.__T.dbg().creditPastCards);
   assert.ok(pc.length===1&&pc[0].deleted===true&&pc[0].deletedAt&&!(await p.locator('.vcr-entity.is-former').count()),tag+': quitar conserva trazabilidad y la saca de la historia');
-  /* Estratega → Simulador con datos reales separados de hipótesis */
-  await p.locator('[data-act="credView"][data-id="sim"]').click();await p.waitForTimeout(300);
-  await p.evaluate(()=>{const f=document.getElementById('credSimForm');f.elements.limit.value='2000000';f.elements.tier.value='black';f.requestSubmit()});await p.waitForTimeout(500);
-  const out=await p.locator('.vcr-sim-out').innerText();
-  assert.ok(/Datos reales/i.test(out)&&/Escenario hipotético/i.test(out)&&/Recomendación/i.test(out),tag+': el simulador separa datos, escenario y recomendación');
-  assert.ok(/No es una aprobación/.test(await p.locator('.vcr-disclaimer').first().innerText()),tag+': advierte que no es una aprobación');
-  assert.ok((await p.locator('#vcrDraftEmail').innerText()).includes('RD$2,000,000'),tag+': borrador con el monto planteado');
   assert.deepStrictEqual(errors,[],tag+': sin errores de JavaScript');
-  console.log('OK '+tag+': Evolución crediticia (acceso, 5 perspectivas, monedas, límites compartidos, historial, negociaciones, simulador)');
+  console.log('OK '+tag+': Evolución crediticia (acceso, vista única, monedas, límites compartidos e historial)');
   await br.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});
