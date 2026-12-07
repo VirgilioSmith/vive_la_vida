@@ -86,6 +86,27 @@ html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-a
 .vcr-entry-ico{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--vx-accent-strong,#6d69f1);color:var(--vx-on-accent,#fff)}
 .vcr-entry-ico svg{width:19px;height:19px}
 .v68-wallet>.vcr-entry{margin:0 0 4px}
+@media(max-width:790px){
+ .v68-wallet>.vcr-entry{
+  --credit-accent:var(--vx-accent-strong);
+  gap:clamp(8px,2.6vw,14px);
+  margin:0 0 4px;padding:clamp(14px,4vw,20px);min-block-size:92px!important;
+  border-radius:var(--vx-r-lg);border:1px solid var(--vx-edge);
+  background:radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--credit-accent) 24%,transparent),transparent 62%),var(--vx-glass-1);
+  box-shadow:var(--vx-highlight),var(--vx-shadow-1);
+ }
+ .v68-wallet>.vcr-entry>span:nth-child(2){order:-1;gap:5px}
+ .v68-wallet>.vcr-entry strong{font-size:clamp(17px,5.2vw,22px);line-height:1.12;letter-spacing:-.025em}
+ .v68-wallet>.vcr-entry small{font-size:clamp(12px,3.3vw,14px);line-height:1.3}
+ .v68-wallet>.vcr-entry .vcr-entry-ico{
+  width:clamp(40px,12vw,54px);height:auto;aspect-ratio:1;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--credit-accent) 78%,white),var(--credit-accent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,white 22%,transparent);
+ }
+ .v68-wallet>.vcr-entry .vcr-entry-ico svg{width:24px;height:24px}
+ .v68-wallet>.vcr-entry:focus-visible{outline:2px solid var(--credit-accent);outline-offset:3px}
+}
+
 #modal-root .vcr-past-sec[hidden]{display:none!important}
 #modal-root .vcr-form-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #modal-root .vcr-yn{display:flex;gap:8px;margin-top:6px}
