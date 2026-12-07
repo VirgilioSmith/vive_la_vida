@@ -126,3 +126,14 @@ body.theme-black .vdc-strategic-dialog{--vdc-bg:#000}
 }
 @media(max-width:360px){.vdc-strategic-dialog .vdc-strategic-row{grid-template-columns:14px minmax(0,1fr) minmax(70px,auto);gap:7px}.vdc-strategic-dialog .vdc-strategic-amount{font-size:12px}}
 
+
+/* Agenda financiera · resumen sin tarjetas ni fondos redundantes. */
+.vdc-strategic-dialog .vdc-agenda-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:17px 0 15px;border-bottom:1px solid var(--vdc-line)}
+.vdc-strategic-dialog .vdc-agenda-summary>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.vdc-strategic-dialog .vdc-agenda-summary b{font-size:25px;line-height:1;letter-spacing:-.05em;font-weight:650;font-variant-numeric:tabular-nums;color:var(--vdc-ink)}
+.vdc-strategic-dialog .vdc-agenda-summary span{font-size:11px;line-height:1.3;color:var(--vdc-muted)}
+.vdc-strategic-dialog .vdc-agenda-summary .vdc-agenda-urgent b{color:var(--vdc-danger)}
+.vdc-strategic-dialog .vdc-agenda-empty{display:flex;flex-direction:column;gap:5px;padding:20px 0 12px}
+.vdc-strategic-dialog .vdc-agenda-empty strong{font-size:15px;font-weight:650;color:var(--vdc-good)}
+.vdc-strategic-dialog .vdc-agenda-empty small{font-size:12px;line-height:1.45}
+@media(max-width:360px){.vdc-strategic-dialog .vdc-agenda-summary{gap:8px}.vdc-strategic-dialog .vdc-agenda-summary b{font-size:22px}}
