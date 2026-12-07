@@ -20031,7 +20031,7 @@ function updateImpact(form){
    if(original&&prior!==null&&(credit?original.cardId===credit.id&&!original.accountId&&original.currency===currency:original.accountId===chosen?.id)){after=prior-num(original.amount)+safeAmt;}
   }else{
    const chosen=db.cards.find(c=>String(c.id)===String(form.elements.cardId?.value));
-   if(chosen){currency=form.elements.currency?.value||'DOP';if(!['DOP','USD'].includes(currency))currency='DOP';prior=cardStatus(chosen,currency).debt;after=Math.max(0,prior-Math.max(0,safeAmt));label='Deuda actual';subtitle='Estimación de saldo de tarjeta tras el reintegro'}
+   if(chosen){currency=form.elements.currency?.value||'DOP';if(!['DOP','USD'].includes(currency))currency='DOP';prior=cardStatus(chosen,currency).balance;after=rnd(prior-Math.max(0,safeAmt));label='Saldo actual';subtitle='Estimación de saldo de tarjeta tras el reintegro'}
   }
  }catch(_){prior=null;after=null;}
  const cash=n=>n===null||!Number.isFinite(n)?'—':money(n,currency,2);
@@ -20041,7 +20041,7 @@ function updateImpact(form){
   let monthlyPct='';
   try {const d=v89DebtCapacity(ui.month);if(Number.isFinite(d.ratio)&&d.income>0)monthlyPct=`<span class="v793-impact-context">Endeudamiento del mes: <b>${v85Pct(d.ratio)}</b> · La proyección de carga mensual depende del corte y vencimiento.</span>`;}catch(_){}
   spot.classList.add('v793-refund-impact');
-  spot.innerHTML=`<h4><span class="v793-impact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12m5 8V6m5 14V9m5 11V3"/></svg></span>Impacto en tus finanzas</h4><div class="v793-impact-triple"><div><small>Deuda actual</small><strong>${esc(cash(prior))}</strong></div><div><small>Tras el reintegro</small><strong class="v793-impact-after">${esc(cash(after))}</strong>${prior!==null&&after!==null&&after<prior?'<em>↓ Menor deuda</em>':''}</div><div><small>Reintegro aplicado</small><strong class="v793-impact-credit">${prior===null?'—':esc('+'+cash(Math.max(0,safeAmt)))}</strong></div></div>${monthlyPct}`;
+  spot.innerHTML=`<h4><span class="v793-impact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12m5 8V6m5 14V9m5 11V3"/></svg></span>Impacto en tus finanzas</h4><div class="v793-impact-triple"><div><small>${prior<0?'Saldo a favor':'Saldo actual'}</small><strong>${esc(cash(prior))}</strong></div><div><small>Tras el reintegro</small><strong class="v793-impact-after">${esc(cash(after))}</strong>${prior!==null&&after!==null&&after<prior?'<em>↓ Menor deuda</em>':''}</div><div><small>Reintegro aplicado</small><strong class="v793-impact-credit">${prior===null?'—':esc('+'+cash(Math.max(0,safeAmt)))}</strong></div></div>${monthlyPct}`;
  }else{
   spot.classList.remove('v793-refund-impact');
   spot.innerHTML=`<h4>Vista previa del ajuste</h4><div class="other-studio-impact-grid"><span><small>${label}</small><strong>${esc(cash(prior))}</strong></span><span class="v756-arrow">→</span><span><small>Nuevo saldo estimado</small><strong>${esc(cash(after))}</strong></span></div><p>${esc(subtitle)}</p>`;
@@ -20171,7 +20171,7 @@ function update(f){
  const currency=val(f,'currency')||'DOP';
  const amount=Math.max(0,Number(val(f,'amount'))||0),max=x?.remaining||0;
  let prior=null,after=null;
- try{if(cardObj){prior=Number(cardStatus(cardObj,currency).debt);if(Number.isFinite(prior))after=Math.max(0,prior-(x?Math.min(amount,max):0));else prior=null}}catch(_){prior=null;after=null}
+ try{if(cardObj){prior=Number(cardStatus(cardObj,currency).balance);if(Number.isFinite(prior))after=rnd(prior-(x?Math.min(amount,max):0));else prior=null}}catch(_){prior=null;after=null}
  const moneySafe=n=>n===null||!Number.isFinite(n)?'—':E(fmt(n,currency));
  c.setAttribute('aria-haspopup','dialog');
  c.setAttribute('aria-label','Seleccionar tarjeta para la devolución');
