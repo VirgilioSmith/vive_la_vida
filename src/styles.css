@@ -50294,3 +50294,16 @@ html body #app#app #page .vbal-row b{font-size:14px;font-weight:700;white-space:
 html body #app#app #page .vbal-row em{font-style:normal;font-size:12px;opacity:.65;min-width:42px;text-align:right}
 html body #app#app #page .vbal-bar{grid-column:1/-1;display:block;height:5px;border-radius:99px;background:rgba(124,92,240,.14);overflow:hidden}
 html body #app#app #page .vbal-bar u{display:block;height:100%;border-radius:99px;background:var(--vexp-acc,#6c5ce7);text-decoration:none}
+
+/* Registrar: solo el icono; conservar colores y geometría. */
+html body #modal-root#modal-root#modal-root#modal-root .v235-register-dialog :is(.vr-operation-icon,.vr-switch-symbol){
+  background:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+/* Bajar ambos controles móviles sin alterar sus transformaciones existentes. */
+@media(max-width:790px){
+  html body #app#app :is(.v249-register-fab,.v708-movements-fab){
+    translate:0 3px!important;
+  }
+}
