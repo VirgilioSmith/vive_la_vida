@@ -10872,7 +10872,7 @@ function vCrCardRow(c,k){
  const C=window.ViveCredito,m=c.cur[k];if(!m)return '';
  const val=c.closed?(m.timeline.filter(p=>!p.closure).at(-1)||{}).value:m.current;
  return `<div class="vcr-cr${c.closed?' is-closed':''}"><div><strong>${sanitize(c.name)}</strong><small>${sanitize(C.tierName(c.tier))}${c.acquired?' · desde '+C.monthName(c.acquired):''}${c.closed?' · cancelada '+C.monthName(c.closedOn):''}${c.sharedWith?' · límite compartido':''}${m.increases?' · '+m.increases+(m.increases===1?' aumento':' aumentos'):''}</small></div><b>${vCrMoney(val,k)}</b>
-  ${c.past?`<button type="button" class="vcr-icon-btn" data-act="credEditPast" data-id="${sanitize(c.id)}" aria-label="Editar tarjeta anterior">${icon('edit')}</button><button type="button" class="vcr-icon-btn" data-act="credDelPast" data-id="${sanitize(c.id)}" aria-label="Quitar tarjeta anterior">${icon('trash')}</button>`:c.closed?'':`<button type="button" class="vcr-icon-btn" data-act="credAddEvent" data-id="${sanitize(c.id)}" aria-label="Registrar un aumento de ${sanitize(c.name)}">${icon('plus')}</button>`}</div>`;
+  ${c.past?`<button type="button" class="vcr-icon-btn" data-act="credEditPast" data-id="${sanitize(c.id)}" aria-label="Editar tarjeta anterior">${icon('edit')}</button><button type="button" class="vcr-icon-btn" data-act="credDelPast" data-id="${sanitize(c.id)}" aria-label="Quitar tarjeta anterior">${icon('trash')}</button>`:c.closed?'':`<button type="button" class="vcr-icon-btn" data-act="credEditHist" data-id="${sanitize(c.id)}" aria-label="Editar historial de ${sanitize(c.name)}">${icon('edit')}</button><button type="button" class="vcr-icon-btn" data-act="credAddEvent" data-id="${sanitize(c.id)}" aria-label="Registrar un aumento de ${sanitize(c.name)}">${icon('plus')}</button>`}</div>`;
 }
 function vCrEntities(M,k,sel){
  const C=window.ViveCredito,rank=M.ranking(k),former=M.formerBanks.filter(b=>b.per[k]);
@@ -10949,6 +10949,23 @@ function vCrEventForm(cardId){
   vCrField('Nota (opcional)',`<input class="field" name="note" type="text" maxlength="160" autocomplete="off" placeholder="Ej. Aumento por antigüedad">`)+
   `<p class="vcr-note">No inventes fechas ni montos: si no tienes el dato, déjalo sin registrar. viver distingue lo confirmado de lo aproximado.</p>`,'Guardar historial');
 }
+function vCrCardHistForm(cardId){
+ const c=card(cardId);if(!c)return;
+ const M=vCrModel(),cm=M&&M.cards.find(x=>x.id===c.id);
+ const ev=(db.creditEvents||[]).filter(e=>!e.deleted&&e.cardId===c.id&&e.limit!=null&&e.currency);
+ const open=(db.creditEvents||[]).find(e=>!e.deleted&&e.cardId===c.id&&e.kind==='open');
+ const first=k=>cm&&cm.cur[k]?cm.cur[k].timeline.find(p=>!p.closure):null;
+ const ini=k=>{const o=ev.find(e=>e.kind==='open'&&e.currency===k);return o?o.limit:(first(k)?first(k).value:'')};
+ const mods=ev.filter(e=>e.kind!=='open').sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(e=>({date:String(e.date).slice(0,7),currency:e.currency,limit:e.limit}));
+ const opened=open?String(open.date).slice(0,7):String(c.acquiredOn||cm?.acquired||'').slice(0,7);
+ const status=ev.some(e=>e.status==='approx')?'approx':'confirmed';
+ vCrSheet('credCardHistForm','Editar historial · '+c.name,'Solo el historial: tu límite vigente y tus balances no cambian',
+  vCrField('Fecha de apertura',`<input class="field" name="opened" type="month" required max="${today().slice(0,7)}" value="${sanitize(opened)}">`)+
+  `<div class="vcr-form-2">${vCrField('Límite inicial · RD$',`<input class="field" name="iniDOP" type="number" min="0" step="0.01" inputmode="decimal" value="${ini('DOP')!==''?sanitize(String(ini('DOP'))):''}">`)}${vCrField('Límite inicial · US$',`<input class="field" name="iniUSD" type="number" min="0" step="0.01" inputmode="decimal" value="${ini('USD')!==''?sanitize(String(ini('USD'))):''}">`)}</div>`+
+  `<div class="vcr-past-sec"><p class="vcr-note">Aumentos y reducciones: mes, moneda y el límite que quedó desde entonces.</p><div data-inc-list>${(mods.length?mods:[{}]).map(vCrIncRow).join('')}</div><button type="button" class="vcr-mini" data-act="credPastIncAdd">${icon('plus')}<span>Otro cambio</span></button></div>`+
+  vCrField('¿Qué tan seguro es el dato?',vCrSelect('status',[['confirmed','Confirmado (estado de cuenta, carta o app del banco)'],['approx','Aproximado (lo recuerdo, sin documento)']],status))+
+  `<p class="vcr-note">Tu límite actual (${sanitize(money(c.limitDOP||0,'DOP'))}${num(c.limitUSD)>0?' · '+sanitize(money(c.limitUSD,'USD')):''}) sigue siendo el vigente.</p>`,'Guardar historial');
+}
 function vCrIncRow(x={}){
  return `<div class="vcr-inc-row" data-inc-row><input class="field" name="incDate" type="month" aria-label="Mes del aumento" max="${today().slice(0,7)}" value="${sanitize(x.date||'')}">${vCrSelect('incCur',[['DOP','RD$'],['USD','US$']],x.currency||'DOP','aria-label="Moneda"')}<input class="field" name="incLimit" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Nuevo límite" placeholder="Nuevo límite" value="${x.limit!=null?sanitize(String(x.limit)):''}"><button type="button" class="vcr-icon-btn" data-act="credPastIncDel" aria-label="Quitar este aumento">${icon('trash')}</button></div>`;
 }
@@ -10984,7 +11001,7 @@ document.addEventListener('change',e=>{
 });
 const vCrAmt=v=>{const t=String(v??'').trim();if(!t)return null;const x=Number(t);if(!Number.isFinite(x)||x<0||x>1e12)throw Error('Revisa los montos: deben ser números positivos.');return Math.round(x*100)/100};
 document.addEventListener('submit',e=>{
- const f=e.target;if(!f||!['credEventForm','credPastForm'].includes(f.id))return;
+ const f=e.target;if(!f||!['credEventForm','credPastForm','credCardHistForm'].includes(f.id))return;
  e.preventDefault();e.stopPropagation();
  const v=Object.fromEntries(new FormData(f).entries()),err=m=>{const n=f.querySelector('#formError');if(n)n.textContent=m;else toast(m)};
  try{
@@ -11022,6 +11039,28 @@ document.addEventListener('submit',e=>{
    else db.creditPastCards.push({id:uuid(),...entry,createdAt:new Date().toISOString()});
    persist();closeModal();ui.credBank=vCrPastBankId(entry);render();toast(prev?'Tarjeta anterior actualizada.':'Tarjeta anterior agregada a tu historia crediticia.');return;
   }
+  if(f.id==='credCardHistForm'){
+   const c=card(ui.credHistCard);if(!c)throw Error('Tarjeta no encontrada.');
+   const nowM=today().slice(0,7),opened=v.opened||'';
+   if(!/^\d{4}-\d{2}$/.test(opened)||opened>nowM)throw Error('Indica una fecha de apertura válida que no sea futura.');
+   const st=v.status==='approx'?'approx':'confirmed',ini={DOP:vCrAmt(v.iniDOP),USD:vCrAmt(v.iniUSD)};
+   const D=new FormData(f).getAll('incDate'),K=new FormData(f).getAll('incCur'),L=new FormData(f).getAll('incLimit'),mods=[],seen=new Set();
+   D.forEach((d,i)=>{const lim=vCrAmt(L[i]);if(!d&&lim===null)return;
+    if(!/^\d{4}-\d{2}$/.test(d)||d>nowM)throw Error('Cada cambio necesita un mes válido que no sea futuro.');
+    if(d<opened)throw Error('Un cambio no puede ser anterior a la apertura.');
+    if(lim===null||lim<=0)throw Error('Indica el límite que quedó en cada cambio (mayor que cero).');
+    const cur=K[i]==='USD'?'USD':'DOP',key=cur+d;if(seen.has(key))throw Error('Hay dos cambios en el mismo mes y moneda.');seen.add(key);mods.push({date:d,currency:cur,limit:lim})});
+   db.creditEvents=Array.isArray(db.creditEvents)?db.creditEvents:[];
+   const now=new Date().toISOString();
+   /* reemplaza solo el historial de límites de esta tarjeta; las categorías y los datos de otras tarjetas no se tocan */
+   db.creditEvents.forEach(x=>{if(!x.deleted&&x.cardId===c.id&&x.limit!=null&&x.currency&&x.kind!=='up'&&x.kind!=='down'||!x.deleted&&x.cardId===c.id&&x.kind==='open'){x.deleted=true;x.deletedAt=now}});
+   const base={cardId:c.id,status:st,createdAt:now};
+   const inis=['DOP','USD'].filter(k=>ini[k]!==null&&ini[k]>0);
+   if(inis.length)inis.forEach(k=>db.creditEvents.push({...base,id:uuid(),kind:'open',date:opened,currency:k,limit:ini[k]}));
+   else db.creditEvents.push({...base,id:uuid(),kind:'open',date:opened,currency:null,limit:null});
+   mods.forEach(m=>db.creditEvents.push({...base,id:uuid(),date:m.date,currency:m.currency,limit:m.limit}));
+   persist();closeModal();render();toast('Historial actualizado. Tu límite vigente y tus balances no cambiaron.');return;
+  }
   if(f.id==='credEventForm'){
    const c=card(v.cardId);if(!c)throw Error('Elige una tarjeta.');
    if(!/^\d{4}-\d{2}$/.test(v.date||'')||v.date>today().slice(0,7))throw Error('Indica un mes válido que no sea futuro.');
@@ -11045,6 +11084,7 @@ document.addEventListener('click',e=>{
  switch(act){
   case 'credPeriod':ui.credPeriod=VCR_PERIODS.some(p=>p[0]===id)?id:'all';render();break;
   case 'credAddEvent':vCrEventForm(id);break;
+  case 'credEditHist':ui.credHistCard=id;vCrCardHistForm(id);break;
   case 'credAddPast':vCrPastForm('',id);break;
   case 'credEditPast':vCrPastForm(id);break;
   case 'credDelPast':{const x=(db.creditPastCards||[]).find(y=>y.id===id&&!y.deleted);if(!x||!confirm('¿Quitar esta tarjeta anterior de tu historia crediticia?'))break;x.deleted=true;x.deletedAt=new Date().toISOString();persist();render();toast('Tarjeta anterior quitada de la historia.');break}

@@ -123,6 +123,20 @@ const engine=process.env.ENGINE||'chromium';
   await p.locator('.v-reconcile-submit').click();await p.waitForTimeout(500);
   assert.ok(/Banco Real/.test(await p.locator('.vcr-ent.is-former').allInnerTexts().then(a=>a.join(' '))),tag+': tarjeta anterior visible en Evolución por entidades');
   assert.ok(await p.evaluate(()=>{const d=window.__T.dbg();return d.creditPastCards.some(x=>x.bankName==='Banco Real'&&!x.deleted)&&d.creditEvents.some(e=>e.limit===120000&&!e.deleted)}),tag+': los registros quedan en db para sincronizar');
+  /* editar el historial de una tarjeta vigente: apertura, límite inicial y cambios; no altera el límite vigente ni los saldos */
+  {const snap=()=>p.evaluate(()=>{const d=window.__T.dbg();return JSON.stringify([d.cards.map(c=>[c.limitDOP,c.limitUSD]),d.accounts.map(a=>window.__T.fn.getAccountBalance(a))])});
+   const before=await snap();
+   if(!await p.locator('[data-act="credEditHist"]').count()){await p.locator('.vcr-ent-row').first().click();await p.waitForTimeout(250)}
+   await p.locator('[data-act="credEditHist"]').first().click();await p.waitForTimeout(400);
+   const f=p.locator('#credCardHistForm');
+   await f.locator('[name=opened]').fill('2021-03');await f.locator('[name=iniDOP]').fill('200000');
+   await f.locator('[name=incDate]').first().fill('2023-06');await f.locator('[name=incLimit]').first().fill('400000');
+   await f.locator('[data-act="credPastIncAdd"]').click();
+   await f.locator('[name=incDate]').nth(1).fill('2024-09');await f.locator('[name=incLimit]').nth(1).fill('350000');
+   await f.locator('[type=submit]').click();await p.waitForTimeout(500);
+   assert.strictEqual(await snap(),before,tag+': límites vigentes y saldos intactos');
+   assert.ok(/mar 2021/.test(await p.locator('.vcr-kpi').nth(3).innerText()),tag+': la antigüedad usa la nueva apertura');
+   assert.ok(await p.evaluate(()=>{const e=window.__T.dbg().creditEvents.filter(x=>!x.deleted);return e.some(x=>x.kind==='open'&&x.date==='2021-03'&&x.limit===200000)&&e.some(x=>x.date==='2023-06'&&x.limit===400000)&&e.some(x=>x.date==='2024-09'&&x.limit===350000)}),tag+': apertura, límite inicial y cambios guardados');}
   assert.deepStrictEqual(errors,[],tag+': sin errores de JavaScript');
   console.log('OK '+tag+': Evolución crediticia (vista única en RD$, filtro, período, gráfico, desglose, límites compartidos, historial, tarjetas anteriores)');
   await br.close();
