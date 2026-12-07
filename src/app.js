@@ -10849,7 +10849,7 @@ function vCrScope(M,k,bankId,per){
  const current=bankId?(((M.banks.find(b=>b.id===bankId)||{}).per||{})[k]||{}).current||0:M.monthlyAnnual(k).current;
  const peak=all.length?Math.max(...all.map(p=>p.value)):0;
  const a=s.length?s[0].value:0,b=s.length?s[s.length-1].value:0;
- const growth=s.length>1?{delta:C.cents(b-a),pct:a>0?(b-a)/a*100:null,multiple:a>0?b/a:null}:null;
+ const growth=s.length>1?{delta:C.cents(b-a),pct:a>0?(b-a)/a*100:null,multiple:a>0?b/a:null,start:a,end:b}:null;
  const first=M.history.filter(c=>!bankId||c.bankId===bankId).map(c=>c.acquired).filter(Boolean).sort()[0]||null;
  return {current,peak,growth,series:s,first,months:first?C.monthsBetween(first,M.today):null};
 }
@@ -10859,10 +10859,20 @@ function vCrKpis(S,k,per){
  const kpi=(ico,label,value,foot,cls='')=>`<article class="vcr-kpi ${cls}"><span class="vcr-ico">${icon(ico)}</span><div><small>${label}</small><strong>${value}</strong><span class="vcr-foot">${foot}</span></div></article>`;
  return `<section class="vcr-kpis" aria-label="Indicadores de evolución crediticia">
   ${kpi('card','Capacidad actual',vCrMoney(S.current,k),'Límites sin duplicar compartidos','is-main')}
-  ${kpi('up','Crecimiento acumulado',g?vCrMoney(g.delta,k,true):'—',g?`${vCrPct(g.pct)}${g.multiple&&g.multiple>=1.05?' · ×'+(Math.round(g.multiple*10)/10).toLocaleString('es-DO'):''} · ${per==='all'?'desde el inicio':perLabel}`:'Sin historial suficiente')}
+  ${kpi('up','Crecimiento',g?vCrMoney(g.delta,k,true):'—',g?(Math.abs(g.delta)<.005?'Sin cambios '+(per==='all'?'desde que empezaste':'en el período'):`${vCrPct(g.pct)} · de ${vCrMoney(g.start,k)} a ${vCrMoney(g.end,k)}`):'Sin historial suficiente')}
   ${kpi('chart','Máximo histórico',vCrMoney(S.peak,k),S.peak>S.current+.005?'Llegó a ser mayor':'Estás en tu máximo')}
   ${kpi('calendar','Antigüedad crediticia',vCrAge(S.months),S.first?'Desde '+window.ViveCredito.monthName(S.first):'Indica el mes de adquisición')}
  </section>`;
+}
+function vCrYear(M,k,bankId){
+ const y=M.today.slice(0,4),from=y+'-01-01';
+ const at=d=>M.portfolioAt(k,d,bankId||undefined);
+ let a=at(from),partial=false;
+ if(!a.known){const s=M.series(k,'all',bankId||undefined).filter(p=>p.value!==null&&p.date>=from);if(!s.length)return '';a={value:s[0].value};partial=true}
+ const b=at(M.today).value,delta=window.ViveCredito.cents(b-a.value),pct=a.value>0?delta/a.value*100:null;
+ const tone=delta>.005?'is-up':delta<-.005?'is-down':'';
+ return `<section class="vcr-panel vcr-year" aria-label="Lo que va de ${y}"><header><div><h2>Lo que va de ${y}</h2><p>${partial?'Desde tu primer registro de este año':'Cómo empezaste el año y cómo vas'}</p></div></header>
+  <div class="vcr-year-grid"><div><small>Empezaste el año con</small><strong>${vCrMoney(a.value,k)}</strong></div><div><small>Hoy tienes</small><strong>${vCrMoney(b,k)}</strong></div><div class="${tone}"><small>Crecimiento del año</small><strong>${Math.abs(delta)<.005?'Sin cambios':vCrMoney(delta,k,true)}</strong>${pct!==null&&Math.abs(delta)>=.005?`<span>${vCrPct(pct)}</span>`:''}</div></div></section>`;
 }
 function vCrFilter(M,sel){
  const chip=(id,logoBank,label)=>`<button type="button" data-act="credBank" data-id="${sanitize(id)}" class="vcr-chip${sel===id?' is-on':''}" aria-pressed="${sel===id}">${logoBank?bankLogoMark(logoBank,'vcr-logo'):''}<span>${sanitize(label)}</span></button>`;
@@ -10921,6 +10931,7 @@ function vCreditPage(){
  return `<div class="vcr">${title}${vCrFilter(M,sel)}${vCrKpis(S,k,per)}
   <section class="vcr-panel vcr-chart"><header><div><h2>Capacidad crediticia</h2><p class="vcr-readout" aria-live="polite"><b>${last?vCrFull(last.value,k):'—'}</b><span>${last?'Hoy':''}</span></p></div>${periods}</header>${vCrChart(S.series,k,per)}
   ${k==='ALL'?`<p class="vcr-note">Todo en RD$; los US$ se convierten con la tasa de viver (${sanitize(money(M.fx,'DOP'))} por US$).</p>`:''}</section>
+  ${vCrYear(M,k,sel)}
   ${vCrEntities(M,k,sel)}${vCrInsights(M)}${vCrStrategist(M,k)}</div>`;
 }
 pages.credit=vCreditPage;

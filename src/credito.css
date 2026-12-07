@@ -144,3 +144,11 @@ html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-a
 #page .vcr-chip.is-mid{background:color-mix(in srgb,var(--vx-warning,#d98a00) 16%,transparent);color:var(--vx-warning,#d98a00)}
 #page .vcr-chip.is-low{background:var(--vx-hairline);color:var(--vx-text-3)}
 @media (max-width:430px){#page .vcr-insight{flex-direction:column;gap:6px}}
+#page .vcr-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#page .vcr-year-grid>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;border:1px solid var(--vx-hairline);background:var(--vx-glass-1,transparent)}
+#page .vcr-year-grid small{font-size:11.5px;color:var(--vx-text-3)}
+#page .vcr-year-grid strong{font-size:22px;line-height:1.2;font-weight:var(--vx-fw-bold,700);font-variant-numeric:tabular-nums}
+#page .vcr-year-grid span{font-size:12px;font-weight:600;color:var(--vx-text-3)}
+#page .vcr-year-grid .is-up strong,#page .vcr-year-grid .is-up span{color:var(--vx-positive)}
+#page .vcr-year-grid .is-down strong,#page .vcr-year-grid .is-down span{color:var(--vx-negative)}
+@media (max-width:560px){#page .vcr-year-grid{grid-template-columns:1fr}#page .vcr-year-grid>div{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}}

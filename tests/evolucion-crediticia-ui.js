@@ -26,7 +26,8 @@ const engine=process.env.ENGINE||'chromium';
   for(const sel of ['[data-act="credCur"]','[data-act="credView"]','.vcr-tabs','.vcr-timeline','.vcr-strategies','.vcr-growth','.vcr-milestones'])assert.strictEqual(await p.locator(sel).count(),0,tag+': eliminado '+sel);
   assert.strictEqual(await p.locator('.vcr-intel').count(),1,tag+': viver Intelligence presente junto a Estratega');assert.ok(await p.locator('.vcr-insight .vcr-chip').count()>=1,tag+': cada conclusión con su nivel de evidencia');
   assert.strictEqual(await p.locator('.vcr-kpi').count(),4,tag+': solo los cuatro indicadores');
-  assert.deepStrictEqual(await p.locator('.vcr-kpi small').allInnerTexts(),['Capacidad actual','Crecimiento acumulado','Máximo histórico','Antigüedad crediticia'],tag+': indicadores principales');
+  assert.deepStrictEqual(await p.locator('.vcr-kpi small').allInnerTexts(),['Capacidad actual','Crecimiento','Máximo histórico','Antigüedad crediticia'],tag+': indicadores principales');
+  assert.strictEqual(await p.locator('.vcr-year').count(),1,tag+': tarjeta «Lo que va de año» tras la capacidad crediticia');assert.strictEqual(await p.locator('.vcr-year-grid > div').count(),3,tag+': empezaste, hoy y crecimiento');
   /* todo en RD$ con conversión; formato compacto con el valor exacto en el título */
   const fx=Number(await p.evaluate(()=>window.__T.dbg().settings.fx));
   const all=await p.evaluate(()=>{const db=window.__T.dbg(),cs=db.cards.filter(c=>!c.archived);return cs.reduce((a,c)=>a+Number(c.limitDOP||0)+Number(c.limitUSD||0)*Number(db.settings.fx),0)});
