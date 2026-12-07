@@ -329,38 +329,45 @@ html body #app#app#app main.world-wallet #page#page .v1301-rank .v1301-bank .ban
  html body #app#app#app main.world-wallet #page#page .v1301-limit-breakdown .v1301-rank-info>*{border:0!important}
 }
 
-/* ═══ Hoja "Tu crédito, por producto" · lenguaje de Wallet móvil ═══ */
-@media (max-width:790px){
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal{display:flex!important;flex-direction:column;gap:14px;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px))!important;border-radius:28px 28px 0 0!important;max-height:92dvh;overflow-y:auto;box-sizing:border-box;background:var(--vx-glass-1,rgba(255,255,255,.92))!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal::before{content:"";align-self:center;width:42px;height:5px;border-radius:5px;background:color-mix(in srgb,currentColor 22%,transparent);margin:6px 0 2px}
- /* encabezado sin caja */
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal .modal-head{display:flex!important;align-items:flex-start;justify-content:space-between;gap:12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal .modal-head h2{margin:0;font-size:clamp(22px,6.4vw,26px);font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:normal}
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal .modal-head p{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--vx-text-2,#5b6478)}
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal .modal-head .close{flex:none;width:44px;height:44px;min-width:44px;border-radius:50%;box-shadow:none!important;background:color-mix(in srgb,var(--lg-accent,#6d69f1) 10%,transparent)!important;border:1px solid color-mix(in srgb,var(--lg-accent,#6d69f1) 22%,transparent)!important}
- /* resumen: dos tarjetas iguales */
- html body #modal-root#modal-root#modal-root .v176-credit-total{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0!important;background:none!important;border:0!important}
- html body #modal-root#modal-root#modal-root .v176-credit-total>span{display:grid;align-content:space-between;gap:8px;min-height:84px;padding:14px!important;border-radius:22px!important;background:color-mix(in srgb,var(--lg-accent,#6d69f1) 9%,transparent)!important;border:1px solid color-mix(in srgb,var(--lg-accent,#6d69f1) 20%,transparent)!important;box-shadow:none!important}
- html body #modal-root#modal-root#modal-root .v176-credit-total small{font-size:12px!important;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.25;color:var(--vx-text-2,#5b6478)!important}
- html body #modal-root#modal-root#modal-root .v176-credit-total b{font-size:clamp(18px,5.4vw,22px)!important;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--vx-text-1,#0b1220)!important;white-space:nowrap}
- /* filas: nombre y datos a la izquierda, importes a la derecha, flecha centrada */
- html body #modal-root#modal-root#modal-root .v176-credit-rows{display:grid!important;gap:0!important;padding:0!important}
- html body #modal-root#modal-root#modal-root .v176-credit-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:4px 12px;width:100%;text-align:left;padding:14px 2px!important;min-height:64px;background:none!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--vx-text-1,#0b1220) 9%,transparent)!important;border-radius:0!important;box-shadow:none!important}
- html body #modal-root#modal-root#modal-root .v176-credit-row:last-child{border-bottom:0!important}
- html body #modal-root#modal-root#modal-root .v176-credit-row>span{display:grid;gap:3px;min-width:0}
- html body #modal-root#modal-root#modal-root .v176-credit-row>span:nth-of-type(2){justify-items:end;text-align:right}
- html body #modal-root#modal-root#modal-root .v176-credit-row strong{font-size:16px;font-weight:700;color:var(--vx-text-1,#0b1220)!important;letter-spacing:-.01em}
- html body #modal-root#modal-root#modal-root .v176-credit-row small{font-size:12.5px!important;font-weight:500;line-height:1.3;color:var(--vx-text-2,#5b6478)!important}
- html body #modal-root#modal-root#modal-root .v176-credit-row b{font-size:16px!important;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--vx-text-1,#0b1220)!important}
- html body #modal-root#modal-root#modal-root .v176-credit-row>svg{width:14px;height:14px;opacity:.55;justify-self:end}
- html body #modal-root#modal-root#modal-root .v176-card-insight-modal .form-note{margin:2px 2px 0;font-size:12.5px;line-height:1.4;color:var(--vx-text-2,#5b6478)}
-}
-html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root .v176-card-insight-modal{background:rgba(14,14,18,.94)!important}
-html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root .v176-credit-row{border-bottom-color:rgba(255,255,255,.14)!important}
-@media (max-width:790px){
- html body #modal-root#modal-root#modal-root#modal-root .v176-card-insight-modal{background:linear-gradient(180deg,#fbfaff,#f3f2fb)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
- html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v176-card-insight-modal{background:#0b0b0f!important}
-}
-html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v176-card-insight-modal :is(.v176-credit-total b,.v176-credit-row strong,.v176-credit-row b){color:#f2f4fb!important}
-html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v176-card-insight-modal :is(.v176-credit-total small,.v176-credit-row small,.form-note,.modal-head p){color:#aab2c5!important}
-html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v176-card-insight-modal .modal-head h2{color:#fff!important}
+/* ═══ Wallet · Cortes y Pagar: mismo lenguaje que Explorar › Flujo (tokens --vx-*) ═══ */
+html body #modal-root#modal-root .v176-card-insight-modal{display:flex!important;flex-direction:column;gap:var(--vx-gap-card,14px);width:min(100%,520px);height:auto!important;min-height:0!important;align-self:flex-end;max-height:92dvh;overflow-y:auto;box-sizing:border-box;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px))!important;border-radius:var(--vx-r-lg,24px) var(--vx-r-lg,24px) 0 0!important;background:color-mix(in srgb,var(--vx-bg) 90%,#fff)!important;border:1px solid var(--vx-edge)!important;color:var(--vx-text)!important}
+@media (min-width:791px){html body #modal-root#modal-root .v176-card-insight-modal{border-radius:var(--vx-r-lg,24px)!important;padding-top:20px!important}}
+html body #modal-root#modal-root .v176-card-insight-modal::before{content:"";align-self:center;width:42px;height:5px;border-radius:5px;background:var(--vx-hairline);margin:2px 0}
+html body #modal-root#modal-root .v176-card-insight-modal .modal-head{display:flex!important;align-items:flex-start;justify-content:space-between;gap:12px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body #modal-root#modal-root .v176-card-insight-modal .modal-head h2{margin:0;font-size:var(--vx-fs-title,18px);font-weight:var(--vx-fw-bold,700);letter-spacing:-.02em;line-height:1.2;color:var(--vx-text)!important}
+html body #modal-root#modal-root .v176-card-insight-modal .modal-head p{margin:4px 0 0;font-size:var(--vx-fs-body,14px);line-height:1.35;color:var(--vx-text-2)!important}
+html body #modal-root#modal-root .v176-card-insight-modal .modal-head .close{flex:none;width:36px;height:36px;min-width:36px;border-radius:50%;box-shadow:none!important;background:var(--vx-glass-1)!important;color:var(--vx-text)!important;border:1px solid var(--vx-hairline)!important}
+html body #modal-root#modal-root .v176-credit-total{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0!important;background:none!important;border:0!important}
+html body #modal-root#modal-root .v176-credit-total>span{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding:12px!important;border-radius:var(--vx-r-md,18px)!important;background:var(--vx-glass-1)!important;border:1px solid var(--vx-edge)!important;box-shadow:var(--vx-shadow-1),var(--vx-highlight)!important}
+html body #modal-root#modal-root .v176-credit-total i{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--vx-r-sm,12px);background:var(--vx-accent-soft);color:var(--vx-accent-text)}
+html body #modal-root#modal-root .v176-credit-total i svg{width:var(--vx-icon,20px);height:var(--vx-icon,20px)}
+html body #modal-root#modal-root .v176-credit-total small{font-size:var(--vx-fs-caption,12px)!important;font-weight:var(--vx-fw-medium,500);line-height:1.2;color:var(--vx-text-2)!important;text-transform:none;letter-spacing:0}
+html body #modal-root#modal-root .v176-credit-total b{font-size:clamp(16px,4.6vw,19px)!important;font-weight:var(--vx-fw-bold,700);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--vx-text)!important;white-space:nowrap}
+html body #modal-root#modal-root .v176-credit-rows{display:grid!important;gap:8px!important;padding:0!important}
+html body #modal-root#modal-root button.v176-credit-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto 14px;grid-template-areas:"id amt go" "dt bill go";align-items:center;gap:3px 10px;width:100%;text-align:left;padding:11px 12px!important;background:var(--vx-glass-1)!important;border:1px solid var(--vx-edge)!important;border-radius:var(--vx-r-md,18px)!important;box-shadow:var(--vx-shadow-1),var(--vx-highlight)!important;color:var(--vx-text)!important}
+html body #modal-root#modal-root .v176-cr-id{grid-area:id;display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}
+html body #modal-root#modal-root .v176-cr-id strong{font-size:15px;font-weight:var(--vx-fw-bold,700);letter-spacing:-.01em;color:var(--vx-text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #modal-root#modal-root .v176-cr-id em{flex:none;font-style:normal;font-size:11px;font-weight:var(--vx-fw-semibold,600);padding:2px 8px;border-radius:var(--vx-r-pill,999px);background:var(--vx-accent-soft);color:var(--vx-accent-text)}
+html body #modal-root#modal-root button.v176-credit-row>b{grid-area:amt;justify-self:end;font-size:15px!important;font-weight:var(--vx-fw-bold,700);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--vx-text)!important}
+html body #modal-root#modal-root button.v176-credit-row>svg{grid-area:go;grid-row:1/3;width:14px;height:14px;color:var(--vx-text-3);justify-self:end}
+html body #modal-root#modal-root .v176-cr-dates{grid-area:dt;min-width:0;font-size:var(--vx-fs-caption,12px)!important;color:var(--vx-text-2)!important}
+html body #modal-root#modal-root .v176-cr-bill{grid-area:bill;justify-self:end;font-size:var(--vx-fs-caption,12px)!important;color:var(--vx-text-3)!important;white-space:nowrap}
+html body #modal-root#modal-root .v176-card-insight-modal .form-note{margin:0 2px;font-size:var(--vx-fs-caption,12px);line-height:1.4;color:var(--vx-text-3)!important}
+
+/* Selector «Seleccionar tarjeta para pagar» (y hermanos): acento y superficies del sistema vigente, sin violetas heredados */
+html body #modal-root#modal-root{--v827-accent:var(--vx-accent);--v789-accent:var(--vx-accent)}
+html body #modal-root#modal-root .v827-picker-sheet{color:var(--vx-text)!important;--v789-sheet-ink:var(--vx-text);--v789-sheet-sub:var(--vx-text-2);--v789-sheet-line:var(--vx-hairline)}
+html body #modal-root#modal-root .v827-picker-head h3{color:var(--vx-text)!important;font-size:var(--vx-fs-title,18px)!important;font-weight:var(--vx-fw-bold,700)}
+html body #modal-root#modal-root .v827-picker-sheet :is(.v789-picker-close,.v789-picker-search){background:var(--vx-glass-1)!important;color:var(--vx-text)!important;border:1px solid var(--vx-hairline)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-close{width:36px;height:36px}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-search{min-height:var(--vx-h-control,40px)!important;border-radius:var(--vx-r-pill,999px)!important}
+html body #modal-root#modal-root .v827-picker-tabs button{background:var(--vx-glass-2)!important;color:var(--vx-text-2)!important;min-height:var(--vx-h-pill,32px);border-radius:var(--vx-r-pill,999px);background:var(--vx-glass-2);color:var(--vx-text-2);border:1px solid var(--vx-hairline)!important;border-width:1px!important;font-size:var(--vx-fs-label,12px)}
+html body #modal-root#modal-root .v827-picker-tabs button[aria-pressed="true"]{background:var(--vx-accent-strong)!important;border-color:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important}
+html body #modal-root#modal-root .v827-picker-sheet :is(button,input):focus-visible{outline:2px solid var(--vx-accent)!important;outline-offset:2px}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-row{background:var(--vx-glass-1)!important;border:1px solid var(--vx-edge)!important;border-radius:var(--vx-r-md,18px)!important;color:var(--vx-text)!important;box-shadow:var(--vx-shadow-1),var(--vx-highlight)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-row[aria-pressed="true"]{background:var(--vx-accent-soft)!important;border-color:var(--vx-accent)!important;box-shadow:var(--vx-glow)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-text strong{color:var(--vx-text)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-text small{color:var(--vx-text-2)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-confirm{background:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important;border:0!important;border-radius:var(--vx-r-pill,999px)!important}
+html body #modal-root#modal-root .v827-picker-sheet .v789-picker-confirm:disabled{background:var(--vx-glass-2)!important;color:var(--vx-text-3)!important}
+html body #modal-root#modal-root .v827-picker-cancel{background:var(--vx-glass-1)!important;color:var(--vx-text)!important;border:1px solid var(--vx-hairline)!important;border-radius:var(--vx-r-pill,999px)!important}

@@ -72,3 +72,6 @@
     outline-offset:2px!important;
   }
 }
+
+/* Compromisos del mes: el vencido anterior se muestra aparte del pendiente del mes. */
+#app .v412-premium .v412-overdue{margin:8px 0 0;font-size:var(--vx-fs-caption,12px);line-height:1.35;color:var(--vx-warning,#9a5b00)}

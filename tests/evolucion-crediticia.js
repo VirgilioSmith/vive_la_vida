@@ -1,4 +1,4 @@
-/* Evolución crediticia y viver Estratega — motor (datos simulados, sin red). */
+/* Evolución crediticia — motor (datos simulados, sin red). */
 const assert=require('assert');const fs=require('fs');
 const C=require('../src/intelligence/credito.js');
 let n=0;const ok=(name,cond,extra)=>{assert.ok(cond,name+(extra!==undefined?' — '+JSON.stringify(extra):''));n++};
@@ -29,12 +29,7 @@ const events=[
  {id:'e4',cardId:'c4',date:'2021-06',currency:'DOP',limit:null,tier:'gold',status:'confirmed'}
 ];
 const tierChanges=[{cardId:'c4',date:'2024-09-02',from:'gold',to:'platinum'}];
-const negotiations=[
- {id:'n1',bankId:'old',type:'incremento',date:'2024-05-01',currency:'DOP',prevLimit:250000,requestedLimit:500000,approvedLimit:400000,status:'partial'},
- {id:'n2',bankId:'mid',type:'incremento',date:'2026-09-10',currency:'DOP',prevLimit:300000,requestedLimit:450000,status:'rejected'},
- {id:'n3',bankId:'new',type:'oferta',date:'2026-10-01',currency:'DOP',approvedLimit:1200000,status:'offer'}
-];
-const M=C.build({today,banks,cards,rules,events,tierChanges,negotiations,relationships:[{bankId:'mid',date:'2019-02-01'}]});
+const M=C.build({today,banks,cards,rules,events,tierChanges,relationships:[{bankId:'mid',date:'2019-02-01'}]});
 
 /* línea de tiempo */
 const c1=M.cards.find(c=>c.id==='c1');
@@ -77,46 +72,9 @@ for(const p of Object.keys(C.PERIODS)){const s=M.series('DOP',p);ok('serie '+p+'
 const g=M.periodGrowth('DOP','1y');ok('crecimiento 1 año coherente con la serie',g&&g.end===1650000&&g.delta===C.cents(g.end-g.start));
 const ma=M.monthlyAnnual('DOP');ok('crecimiento mensual, anual y acumulado',ma.current===1650000&&ma.cumulative===C.cents(1650000-ma.first),ma);
 
-/* hitos */
-ok('hitos incluyen aperturas, aumentos y categoría',['open','up','tier'].every(k=>M.milestones.some(m=>m.kind===k)));
-ok('hitos ordenados del más reciente al más antiguo',M.milestones.every((m,i,a)=>!i||a[i-1].date>=m.date));
-
-/* Intelligence */
-const ids=M.insights.map(i=>i.id);
-ok('entidad joven con más capacidad que la antigua',ids.includes('young-DOP-new-old'),ids);
-ok('meses sin incrementos (Banco Antiguo)',ids.includes('stall-DOP-old'));
-ok('cada conclusión declara su nivel de evidencia',M.insights.every(i=>['alta','media','baja'].includes(i.evidence)));
-ok('sin conclusiones repetidas',new Set(ids).size===ids.length);
-ok('ningún texto promete aprobaciones',!JSON.stringify(M.insights).match(/(?<!No )garantiz(a|ado) (la )?aprob|seguro que (te )?aprueb/i));
-
-/* Estratega */
-const s=M.strategies.find(x=>x.id==='ant-DOP-old');
-ok('estrategia por antigüedad frente a Banco Antiguo',s&&s.type==='antiguedad'&&s.entity==='Banco Antiguo',M.strategies.map(x=>x.id));
-for(const f of ['situation','opportunity','cards','entity','move','timing','target','alternatives','priority','evidence'])ok('estrategia incluye '+f,s[f]!==undefined&&s[f]!==''&&!(Array.isArray(s[f])&&!s[f].length));
-ok('objetivo anclado en referencia real (950,000)',s.targetValue===950000);
-ok('rechazo reciente en Banco Medio retrasa el momento',M.strategies.filter(x=>x.bankId==='mid').every(x=>!/^Ahora/.test(x.timing)));
-ok('oferta confirmada genera estrategia',M.strategies.some(x=>x.type==='oferta'));
-ok('Banco Medio: la estrategia por antigüedad incorpora la categoría Black obtenida en otra entidad (sin duplicar una estrategia aparte)',M.strategies.some(x=>x.bankId==='mid'&&x.type==='antiguedad'&&x.cards.some(c=>/Black/.test(c)))&&!M.strategies.some(x=>x.bankId==='mid'&&x.type==='categoria'));
-const T=C.build({today,banks,cards:[{id:'t1',bankId:'old',tier:'gold',acquiredOn:'2020-01',limitDOP:500000},{id:'t2',bankId:'new',tier:'infinite',acquiredOn:'2024-01',limitDOP:500000}],rules:[]});
-ok('misma capacidad, categoría inferior: estrategia de migración de categoría',T.strategies.some(x=>x.type==='categoria'&&x.bankId==='old'),T.strategies.map(x=>x.id));
-ok('estrategias ordenadas por prioridad',M.strategies.every((x,i,a)=>!i||a[i-1].score>=x.score));
-
-/* Simulador */
-const sim=C.simulate(M,{bankId:'old',currency:'DOP',limit:2000000,tier:'infinite'});
-ok('simulador separa datos reales, escenario y advertencias',sim.real.length&&sim.scenario&&sim.disclaimer.includes('No es una aprobación'));
-ok('escenario: nuevo total sin duplicar',sim.scenario.newTotal===C.cents(1650000-400000+2000000),sim.scenario);
-ok('advierte que supera cualquier límite otorgado',sim.cons.some(c=>/supera el mayor límite/.test(c)));
-ok('ranking de entidades con mejores argumentos',sim.leverage.length===3);
-const d=C.drafts(M,sim,{mentionPeer:true});
-ok('borradores usan solo datos verificables',d.email.includes('RD$400,000')&&d.chat.includes('RD$2,000,000')&&!/aprobad[oa] seguro/i.test(d.email));
-ok('simulador rechaza entidad sin línea en la moneda',!!C.simulate(M,{bankId:'mid',currency:'USD',limit:10}).error);
-
-/* Negociaciones */
-ok('estadística de negociaciones',M.negStats.closed===2&&M.negStats.approved===1&&M.negStats.rate===50&&Math.round(M.negStats.avgObtained)===80,M.negStats);
-
 /* sin datos: no inventa */
 const E=C.build({today,banks:[],cards:[],rules:[]});
-ok('sin tarjetas: sin conclusiones ni estrategias inventadas',!E.insights.length&&!E.strategies.length&&!E.series('DOP','all').length);
+ok('sin tarjetas: no inventa series',!E.series('DOP','all').length);
 
 /* historia completa: desde la primera apertura, tarjetas canceladas, historial agregado y «Todo» */
 {
@@ -136,15 +94,15 @@ ok('sin tarjetas: sin conclusiones ni estrategias inventadas',!E.insights.length
  ok('cancelada: deja de contar desde su cancelación',H.portfolioAt('DOP','2020-07-01').value===150000);
  ok('cancelada: fuera de la capacidad actual y de las tarjetas vigentes',!H.cards.some(c=>c.id==='h2')&&H.portfolioAt('DOP',today).value===800000);
  ok('cancelada sin fecha de cancelación: no se inventa su historia',!H.history.some(c=>c.id==='h3'));
- ok('cancelación: hito propio, no se cuenta como reducción',H.milestones.some(m=>m.kind==='close'&&m.cardId==='h2')&&!H.milestones.some(m=>m.kind==='down'&&m.cardId==='h2'));
  ok('antigüedad de la entidad desde la tarjeta más antigua (incluye canceladas)',H.banks.find(b=>b.id==='old').relationshipStart==='2004-05-01');
  ok('antes del primer aumento rige el límite inicial',H.portfolioAt('DOP','2005-01-01').value===50000);
- ok('Todo = RD$ + US$ × tasa (800,000 + 1,000 × 60)',H.portfolioAt('ALL',today).value===860000);
- ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===360000&&H.ranking('ALL')[0].id==='new');
+ ok('Todo en US$ = RD$ ÷ tasa + US$ (800,000 ÷ 60 + 1,000)',H.portfolioAt('ALL',today).value===C.cents(800000/60+1000),H.portfolioAt('ALL',today));
+ ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===C.cents(300000/60+1000)&&H.ranking('ALL')[0].id==='new');
  ok('serie por entidad: Banco Antiguo en 2015 = 230,000',H.portfolioAt('DOP','2015-06-30','old').value===230000&&H.series('DOP','all','new')[0].date==='2024-02-01'&&H.series('DOP','all','old').at(-1).value===300000);
  ok('sin tasa: no hay «Todo»',!C.build({today,banks,cards:[{id:'z',bankId:'old',limitDOP:1,limitUSD:1}],rules:[]}).currencies.includes('ALL'));
 }
 
 /* privacidad */
+ok('ya no existen negociaciones, simulador ni estrategias',!C.simulate&&!C.drafts&&!C.NEG_TYPES);
 ok('el motor no usa red',!/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(fs.readFileSync(__dirname+'/../src/intelligence/credito.js','utf8')));
 console.log('OK: Evolución crediticia — '+n+' comprobaciones');

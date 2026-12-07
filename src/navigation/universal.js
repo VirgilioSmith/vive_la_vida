@@ -14,13 +14,12 @@
  const vis=e=>{if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
  const host=()=>window.ViveNavHost||{isRoot:()=>true,pageBack:()=>false,canPageBack:()=>false};
  const surface=()=>{const m=document.querySelector('dialog.vmo[open]');return m||document.querySelector('#app main.main')||document.getElementById('page')};
- /* ── Capas: modal → Momentos → botón de regreso de la pantalla → historial interno ── */
+ /* ── Capas: modal → botón de regreso de la pantalla → historial interno ── */
  function topModalClose(){const m=document.getElementById('modal-root');if(!m||!m.children.length)return null;return [...m.querySelectorAll('[data-act="closeModal"],.fastx-close,[aria-label="Cerrar"]')].filter(vis).pop()||null}
  function dirty(root){for(const f of root.querySelectorAll('input,textarea,select')){if(f.type==='hidden'||f.disabled)continue;if(f.type==='checkbox'||f.type==='radio'){if(f.checked!==f.defaultChecked)return true}else if(f.tagName==='SELECT'){if([...f.options].some(o=>o.selected!==o.defaultSelected))return true}else if(String(f.value)!==String(f.defaultValue))return true}return false}
  function pageBackControl(){const root=document.getElementById('page')||document;return [...root.querySelectorAll(BACK_SEL)].filter(vis)[0]||null}
  /* Devuelve {kind,run} o null; kind 'blocked' si hay cambios sin guardar. */
  function plan(){
-  if(window.ViveMomentos&&window.ViveMomentos.isOpen)return {kind:'momentos',run:()=>window.ViveMomentos.close()};
   const m=document.getElementById('modal-root');
   if(m&&m.children.length){const c=topModalClose();if(!c)return {kind:'blocked'};if(dirty(m))return {kind:'blocked'};return {kind:'modal',run:()=>c.click()}}
   const b=pageBackControl();if(b)return {kind:'control',run:()=>b.click()};
