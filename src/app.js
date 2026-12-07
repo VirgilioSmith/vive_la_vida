@@ -10906,12 +10906,13 @@ function vCrEntities(M,k,sel){
   <div class="vcr-ent-list">${[...rank,...former].map(row).join('')||'<p class="vcr-empty">No hay entidades con límite registrado.</p>'}</div></section>`;
 }
 /* viver Estratega: recomendaciones compactas y desplegables, ordenadas por prioridad */
-const vCrEv={alta:['Evidencia alta','is-high'],media:['Evidencia media','is-mid'],baja:['Evidencia baja','is-low']};
+const vCrKind={evolucion:['Evolución','chart'],posicion:['Posición','landmark'],temporal:['Tiempo','calendar'],riesgo:['Riesgo','shield'],oportunidad:['Oportunidad','up'],datos:['Datos','layers']};
 function vCrInsights(M){
- const list=M.insights||[];
+ const list=(M.insights||[]).filter(i=>i.evidence==='alta'||i.evidence==='media');   /* solo conclusiones con evidencia alta o media */
  if(!list.length)return '';
- return `<section class="vcr-panel vcr-intel" aria-label="viver Intelligence"><header><div><h2>${icon('sparkles')}<span>viver Intelligence</span></h2><p>Conclusiones sobre tus límites y antigüedad, con su nivel de evidencia</p></div></header>
-  <div class="vcr-intel-list">${list.map(i=>`<article class="vcr-insight is-${i.tone}"><div><strong>${sanitize(i.title)}</strong><p>${sanitize(i.body)}</p></div><span class="vcr-chip ${vCrEv[i.evidence][1]}">${vCrEv[i.evidence][0]}</span></article>`).join('')}</div></section>`;
+ const row=i=>{const [kind,glyph]=vCrKind[i.kind]||['Análisis','sparkles'];
+  return `<details class="vcr-str-item vcr-in-item is-${i.evidence}"><summary>${i.bankId?bankLogoMark(vCrBank(M,i.bankId),'vcr-logo'):`<span class="vcr-ico" aria-hidden="true">${icon(glyph)}</span>`}<span class="vcr-str-id"><small>${kind} · evidencia ${i.evidence}</small><strong>${sanitize(i.title)}</strong></span><i class="vcr-str-chev" aria-hidden="true">${icon('arrow')}</i></summary><div class="vcr-str-body"><p>${sanitize(i.body)}</p></div></details>`};
+ return `<section class="vcr-panel vcr-intel" aria-label="viver Intelligence"><header><div><h2>${icon('sparkles')}<span>viver Intelligence</span></h2><p>${list.length} ${list.length===1?'conclusión':'conclusiones'} sobre tus límites e historial</p></div></header><div class="vcr-str-list">${list.map(row).join('')}</div></section>`;
 }
 function vCrStrategist(M,k){
  const list=M.strategies(k);

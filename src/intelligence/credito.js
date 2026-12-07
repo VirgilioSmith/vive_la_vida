@@ -257,7 +257,7 @@
    return out.sort((a,b)=>b.score-a.score);
   }
   const model={today,fx,currencies:KS,closedCards:closedModels,history,formerBanks,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,coverage,bankName,valueAt,portfolioAt,strategies};
-  model.insights=insights(model);
+  model.insights=insights(model).filter(x=>x.evidence!=='baja');
   return model;
  }
 
