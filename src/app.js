@@ -948,12 +948,13 @@ function mobileHeader(){
 }
 /* Centro estratégico · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
 function vMomentosSnapshot(){
- const t=today(),s={verified:false,overdue:[],upcoming:[],cuts:[],pressure:null,improving:null,goals:[]};
+ const t=today(),s={verified:false,overdue:[],upcoming:[],cuts:[],receivables:[],pressure:null,improving:null,goals:[]};
  try{
   s.verified=!!(db&&((db.cards||[]).length||(db.accounts||[]).length||(db.loans||[]).length||(db.transactions||[]).length));
   const short=u=>String(u.name||'Compromiso').replace(/\s·\s(DOP|USD)$/,'');
   for(const u of (upcoming()||[]).filter(x=>x&&x.date&&num(x.amount)>0)){
-   const n=diffDays(u.date,t),it={id:u.id,name:short(u),days:n,go:u.kind==='card'?'wallet':'pressure'};
+   const n=diffDays(u.date,t),it={...u,name:short(u),days:n,go:u.kind==='card'?'wallet':u.kind==='personal_recv'?'personal':'pressure'};
+   if(u.kind==='personal_recv'){if(n<=7)s.receivables.push(it);continue}
    if(n<0)s.overdue.push(it);else if(n<=7)(u.kind==='card'?s.cuts:s.upcoming).push(it);
   }
   const y=Number(t.slice(0,4)),m=Number(t.slice(5,7)),cur=monthlyTotals(y,m),pm=m===1?[y-1,12]:[y,m-1],prev=monthlyTotals(pm[0],pm[1]);
@@ -980,11 +981,36 @@ let vDockCompact=false;
   if(acc>14)set(true);else if(acc<-10)set(false);
  },{passive:true});
 })();
-/* Cápsula del Centro Estratégico (dock compacto): una sola información, la más relevante; al tocarla lleva a donde se actúa. */
+/* Centro estratégico dinámico: una sola fuente, sin escrituras financieras. */
+function vDockStrategicOpen(opener){
+ if(document.querySelector('.vdc-strategic-dialog[open]'))return;
+ const d=document.createElement('dialog');d.className='vdc-strategic-dialog';d.setAttribute('aria-labelledby','vdc-strategic-title');
+ let navigating=false,observer=null;
+ const esc=sanitize,when=n=>n<0?`${-n} d de atraso`:n===0?'Hoy':n===1?'Mañana':`En ${n} días`;
+ const types={card:'Tarjeta',loan:'Préstamo',personal:'Entre personas',personal_recv:'Cobro',recurring:'Suscripción'};
+ const allowed={card:'payCard',loan:'payLoan',personal:'payPersonal',personal_recv:'payPersonal',recurring:'payRecurring'};
+ const row=x=>`<li class="vdc-strategic-row"><span class="vdc-strategic-status ${x.days<0?'is-overdue':''}" aria-hidden="true"></span><div><strong>${esc(x.name)}</strong><small>${esc(types[x.kind]||'Compromiso')} · ${esc(x.date)} · ${when(x.days)}</small></div><div class="vdc-strategic-amount"><b>${privacyMode?'••••':esc(money(x.amount,x.currency,2))}</b>${allowed[x.kind]?`<button type="button" data-vdc-action="${allowed[x.kind]}" data-id="${esc(x.ref)}" data-ccy="${esc(x.ccy||x.currency||'')}">Revisar</button>`:''}</div></li>`;
+ const paint=()=>{
+  const s=vMomentosSnapshot(),E=window.ViveMomentosEngine;
+  const m=E?.pick(s)||{title:'Datos pendientes',tone:'warn',text:'No se pudo verificar tu situación.'};
+  const due=s.verified?[...s.overdue,...s.upcoming,...s.cuts].sort((a,b)=>a.days-b.days||b.amount-a.amount):[];
+  const recv=s.verified?s.receivables.slice().sort((a,b)=>a.days-b.days):[];
+  const groups=[['Vencidos',due.filter(x=>x.days<0)],['Vencen hoy',due.filter(x=>x.days===0)],['Próximos 7 días',due.filter(x=>x.days>0)],['Cobros por recibir',recv]];
+  const sections=groups.filter(([,list])=>list.length).map(([title,list])=>`<section><h3>${title}<span>${list.length}</span></h3><ul>${list.map(row).join('')}</ul></section>`).join('');
+  const moments=s.verified?(E?.financialMoments(s)||[]).filter(x=>!['overdue','payment','cut','receivable','unknown'].includes(x.id)).sort((a,b)=>b.priority-a.priority):[];
+  const insights=moments.length?`<section><h3>Lectura estratégica</h3>${moments.map(x=>`<div class="vdc-strategic-insight"><strong>${esc(x.title)}</strong>${privacyMode?'':`<p>${esc(x.text)}</p>`}${x.action?.go?`<button type="button" data-vdc-action="navigate" data-id="${esc(x.action.go)}">${esc(x.action.label||'Revisar')}</button>`:''}</div>`).join('')}</section>`:'';
+  const markup=`<header><div><small>viver · Centro estratégico</small><h2 id="vdc-strategic-title" class="vdc-${esc(m.tone)}">${esc(m.title)}</h2></div><button type="button" data-vdc-close aria-label="Cerrar">×</button></header><div class="vdc-strategic-body">${!s.verified?'<p>No hay suficientes datos para confirmar tus pendientes.</p>':`<p class="vdc-strategic-summary"><b>${due.length}</b> compromisos por atender · ${due.filter(x=>x.days<0).length} vencidos</p>${sections}${!due.length&&!recv.length?'<p>No tienes compromisos vencidos ni próximos en los siguientes 7 días.</p>':''}${insights}`}<small class="vdc-strategic-note">Se actualiza con tus registros. Revisar no equivale a resolver.</small></div>`;
+  if(d.innerHTML!==markup)d.innerHTML=markup;
+ };
+ d.addEventListener('click',e=>{const close=e.target.closest?.('[data-vdc-close]'),action=e.target.closest?.('[data-vdc-action]');if(close||e.target===d){d.close();return}if(action){e.stopPropagation();navigating=true;d.close();onAction(action.dataset.vdcAction,action)}});
+ d.addEventListener('close',()=>{observer?.disconnect();d.remove();if(!navigating&&!document.querySelector('dialog[open],.modal-layer'))opener?.focus?.({preventScroll:true})});
+ paint();document.body.append(d);d.showModal();
+ const host=document.getElementById('app');if(host){observer=new MutationObserver(()=>{if(d.open)paint()});observer.observe(host,{childList:true});}
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vdc-checklist]');if(b)vDockStrategicOpen(b)});
 function vDockCenter(){
- const E=window.ViveMomentosEngine,m=E?E.pick(vMomentosSnapshot()):{title:'Todo tranquilo',icon:'sparkles',tone:'calm',text:'Estás al día.'};
- const go=m.action&&m.action.go;
- return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" ${go?`data-act="navigate" data-id="${sanitize(go)}"`:'tabindex="-1" aria-disabled="true"'} aria-label="${sanitize(m.title+'. '+(m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(m.title)}</strong><small>${sanitize(m.action?m.action.label:'Tu centro estratégico')}</small></span>${go?`<span class="vdc-chev">${icon('arrow')}</span>`:''}</button>`;
+ const E=window.ViveMomentosEngine,m=E?E.pick(vMomentosSnapshot()):{title:'Datos pendientes',icon:'calendar',tone:'warn',text:'No se pudo verificar tu situación.'};
+ return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" data-vdc-checklist="1" aria-haspopup="dialog" aria-label="${sanitize(m.title+'. '+(privacyMode?'':m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(m.title)}</strong><small>Centro estratégico</small></span><span class="vdc-chev">${icon('arrow')}</span></button>`;
 }
 function mobileBottomNavigation(){
  if((window.scrollY||0)<24)vDockCompact=false;

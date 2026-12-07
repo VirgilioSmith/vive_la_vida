@@ -17,7 +17,9 @@
   const up=(s.upcoming||[]).slice().sort((a,b)=>a.days-b.days);
   if(up.length)out.push(mk('payment','Pago pendiente',`${up.length===1?up[0].name+' '+when(up[0].days)+'.':up.length+' compromisos próximos: '+names(up)+'. El primero '+when(up[0].days)+'.'}`,'amber',90,{critical:true,action:{label:'Ver compromiso',go:'pressure'}}));
   const cuts=(s.cuts||[]).slice().sort((a,b)=>a.days-b.days);
-  if(cuts.length)out.push(mk('cut','Corte cercano',`${cuts.length===1?cuts[0].name+' '+when(cuts[0].days)+'.':cuts.length+' tarjetas con fecha cercana: '+names(cuts)+'. La primera '+when(cuts[0].days)+'.'}`,'amber',80,{critical:true,action:{label:'Explorar ciclo',go:'wallet'}}));
+  if(cuts.length)out.push(mk('cut','Pago de tarjeta',`${cuts.length===1?cuts[0].name+' '+when(cuts[0].days)+'.':cuts.length+' tarjetas con pago próximo: '+names(cuts)+'. La primera '+when(cuts[0].days)+'.'}`,'amber',80,{critical:true,action:{label:'Revisar tarjetas',go:'wallet'}}));
+  const recv=(s.receivables||[]).slice().sort((a,b)=>a.days-b.days);
+  if(recv.length)out.push(mk('receivable','Cobro pendiente',`${recv.length} cobro${recv.length===1?'':'s'} por recibir: ${names(recv)}. El primero ${when(recv[0].days)}.`,'amber',75,{critical:true,action:{label:'Ver cobros',go:'personal'}}));
   if(s.pressure)out.push(mk('pressure','Gastos elevados',`Este mes tus egresos (${s.pressure.expense}) superan tus ingresos registrados (${s.pressure.income}).`,'amber',70,{action:{label:'Ver egresos',go:'expenses'}}));
   if(s.improving)out.push(mk('growth','Vas mejorando',`Tu resultado neto de este mes (${s.improving.net}) supera al del mes anterior (${s.improving.prev}).`,'growth',60,{action:{label:'Ver flujo',go:'flow'}}));
   /* Descubrimientos de viver Intelligence: solo los seleccionados por relevancia; el texto es la evidencia, no una frase genérica. */
