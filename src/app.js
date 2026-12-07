@@ -10621,8 +10621,8 @@ function vExpModel(){
 }
 function vExpVar(now,prev,label){
  if(prev===null||!Number.isFinite(prev)||Math.abs(prev)<.01)return `<div class="vexp-var-row"><span class="vexp-var is-flat"><i>Sin base comparable</i></span></div>`;
- const abs=rnd(now-prev),pct=(now-prev)/Math.abs(prev)*100,tone=Math.abs(abs)<.005?'flat':abs>0?'bad':'good';
- return `<div class="vexp-var-row"><span class="vexp-var ${tone}"><b>${pct>0?'+':''}${pct.toFixed(1)}%</b><i>${label}</i></span><span class="vexp-var-abs ${tone}">${abs>0?'+':''}${money(abs)}</span></div>`;
+ const d=vDeltaInfo('expense',now,prev); /* misma regla que Bancos: egresos suben = rojo, bajan = verde */
+ return `<div class="vexp-var-row"><span class="vexp-var ${d.tone}"><b>${d.pctText}</b><i>${label}</i></span><span class="vexp-var-abs ${d.tone}">${d.dir==='flat'?'':d.abs>0?'+':''}${money(d.abs)}</span></div>`;
 }
 function vExpLine(series,noun='Egresos',empty='Sin gastos registrados en este período.',labels=true){
  const pts=series.filter(p=>p.value!==null);if(!pts.length)return `<p class="vexp-empty">${empty}</p>`;
@@ -10692,8 +10692,8 @@ function vFlowSeries(){
 }
 function vFlowKpiVar(now,prev,priorLabel,inverse){
  if(prev===null||Math.abs(prev)<.01)return `<div class="vexp-var-row"><span class="vexp-var is-flat"><i>Sin base comparable</i></span></div>`;
- const abs=rnd(now-prev),pct=(now-prev)/Math.abs(prev)*100,tone=Math.abs(abs)<.005?'flat':((abs>0)!==inverse)?'good':'bad';
- return `<div class="vexp-var-row"><span class="vexp-var ${tone}"><b>${pct>0?'+':''}${pct.toFixed(1)}%</b></span><span class="vflow-vs">${priorLabel} (${money(prev)})</span></div>`;
+ const d=vDeltaInfo(inverse?'expense':'income',now,prev),tone=d.tone;
+ return `<div class="vexp-var-row"><span class="vexp-var ${tone}"><b>${d.pctText}</b></span><span class="vflow-vs">${priorLabel} (${money(prev)})</span></div>`;
 }
 function vFlowChart(series,mode){
  const live=series.filter(x=>x.inc!==null);if(!live.length)return '<p class="vexp-empty">Sin movimientos registrados en este período.</p>';
