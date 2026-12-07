@@ -1850,10 +1850,10 @@ function v68Wallet(){
  <div class="v1244-cutbox">${(()=>{const L=[[dop,'DOP','RD$'],[usd,'USD','US$']].map(([st,cc,sym])=>{const bill=num(st.billed),has=bill>.005&&!!st.nextDue;return {st,cc,sym,bill,has,late:has&&st.nextDue<today(),date:has?st.nextDue:''}});const act=L.filter(x=>x.has),lateL=act.filter(x=>x.late),isLate=lateL.length>0,cutStatus=vWalletCutStatus(dop.billed,usd.billed,act.map(x=>x.date).sort()[0]),title=global?(isLate?'CORTES ATRASADOS':'CORTES PENDIENTES'):(isLate?'CORTE ATRASADO':'CORTE PENDIENTE');
  return `<div class="v1244-cuthead ${isLate?'is-late':act.length?'is-soon':'is-ok'}"><strong>${icon('calendar')}${title}</strong>${vWalletCutBadge(cutStatus)}</div><div class="v1244-pills">${L.map(x=>{const amt=num(x.bill).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return `<button type="button" class="v1244-pill" ${x.has?`${action('pay-cut',`data-act="payCard" data-id="${sanitize(active.id)}"`)} data-ccy="${x.cc}"`:'disabled'} title="${x.has?(x.late?'Venció ':'Vence ')+prettyDate(x.date):''}" aria-label="${x.has?'Pagar corte en '+x.sym+' '+amt+' · '+prettyDate(x.date):'Sin saldo facturado en '+x.sym}"><span class="v1244-pill-top">${icon(x.cc==='DOP'?'wallet':'card')}<b>${x.sym}</b><em>${amt}</em></span><span class="v1244-pill-go">${icon('arrow')}</span></button>`}).join('')}</div>`})()}</div>
 </section>
- ${vCrEntry()}
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
- ${vCreditEvolution(global?cards:[active],{pc:false})}</section>`;
+ ${vCreditEvolution(global?cards:[active],{pc:false})}
+ ${vCrEntry()}</section>`;
 }
 
 function v68WalletBenefits(cards){
