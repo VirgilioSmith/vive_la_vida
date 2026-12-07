@@ -28,6 +28,7 @@
  const monthEnd=d=>{const [y,m]=d.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};
  const yearsTxt=m=>{if(m===null||m===undefined)return 'sin fecha';const y=Math.floor(m/12),r=m%12;return y?(y+(y===1?' año':' años')+(r?' y '+r+(r===1?' mes':' meses'):'')):(r+(r===1?' mes':' meses'))};
  const monthName=d=>{const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];const [y,m]=String(d).split('-');return (M[+m-1]||'')+' '+y};
+ const evidenceOf=(confirmed,n)=>confirmed&&n>=2?'alta':confirmed||n>=2?'media':'baja';
  const tierRank=t=>TIER_RANK[t]??0;
  const tierName=t=>TIER_NAME[t]||'Sin categoría';
 
@@ -225,7 +226,6 @@
    shared:cardModels.filter(c=>c.sharedWith).length};
 
   /* viver Estratega: recomendaciones accionables sobre las entidades vigentes; solo usa límites e historial registrados */
-  const evidenceOf=(confirmed,n)=>confirmed&&n>=2?'alta':confirmed||n>=2?'media':'baja';
   function strategies(k){
    const bs=banks.filter(b=>b.per[k]),out=[],fmt=v=>SYM[k]+Math.round(v).toLocaleString('es-DO');
    const add=x=>{x.priority=x.score>=75?'alta':x.score>=55?'media':'baja';out.push(x)};
@@ -257,8 +257,76 @@
    return out.sort((a,b)=>b.score-a.score);
   }
   const model={today,fx,currencies:KS,closedCards:closedModels,history,formerBanks,cards:cardModels,banks,ranking,series,periodGrowth,completeFrom,monthlyAnnual,coverage,bankName,valueAt,portfolioAt,strategies};
+  model.insights=insights(model);
   return model;
  }
+
+ const fmt=(v,k)=>SYM[k]+Math.round(num(v)).toLocaleString('es-DO'),pct=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString('es-DO')+' %';
+ /* viver Intelligence · conclusiones, cada una con su nivel de evidencia */
+ function insights(M){
+  const out=[];let curK=null;const add=x=>out.push({cur:curK,...x});
+  for(const k of CUR){curK=k;
+   const bs=M.banks.filter(b=>b.per[k]);if(!bs.length)continue;
+   const cf=M.completeFrom(k),gAll=M.periodGrowth(k,'all');
+   let g=gAll;
+   if(gAll&&cf&&gAll.from<cf){const a=M.portfolioAt(k,cf).value,b=gAll.end;g=a>0?{from:cf,to:gAll.to,start:a,end:b,multiple:b/a}:null}
+   if(g&&g.multiple&&g.multiple>=1.5&&monthsBetween(g.from,g.to)>=6){
+    const span=monthsBetween(g.from,g.to);
+    add({id:'mult-'+k,kind:'evolucion',tone:'good',title:`Tu capacidad crediticia en ${SYM[k]} se ha multiplicado por ${(Math.round(g.multiple*10)/10).toLocaleString('es-DO')} en ${yearsTxt(span)}`,
+     body:`Pasó de ${fmt(g.start,k)} a ${fmt(g.end,k)} desde ${monthName(g.from)}, sin contar dos veces los límites compartidos${cf?'; se mide desde que todas tus tarjetas tienen límite registrado':''}.`,evidence:evidenceOf(bs.every(b=>b.per[k].confirmed),bs.length),score:70});
+   }
+   /* entidad joven con más capacidad que la relación antigua */
+   const dated=bs.filter(b=>b.tenure!==null);
+   for(const old of dated)for(const young of dated){
+    if(old.id===young.id)continue;
+    if(old.tenure-young.tenure>=12&&young.per[k].current>=old.per[k].current*1.2)
+     add({id:`young-${k}-${young.id}-${old.id}`,group:`young-${young.id}-${old.id}`,kind:'posicion',tone:'warn',title:`${young.name}, con menos antigüedad, te otorga más capacidad que ${old.name}`,
+      body:`${young.name}: ${fmt(young.per[k].current,k)} en ${yearsTxt(young.tenure)} de relación. ${old.name}: ${fmt(old.per[k].current,k)} en ${yearsTxt(old.tenure)}.`,evidence:evidenceOf(old.per[k].confirmed&&young.per[k].confirmed,2),score:85,bankId:old.id});
+   }
+   for(const b of bs){
+    const p=b.per[k];
+    if(p.monthsSinceIncrease!==null&&p.monthsSinceIncrease>=12)
+     add({id:`stall-${k}-${b.id}`,group:'stall-'+b.id,kind:'temporal',tone:'warn',title:`Llevas ${p.monthsSinceIncrease} meses sin incrementos en ${b.name} (${SYM[k]})`,body:`Último aumento registrado: ${monthName(p.lastIncrease)}. Límite actual: ${fmt(p.current,k)}.`,evidence:evidenceOf(p.confirmed,p.increases),score:60+Math.min(20,p.monthsSinceIncrease-12),bankId:b.id});
+    else if(p.lastIncrease===null&&b.tenure!==null&&b.tenure>=12&&p.observedMonths>=12)
+     add({id:`noinc-${k}-${b.id}`,group:'noinc-'+b.id,kind:'temporal',tone:'warn',title:`No hay aumentos registrados en ${b.name} en ${yearsTxt(p.observedMonths)} de historial (${SYM[k]})`,body:`Si hubo aumentos que no están en viver, incorpóralos al historial para que el análisis sea exacto.`,evidence:'baja',score:45,bankId:b.id});
+   }
+   if(bs.length>=2){
+    const top=bs.filter(b=>b.per[k].growthShare!==null).sort((a,b)=>b.per[k].growthShare-a.per[k].growthShare)[0];
+    if(top&&top.per[k].growthShare>=50)add({id:'gconc-'+k,kind:'riesgo',tone:'info',title:`El ${Math.round(top.per[k].growthShare)} % de tu crecimiento crediticio en ${SYM[k]} proviene de ${top.name}`,body:`Tu trayectoria depende en buena parte de una sola relación bancaria.`,evidence:evidenceOf(top.per[k].confirmed,bs.length),score:55,bankId:top.id});
+    const conc=M.ranking(k)[0];
+    if(conc&&conc.per[k].share>=60)add({id:'conc-'+k,kind:'riesgo',tone:'info',title:`${conc.name} concentra el ${Math.round(conc.per[k].share)} % de tus límites en ${SYM[k]}`,body:`Si esa entidad redujera su línea, tu capacidad total se vería afectada en la misma proporción.`,evidence:'alta',score:50,bankId:conc.id});
+    const dyn=bs.filter(b=>b.per[k].growthPct!==null&&b.per[k].observedMonths>=6&&b.per[k].growth>0).map(b=>({b,rate:b.per[k].growthPct/(b.per[k].observedMonths/12)})).sort((x,y)=>y.rate-x.rate)[0];
+    if(dyn)add({id:'dyn-'+k,group:'dyn-'+dyn.b.id,kind:'posicion',tone:'good',title:`${dyn.b.name} presenta el mayor dinamismo crediticio de tu portafolio (${SYM[k]})`,body:`Crecimiento de ${pct(dyn.b.per[k].growthPct)} en ${yearsTxt(dyn.b.per[k].observedMonths)} de historial (${pct(dyn.rate)} anual).`,evidence:evidenceOf(dyn.b.per[k].confirmed,dyn.b.per[k].increases),score:50,bankId:dyn.b.id});
+    const oldest=dated.slice().sort((a,b)=>b.tenure-a.tenure)[0];
+    const recent=dated.filter(b=>oldest&&b.id!==oldest.id&&b.per[k].growthPct!==null);
+    if(oldest&&oldest.per[k].growthPct!==null&&recent.length&&recent.every(b=>b.per[k].growthPct>oldest.per[k].growthPct+10))
+     add({id:'oldslow-'+k,group:'oldslow',kind:'posicion',tone:'warn',title:`Tu relación bancaria más antigua (${oldest.name}) crece menos que tus relaciones recientes`,body:`${oldest.name}: ${pct(oldest.per[k].growthPct)} acumulado frente a ${recent.map(b=>b.name+' '+pct(b.per[k].growthPct)).join(', ')}.`,evidence:evidenceOf(oldest.per[k].confirmed,recent.length+1),score:65,bankId:oldest.id});
+   }
+  }
+  curK=null;
+  /* trayectoria que respalda una solicitud (sin garantizar resultados) */
+  for(const c of M.cards){const m=c.cur.DOP||c.cur.USD;const k=c.cur.DOP?'DOP':'USD';if(!m||c.sharedWith)continue;
+   if(m.increases>=2&&(m.monthsSinceIncrease===null||m.monthsSinceIncrease>=6))
+    add({id:'support-'+c.id,kind:'oportunidad',tone:'good',title:`Tu evolución en ${c.name} podría respaldar una solicitud de aumento`,body:`${m.increases} aumentos registrados (${fmt(m.initial,k)} → ${fmt(m.current,k)}); el último hace ${m.monthsSinceIncrease} meses. No garantiza la aprobación.`,evidence:evidenceOf(m.confirmed,m.increases),score:58,bankId:c.bankId});
+  }
+  /* calidad de los datos: reconocer lo que falta */
+  const cv=M.coverage;
+  if(cv.cards&&cv.withAcquired<cv.cards)add({id:'data-acq',kind:'datos',tone:'info',title:`${cv.cards-cv.withAcquired} de ${cv.cards} tarjetas no tienen mes de adquisición`,body:'Sin esa fecha no es posible medir su antigüedad ni compararla con otras entidades.',evidence:'alta',score:30});
+  if(cv.cards&&cv.withHistory===0&&!M.history.some(c=>c.closed&&CUR.some(k=>c.cur[k]&&c.cur[k].changes.length)))add({id:'data-hist',kind:'datos',tone:'info',title:'Aún no hay cambios de límite registrados',body:'viver guarda cada cambio de límite desde ahora. Puedes incorporar aumentos anteriores como historial manual.',evidence:'alta',score:28});
+  return mergeCurrencies(out).sort((a,b)=>b.score-a.score);
+ }
+ /* memoria: la misma conclusión en RD$ y US$ se comunica una sola vez (la segunda moneda se añade como detalle) */
+ function mergeCurrencies(list){
+  const seen=new Set(),by=new Map(),out=[];
+  for(const x of list){
+   if(seen.has(x.id))continue;seen.add(x.id);
+   const g=x.group&&by.get(x.group);
+   if(g){if(x.body!==g.body)g.body+=` En ${SYM[x.cur]||''}: ${x.body}`;g.title=g.title.replace(/\((RD\$|US\$)\)$/,'(RD$ y US$)').replace(' en RD$ ',' en RD$ y US$ ');if(g.cards&&x.cards)g.cards.push(...x.cards.map(c=>(SYM[x.cur]||'')+' · '+c));g.score=Math.max(g.score,x.score);continue}
+   if(x.group)by.set(x.group,x);out.push(x);
+  }
+  return out;
+ }
+
 
  const api={build,timeline,changesOf,valueAt,TIER_RANK,TIER_NAME,PERIODS,tierName,monthName,yearsTxt,cents,sum,monthsBetween};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ViveCredito=api;

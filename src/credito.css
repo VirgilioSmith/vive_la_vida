@@ -110,8 +110,8 @@ html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-a
 #modal-root .vcr-sheet .v-reconcile-submit svg{width:20px;height:20px;flex:none}
 
 /* viver Estratega: lista compacta y desplegable (mismo lenguaje que Evolución por entidades) */
-#page .vcr-str h2{display:flex;align-items:center;gap:8px}
-#page .vcr-str h2 svg{width:18px;height:18px;color:var(--vx-accent-text)}
+#page .vcr-str h2,#page .vcr-intel h2{display:flex;align-items:center;gap:8px}
+#page .vcr-str h2 svg,#page .vcr-intel h2 svg{width:18px;height:18px;color:var(--vx-accent-text)}
 #page .vcr-str-list{display:flex;flex-direction:column;gap:8px}
 #page .vcr-str-item{border:1px solid var(--vx-hairline);border-radius:var(--vx-r-md,16px);background:var(--vx-glass-2);min-width:0}
 #page .vcr-str-item.is-alta{border-color:var(--vx-accent-line)}
@@ -134,3 +134,13 @@ html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-a
 
 #page .vcr-ent-val .vcr-share{font-style:normal;font-size:11px;color:var(--vx-text-3)}
 #page .vcr-dist{margin:0;font-size:12px;color:var(--vx-text-3)}
+#page .vcr-intel-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px}
+#page .vcr-insight{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--vx-hairline);border-left:3px solid var(--vx-accent);background:var(--vx-glass-1,transparent)}
+#page .vcr-insight.is-good{border-left-color:var(--vx-positive)}
+#page .vcr-insight.is-warn{border-left-color:var(--vx-warning,#d98a00)}
+#page .vcr-insight strong{display:block;font-size:13.5px;line-height:1.35}
+#page .vcr-insight p{margin:3px 0 0;font-size:12.5px;color:var(--vx-text-3);line-height:1.4}
+#page .vcr-chip.is-high{background:color-mix(in srgb,var(--vx-positive) 14%,transparent);color:var(--vx-positive)}
+#page .vcr-chip.is-mid{background:color-mix(in srgb,var(--vx-warning,#d98a00) 16%,transparent);color:var(--vx-warning,#d98a00)}
+#page .vcr-chip.is-low{background:var(--vx-hairline);color:var(--vx-text-3)}
+@media (max-width:430px){#page .vcr-insight{flex-direction:column;gap:6px}}

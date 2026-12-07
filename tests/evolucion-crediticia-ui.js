@@ -23,7 +23,8 @@ const engine=process.env.ENGINE||'chromium';
   /* navegación: retorno a Wallet arriba y el título debajo; sin selector de moneda ni perspectivas secundarias */
   const pos=await p.evaluate(()=>{const b=document.querySelector('.vcr-back').getBoundingClientRect(),h=document.querySelector('.vcr-hero h1').getBoundingClientRect();return {bt:b.top,ht:h.top,hv:getComputedStyle(document.querySelector('.vcr-hero h1')).display!=='none'}});
   assert.ok(!pos.hv||pos.bt<pos.ht,tag+': el acceso a Wallet va arriba y el título debajo');
-  for(const sel of ['[data-act="credCur"]','[data-act="credView"]','.vcr-tabs','.vcr-timeline','.vcr-intel','.vcr-strategies','.vcr-growth','.vcr-milestones'])assert.strictEqual(await p.locator(sel).count(),0,tag+': eliminado '+sel);
+  for(const sel of ['[data-act="credCur"]','[data-act="credView"]','.vcr-tabs','.vcr-timeline','.vcr-strategies','.vcr-growth','.vcr-milestones'])assert.strictEqual(await p.locator(sel).count(),0,tag+': eliminado '+sel);
+  assert.strictEqual(await p.locator('.vcr-intel').count(),1,tag+': viver Intelligence presente junto a Estratega');assert.ok(await p.locator('.vcr-insight .vcr-chip').count()>=1,tag+': cada conclusión con su nivel de evidencia');
   assert.strictEqual(await p.locator('.vcr-kpi').count(),4,tag+': solo los cuatro indicadores');
   assert.deepStrictEqual(await p.locator('.vcr-kpi small').allInnerTexts(),['Capacidad actual','Crecimiento acumulado','Máximo histórico','Antigüedad crediticia'],tag+': indicadores principales');
   /* todo en RD$ con conversión; formato compacto con el valor exacto en el título */
