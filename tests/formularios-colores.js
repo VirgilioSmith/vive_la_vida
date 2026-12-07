@@ -48,6 +48,15 @@ async function checkPrimary(page,selector,color){
      await review.waitFor({state:'visible'});
      assert.equal(await review.getAttribute('data-v749-mode'),mode);
      await checkPrimary(p,'[data-v749=confirm]',color);
+     if(mode!=='transfer'){
+      const icon=review.locator('.v1004-cat-icon');
+      const surface=await icon.evaluate(el=>{
+       const css=getComputedStyle(el);
+       return [css.backgroundColor,css.borderTopWidth,css.boxShadow];
+      });
+      assert.deepEqual(surface,['rgba(0, 0, 0, 0)','0px','none']);
+     }
+
      assert.ok(await review.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
      await p.evaluate(()=>closeModal());
     }

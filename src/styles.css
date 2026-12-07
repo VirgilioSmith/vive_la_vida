@@ -28637,7 +28637,7 @@ body:is(.theme-black,.theme-dark) #modal-root .v359-bank-tag{color:#c6c6c6!impor
   /* Registrar always clears the dock, no overlapping touch areas. */
   html body .v249-register-fab{
     position:fixed!important;
-    bottom:calc(var(--v367-dock-bottom) + var(--v367-dock-height) + 10px)!important;
+    bottom:calc(var(--v367-dock-bottom) + var(--v367-dock-height) + 4px)!important;
     width:54px!important;height:54px!important;
     right:max(13px,calc((100dvw - 460px)/2 + 14px))!important;
     z-index:73!important;
@@ -29717,7 +29717,7 @@ body.theme-black :is(.top-sub,.section-title p,.subtle,.mini-sub) {color:var(--v
  body .v249-register-fab:focus-visible,
  body .v394-routebar [data-v394-back]:focus-visible{outline:2px solid currentColor!important;outline-offset:3px!important;}
  body .v249-register-fab{
-  bottom:calc(var(--v398-dock-bottom) + var(--v398-dock-height) + 13px)!important;
+  bottom:calc(var(--v398-dock-bottom) + var(--v398-dock-height) + 7px)!important;
   touch-action:manipulation;
   z-index:75!important;
  }
@@ -34641,16 +34641,16 @@ body:not(.theme-black):not(.theme-dark) #modal-root .v749-sheet-search,body:not(
    No changes to activation, ordering, persistence, application data or routes. */
 /* ==== v754-floating-alignment-final ==== */
 /* Únicamente distancia vertical: conserva tamaños, posición horizontal y acciones.
-   Registrar se sitúa en dock+13px y mide 58px (53px en iPhone compacto):
+   Registrar se sitúa junto al dock y mide 58px (53px en iPhone compacto):
    Movimientos queda a unos 4–5px sobre Registrar, sin cambiar tamaños. */
 @media(max-width:790px){
  html body .v708-movements-fab{
-   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 61px)!important;
+   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 55px)!important;
  }
 }
 @media(max-width:355px){
  html body .v708-movements-fab{
-   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 56px)!important;
+   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 50px)!important;
  }
 }
 /* ==== v756-advanced-management-visuals ==== */
@@ -45643,10 +45643,10 @@ html body #app#app .card-history-world .segmented-hist button.active{background:
 html body #app#app .card-history-world .card-history-kpis b,html body #app#app .card-history-world .card-history-cut b{color:inherit}
 
 /* V1004 · icono de la categoría en «Confirma el movimiento» */
-html body .v749-artwork .v1004-cat-icon{display:grid;place-items:center;width:84px;height:84px;border-radius:26px;background:color-mix(in srgb,var(--v424-accent-strong) 12%,#fff);color:var(--vx-accent-ink);border:1px solid color-mix(in srgb,var(--v424-accent-strong) 22%,transparent);box-shadow:0 10px 26px var(--v424-accent-shadow,rgba(0,0,0,.12))}
+html body .v749-artwork .v1004-cat-icon{display:grid;place-items:center;width:84px;height:84px;color:var(--v749-accent,var(--vx-accent-ink))}
 html body .v749-artwork .v1004-cat-icon svg{width:40px;height:40px;stroke-width:1.8}
 html body #modal-root .v749-layer[data-v749-stage="review"] .v749-artwork:has(.v1004-cat-icon){flex-basis:68px!important;width:68px!important;height:68px!important}
-html body #modal-root .v749-layer[data-v749-stage="review"] .v749-artwork .v1004-cat-icon{width:68px!important;height:68px!important;border-radius:22px}
+html body #modal-root .v749-layer[data-v749-stage="review"] .v749-artwork .v1004-cat-icon{width:68px!important;height:68px!important}
 html body #modal-root .v749-layer[data-v749-stage="review"] .v749-artwork .v1004-cat-icon svg{width:32px!important;height:32px!important}
 
 /* V1006 · Wallet: todas las flechas de navegación con el estilo de «Beneficios y retorno» */
