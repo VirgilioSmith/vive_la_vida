@@ -7561,21 +7561,49 @@ if(cmd==='toggle'){
   }
   p.archived=!p.archived;persist();render();toast(p.archived?'Archivado sin borrar el historial.':'Producto reactivado.');return;
  }
-  if((kind==='loan'||kind==='card')&&cmd==='delete'){manageProduct(kind,id,'toggle');return;}
-let related=kind==='bank'?[...db.accounts,...db.cards,...db.loans,...db.certificates].filter(x=>x.bankId===id).length:
- db.transactions.some(t=>(kind==='account'&&(t.accountId===id||t.toAccountId===id))||(kind==='card'&&t.cardId===id)||(kind==='loan'&&t.loanId===id)||(kind==='certificate'&&t.certificateId===id))||
- (kind==='card'&&((db.statements||[]).some(s=>s.cardId===id)||(db.rewardBalances||[]).some(x=>x.cardId===id)||(db.perkUses||[]).some(x=>x.cardId===id)))||
- (kind==='account'&&(
-  db.recurring.some(r=>r.source==='account:'+id)||
-  [...(db.loans||[]),...(db.certificates||[]),...(db.incomeSchedules||[]),...(db.pendingOperations||[]).map(o=>o.values)]
-   .some(x=>[x?.accountId,x?.autoAccountId,x?.fromAccountId,x?.toAccountId,x?.targetAccountId,x?.purchaseAccountId].includes(id))
- ))||(kind==='card'&&db.recurring.some(r=>r.source==='card:'+id));
-let starting=kind==='account'?Math.abs(num(p.opening)):kind==='card'?(num(p.openingDOP)+num(p.openingUSD)):kind==='loan'?num(p.principal):kind==='certificate'?num(p.principal):0;
-if(related||starting){toast('No se puede eliminar sin perder saldos o referencias. Usa Archivar: conserva el historial y puedes verlo desde «Ver archivados».');return}
-if(!confirm(`¿Eliminar definitivamente «${label}»? Solo se permite porque no tiene movimientos, saldo inicial ni productos dependientes.`))return;
-if(!v30SavePoint('Antes de eliminar producto: '+label))return;db[collection]=list.filter(x=>x.id!==id);if(ui.bankId===id)ui.bankId=null;if(ui.cardId===id)ui.cardId=null;if(ui.accountId===id)ui.accountId=null;if(ui.loanId===id)ui.loanId=null;persist();render();toast('Registro sin historial eliminado.');
+ if(cmd!=='delete'||p.systemCash)return;
+ const collections=['banks','accounts','cards','loans','certificates'];
+ const removed=new Map(collections.map(key=>[key,new Set((db[key]||[]).filter(row=>
+  (key===collection&&row.id===id)||(kind==='bank'&&key!=='banks'&&row.bankId===id&&row.kind!=='cash')
+ ).map(row=>row.id))]));
+ const references={banks:['bankId'],accounts:['accountId','toAccountId','fromAccountId','targetAccountId','purchaseAccountId','autoAccountId'],
+  cards:['cardId','sharedLimitWith'],loans:['loanId'],certificates:['certificateId']};
+ const linked=row=>!!row&&collections.some(key=>references[key].some(field=>removed.get(key).has(row[field])));
+ const sourceLinked=row=>!!row&&(removed.get('accounts').has(String(row.source||'').replace(/^account:/,''))||
+  removed.get('cards').has(String(row.source||'').replace(/^card:/,'')));
+ const schedules=new Set((db.incomeSchedules||[]).filter(linked).map(row=>row.id));
+ const movements=db.transactions.filter(row=>linked(row)||schedules.has(row.incomeScheduleId));
+ const ids=new Set(movements.map(row=>row.id));
+ // Un reembolso o una operación derivada no puede sobrevivir a su movimiento original.
+ let added;
+ do{
+  added=false;
+  for(const row of db.transactions)if(!ids.has(row.id)&&[row.originalPurchaseId,row.transactionId,row.originalTransactionId].some(ref=>ids.has(ref))){
+   ids.add(row.id);movements.push(row);added=true;
+  }
+ }while(added);
+ const products=collections.slice(1).reduce((n,key)=>n+removed.get(key).size,0);
+ if(!confirm(`¿Eliminar definitivamente «${label}»? Se eliminarán ${products} productos y ${movements.length} movimientos asociados. Esto recalcula los saldos de las demás cuentas y productos que participaron en esos movimientos. Usa Archivar si quieres conservar el historial.`))return;
+ if(!v30SavePoint('Antes de eliminar producto: '+label))return;
+ v403RegisterDeletedTransactions(movements);
+ const subjectIds=new Set([...ids,...[...removed.values()].flatMap(set=>[...set])]);
+ for(const key of collections)db[key]=db[key].filter(row=>!removed.get(key).has(row.id));
+ db.transactions=db.transactions.filter(row=>!ids.has(row.id));
+ for(const key of ['recurring','statements','perkUses','rewardBalances','txRevisions','pendingOperations','incomeSchedules',
+  'extraIncomes','institutionBenefits','v144PendingBenefits','v144ScheduledCosts','ruleVersions','recordSnapshots','auditLog',
+  'creditEvents','creditNegotiations','creditPastCards','deletedMovements']){
+  if(Array.isArray(db[key]))db[key]=db[key].filter(row=>!linked(row)&&!linked(row.values)&&!linked(row.tx)&&!sourceLinked(row)&&!sourceLinked(row.values)&&
+   ![row.sujeto,row.idRegistro,row.transactionId,row.txId,row.originalPurchaseId,row.tx?.id,row.values?.originalPurchaseId].some(ref=>subjectIds.has(ref))&&!schedules.has(row.incomeScheduleId));
+ }
+ for(const key of collections.slice(1))for(const row of db[key]){
+  if(removed.get('accounts').has(row.autoAccountId)){row.autoAccountId='';if(row.postingMode==='auto')row.postingMode='confirm'}
+  if(removed.get('cards').has(row.sharedLimitWith))row.sharedLimitWith='';
+ }
+ for(const field of ['bankId','cardId','accountId','loanId','v239CertificateId'])if(subjectIds.has(ui[field]))ui[field]=null;
+ if(subjectIds.has(ui.vBanksProductDetail?.id))ui.vBanksProductDetail=null;
+ v99Invalidate();persist();render();toast('Registro y movimientos asociados eliminados.');
 }
-function productControls(kind,id,archived=false){if(kind==='account'&&account(id)?.kind==='cash')return '<span class="pill green">Permanente</span>';if(kind==='loan'||kind==='card')return `<span class="product-controls"><button class="btn sm ghost" data-act="productArchive" data-kind="${kind}" data-id="${id}">${archived?'Reactivar':'Cancelar'}</button>${archived?'<span class="pill">Cancelado · archivado</span>':''}</span>`;return `<span class="product-controls"><button class="btn sm ghost" data-act="productArchive" data-kind="${kind}" data-id="${id}">${archived?'Reactivar':'Archivar'}</button><button class="btn sm ghost" data-act="productDelete" data-kind="${kind}" data-id="${id}">Eliminar sin historial</button></span>`}
+function productControls(kind,id,archived=false){if(kind==='account'&&account(id)?.kind==='cash')return '<span class="pill green">Permanente</span>';if(kind==='loan'||kind==='card')return `<span class="product-controls"><button class="btn sm ghost" data-act="productArchive" data-kind="${kind}" data-id="${id}">${archived?'Reactivar':'Cancelar'}</button><button class="btn sm ghost" data-act="productDelete" data-kind="${kind}" data-id="${id}">Eliminar</button>${archived?'<span class="pill">Cancelado · archivado</span>':''}</span>`;return `<span class="product-controls"><button class="btn sm ghost" data-act="productArchive" data-kind="${kind}" data-id="${id}">${archived?'Reactivar':'Archivar'}</button><button class="btn sm ghost" data-act="productDelete" data-kind="${kind}" data-id="${id}">Eliminar</button></span>`}
 function visibilityControl(){let hidden=[...db.banks,...db.accounts,...db.cards,...db.loans,...db.certificates].filter(x=>x.archived).length;return `<button class="btn sm ${ui.showHidden?'soft':'ghost'}" data-act="toggleHidden">${ui.showHidden?'Ocultar archivados':'Ver archivados'} · ${hidden}</button>`}
 
 let _chartTip=null;
@@ -17356,7 +17384,7 @@ function v726LinkedPage(){
  return `<div class="v726-linked-page" aria-label="Gestión de cuentas vinculadas"><div class="v726-linked-intro"><span class="v726-kicker">TUS REGISTROS FINANCIEROS</span><h2>Productos registrados</h2><p>Consulta tus instituciones y productos registrados. Archivar conserva movimientos, pagos e historial.</p></div>
  <div class="v730-apple-access"><button type="button" data-v726-open-apple-pay="1"><span class="v730-apple-wordmark" aria-hidden="true"><svg viewBox="0 0 26 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16.68 10.55c-2.53 0-4.14 1.52-6.29 1.52-2.19 0-3.43-1.47-6.15-1.21C.88 11.55-.26 15.94.26 20.18c.74 5.16 3.98 11.5 7.67 11.5 1.96 0 2.75-1.22 5.16-1.22 2.23 0 3.14 1.22 5.16 1.22 3.28 0 5.59-4.13 7.17-8.16-3.95-1.43-5.24-6.62-1.4-9.46-1.58-2.39-4.05-3.41-7.34-3.51Z"/><path d="M13.59 8.68c.09-4.14 2.8-6.88 6.87-7.8.31 4.03-2.47 7.28-6.87 7.8Z"/></svg><span>Pay</span></span><span><strong>Apple Pay</strong><small>Gestionar integración y tarjetas asociadas</small></span><span aria-hidden="true">›</span></button></div>
  <div class="v726-linked-tabs" role="group" aria-label="Estado de productos">${[['all','Todas',rows.length],['active','Activas',countActive],['archived','Archivadas',rows.length-countActive]].map(([v,label,n])=>`<button type="button" class="${filter===v?'is-active':''}" data-v726-linked-filter="${v}" aria-pressed="${filter===v}">${label} <small>${n}</small></button>`).join('')}</div>
- <div class="v726-linked-list">${visible.length?visible.map(x=>`<article class="v726-linked-record"><span class="v726-linked-icon">${x.kind==='bank'?bankLogoMark((db.banks||[]).find(b=>String(b.id)===x.id),'v726-record-logo'):icon(x.ico)}</span><div class="v726-linked-detail"><strong>${sanitize(x.name)}</strong><small>${x.kind==='bank'?sanitize(x.type):sanitize(x.type)+' · '+sanitize(v726CleanText(x.bank,70))}</small><span class="v726-linked-status ${x.archived?'is-archived':''}">${x.archived?'Archivada':'Activa'}</span></div><div class="v726-linked-actions"><button type="button" data-v726-linked-open="${x.kind}" data-v726-id="${sanitize(x.id)}" aria-label="Consultar ${sanitize(x.name)}">Ver</button>${x.kind==='account'?`<button type="button" data-act="editAccount" data-id="${sanitize(x.id)}" aria-label="Editar ${sanitize(x.name)}">Editar</button>`:''}<button type="button" data-v726-linked-toggle="${x.kind}" data-v726-id="${sanitize(x.id)}">${x.archived?'Reactivar':'Archivar'}</button>${x.kind==='account'?`<button type="button" data-act="productDelete" data-kind="account" data-id="${sanitize(x.id)}" aria-label="Eliminar ${sanitize(x.name)}">Eliminar</button>`:''}</div></article>`).join(''):`<div class="v726-linked-empty">No hay productos en esta categoría.</div>`}</div>
+ <div class="v726-linked-list">${visible.length?visible.map(x=>`<article class="v726-linked-record"><span class="v726-linked-icon">${x.kind==='bank'?bankLogoMark((db.banks||[]).find(b=>String(b.id)===x.id),'v726-record-logo'):icon(x.ico)}</span><div class="v726-linked-detail"><strong>${sanitize(x.name)}</strong><small>${x.kind==='bank'?sanitize(x.type):sanitize(x.type)+' · '+sanitize(v726CleanText(x.bank,70))}</small><span class="v726-linked-status ${x.archived?'is-archived':''}">${x.archived?'Archivada':'Activa'}</span></div><div class="v726-linked-actions"><button type="button" data-v726-linked-open="${x.kind}" data-v726-id="${sanitize(x.id)}" aria-label="Consultar ${sanitize(x.name)}">Ver</button>${x.kind==='account'?`<button type="button" data-act="editAccount" data-id="${sanitize(x.id)}" aria-label="Editar ${sanitize(x.name)}">Editar</button>`:''}<button type="button" data-v726-linked-toggle="${x.kind}" data-v726-id="${sanitize(x.id)}">${x.archived?'Reactivar':'Archivar'}</button><button type="button" data-act="productDelete" data-kind="${x.kind}" data-id="${sanitize(x.id)}" aria-label="Eliminar ${sanitize(x.name)}">Eliminar</button></div></article>`).join(''):`<div class="v726-linked-empty">No hay productos en esta categoría.</div>`}</div>
  <p class="v726-linked-note">«Vinculadas» significa registradas en tus finanzas. No implica que exista una conexión bancaria o sincronización bancaria automática.</p></div>`;
 }
 function v726ProfilePane(){
