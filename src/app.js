@@ -2419,6 +2419,7 @@ function vBanksFitConsumption(){
   /* Si otras columnas fijan el alto de la página, agrupar no gana espacio: se deshace y se muestran todas las categorías. */
   if(card.scrollHeight<=card.clientHeight+1&&bottom()>=before-1){r.hidden=false;r.style.removeProperty('display');hid--;hiddenRows.shift();eq-=num(r.dataset.eq);render();break}
  }
+ if(hid===1){hiddenRows[0].hidden=false;hiddenRows[0].style.removeProperty('display');hid=0} /* agrupar una sola categoría en «Otros gastos» no aporta */
  if(!hid)gen.remove();
 }
 window.addEventListener('resize',()=>requestAnimationFrame(vBanksFitConsumption));window.__vBanksFit=vBanksFitConsumption;
