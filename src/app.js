@@ -6479,7 +6479,7 @@ function guidedTransactionForm(partial={},editId=null){
   body+=`<div class="form-full flow-route" id="flowRoute" aria-live="polite"></div>`;
   body+=flowAmountField('Importe a transferir',o.amount);
   body+=formSelect('paymentChannel','Canal de transferencia',PAYMENT_CHANNEL_OPTIONS,o.paymentChannel,'id="flowChannel"');
-  body+=flowWrap('conversion',`<div class="flow-section-heading"><span>↔</span> Cambio de moneda <small>Solo cuando cambia RD$ / US$</small></div>${formItem('fxRate','Tasa utilizada · RD$ por US$1',o.fxRate||flowRates(),'number','min="0.0001" step="0.0001" id="transferFxRate"')}${formSelect('receiveMode','Importe que llegará al destino',[['auto','Calcular con la tasa indicada'],['manual','Indicar el importe efectivamente recibido']],o.targetAmount!==''?'manual':'auto','id="flowReceiveMode"')}${flowWrap('received',formItem('targetAmount','Importe efectivamente recibido en cuenta destino',o.targetAmount,'number','min="0.01" step="0.01" id="flowTargetAmount"'))}`,'flow-context-wide');
+  body+=flowWrap('conversion',`<div class="flow-section-heading"><span>↔</span> Cambio de moneda <small>Solo cuando cambia RD$ / US$</small></div>${formItem('fxRate','¿A cuánto compraste US$1? · RD$ por US$1',o.fxRate||flowRates(),'number','min="0.0001" step="0.0001" id="transferFxRate"')}${formSelect('receiveMode','Importe que llegará al destino',[['auto','Calcular con la tasa indicada'],['manual','Indicar el importe efectivamente recibido']],o.targetAmount!==''?'manual':'auto','id="flowReceiveMode"')}${flowWrap('received',formItem('targetAmount','Importe efectivamente recibido en cuenta destino',o.targetAmount,'number','min="0.01" step="0.01" id="flowTargetAmount"'))}`,'flow-context-wide');
  }else if(mode==='outgoing'){
   body+=formSelect('accountId','Cuenta de origen',accounts,o.accountId,'required id="flowAccount"');
   body+=formItem('payee','Beneficiario',o.payee||'','text','required maxlength="100" placeholder="Nombre de persona o empresa"');
@@ -7109,6 +7109,7 @@ function refreshGuidedForm(form,opts={}){
  const requiresFx=(isOwn&&curr!==destCurrency)||(isPay&&curr!==sourceCurrency);
  if(isPay&&f.elements.paymentFxRate){const fxLabel=f.elements.paymentFxRate.closest('label')?.querySelector('.filter-label');if(fxLabel)fxLabel.textContent=curr==='USD'&&sourceCurrency==='DOP'?'¿A cuánto compraste US$1? · RD$ por US$1':'Tasa utilizada · RD$ por US$1';}
  flowSetVisible(f,'conversion',requiresFx);
+ if(isOwn&&f.elements.fxRate){const l=f.elements.fxRate.closest('label')?.querySelector('.filter-label');if(l)l.textContent=sourceCurrency==='USD'?'¿A cuánto vendiste US$1? · RD$ por US$1':'¿A cuánto compraste US$1? · RD$ por US$1'}
  if(requiresFx){flowSetVisible(f,'received',f.elements.receiveMode?.value==='manual');flowSetVisible(f,'actualDebit',f.elements.actualDebitMode?.value==='manual')}
   if(isPay){
    const automatic=Boolean(opts.initial||opts.cardSelectionChanged||opts.paymentModeChanged);
