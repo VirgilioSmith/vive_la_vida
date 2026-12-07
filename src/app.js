@@ -6751,8 +6751,8 @@ function v140OrganizeStudio(f,mode,steps){
   order(0,[getNode('servicePreset'),getNode('amount')]);
   order(1,[getNode('paymentSource'),context('account'),context('card'),getNode('paymentChannel'),getNode('cardOnly')]);
  }else if(mode==='own'){
-  order(0,[getNode('accountId'),getNode('toAccountId'),getNode('amount'),idNode('flowRoute')]);
-  order(1,[getNode('paymentChannel'),context('conversion'),context('transferSpeedSection')]);
+  order(0,[getNode('accountId'),getNode('toAccountId'),getNode('amount'),context('conversion'),idNode('flowRoute')]);   // la tasa se ve en el paso 1 cuando cambia RD$ / US$
+  order(1,[getNode('paymentChannel'),context('transferSpeedSection')]);
  }else if(mode==='outgoing'){
   order(0,[getNode('accountId'),getNode('payee'),getNode('amount')]);
   order(1,[getNode('paymentChannel'),context('transferSpeedSection')]);
