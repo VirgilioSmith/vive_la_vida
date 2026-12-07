@@ -651,11 +651,10 @@ const NAV_FAMILIES=[
 const NAV_SECTIONS={
  register:{title:'Movimientos',hint:'Historial, conciliación y análisis financiero; usa Registrar para crear operaciones.',tabs:[['register','Movimientos','cycle'],['flow','Flujo','analytics'],['budget','Presupuestos','chart'],['categories','Categorías','receipt']]},
 };
-function navFamilyForPage(page){if(page==='credit')return 'wallet';if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(page==='patrimony')return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
+function navFamilyForPage(page){if(page==='credit')return isMobileViewport()?'wallet':'banks';if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(page==='patrimony')return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
 /* Four clear navigation worlds; contextual horizontal switches remain unchanged. */
 const RAIL_DESTINATIONS=[
  ['overview','Resumen','home','Inicio, suscripciones y entre personas'],
- ['wallet','Wallet','wallet','Tarjetas, créditos y beneficios'],
  ['banks','Bancos','landmark','Instituciones y productos bancarios'],
  ['register','Movimientos','cycle','Registrar y consultar operaciones'],
 ];
@@ -1609,64 +1608,11 @@ function v1301WalletDistribution(cards,consumption){
  const split=(d,u)=>`<span>${amount(d)}</span><span>${amount(u,'USD')}</span>`;
  return v1301ConsumptionDisclosure('Consumo por tarjeta','','',`<div class="v1301-distribution-body wallet-consumption-list"><div class="wallet-consumption-hero"><div class="v1301-total"><small>Histórico total · equivalente en pesos</small><strong>${total.missingFx?'—':amount(equivalent)}</strong><div class="v1301-split">${split(total.DOP,total.USD)}</div></div></div>${!representable?`<p>${total.missingFx?'Falta una tasa de cambio para calcular la participación.':'No se representa la participación cuando alguna tarjeta tiene consumo neto negativo.'}</p>`:''}${weight<=0&&!total.missingFx?'<p class="wallet-mobile-empty-consumption">Sin consumo histórico registrado.</p>':''}<div class="wallet-mobile-consumption-head" aria-hidden="true"><span>Tarjeta</span><span>Consumo</span><span>Participación</span></div>${v1301WalletRanked(rows,share,cardColor,{showPercent:representable&&weight>0,table:true})}</div>`,{glyph:'analytics'});
 }
-document.addEventListener('keydown',event=>{
- const segment=event.target.closest?.('.vWalletPc-chart circle[data-act="walletPcConsumption"]');
- if(!segment||!['Enter',' '].includes(event.key))return;
- event.preventDefault();
- onAction('walletPcConsumption',segment);
-});
 
 const vWalletPcAmount=(value,ccy='DOP',digits=0)=>money(value,ccy,digits);
 const vWalletPcSplit=(dop,usd,digits=2)=>`${vWalletPcAmount(dop,'DOP',digits)} · ${vWalletPcAmount(usd,'USD',digits)}`;
 const vWalletPcEquivalent=(dop,usd)=>num(dop)+fx(usd,'USD');
 const vWalletPcUsage=(debt,limit)=>limit>0?Math.max(0,100*debt/limit):0;
-
-function vWalletPcConsumption(list, inWallet){
- const {byCard,totals}=v1301WalletConsumption(list);
- const hasNegative=list.some(c=>byCard.get(c.id).equivalent<0);
- const chartTotal=totals.missingFx?0:inWallet
-  ?list.reduce((sum,c)=>sum+Math.max(0,byCard.get(c.id).equivalent),0)
-  :hasNegative?0:totals.equivalent;
- const palette=['#00796e','#3262ef','#9361f0','#d9a929','#d85671','#2294aa','#728b35','#a9548e'];
- const colors=new Map(list.map(c=>String(c.id)).sort().map((id,i)=>[id,palette[i]||`hsl(${(i*137.508)%360} 65% 43%)`]));
- const rows=list.map(c=>{
-  const data=byCard.get(c.id);
-  const total=data.equivalent,share=chartTotal>0?Math.min(100,100*Math.max(0,total)/chartTotal):0;
-  return {c,data,share,total,color:colors.get(String(c.id))};
- }).sort((a,b)=>b.total-a.total);
-
- const total=totals.missingFx?'—':vWalletPcAmount(totals.equivalent);
- const selected=rows.find(r=>String(r.c.id)===ui.vWalletPcConsumption);
- const detail=r=>r?`${r.data.missingFx?'—':vWalletPcAmount(r.total)} · ${vWalletPcSplit(r.data.DOP,r.data.USD)}`:vWalletPcSplit(totals.DOP,totals.USD);
- const shareText=r=>chartTotal>0&&r.total>=0?(r.share>0&&r.share<.1?'<0.1%':r.share.toFixed(1)+'%'):'—';
- const rowLabel=r=>`${bankOf(r.c)||r.c.name} · ${r.c.name} · ${detail(r)}${inWallet&&shareText(r)!=='—'?' · '+shareText(r):''}`;
- const select=r=>`data-act="walletPcConsumption" data-id="${sanitize(r.c.id)}"`;
- let offset=0;
- return `<section class="vWalletPc-panel vWalletPc-consumption" aria-labelledby="vWalletPc-consumption-title">
-  <header><h2 id="vWalletPc-consumption-title">${icon('analytics')}Consumo por tarjeta</h2>
-   <button type="button" class="vWalletPc-round" data-act="walletPcConsumptionDetail" aria-label="Ver importes de consumo histórico" title="Consumo histórico">${icon('arrow')}</button>
-  </header>
-  <div class="vWalletPc-chart-layout">
-   <div class="vWalletPc-chart">
-    <svg viewBox="0 0 120 120" aria-label="Distribución del consumo histórico" role="group">
-     <circle cx="60" cy="60" r="50" class="vWalletPc-chart-track"></circle>
-     ${rows.map(r=>{
-      if(!r.share)return '';
-      const start=offset;offset+=r.share;
-      return `<circle ${select(r)} cx="60" cy="60" r="50" pathLength="100" style="stroke:${r.color}" stroke-dasharray="${r.share} ${100-r.share}" stroke-dashoffset="${-start}" transform="rotate(-90 60 60)" role="button" tabindex="0" aria-label="${sanitize(rowLabel(r))}" aria-pressed="${r===selected}" data-chart-tip="${sanitize(rowLabel(r))}"></circle>`;
-     }).join('')}
-    </svg>
-    ${inWallet?`<div class="wallet-chart-count"><strong>${list.length}</strong><span>${list.length===1?'tarjeta':'tarjetas'}</span></div>`:`<div class="vWalletPc-chart-total" aria-live="polite"><strong>${selected?(selected.data.missingFx?'—':vWalletPcAmount(selected.total)):total}</strong><span>${selected?sanitize(bankOf(selected.c)||selected.c.name):'consumo'}</span></div>`}
-   </div>
-   ${inWallet?`<div class="wallet-chart-data"><div class="vWalletPc-chart-total" aria-live="polite"><strong>${selected?(selected.data.missingFx?'—':vWalletPcAmount(selected.total)):total}</strong>${selected?`<span>${sanitize(bankOf(selected.c)||selected.c.name)}</span>`:''}</div><div class="wallet-consumption-split" aria-live="polite" aria-label="Consumo por moneda">${vWalletPcSplit((selected?.data||totals).DOP,(selected?.data||totals).USD)}</div>`:''}
-   <div class="vWalletPc-legend">${rows.map(r=>`<button type="button" ${select(r)} title="${sanitize(rowLabel(r))}" aria-label="${sanitize(rowLabel(r))}" aria-pressed="${r===selected}"><i style="--slice:${r.color}"></i>${inWallet?`<span class="vWalletPc-product-mark" aria-hidden="true">${v1002BankGlyph(r.c,'card')}</span>`:''}<span>${sanitize(bankOf(r.c)||r.c.name)}</span><b>${inWallet?r.data.missingFx?'—':vWalletPcAmount(r.total):!totals.missingFx&&!hasNegative?r.share.toFixed(1)+'%':'—'}</b>${inWallet?`<span class="wallet-consumption-share">${sanitize(shareText(r))}</span>`:''}</button>`).join('')}</div>
-   ${inWallet?'</div>':''}
-  </div>
-  ${totals.missingFx?'<p class="vWalletPc-note">Falta una tasa de cambio para calcular el consumo equivalente.</p>':''}
-  ${!totals.missingFx&&hasNegative?`<p class="vWalletPc-note">${inWallet&&chartTotal>0?'El gráfico distribuye el consumo neto positivo. Los importes negativos por devoluciones se incluyen en el total.':'Hay tarjetas con consumo histórico neto negativo.'}</p>`:''}
-  ${!list.length?'<p class="vWalletPc-note">Aún no hay tarjetas registradas.</p>':inWallet&&!totals.missingFx&&!hasNegative&&!chartTotal?'<p class="vWalletPc-note">Sin consumo neto registrado.</p>':''}
- </section>`;
-}
 
 function vBanksCreditTrend(cards){
  const {months}=v1301WalletConsumption(cards);
@@ -1680,25 +1626,6 @@ function vBanksCreditTrend(cards){
  const total=raw.reduce((sum,v)=>sum+v,0);
  const bars=keys.map((m,i)=>`<div class="vBanks-credit-month" title="${sanitize(m.key)} · ${valid?money(raw[i]):'Conversión no disponible'}"><span class="vBanks-credit-track"><i class="${raw[i]<0?'negative':''}" style="--bar:${Math.max(0,Math.min(100,Math.abs(raw[i])/max*100))}%"></i></span><small>${sanitize(m.label)}</small></div>`).join('');
  return `<section class="vBanks-credit-trend" aria-label="Evolución mensual del consumo bancario"><header><strong>Consumo mensual</strong><span>${valid?money(total):'—'} · 6 meses</span></header><div class="vBanks-credit-chart">${bars}</div><p>Compras menos devoluciones registradas; no equivale al saldo de deuda.</p></section>`;
-}
-function vWalletPcBankScope(){
- if(isMobileViewport()||ui.page!=='banks'||ui.vBanksDesktopSection!=='cards')return null;
- return vBanksScope().active.cards;
-}
-function vWalletPcCards(){
- const scoped=vWalletPcBankScope();
- if(scoped===null)return v68WalletCards();
- const ids=new Set(scoped.map(c=>c.id));
- return v68WalletCards().filter(c=>ids.has(c.id));
-}
-function vWalletPcGroupKey(c){
- return c.bankId?'bank:'+String(c.bankId):'name:'+String(bankOf(c));
-}
-function vWalletPcSelectedCards(all){
- const key=ui.vWalletPcCard;
- if(!key)return all;
- const group=all.filter(c=>vWalletPcGroupKey(c)===key);
- return group.length?group:all;
 }
 // Wallet: shared cutoff badge for both viewports; amounts, not dates, determine paid status.
 function vWalletCutStatus(dop,usd,due){
@@ -1846,235 +1773,8 @@ function vCeRefresh(sec,focusRange){
  const next=t.content.firstElementChild;sec.replaceWith(next);vCePaint(next);
  if(focusRange)next.querySelector(`[data-range="${focusRange}"]`)?.focus({preventScroll:true});
 }
-function vWalletPcStrategic(){
- const all=vWalletPcCards(),list=vWalletPcSelectedCards(all);
- const selected=all.some(c=>vWalletPcGroupKey(c)===ui.vWalletPcCard);
- const active=selected?list[0]:null;
- if(ui.vWalletPcBenefits)return v230BenefitsWorkspace(list,'Volver a Wallet','walletPcCloseBenefits');
- const groups=new Map();
- for(const c of all){const key=vWalletPcGroupKey(c);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c);}
- const rows=list.map(c=>({c,dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
- const sum=(ccy,key)=>rows.reduce((value,r)=>value+num(r[ccy][key]),0);
- const limitDop=list.reduce((value,c)=>value+num(c.limitDOP),0),limitUsd=list.reduce((value,c)=>value+num(c.limitUSD),0);
- const limit=vWalletPcEquivalent(limitDop,limitUsd),debt=vWalletPcEquivalent(sum('dop','debt'),sum('usd','debt'));
- const available=vWalletPcEquivalent(sum('dop','available'),sum('usd','available'));
- const accounts=(db.accounts||[]).filter(a=>a.kind!=='cash'&&!isHidden(a)&&(!active||vWalletPcGroupKey(a)===vWalletPcGroupKey(active)));
- const funds=ccy=>accounts.filter(a=>a.currency===ccy).reduce((s,a)=>s+num(getAccountBalance(a)),0);
- const fundDop=funds('DOP'),fundUsd=funds('USD');
- const amount=(d,u)=>u!==0&&!(num(db.settings.fx)>0)?'—':vWalletPcAmount(vWalletPcEquivalent(d,u));
- const percent=value=>value.toFixed(1)+'%';
- const usage=vWalletPcUsage(debt,limit);
- const stat=(label,value,mark,d,u,tone)=>`<article class="vWalletPc-panel vWalletPc-stat ${tone}"><span class="vWalletPc-symbol" aria-hidden="true">${mark}</span><div><span>${label}</span><strong>${value}</strong><small>${vWalletPcSplit(d,u)}</small></div></article>`;
- const mark=c=>`<span class="vWalletPc-product-mark" aria-hidden="true">${v1002BankGlyph(c,'card')}</span>`;
- const bar=(value,label)=>`<span class="vWalletPc-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(100,value)}" aria-valuenow="${value}"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></span>`;
- const action=(label,act,c)=>`<button type="button" data-act="${act}"${c?` data-id="${sanitize(c.id)}"`:''}>${label}</button>`;
- const groupButton=([key,cards])=>{
-  const c=cards[0],ending=String(c.last4||c.number||'').replace(/\D/g,'').slice(-4);
-  return `<button type="button" data-act="walletPcSelect" data-id="${sanitize(key)}" aria-pressed="${selected&&ui.vWalletPcCard===key}" aria-label="Seleccionar ${sanitize(bankOf(c))}">${mark(c)}<span><strong>${sanitize(bankOf(c))}</strong><small>${cards.length>1?`${cards.length} tarjetas`:ending?'•••• '+sanitize(ending):'1 tarjeta'}</small></span>${icon('arrow')}</button>`;
- };
- const due=rows.flatMap(r=>[r.dop,r.usd]).filter(s=>num(s.billed)>.005&&s.nextDue).map(s=>s.nextDue).sort()[0];
- const cutStatus=vWalletCutStatus(sum('dop','billed'),sum('usd','billed'),due);
- const cutButton=(ccy,key)=>{
-  const billed=sum(key,'billed');
-  return `<button type="button" data-act="walletPcCuts" data-ccy="${ccy}" ${billed>.005?'':'disabled'} aria-label="Ver cortes pendientes en ${ccy==='DOP'?'pesos':'dólares'}">${icon('card')}<b>${vWalletPcAmount(billed,ccy,2)}</b>${icon('arrow')}</button>`;
- };
- const {byCard,totals}=v1301WalletConsumption(list,null,vMesCorte());
- const consumptionRows=list.map(c=>({c,data:byCard.get(c.id)})).sort((a,b)=>b.data.equivalent-a.data.equivalent);
- const share=r=>totals.missingFx||totals.equivalent<=0?'—':percent(100*r.data.equivalent/totals.equivalent);
- requestAnimationFrame(vWalletPcFitMoney);
- return `<div class="vWalletPc vWalletPc-strategic" aria-label="Wallet PC">
-  <div class="vWalletPc-period">${vMesControl()}</div>
-  <section class="vWalletPc-stats" aria-label="Indicadores financieros">
-   ${stat('Balance disponible',amount(fundDop,fundUsd),icon('wallet'),fundDop,fundUsd,'is-available')}
-   ${stat('Deuda utilizada',amount(sum('dop','debt'),sum('usd','debt')),icon('card'),sum('dop','debt'),sum('usd','debt'),'is-debt')}
-   ${stat('Límite total',amount(limitDop,limitUsd),icon('landmark'),limitDop,limitUsd,'is-limit')}
-  </section>
-  <div class="vWalletPc-grid">
-   <section class="vWalletPc-panel vWalletPc-products" aria-labelledby="vWalletPc-products-title">
-    <header><h2 id="vWalletPc-products-title">${v153DockIcon('layers')}Mis productos</h2><details class="vWalletPc-menu"><summary class="vWalletPc-round" aria-label="Administrar tarjetas">···</summary><div>${action('Añadir tarjeta','addCard')}${action('Comparar beneficios','openBenefitComparison')}${action(ui.showHidden?'Ocultar archivados':'Ver archivados','toggleHidden')}</div></details></header>
-    <div class="vWalletPc-product-list">
-     <button type="button" data-act="walletPcSelect" aria-pressed="${!selected}"><span class="vWalletPc-product-mark is-global" aria-hidden="true">${v153DockIcon('layers')}</span><span><strong>Créditos generales</strong><small>Todas tus tarjetas</small></span>${icon('arrow')}</button>
-     ${Array.from(groups).map(groupButton).join('')}
-    </div>
-    ${all.length?vCrEntry():''}
-   </section>
-   <section class="vWalletPc-panel vWalletPc-state" aria-labelledby="vWalletPc-state-title">
-    <header><h2 id="vWalletPc-state-title">${icon('card')}Estado del crédito</h2>${active?`<div class="vWalletPc-bank-context">${mark(active)}<div><strong>${sanitize(bankOf(active))}</strong><small>${list.length} ${list.length===1?'tarjeta':'tarjetas'}</small></div></div>`:''}${list.length?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" aria-label="Ver ${selected?'estado del banco':'estado consolidado del crédito'}">${icon('arrow')}</button>`:''}</header>
-    <div class="vWalletPc-state-main">
-     <div class="vWalletPc-ring" style="--use:${Math.min(100,usage)}%" aria-label="${percent(usage)} utilizado"><div><strong>${limitUsd!==0&&!(num(db.settings.fx)>0)?'—':percent(usage)}</strong><span>utilizado</span></div></div>
-     <div class="vWalletPc-limit"><span>Límite total</span><strong>${amount(limitDop,limitUsd)}</strong><small>${vWalletPcAmount(limitDop,'DOP',2)}</small><small>${vWalletPcAmount(limitUsd,'USD',2)}</small>${active?`<small class="vWalletPc-context-available">Crédito disponible: <b>${amount(sum('dop','available'),sum('usd','available'))}</b></small>`:''}</div>
-    </div>
-    ${rows.length?`<div class="vWalletPc-limits" aria-label="Desglose de límites por tarjeta">${rows.map(({c,dop,usd})=>{
-     const equivalent=vWalletPcEquivalent(c.limitDOP,c.limitUSD),used=vWalletPcUsage(vWalletPcEquivalent(dop.debt,usd.debt),equivalent);
-     return `<button type="button" class="vWalletPc-limit-row" data-act="goCard" data-id="${sanitize(c.id)}" aria-label="Ver detalle de ${sanitize(c.name)}">${mark(c)}<span><strong>${sanitize(c.name)}</strong><small>${vWalletPcSplit(c.limitDOP,c.limitUSD,0)}</small><span class="vWalletPc-row-meter">${bar(used,'Utilización de la tarjeta')}<small>${percent(used)}</small></span></span><b>${amount(num(c.limitDOP),num(c.limitUSD))}</b>${icon('arrow')}</button>`;
-    }).join('')}</div>`:'<p class="vWalletPc-note">Añade una tarjeta para consultar sus límites y cortes.</p>'}
-    ${active&&list.length===1?`<div class="vWalletPc-card-actions">${action('Explorar el ciclo','goCard',active)}${action('Registrar pago','payCard',active)}<button type="button" data-v900-action="advance" data-id="${sanitize(active.id)}">Avance</button>${action('Editar','editCard',active)}</div>`:''}
-
-   </section>
-   ${vCreditEvolution(list,{pc:true})}
-   <div class="vWalletPc-right">
-    ${v371CardReturnWidget(list[0]||{name:'tus tarjetas'},list.length===1?null:list,false,true)}
-    <section class="vWalletPc-panel vWalletPc-cuts" aria-labelledby="vWalletPc-cuts-title"><header><h2 id="vWalletPc-cuts-title">${icon('calendar')}Cortes pendientes</h2>${vWalletCutBadge(cutStatus)}</header><div>${cutButton('DOP','dop')}${cutButton('USD','usd')}</div></section>
-    <section class="vWalletPc-panel vWalletPc-consumption" aria-labelledby="vWalletPc-consumption-title"><header><h2 id="vWalletPc-consumption-title">${icon('analytics')}Consumo por tarjeta</h2><button type="button" class="vWalletPc-round" data-act="walletPcConsumptionDetail" aria-label="Ver importes de consumo histórico">${icon('arrow')}</button></header>
-     <div class="vWalletPc-consumption-table" role="table" aria-label="Participación en consumo histórico"><div class="vWalletPc-consumption-head" role="row"><span role="columnheader">Tarjeta</span><span role="columnheader">Consumo</span><span role="columnheader">Participación</span></div>${consumptionRows.map(r=>`<div class="vWalletPc-consumption-row" role="row"><span role="cell">${mark(r.c)}<span>${sanitize(bankOf(r.c))}${groups.get(vWalletPcGroupKey(r.c))?.length>1?`<small>${sanitize(r.c.name)}</small>`:''}</span></span><b role="cell">${r.data.missingFx?'—':vWalletPcAmount(r.data.equivalent)}</b><span class="wallet-consumption-share" role="cell">${share(r)}</span></div>`).join('')}</div>
-     ${totals.missingFx?'<p class="vWalletPc-note">Falta una tasa de cambio para calcular el consumo equivalente.</p>':consumptionRows.some(r=>r.data.equivalent<0)?'<p class="vWalletPc-note">El consumo neto incluye las devoluciones.</p>':!list.length?'<p class="vWalletPc-note">Aún no hay tarjetas registradas.</p>':''}
-    </section>
-   </div>
-  </div>
- </div>`;
-}
-function vWalletPc(){
- if(ui.page==='wallet')return vWalletPcStrategic();
- const bankScope=vWalletPcBankScope();
- const all=vWalletPcCards();
- if(ui.page==='wallet'&&ui.vWalletPcBenefits)return v230BenefitsWorkspace(all,'Volver a Wallet','walletPcCloseBenefits');
- const active=all.find(c=>String(c.id)===ui.vWalletPcCard);
- const list=active?[active]:all;
- const rows=list.map(c=>({c,dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
- const sum=(ccy,key)=>rows.reduce((value,r)=>value+num(r[ccy][key]),0);
- const limitDop=list.reduce((value,c)=>value+num(c.limitDOP),0),limitUsd=list.reduce((value,c)=>value+num(c.limitUSD),0);
- const limit=vWalletPcEquivalent(limitDop,limitUsd),debt=vWalletPcEquivalent(sum('dop','debt'),sum('usd','debt'));
- const usage=vWalletPcUsage(debt,limit);
- const percent=value=>value.toFixed(1)+'%';
- const bar=(value,label)=>`<span class="vWalletPc-meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${Math.max(100,value)}" aria-valuenow="${value}"><i style="width:${Math.min(100,value)}%"></i></span>`;
- const stat=(label,value,mark,foot,tone='')=>`<article class="vWalletPc-panel vWalletPc-stat ${tone}"><span class="vWalletPc-symbol" aria-hidden="true">${mark}</span><div><span>${label}</span><strong>${value}</strong>${foot}</div></article>`;
- const split=(d,u)=>`<small>${vWalletPcSplit(d,u)}</small>`;
- const cardButton=c=>{
-  const selected=c===active,ending=String(c.last4||c.number||'').replace(/\D/g,'').slice(-4);
-  return `<button type="button" data-act="walletPcSelect" data-id="${sanitize(c.id)}" aria-pressed="${selected}" aria-label="Seleccionar ${sanitize(c.name)}"><span class="vWalletPc-product-mark" aria-hidden="true">${v1002BankGlyph(c,'card')}</span><span><strong>${sanitize(bankOf(c)||c.name)}</strong><small>•••• ${sanitize(ending||'—')}</small></span></button>`;
- };
- const cuts=rows.flatMap(r=>[r.dop,r.usd]).filter(s=>num(s.billed)>.005&&s.nextDue).map(s=>s.nextDue).sort();
- const due=cuts[0];
- const cutButton=(ccy,key)=>{
-  const billed=sum(key,'billed');
-  return `<button type="button" data-act="walletPcCuts" data-ccy="${ccy}" ${billed>.005?'':'disabled'} aria-label="Ver cortes pendientes en ${ccy==='DOP'?'pesos':'dólares'}">${bankScope===null?icon(ccy==='DOP'?'wallet':'card'):''}<b>${vWalletPcAmount(billed,ccy,2)}</b>${icon('arrow')}</button>`;
- };
- const walletAction=(label,act,attrs='')=>`<button type="button" data-act="${act}" ${attrs}>${label}</button>`;
- const activeId=active?`data-id="${sanitize(active.id)}"`:'';
- if(ui.page==='wallet')requestAnimationFrame(vWalletPcFitMoney);
- return `<div class="vWalletPc" aria-label="Wallet PC">
-  <section class="vWalletPc-stats" aria-label="Indicadores de crédito">
-   ${stat('Crédito disponible',vWalletPcAmount(vWalletPcEquivalent(sum('dop','available'),sum('usd','available'))),icon('wallet'),split(sum('dop','available'),sum('usd','available')),'is-available')}
-   ${stat('Deuda utilizada',vWalletPcAmount(debt),icon('card'),split(sum('dop','debt'),sum('usd','debt')),'is-debt')}
-   ${stat('Límite total',vWalletPcAmount(limit),icon('landmark'),split(limitDop,limitUsd),'is-limit')}
-   ${stat('Utilización',percent(usage),`<i class="vWalletPc-ring" style="--use:${Math.min(100,usage)}%"></i>`,bar(usage,'Utilización del límite'),'is-usage')}
-  </section>
-  <div class="vWalletPc-grid">
-   <section class="vWalletPc-panel vWalletPc-products" aria-labelledby="vWalletPc-products-title">
-    <header><h2 id="vWalletPc-products-title">Mis productos</h2>
-     <details class="vWalletPc-menu"><summary class="vWalletPc-round" aria-label="Administrar tarjetas">···</summary><div>
-      ${walletAction('Añadir tarjeta','addCard',bankScope!==null&&ui.bankId?`data-id="${sanitize(ui.bankId)}"`:'')}
-      ${walletAction('Comparar beneficios','openBenefitComparison')}
-      ${walletAction(ui.showHidden?'Ocultar archivados':'Ver archivados','toggleHidden',`aria-pressed="${!!ui.showHidden}"`)}
-     </div></details>
-    </header>
-    <div class="vWalletPc-product-list">
-     <button type="button" data-act="walletPcSelect" aria-pressed="${!active}"><span class="vWalletPc-product-mark is-global" aria-hidden="true">${v153DockIcon('layers')}</span><span><strong>Créditos generales</strong><small>${bankScope===null?'Todas tus tarjetas':'Tarjetas de esta selección'}</small></span>${icon('arrow')}</button>
-     ${all.map(cardButton).join('')}
-    </div>
-    ${bankScope===null?`<nav class="vWalletPc-product-links" aria-label="Otros productos financieros">
-     <button type="button" data-act="navigate" data-id="accounts">${icon('wallet')}<span>Cuentas</span>${icon('arrow')}</button>
-     <button type="button" data-act="navigate" data-id="loans">${icon('receipt')}<span>Préstamos</span>${icon('arrow')}</button>
-     <button type="button" data-act="navigate" data-id="certificates">${icon('landmark')}<span>Certificados</span>${icon('arrow')}</button>
-    </nav>`:''}
-   </section>
-   <section class="vWalletPc-panel vWalletPc-state" aria-labelledby="vWalletPc-state-title">
-    <header><h2 id="vWalletPc-state-title">${bankScope===null?icon('card'):''}Estado del crédito</h2>${active?`<button type="button" class="vWalletPc-round" data-act="goCard" ${activeId} aria-label="Administrar la tarjeta">${icon('arrow')}</button>`:bankScope===null&&list.length?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" aria-label="Ver estado consolidado del crédito">${icon('arrow')}</button>`:''}</header>
-    <div class="vWalletPc-state-main">
-     <div class="vWalletPc-ring" style="--use:${Math.min(100,usage)}%" aria-label="${percent(usage)} utilizado"><div><strong>${percent(usage)}</strong><span>utilizado</span></div></div>
-     <div class="vWalletPc-limit"><span>Límite total</span><strong>${vWalletPcAmount(limit)}</strong><small>${vWalletPcAmount(limitDop,'DOP',2)}</small><small>${vWalletPcAmount(limitUsd,'USD',2)}</small></div>
-    </div>
-    ${active?`<div class="vWalletPc-card-actions">
-     ${walletAction('Explorar el ciclo','goCard',activeId)}
-     ${walletAction('Registrar pago','payCard',activeId)}
-     <button type="button" data-v900-action="advance" ${activeId}>Avance</button>
-     ${walletAction('Editar','editCard',activeId)}
-    </div>`:rows.length?`<div class="vWalletPc-limits" aria-label="Desglose de límites por tarjeta">${rows.map(({c,dop,usd})=>{
-     const equivalent=vWalletPcEquivalent(c.limitDOP,c.limitUSD),used=vWalletPcUsage(vWalletPcEquivalent(dop.debt,usd.debt),equivalent);
-     return `<button type="button" class="vWalletPc-limit-row" data-act="walletPcSelect" data-id="${sanitize(c.id)}"><span class="vWalletPc-product-mark" aria-hidden="true">${v1002BankGlyph(c,'card')}</span><span><strong>${sanitize(c.name)}</strong><small>${vWalletPcSplit(c.limitDOP,c.limitUSD,0)}</small><span class="vWalletPc-row-meter">${bar(used,'Utilización de la tarjeta')}<small>${percent(used)}</small></span></span><b>${vWalletPcAmount(equivalent)}</b></button>`;
-    }).join('')}</div>`:`<p class="vWalletPc-note">Añade una tarjeta para consultar sus límites y cortes.</p>`}
-    ${bankScope!==null&&list.length?vBanksCreditTrend(list):''}
-    ${ui.page!=='wallet'||active?vWalletPcRecentActivity(list,ui.page==='wallet'?5:3):''}
-   </section>
-   <div class="vWalletPc-right">
-    ${v371CardReturnWidget(active||{name:'tus tarjetas'},active?null:list,false,true)}
-    <section class="vWalletPc-panel vWalletPc-cuts" aria-labelledby="vWalletPc-cuts-title">
-     <header><h2 id="vWalletPc-cuts-title">${icon('calendar')}Cortes pendientes</h2>${bankScope===null&&sum('dop','billed')+sum('usd','billed')>.005?`<button type="button" class="vWalletPc-round" data-act="walletPcCuts" data-mode="pending" aria-label="Ver todos los cortes pendientes">${icon('arrow')}</button>`:''}</header>
-     ${bankScope!==null?`<p>${due?(due<today()?'Venció el ':'Próximo vence el ')+prettyDate(due):'Sin vencimientos pendientes'}</p>`:''}
-     <div>${cutButton('DOP','dop')}${cutButton('USD','usd')}</div>
-    </section>
-    ${vWalletPcConsumption(list,bankScope===null)}
-   </div>
-  </div>
- </div>`;
-}
-
-/* Ajuste óptico de importes exclusivamente en Wallet PC.
-   Primero respeta el tamaño diseñado; reduce solo cuando el valor real no cabe. */
-function vWalletPcFitMoney(){
- const root=document.querySelector('main.vWalletPc-world .vWalletPc');
- if(!root)return;
- const targets=root.querySelectorAll(
-  '.vWalletPc-stat strong,.vWalletPc-stat small,'+
-  '.vWalletPc-limit > strong,.vWalletPc-limit > small,.vWalletPc-limit-row > b,'+
-  '.vWalletPc-return .v371-return-tile strong,'+
-  '.vWalletPc-chart-total strong,.vWalletPc-recent-list button > b'
- );
- for(const el of targets){
-  const txt=(el.textContent||'').trim();
-  if(!txt||txt==='—')continue;
-  el.style.removeProperty('font-size');
-  el.style.setProperty('white-space','nowrap','important');
-  el.style.setProperty('overflow-wrap','normal','important');
-  el.style.setProperty('max-width','100%','important');
-  const width=el.clientWidth;
-  const original=parseFloat(getComputedStyle(el).fontSize);
-  if(!width||!original)continue;
-  let measured=el.scrollWidth;
-  if(measured<=width+1)continue;
-  // Una reducción proporcional evita truncamiento y no cambia el dato original.
-  const floor=el.closest('.vWalletPc-return')?10.5:(txt.includes('RD$')||txt.includes('US$')?12:13);
-  let size=Math.max(floor,Math.min(original,original*(width-3)/measured));
-  el.style.setProperty('font-size',size.toFixed(2)+'px','important');
-  measured=el.scrollWidth;
-  if(measured>width+1&&size>floor){
-   size=Math.max(floor,size*(width-2)/measured);
-   el.style.setProperty('font-size',size.toFixed(2)+'px','important');
-  }
- }
-}
-window.addEventListener('resize',()=>requestAnimationFrame(vWalletPcFitMoney));
-
-function vWalletPcRecentActivity(cards,maxRows=3){
- const ids=new Set(cards.map(c=>String(c.id)));
- const allowed=new Set(['card_charge','card_refund','card_payment','card_advance','card_reward','annual_fee','card_annual_fee']);
- const rows=recentTx().filter(t=>t.cardId&&ids.has(String(t.cardId))&&allowed.has(t.type)).slice(0,maxRows);
- if(!cards.length)return '';
- return `<section class="vWalletPc-recent" aria-label="Movimientos recientes de tarjetas">
-   <div class="vWalletPc-recent-title"><h3>Movimientos recientes</h3><small>Últimos registros</small></div>
-   ${rows.length?`<div class="vWalletPc-recent-list">${rows.map(t=>`<button type="button" data-act="v6WalletTransactionDetail" data-id="${sanitize(String(t.id))}" aria-label="Ver detalle del movimiento ${sanitize(transactionTitle(t))}">
-     <span class="vWalletPc-recent-glyph">${icon(t.type==='card_refund'||t.type==='card_reward'?'up':'card')}</span>
-     <span class="vWalletPc-recent-copy"><strong>${sanitize(transactionTitle(t))}</strong><small>${prettyDate(t.date)} · ${sanitize(card(t.cardId)?.name||'Tarjeta')}</small></span>
-     <b>${txDisplay(t)}</b>${icon('arrow')}
-    </button>`).join('')}</div>`:'<p class="vWalletPc-note">Sin movimientos recientes de estas tarjetas.</p>'}
- </section>`;
-}
-
-function vWalletPcRefresh(el){
- const root=el.closest('.vWalletPc');
- if(!root)return;
- const selector=el.closest('.vWalletPc-product-list')?'vWalletPc-product-list':el.closest('.vWalletPc-chart')?'vWalletPc-chart':'vWalletPc-legend';
- const template=document.createElement('template');
- template.innerHTML=vWalletPc();
- root.replaceWith(template.content);
- vMesSelectores(document.getElementById("page"));vHeaderPeriod();vCePaint(document);
- const options=[...document.querySelectorAll(`.${selector} [data-act="${el.dataset.act}"]`)];
- const preferred=options.find(option=>(option.dataset.id||'')===(el.dataset.id||''));
- (preferred||document.querySelector('.vWalletPc-product-list [aria-pressed="true"]'))?.focus({preventScroll:true});
-}
-
 function v68GlobalWalletAction(mode,ccy,id){
- const cards=vWalletPcBankScope()===null?v68WalletCards():vWalletPcCards();
+ const cards=v68WalletCards();
  if(mode==='cuts'){v176CardInsight(cards);return;}
  if(mode==='card-cut'){
   if(!cards.some(c=>String(c.id)===id))return;
@@ -2178,7 +1878,8 @@ function v164HeaderDock(){
 
 function main(){
  const mobile=isMobileViewport();
- const desktopWallet=!mobile&&ui.page==='wallet';
+ /* Wallet PC se eliminó: en escritorio las tarjetas viven en Bancos › Tarjetas. */
+ if(!mobile&&ui.page==='wallet'){ui.page='banks';ui.vBanksPcProduct='cards'}
  const bankView=ui.page==='banks';
  const desktopBanks=!mobile&&bankView;
  // Wallet is the mobile portfolio; cards remains a route for cycle/benefit details.
@@ -2192,12 +1893,12 @@ function main(){
  const heads={credit:['Evolución crediticia','Cómo has construido tu capacidad crediticia'],balance:['Saldo final','Cómo cierra tu dinero cada período'],flow:['Flujo','Ingresos, egresos y resultado neto'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
  let h=heads[ui.page]||heads.overview;
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
- h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
- return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
+ h=desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
+ return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
   <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><div class="vhd-period" data-vhd-period></div>${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
 
  ${bankView||ui.page==='wallet'||ui.page==='credit'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
- ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
+ ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
 }
 function shellKpi(title,v,foot,ico,tone=''){return `<div class="kpi"><div class="kpi-head">${sanitize(title)}<span class="kpi-icon">${icon(ico)}</span></div><div class="kpi-value ${tone}">${v}</div><div class="kpi-foot">${foot}</div></div>`}
 
@@ -2458,8 +2159,8 @@ function vBanksProductRows(key,items,bankId,total=items.length){
    const limit=vWalletPcEquivalent(item.limitDOP,item.limitUSD);
    const debt=vWalletPcEquivalent(cardStatus(item,'DOP').debt,cardStatus(item,'USD').debt);
    const use=limit>0?vWalletPcUsage(debt,limit):null, last4=String(item.last4||'').replace(/\D/g,'').slice(-4);
-   note=last4?'•••• '+last4:'';
-   value=`<span title="Límite equivalente en pesos">${money(limit)}</span>`;
+   note=!isMobileViewport()?vWalletPcSplit(item.limitDOP,item.limitUSD,0):last4?'•••• '+last4:'';
+   value=`<span title="Límite consolidado en pesos">${money(limit)}</span>`;
    if(use!==null)meter=`<span class="vBanksPc-usage">${vBanksMeter(use)}<small>${use.toFixed(1)}%</small></span>`;
   }
   if(key==='loans'){const ls=loanStatus(item),done=num(ls.payments),total=done+num(ls.remaining),prog=total>0?Math.min(100,done/total*100):0;
@@ -2473,7 +2174,9 @@ function vBanksProductRows(key,items,bankId,total=items.length){
   return `<button type="button" class="vBanksPc-product" data-act="banksOpenProduct" data-kind="${key}" data-id="${sanitize(item.id)}"><span class="vBanksPc-product-mark">${mark}</span><span><strong>${sanitize(item.name)}</strong><small>${note}</small>${meter}</span><b>${value}</b>${icon('arrow')}</button>`;
  }).join('');
  const certificateTotals=isMobileViewport()&&key==='certificates'&&items.length?`<dl class="vBanks-mobile-certificate-totals">${vBanksCertificateTotals(items,items.reduce((s,c)=>s+fx(certificateCapital(c),c.currency),0)).map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`:'';
- return `<section class="vBanksPc-lane"><header><h3>${icon(glyph)} ${key==='cards'?'Tarjetas de crédito':label} (${total})</h3><button type="button" class="btn ghost sm" data-act="${add}"${bankId?` data-id="${sanitize(bankId)}"`:''} aria-label="Añadir en ${label.toLowerCase()}">${icon('plus')}</button></header>${certificateTotals}${rows||'<p class="vBanksPc-empty">Sin productos registrados.</p>'}</section>`;
+ const addBtn=`<button type="button" class="btn ghost sm" data-act="${add}"${bankId?` data-id="${sanitize(bankId)}"`:''} aria-label="Añadir en ${label.toLowerCase()}">${icon('plus')}</button>`;
+ const head=isMobileViewport()?`<header><h3>${icon(glyph)} ${key==='cards'?'Tarjetas de crédito':label} (${total})</h3>${addBtn}</header>`:`<header class="is-bare">${addBtn}</header>`;
+ return `<section class="vBanksPc-lane">${head}${certificateTotals}${rows||'<p class="vBanksPc-empty">Sin productos registrados.</p>'}${key==='cards'&&!isMobileViewport()&&items.length?vCrEntry('banks'):''}</section>`;
 }
 function vBanksOpenDetail(groups){
  const detail=ui.vBanksProductDetail;
@@ -2499,7 +2202,7 @@ function vBanksDesktopWorkspace(groups,selected){
  const [,label,glyph,add]=group;
  const bankId=selected?.id;
  const addButton=kind==='loans'? `<button type="button" class="btn ghost sm" data-act="${add}" ${bankId?`data-id="${sanitize(bankId)}"`:''} aria-label="Añadir préstamo">${icon('plus')}</button>`:'';
- const content=kind==='cards'?vWalletPc():kind==='loans'?loans(groups.loans):vBanksProductRows(kind,groups[kind],bankId);
+ const content=kind==='loans'?loans(groups.loans):vBanksProductRows(kind,groups[kind],bankId);
  return `<div class="vBanksPc vBanksPc-workspace"><section class="vBanksPc-workspace-head" tabindex="-1" aria-label="${label} de ${title}">
   <button type="button" class="btn ghost sm" data-act="banksDesktopBack">${icon('arrow')} Volver al resumen</button>
   <div>${icon(glyph)}<h2>${label}</h2><span>${title}</span></div>${addButton}
@@ -2525,7 +2228,7 @@ function vBanksProducts(groups,bankId,f,mobile){
   const current=['all',...V_BANKS_GROUPS.map(([key])=>key)].includes(ui.vBanksPcProduct)?ui.vBanksPcProduct:'all';
   const total=V_BANKS_GROUPS.reduce((count,[key])=>count+groups[key].length,0);
   const filters=[['all','Productos','layers',total],...V_BANKS_GROUPS.map(([key,label,glyph])=>[key,label,glyph,groups[key].length])];
-  const links=filters.map(([key,label,glyph,count])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${current===key}" class="${current===key?'is-active':''}">${V_BANKS_ART[key]?V_BANKS_ART[key].replace(/vba(\w+)/g,'vbaN$1'):icon(glyph)}<span>${label}</span><small>${count}</small></button>`).join('');
+  const links=filters.map(([key,label,glyph,count])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${current===key}" class="${current===key?'is-active':''}">${V_BANKS_ART[key]?V_BANKS_ART[key].replace(/vba(\w+)/g,'vbaN$1'):icon(glyph)}<span>${label}${key==='all'?'':` <em>(${count})</em>`}</span></button>`).join('');
   // La vista general es un resumen de categorías, no una segunda lista de productos.
   // Los importes provienen de la misma posición financiera calculada para los KPI.
   if(current==='all'){
@@ -2547,7 +2250,7 @@ function vBanksProducts(groups,bankId,f,mobile){
    return `<nav class="vBanksPc-product-filter" aria-label="Tipos de productos bancarios">${links}</nav><section class="vBanksPc-overview" aria-label="Resumen por tipo de producto" aria-live="polite">${tiles}</section>`;
   }
   const lanes=vBanksProductRows(current,groups[current],bankId);
-  return `<nav class="vBanksPc-product-filter" aria-label="Tipos de productos bancarios">${links}</nav><div class="vBanksPc-lanes" aria-live="polite">${lanes}</div>`;
+  return `<nav class="vBanksPc-product-filter" aria-label="Tipos de productos bancarios">${links}</nav>${vBanksPcTotalsStrip(current,groups,f)}<div class="vBanksPc-lanes" aria-live="polite">${lanes}</div>`;
  }
  const detail=vBanksOpenDetail(groups);
  if(detail)return detail;
@@ -2607,12 +2310,30 @@ function vBanksMobileBenefitsTop(cards){
 }
 
 /* Bancos PC · KPI del período (Ingresos | Egresos | Resultado neto | Fondos) con cápsulas de variación sin flechas. */
-function vBanksPcVariation(now,prev,{inverse=false}={}){
- if(!Number.isFinite(prev)||!Number.isFinite(now))return '<span class="vBanksPc-var is-empty"><i>Sin comparación mensual disponible</i></span>';
- const abs=rnd(now-prev),pct=Math.abs(prev)>=.01?(now-prev)/Math.abs(prev)*100:null;
- const tone=Math.abs(abs)<.005?'flat':((abs>0)!==inverse)?'good':'bad';
- const pctText=pct===null?'—':`${pct>0?'+':''}${pct.toFixed(1)}%`;
- return `<span class="vBanksPc-var ${tone}"><b>${pctText}</b><i>vs mes ant.</i></span><span class="vBanksPc-var-abs ${tone}">${abs>0?'+':''}${money(abs)}</span>`;
+/* Reglas únicas de variación de KPI. Naturaleza: +1 = subir es favorable (ingresos, resultado neto, fondos); -1 = subir es desfavorable (egresos, deudas).
+   Sin dato, sin base de comparación o variación nula → neutro. Signo, porcentaje, flecha y color salen siempre del mismo cálculo. */
+const V_DELTA_NATURE={income:1,expense:-1,net:1,funds:1,debt:-1};
+function vDeltaInfo(kind,now,prev){
+ if(!Number.isFinite(now)||!Number.isFinite(prev))return null;
+ const abs=rnd(now-prev),dir=Math.abs(abs)<.005?'flat':abs>0?'up':'down';
+ const nature=V_DELTA_NATURE[kind]??1;
+ const tone=dir==='flat'?'flat':((dir==='up')===(nature>0))?'good':'bad';
+ const pct=dir!=='flat'&&Math.abs(prev)>=.01?abs/Math.abs(prev)*100:null;
+ return {abs,dir,tone,pct,arrow:dir==='up'?'▲':dir==='down'?'▼':'–',pctText:dir==='flat'?'0.0%':pct===null?'—':`${pct>0?'+':''}${pct.toFixed(1)}%`,absText:dir==='flat'?money(0):`${abs>0?'+':''}${money(abs)}`};
+}
+function vBanksPcVariation(now,prev,{kind='funds'}={}){
+ const d=vDeltaInfo(kind,now,prev);
+ if(!d)return '<span class="vBanksPc-var is-empty"><i>Sin comparación mensual disponible</i></span>';
+ return `<span class="vBanksPc-var ${d.tone}"><b>${d.pctText}</b><i>vs mes ant.</i></span><span class="vBanksPc-var-abs ${d.tone}">${d.absText}</span>`;
+}
+/* Bancos PC · Cortes pendientes (antes en Wallet PC): billed por moneda del alcance seleccionado, con el mismo estado de vencimiento de Wallet móvil. */
+function vBanksPcCuts(cards){
+ if(!cards.length)return '';
+ const rows=cards.map(c=>({dop:cardStatus(c,'DOP'),usd:cardStatus(c,'USD')}));
+ const sum=(k,f)=>rows.reduce((n,r)=>n+num(r[k][f]),0);
+ const due=rows.flatMap(r=>[r.dop,r.usd]).filter(x=>num(x.billed)>.005&&x.nextDue).map(x=>x.nextDue).sort()[0];
+ const btn=(ccy,k)=>{const b=sum(k,'billed');return `<button type="button" data-act="banksCuts" data-ccy="${ccy}" ${b>.005?'':'disabled'} aria-label="Ver cortes pendientes en ${ccy==='DOP'?'pesos':'dólares'}"><b>${vWalletPcAmount(b,ccy,2)}</b>${icon('arrow')}</button>`};
+ return `<section class="vBanksPc-cuts" aria-label="Cortes pendientes"><header><h2>${icon('calendar')}Cortes pendientes</h2>${vWalletCutBadge(vWalletCutStatus(sum('dop','billed'),sum('usd','billed'),due))}</header><div>${btn('DOP','dop')}${btn('USD','usd')}</div></section>`;
 }
 function vBanksPcScopedTx(active,selected){
  const filtered=selected||v42InstitutionFilter!=='all'||v61InstitutionProfile!=='all';
@@ -2646,12 +2367,12 @@ function vBanksPcKpis(active,selected,f,prior){
  const ym=y+'-'+String(m).padStart(2,'0');
  if(ym<today().slice(0,7)){try{const end=dateStr(new Date(y,m,0)),pend=dateStr(new Date(y,m-1,0));const a=v134WealthSnapshot(end,active),b=v134WealthSnapshot(pend,active);if(Number.isFinite(a?.liquid)){f={...f,funds:a.liquid};prior={...prior,funds:Number.isFinite(b?.liquid)?b.liquid:prior.funds}}}catch(_){}}
  const items=[
-  ['Ingresos',cur.income,prv.income,'chart',false],
-  ['Egresos',cur.expense,prv.expense,'wallet',true],
-  ['Resultado neto',cur.net,prv.net,'wallet',false],
-  ['Fondos',f.funds,prior.funds,'coins2',false]
+  ['Ingresos',cur.income,prv.income,'chart','income'],
+  ['Egresos',cur.expense,prv.expense,'wallet','expense'],
+  ['Resultado neto',cur.net,prv.net,'wallet','net'],
+  ['Fondos',f.funds,prior.funds,'coins2','funds']
  ];
- return items.map(([label,now,prev,glyph,inverse])=>`<div class="vBanksPc-metric vBanksPc-kpi"><span class="vBanksPc-stat-icon">${icon(glyph)}</span><div><span>${label}</span><strong>${money(now)}</strong><div class="vBanksPc-var-row">${vBanksPcVariation(now,prev,{inverse})}</div></div></div>`).join('');
+ return items.map(([label,now,prev,glyph,kind])=>`<div class="vBanksPc-metric vBanksPc-kpi"><span class="vBanksPc-stat-icon">${icon(glyph)}</span><div><span>${label}</span><strong>${money(now)}</strong><div class="vBanksPc-var-row">${vBanksPcVariation(now,prev,{kind})}</div></div></div>`).join('');
 }
 
 /* Bancos PC · total del producto seleccionado, siempre visible bajo la lista (Tarjetas, Cuentas, Préstamos, Certificados). */
@@ -2717,7 +2438,7 @@ function vBanksDashboard(){
  const options=[{id:V_BANKS_ALL,name:'Todos los bancos',mark:`<span class="vBanks-consolidated-mark">${icon('layers')}</span>`,note:`${institutions.length} ${institutions.length===1?'institución':'instituciones'}`,net:all.net},...institutions.map(b=>{
   const items=byId.get(b.id),n=Object.values(items).reduce((sum, list)=>sum+list.length,0);
   return {id:b.id,name:b.name,mark:bankLogoMark(b,'institution-logo'),note:`${n} ${n===1?'producto':'productos'}${b.archived?' · Archivada':''}`,net:vBanksPosition(items).net};
- })];
+ }).sort((x,y)=>y.net-x.net||x.name.localeCompare(y.name,'es'))];/* Mis bancos: de mayor a menor monto consolidado (moneda uniforme), recalculado en cada render */
  const shareBase=options.slice(1).reduce((n,x)=>n+Math.abs(x.net),0);
  options.forEach((x,i)=>{x.share=shareBase>.005?(i===0?100:Math.abs(x.net)/shareBase*100):null});
  const bankId=selected?.id||null;
@@ -2735,6 +2456,7 @@ function vBanksDashboard(){
  const creditContext=!mobile&&active.cards.length?`<p class="vBanksPc-credit-context"><span>Límite ${money(f.limit)}</span><span>Utilización ${vBanksFlags(f)}</span></p>`:'';
  const insights=mobile?v371CardReturnWidget(activeCard||selected||{name:'Todos los bancos'},activeCard?null:active.cards,true):`<aside class="vBanksPc-insights" aria-label="Detalle financiero">
  ${active.cards.length?v371CardReturnWidget(activeCard||selected||{name:'Todos los bancos'},activeCard?null:active.cards,false,true):'<section class="vBanks-certificates"><h2>Beneficios y retorno</h2><p>Sin tarjetas registradas en esta selección.</p></section>'}
+ ${vBanksPcCuts(activeCard?[activeCard]:active.cards)}
  ${vBanksPcCardConsumption(activeCard?[activeCard]:active.cards,mobile)}
  </aside>`;
  const ledger=ui.vBanksPcBenefits&&(mobile||active.cards.length)?vBanksPcBenefits(active.cards):'';
@@ -2776,7 +2498,7 @@ function vBanksDashboard(){
  <div class="vBanksPc-metrics" aria-label="Situación bancaria">${vBanksPcKpis(active,selected,f,prior)}</div>
  <div class="vBanksPc-grid" aria-label="Instituciones y sus productos">
   <aside class="vBanksPc-bank-list" aria-label="Seleccionar institución"><header><h2>Mis bancos <small>(${institutions.length})</small></h2><button type="button" class="btn ghost sm" data-act="addBank" aria-label="Agregar institución">${icon('plus')}</button></header><div class="vBanksPc-bank-options">${options.map(x=>`<button type="button" class="vBanksPc-bank${(bankId||V_BANKS_ALL)===x.id?' is-selected':''}" data-act="bankDetails" data-id="${sanitize(x.id)}" aria-pressed="${(bankId||V_BANKS_ALL)===x.id}">${x.mark}<span><strong>${sanitize(x.name)}</strong><small>${sanitize(x.note)}</small></span><b class="${x.net>0?'positive':''}">${x.net>0?'+':''}${money(x.net)}</b>${x.share===null?'':`<em class="vBanksPc-share">${x.share.toFixed(x.share>=100?0:1)}%</em>`}${icon('arrow')}</button>`).join('')}</div>${filters}</aside>
-  <div class="vBanksPc-center"><section class="vBanksPc-institution${mockup?' vBanksPc-mockup'+(curProd==='all'?' vBanksPc-mp-all':' vBanksPc-mp-detail'):''}">${mockup?`<header class="vBanksPc-mp-head"><h2>${icon('layers')}Mis productos</h2><span class="vBanksPc-mp-total">Total: ${totalProducts} ${totalProducts===1?'producto':'productos'}</span></header>`:`<div class="vBanksPc-institution-summary"><header class="vBanksPc-institution-head"><div>${logo}<div><h2>${name}</h2><p>${info}</p></div></div>${controls}</header>${totals}${creditContext}</div>`}${products}${vBanksPcTotalsStrip(curProd,active,f)}${history}${nonbank}${curProd==='certificates'&&!history&&!nonbank?vBanksCertificates(active.certificates,f.invested,selected?.id):''}</section></div>
+  <div class="vBanksPc-center"><section class="vBanksPc-institution${mockup?' vBanksPc-mockup'+(curProd==='all'?' vBanksPc-mp-all':' vBanksPc-mp-detail'):''}">${mockup?`<header class="vBanksPc-mp-head"><h2>${icon('layers')}Mis productos</h2><span class="vBanksPc-mp-total">Total: ${totalProducts} ${totalProducts===1?'producto':'productos'}</span></header>`:`<div class="vBanksPc-institution-summary"><header class="vBanksPc-institution-head"><div>${logo}<div><h2>${name}</h2><p>${info}</p></div></div>${controls}</header>${totals}${creditContext}</div>`}${products}${!mockup?vBanksPcTotalsStrip(curProd,active,f):''}${history}${nonbank}${curProd==='certificates'&&!history&&!nonbank?vBanksCertificates(active.certificates,f.invested,selected?.id):''}</section></div>
   ${insights}
  </div></div>`;
 }
@@ -8169,31 +7891,10 @@ function onAction(action,el){let id=el.dataset.id,ccy=el.dataset.ccy;switch(acti
 case 'v68WalletSelect':v139WalletChooseCard(id);break;
 case 'walletEvoRange':{const sec=el.closest('.vce');if(sec&&VCE_RANGES.some(r=>r[0]===el.dataset.range)){ui.vCreditEvo=el.dataset.range;vCeRefresh(sec,el.dataset.range)}break}
 case 'walletEvoDelta':{ui.vCreditEvoAbs=!ui.vCreditEvoAbs;document.querySelectorAll('.vce-delta').forEach(b=>{const sp=b.querySelector('span');if(sp)sp.textContent=ui.vCreditEvoAbs?b.dataset.abs:b.dataset.pct});break}
-case 'walletPcSelect':
- if(!isMobileViewport()&&(ui.page==='wallet'||vWalletPcBankScope()!==null)){
-  ui.vWalletPcCard=id||null;ui.vWalletPcConsumption=null;vWalletPcRefresh(el);
- }
- break;
-case 'walletPcConsumption':
- if(!isMobileViewport()&&(ui.page==='wallet'||vWalletPcBankScope()!==null)){
-  ui.vWalletPcConsumption=ui.vWalletPcConsumption===id?null:id;vWalletPcRefresh(el);
- }
- break;
-case 'walletPcCuts':
-case 'walletPcConsumptionDetail':{
- if(isMobileViewport()||(ui.page!=='wallet'&&vWalletPcBankScope()===null))break;
- const all=vWalletPcCards(),active=all.find(c=>String(c.id)===ui.vWalletPcCard),list=ui.page==='wallet'?vWalletPcSelectedCards(all):active?[active]:all;
- if(action==='walletPcCuts'){
-  v176CardInsight(list,['DOP','USD'].includes(ccy)?ccy:undefined,el.dataset.mode==='pending');
-  if(ui.page==='wallet')document.querySelector('.v176-card-insight-modal .close')?.focus({preventScroll:true});
-  break;
- }
- const {byCard,totals}=v1301WalletConsumption(list);
- const equivalent=row=>row.missingFx?'—':vWalletPcAmount(row.equivalent,'DOP',2);
- const items=list.map(c=>{const row=byCard.get(c.id);return `<div class="v176-credit-row"><span><strong>${sanitize(c.name)}</strong><small>${vWalletPcSplit(row.DOP,row.USD)}</small></span><b>${equivalent(row)}</b></div>`}).join('');
- const dialog=document.getElementById('modal-root');
- dialog.innerHTML=`<div class="modal-layer" data-backdrop="true"><section class="modal wide v176-card-insight-modal" role="dialog" aria-modal="true" aria-label="Consumo histórico"><header class="modal-head"><h2>Consumo histórico</h2><button type="button" class="close" data-act="closeModal" aria-label="Cerrar">×</button></header><div class="v176-credit-total"><span><small>Consumo total</small><b>${equivalent(totals)}</b></span></div><div class="v176-credit-rows">${items||'<p>Aún no hay tarjetas registradas.</p>'}</div></section></div>`;
- dialog.querySelector('.close')?.focus();
+case 'banksCuts':{
+ if(isMobileViewport())break;
+ const {active}=vBanksScope(),detail=ui.vBanksProductDetail,one=detail?.kind==='cards'?active.cards.find(c=>c.id===detail.id):null;
+ v176CardInsight(one?[one]:active.cards,['DOP','USD'].includes(el.dataset.ccy)?el.dataset.ccy:undefined,false);
  break;
 }
 case 'walletReturnEntry':{
@@ -8235,15 +7936,14 @@ case 'pendingConfirm':openPendingOperation(id);break;
    if(id==='mobilesearch'){vExploreOpenSearch();break}
    if(id==='mobilehub'){ui.exploreSearch=false;ui.v154MobileSearchQuery='';v154MobileCategory=null}
    v8SearchDestination=null;if(ui.incDetail&&history.state&&history.state.incDetail){try{history.back()}catch(_){}}ui.incDetail=null;
-   ui.vWalletPcOpenedCard=false;
    ui.vWalletPcBenefits=false;
    if(id==='wallet'){ui.walletCardDetail=false;if(ui.cardId)ui.cardId=null}
-   if(id==='wallet'&&!isMobileViewport()){ui.vWalletPcCard=null;ui.vWalletPcConsumption=null;}
    if(id==='settings' && ui.page!=='settings')v242SettingsPane='home';
+  const fromCredit=ui.page==='credit'&&ui.credFrom==='banks'; // Evolución crediticia vuelve a Tarjetas de Bancos
   ui.page=id==='kpis'?'overview':id==='transactions'?'register':['projection','vision','payments'].includes(id)?'patrimony':id;
   if(id==='accounts')ui.accountId=null;if(id==='loans')ui.loanId=null;if(id==='cards'){ui.cardId=null;ui.cardDetailTab='status'} // volver a la lista al entrar desde el menú
   if(ui.page==='register')ui.movementTab='all'; // Movimientos conserva su historial; el botón Registrar abre el asistente.
-  if(ui.page==='banks'){ui.vBanksPcProduct='all';vBanksSelect(V_BANKS_ALL);}
+  if(ui.page==='banks'){ui.vBanksPcProduct=fromCredit&&!isMobileViewport()?'cards':'all';vBanksSelect(V_BANKS_ALL);}
  if(ui.page==='income')ui.innerViews.income='overview';
  if(id==='projection')ui.projectionMenu=false;
  ui.quickCommitment=null;ui.mobile=false;
@@ -8300,7 +8000,7 @@ case 'banksCloseProduct':{
  ui.vBanksProductDetail=null;ui.vBanksPcBenefits=false;ui.loanId=null;
  render();
  if(!isMobileViewport())window.scrollTo(0,0);
- if(id)document.querySelector(`.vBanksPc :is([data-act="banksOpenProduct"],[data-act="loanDetails"],[data-act="walletPcSelect"])[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:!isMobileViewport()});
+ if(id)document.querySelector(`.vBanksPc :is([data-act="banksOpenProduct"],[data-act="loanDetails"])[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:!isMobileViewport()});
  break;
 }
 case 'banksPcCloseBenefits':
@@ -8311,10 +8011,9 @@ case 'banksPcCloseBenefits':
   break;
 case 'walletPcCloseBenefits':
  ui.vWalletPcBenefits=false;render();window.scrollTo(0,0);
- document.querySelector('.vWalletPc-return button')?.focus({preventScroll:true});
  break;
 case 'goAccount':ui.accountId=id;ui.page='accounts';render();setTimeout(()=>document.querySelector('.panel.section')?.scrollIntoView({behavior:'smooth'}),50);break;
-case 'goCard':if(vWalletPcBankScope()!==null){vBanksOpenDesktopProduct('cards',id);break;}ui.vWalletPcOpenedCard=!isMobileViewport()&&ui.page==='wallet';ui.cardId=id;ui.page='cards';render();setTimeout(()=>document.querySelector('.card-detail')?.scrollIntoView({behavior:'smooth'}),50);break;
+case 'goCard':if(!isMobileViewport()&&ui.page==='banks'){vBanksOpenDesktopProduct('cards',id);break;}ui.cardId=id;ui.page='cards';render();setTimeout(()=>document.querySelector('.card-detail')?.scrollIntoView({behavior:'smooth'}),50);break;
 case 'goLoan':ui.loanId=id;ui.page='loans';ui.innerViews.loans='overview';loanWorkspace.tab='vision';render();break;
 case 'addCategory':categoryForm();break;
 case 'matrixCategory':{ui.matrixExpanded||={};const key=(el.dataset.kind||'expense')+':'+(el.dataset.cat||'');ui.matrixExpanded[key]=!ui.matrixExpanded[key];render();break;}
@@ -8372,7 +8071,7 @@ case 'cardHistoryBack':ui.cardDetailTab='status';render();setTimeout(()=>documen
 case 'cardHistoryCurrency':ui.cardHistoryCurrency=id==='USD'?'USD':'DOP';render();break;
 case 'cardHistoryYearPrev':ui.cardHistoryYear=Math.max(2015,Number(ui.cardHistoryYear||nowYear())-1);render();break;
 case 'cardHistoryYearNext':ui.cardHistoryYear=Math.min(nowYear(),Number(ui.cardHistoryYear||nowYear())+1);render();break;
-case 'closeCardDetails':ui.cardId=null;ui.cardDetailTab='status';ui.walletCardDetail=false;ui.vWalletPcOpenedCard=false;ui.page='wallet';v8SearchDestination=null;render();window.scrollTo(0,0);break;
+case 'closeCardDetails':ui.cardId=null;ui.cardDetailTab='status';ui.walletCardDetail=false;ui.page='wallet';v8SearchDestination=null;render();window.scrollTo(0,0);break;
 case 'payCard':{let c=card(id),a=db.accounts.find(x=>!x.archived&&x.kind!=='cash')||db.accounts.find(x=>!x.archived)||db.accounts[0];const d1015=v1015CardPayDefaults(c,ccy||'DOP','cut');transactionForm({type:'card_payment',cardId:id,currency:d1015.ccy,accountId:a?.id||'',paymentChannel:a?.kind==='cash'?'presencial':'internet_banking',amount:'',cardPaymentMode:d1015.mode,category:''});if(d1015.note)toast(d1015.note);break}
 case 'addLoan':loanForm(null,id);break;
 case 'editLoan':loanForm(id);break;
@@ -11208,7 +10907,7 @@ function vCrStrategist(M,k){
 }
 function vCreditPage(){
  const M=vCrModel();
- const title=`<header class="vcr-hero"><button type="button" class="vcr-back" data-act="navigate" data-id="wallet">${icon('arrow')}<span>Wallet</span></button><h1 data-vi-title>Evolución crediticia</h1></header>`;
+ const title=`<header class="vcr-hero"><button type="button" class="vcr-back" data-act="navigate" data-id="${ui.credFrom==='banks'||!isMobileViewport()?'banks':'wallet'}">${icon('arrow')}<span>${ui.credFrom==='banks'||!isMobileViewport()?'Bancos':'Wallet'}</span></button><h1 data-vi-title>Evolución crediticia</h1></header>`;
  if(!M)return `<div class="vcr">${title}<section class="vcr-panel"><p class="vcr-empty">Cargando Evolución crediticia…</p></section></div>`;
  if(!M.cards.length)return `<div class="vcr">${title}<section class="vcr-panel"><p class="vcr-empty">Añade tus tarjetas en Wallet para conocer tu evolución crediticia.</p><button type="button" class="vcr-btn" data-act="addCard">${icon('plus')}<span>Añadir tarjeta</span></button></section></div>`;
  const k=vCrKey(M),per=VCR_PERIODS.some(p=>p[0]===ui.credPeriod)?ui.credPeriod:'all';
@@ -11221,8 +10920,9 @@ function vCreditPage(){
   ${vCrEntities(M,k,sel)}${vCrStrategist(M,k)}</div>`;
 }
 pages.credit=vCreditPage;
-function vCrEntry(){
- return `<button type="button" class="vcr-entry" data-act="navigate" data-id="credit"><span class="vcr-entry-ico" aria-hidden="true">${icon('chart')}</span><span><strong>Evolución crediticia</strong><small>Límites, entidades y crecimiento</small></span>${icon('arrow')}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cred-from]');if(b)ui.credFrom=b.dataset.credFrom},true);
+function vCrEntry(from='wallet'){
+ return `<button type="button" class="vcr-entry" data-act="navigate" data-id="credit" data-cred-from="${from}"><span class="vcr-entry-ico" aria-hidden="true">${icon('chart')}</span><span><strong>Evolución crediticia</strong><small>Límites, entidades y crecimiento</small></span>${icon('arrow')}</button>`;
 }
 /* ---- formularios (hoja estándar de viver) ---- */
 function vCrSheet(id,title,sub,body,submit){
@@ -16919,9 +16619,6 @@ document.addEventListener('click',function(event){
   const act=el.dataset.act,id=el.dataset.id;
   if(act==='openBenefitComparison'||(act==='navigate'&&id==='benefits')){
     event.preventDefault();event.stopImmediatePropagation();
-    if(act==='openBenefitComparison'&&!isMobileViewport()&&el.closest('.vWalletPc')){
-      v144RunAction('open-benefits',el);return;
-    }
     ui.v230BenefitsFrom=ui.page;
     ui.v230BenefitComparison=true;
     ui.v144BenefitsCard='all';
@@ -21509,7 +21206,7 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
  }
  function detalle(c,bankView=false){
   const tier=CARD_TIER_NAMES[cardTierKey(c)]||'Tarjeta';
-  return `<div class="v1190 v1190-card"><button type="button" class="v1190-back" data-act="${bankView?'banksPcCloseCard':'closeCardDetails'}">${G('<path d="M19 12H5m6-6-6 6 6 6"/>')}<span>${bankView?'Volver a '+esc(bankOf(c)):(isMobileViewport()||ui.vWalletPcOpenedCard)?'Volver a Wallet':'Tarjetas'}</span></button>
+  return `<div class="v1190 v1190-card"><button type="button" class="v1190-back" data-act="${bankView?'banksPcCloseCard':'closeCardDetails'}">${G('<path d="M19 12H5m6-6-6 6 6 6"/>')}<span>${bankView?'Volver a '+esc(bankOf(c)):isMobileViewport()?'Volver a Wallet':'Tarjetas'}</span></button>
    <section class="v1190-hero"><div><span class="v1190-kick">${esc(bankOf(c))}</span><h2>${esc(c.name)}</h2><p>${esc(tier)} · •••• ${esc(c.last4||'—')}</p></div><div class="v1290-actions"><button type="button" class="v1190-primary" data-act="payCard" data-id="${esc(c.id)}">${G('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18"/>')}<span>Registrar pago</span></button><button type="button" class="v1290-secondary" data-act="annualFee" data-id="${esc(c.id)}">Anualidad y seguros</button></div></section>
    <div class="v1190-grid">${bloque(c,'DOP')}${bloque(c,'USD')}</div>
    ${v1290AnnualLedger(c)}

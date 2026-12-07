@@ -101,5 +101,36 @@
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric strong.is-line{white-space:normal!important;font-size:clamp(14px,1.1vw,17px)!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-top{align-self:stretch!important;justify-self:stretch!important;width:100%!important}
  html body #app#app#app main.vBanksPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vBanksPc-overview-metric{align-self:stretch!important;margin-top:auto!important}
-/* Wallet PC: «Estado del crédito» con altura estable al elegir un banco (la gráfica inferior no salta) */
- html body #app#app#app main.vWalletPc-world #page#page#page#page:not(#vk-x):not(#vk-y) .vWalletPc-state{min-height:372px}
+
+/* Bancos PC · navegación con conteos, lista sin encabezado repetido y acceso a Evolución crediticia */
+@media (min-width:791px){
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-product-filter button span em{font-style:normal;font-weight:600;opacity:.75}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-lane>header.is-bare{display:flex;justify-content:flex-end;padding:0 4px 6px!important;min-height:0}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-lane .vcr-entry{margin:6px 0 0}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-lanes .vBanksPc-product small{white-space:normal}
+}
+@media (min-width:791px){
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-product-filter button span{white-space:nowrap}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mp-detail .vBanksPc-product-filter button{padding:4px 6px!important;font-size:clamp(12px,.82vw,14px)!important;gap:4px!important}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-product-filter button span em{color:inherit}
+}
+
+/* Bancos PC · píldoras y «Consumo por tipo» derivados del color de acento del usuario (sin verdes ni tonos fijos) */
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-category-icon{background:var(--vx-accent-soft,color-mix(in srgb,var(--vx-accent,#6d69f1) 18%,transparent))!important;color:var(--vx-accent-text,var(--vx-accent,#6d69f1))!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-consumption-rows .vBanksPc-meter{background:color-mix(in srgb,var(--vx-accent,#6d69f1) 14%,transparent)!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-consumption-rows .vBanksPc-meter i,
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mp-detail .vBanksPc-meter i{background:linear-gradient(90deg,var(--vx-accent-strong,#6d69f1),color-mix(in srgb,var(--vx-accent,#6d69f1) 60%,#fff))!important}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-product-filter button.is-active,
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mp-detail .vBanksPc-product-filter button[aria-pressed="true"]{background:linear-gradient(135deg,var(--vx-accent-strong,#6d69f1),color-mix(in srgb,var(--vx-accent,#6d69f1) 62%,#fff))!important;color:var(--vx-on-accent,#fff)!important}
+
+/* Bancos PC · Cortes pendientes bajo «Beneficios y retorno» */
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts{display:flex;flex-direction:column;gap:10px;padding:14px 18px;border-radius:var(--vx-r-lg,24px);background:var(--vx-glass-1,rgba(255,255,255,.5));border:1px solid var(--vx-edge,rgba(255,255,255,.6));flex:0 0 auto}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts>header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts h2{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--vx-fs-title,17px)}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts h2 svg{width:18px;height:18px;color:var(--vx-accent-text,var(--vx-accent))}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;border-radius:var(--vx-r-md,16px);border:1px solid var(--vx-hairline,rgba(0,0,0,.08));background:var(--vx-glass-2,rgba(255,255,255,.4));color:var(--vx-text);cursor:pointer;font:inherit}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts button:disabled{opacity:.5;cursor:default}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts button svg{width:14px;height:14px;color:var(--vx-text-3)}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts .wallet-cut-status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--vx-accent-soft);color:var(--vx-accent-text)}
+html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-cuts .wallet-cut-status.negative{background:color-mix(in srgb,var(--vx-negative,#d6455d) 14%,transparent);color:var(--vx-negative,#d6455d)}

@@ -43,7 +43,8 @@ const open=require('./harness.js');
     await page.evaluate(()=>{
      const d=window.__T.dbg(),c=d.cards[0];if(!c)throw new Error('Falta tarjeta demo');
      const clone={...c,id:'v1290-test-'+innerWidth,name:'Tarjeta V1290',archived:false};
-     d.cards.push(clone);window.__T.ui().cardId=clone.id;window.__T.go('cards');
+     d.cards.push(clone);if(innerWidth>790){window.__T.ui().vBanksProductDetail={kind:'cards',id:clone.id};window.__T.go('banks')}else{window.__T.ui().cardId=clone.id;window.__T.go('cards')}   // en escritorio la ficha de tarjeta vive en Bancos
+    
     });
     assert.equal(await page.locator('.v1190-primary[data-act="payCard"]').count(),1);
     assert.equal(await page.locator('.v1290-secondary[data-act="annualFee"]').count(),1);

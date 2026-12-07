@@ -19,13 +19,14 @@ db.transactions=[
 ];`;
 /* Cálculo independiente (aritmética propia): saldo DOP y USD por fecha */
 const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',-400],['2026-11-25',30],['2026-12-01',-100]].filter(x=>x[0]<=d).reduce((s,x)=>s+x[1],0);const usd=[['2026-11-20',10]].filter(x=>x[0]<=d).reduce((s,x)=>s+x[1],0);return {dop,usd,v:dop+usd*60}};
+process.env.TOUCH='1'; /* Wallet PC ya no existe: la evolución del crédito utilizado vive en Wallet móvil */
 (async()=>{const b=await (process.env.EVO_BROWSER==='webkit'?webkit:chromium).launch();
  try{
   /* 1 · Exactitud financiera y reconciliación con Wallet (PC y móvil, datos de la demostración) */
-  for(const [w,h,t] of [[1440,900,''],[390,844,'1']]){
-   if(t)process.env.TOUCH='1';else delete process.env.TOUCH;
+  for(const [w,h,t] of [[430,932,''],[390,844,'1']]){
+   
    const {p,ctx}=await open(b,w,h,CLOCK);const errs=[];p.on('pageerror',e=>errs.push(e.message));
-   await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(900);
+   await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(900);
    const s=await p.evaluate(()=>window.__T.ser('12m'));
    const txt=await p.evaluate(()=>document.getElementById('page').innerText.replace(/\s+/g,' '));
    const m=txt.match(/deuda utilizada\s*RD\$([\d,]+(?:\.\d+)?)/i);ok(m,`${w}: se encuentra «Deuda utilizada»`);
@@ -36,9 +37,9 @@ const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',
    if(w<791)eq(await p.locator('.vWalletPc, .vWalletPc-panel, .vWalletPc-period').count(),0,`${w}: nada exclusivo de Wallet PC en el móvil`);
    const abs=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);ok(abs,`${w}: sin desborde horizontal`);
    eq(errs.length,0,`${w}: sin errores (${errs[0]||''})`);await ctx.close()}
-  delete process.env.TOUCH;
+  
   /* 2 · Escenario aislado: saldo por fecha = cálculo independiente (compras, pago, reembolso, interés, US$) */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(c=>window.__T.mut(c),ESC);
+  {const {p,ctx}=await open(b,430,932,CLOCK);await p.evaluate(c=>window.__T.mut(c),ESC);
    const s=await p.evaluate(()=>window.__T.ser('12m'));
    for(const q of s.pts){const e=indep(q.d);ok(Math.abs(q.v-e.v)<.005&&Math.abs(q.dop-e.dop)<.005&&Math.abs(q.usd-e.usd)<.005,`saldo al ${q.d}: app ${q.v} vs independiente ${e.v}`)}
    ok(!s.pts.some(q=>q.d<'2026-08-01'),'no se dibuja nada antes de la apertura de la tarjeta (ni ceros ni interpolación)');
@@ -53,26 +54,26 @@ const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',
    eq(await cnt('12m'),5,'12 meses: ago, sep, oct, nov y hoy');eq(await cnt('ytd'),5,'año actual: solo desde la apertura');eq(await cnt('all'),5,'histórico completo');
    await ctx.close()}
   /* 3 · N/D cuando el período anterior es cero + historial insuficiente + tasa ausente */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);
+  {const {p,ctx}=await open(b,430,932,CLOCK);
    await p.evaluate(c=>window.__T.mut(c),`db.settings.fx=60;db.cards=[{id:"e1",name:"Prueba",bankId:db.banks[0].id,cutDay:21,dueDay:16,minPct:5,aprDOP:42,aprUSD:30,limitDOP:1000,limitUSD:10,opened:"2026-08-01",openingDOP:0,openingUSD:0}];db.transactions=[{id:"b1",type:"card_charge",date:"2026-12-01",amount:200,currency:"DOP",cardId:"e1",category:"Compras personales"}]`);
    const s=await p.evaluate(()=>window.__T.ser('12m'));eq(s.pct,null,'periodo anterior en cero: porcentaje desconocido (N/D)');eq(s.abs,200,'variación absoluta = 200');
-   await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(500);
+   await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(500);
    ok(/N\/D/.test(await p.locator('.vce-delta').innerText()),'el indicador muestra N/D');
    await p.evaluate(c=>window.__T.mut(c),`db.cards=[{id:"e2",name:"Nueva",bankId:db.banks[0].id,cutDay:21,dueDay:16,minPct:5,aprDOP:42,aprUSD:30,limitDOP:1000,limitUSD:10,opened:"2026-12-02",openingDOP:0,openingUSD:0}];db.transactions=[]`);
-   await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(500);
+   await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(500);
    ok(/historial suficiente/.test(await p.locator('.vce').innerText()),'una sola fecha conocida: estado informativo, sin gráfica inventada');
-   await p.evaluate(c=>window.__T.mut(c),ESC+'db.settings.fx=0');await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(500);
+   await p.evaluate(c=>window.__T.mut(c),ESC+'db.settings.fx=0');await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(500);
    ok(/tasa RD\$\/US\$/.test(await p.locator('.vce').innerText()),'sin tasa de cambio y con deuda en US$: aviso, no un número engañoso');
    await ctx.close()}
   /* 4 · Tarjeta sin fecha de apertura: el historial empieza en su primer movimiento (no se rellena con ceros) */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);
+  {const {p,ctx}=await open(b,430,932,CLOCK);
    await p.evaluate(c=>window.__T.mut(c),`db.settings.fx=60;db.cards=[{id:"e3",name:"SinFecha",bankId:db.banks[0].id,cutDay:21,dueDay:16,minPct:5,aprDOP:42,aprUSD:30,limitDOP:1000,limitUSD:10,openingDOP:0,openingUSD:0}];db.transactions=[{id:"c1",type:"card_charge",date:"2026-10-05",amount:300,currency:"DOP",cardId:"e3",category:"Compras personales"}]`);
    const s=await p.evaluate(()=>window.__T.ser('12m'));ok(s.pts.length>=2&&s.pts[0].d>='2026-10-05',`sin fecha de apertura: primera fecha ${s.pts[0]?.d} (≥ primer movimiento)`);ok(s.pts.every(q=>q.v>0),'ningún cero inventado antes del primer movimiento');await ctx.close()}
   /* 5 · Interacción, filtros en pantalla, tooltip, alternar variación (PC y móvil) y responsive */
-  for(const [w,h,t] of [[1440,900,''],[1024,700,''],[768,1024,''],[390,844,'1'],[320,640,'1']]){
-   if(t)process.env.TOUCH='1';else delete process.env.TOUCH;
+  for(const [w,h,t] of [[430,932,''],[390,844,''],[360,740,''],[320,640,'']]){
+   
    const {p,ctx}=await open(b,w,h,CLOCK);const errs=[];p.on('pageerror',e=>errs.push(e.message));
-   await p.evaluate(c=>window.__T.mut(c),ESC);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(900);
+   await p.evaluate(c=>window.__T.mut(c),ESC);await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(900);
    if(await p.locator('details.vce-fold:not([open])').count()){await p.locator('details.vce-fold > summary').click();await p.waitForTimeout(300)}
    eq(await p.locator('.vce-ranges [aria-pressed="true"]').getAttribute('data-range'),'30d',`${w}: por defecto últimos 30 días`);
    const plot=p.locator('.vce-plot');await plot.scrollIntoViewIfNeeded();const box=await plot.boundingBox();ok(box&&box.width>150&&box.height>100,`${w}: gráfica visible (${box&&Math.round(box.width)}×${box&&Math.round(box.height)})`);
@@ -90,27 +91,15 @@ const indep=d=>{const dop=[['2026-09-10',1000],['2026-10-15',500],['2026-11-15',
    const inside=await p.evaluate(()=>{const c=document.querySelector('.vce').getBoundingClientRect();return [...document.querySelectorAll('.vce-svg text,.vce-svg circle')].every(e=>{const r=e.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1})});
    ok(inside,`${w}: etiquetas y puntos dentro del componente`);
    eq(errs.length,0,`${w}: sin errores`);await ctx.close()}
-  delete process.env.TOUCH;
-  /* 6 · Selección de banco en Wallet PC: la gráfica sigue al producto elegido y su último valor = Deuda utilizada */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(1200);
-   const box0=await p.evaluate(()=>{const q=document.querySelector('.vce').getBoundingClientRect(),g=document.querySelector('.vWalletPc-state').getBoundingClientRect(),d=document.documentElement.scrollHeight;return [q.top,q.height,q.width,g.height,d].map(Math.round).join(',')});
-   const prods=p.locator('.vWalletPc-product-list button[data-id]:not([data-id=""])');const k=await prods.count();ok(k>=2,'hay bancos que filtrar');
-   for(let i=0;i<Math.min(k,2);i++){await prods.nth(i).click();await p.waitForTimeout(500);
-    const txt=await p.evaluate(()=>document.getElementById('page').innerText.replace(/\s+/g,' '));const m=txt.match(/deuda utilizada\s*RD\$([\d,]+(?:\.\d+)?)/i);const stat=Number(m[1].replace(/,/g,''));
-    const ids=(await p.locator('.vce').getAttribute('data-vce-ids')).split(',');const s=await p.evaluate(x=>window.__T.ser('12m',x),ids);
-    ok(Math.abs(s.pts[s.pts.length-1].v-stat)<=0.5,`banco ${i+1}: último punto ${s.pts[s.pts.length-1].v} = Deuda utilizada ${stat}`)
-    const boxN=await p.evaluate(()=>{const q=document.querySelector('.vce').getBoundingClientRect(),g=document.querySelector('.vWalletPc-state').getBoundingClientRect(),d=document.documentElement.scrollHeight;return [q.top,q.height,q.width,g.height,d].map(Math.round).join(',')});
-    const A=box0.split(',').map(Number),B=boxN.split(',').map(Number);
-    ok(Math.abs(B[0]-A[0])<=24&&B[1]===A[1]&&B[2]===A[2]&&Math.abs(B[3]-A[3])<=24,`banco ${i+1}: el gráfico conserva su ancho y casi su posición respecto a «Créditos generales» (${box0} → ${B.slice(0,4)})`);ok(B[4]<=A[4]+2,`banco ${i+1}: la página no crece (${A[4]} → ${B[4]})`)}
-   await ctx.close()}
+  
   /* 7 · Temas claro, oscuro y negro real: la línea es visible y las etiquetas legibles */
   for(const theme of ['light','dark','black']){process.env.THEME=theme;
-   const {p,ctx}=await open(b,1440,900,CLOCK);await p.evaluate(c=>window.__T.mut(c),ESC);await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(900);
+   const {p,ctx}=await open(b,430,932,CLOCK);await p.evaluate(c=>window.__T.mut(c),ESC);await p.evaluate(()=>{window.__T.go('wallet');const v=document.querySelector('.vce');if(v)v.open=true});await p.waitForTimeout(900);
    const st=await p.evaluate(()=>{const l=getComputedStyle(document.querySelector('.vce-line')),y=getComputedStyle(document.querySelector('.vce-ylab')),bg=getComputedStyle(document.querySelector('.vce')).backgroundColor;return {stroke:l.stroke,fill:y.fill,bg}});
    ok(st.stroke&&st.stroke!=='none'&&st.fill&&st.fill!=='none',`tema ${theme}: línea y etiquetas con color propio (${st.stroke} / ${st.fill})`);await ctx.close()}
   delete process.env.THEME;
   /* 8 · Rendimiento: histórico con 3.000 movimientos y 6 tarjetas en < 600 ms; segunda llamada (caché) < 20 ms */
-  {const {p,ctx}=await open(b,1440,900,CLOCK);
+  {const {p,ctx}=await open(b,430,932,CLOCK);
    await p.evaluate(c=>window.__T.mut(c),`db.settings.fx=60;db.cards=[...Array(6)].map((_,i)=>({id:"p"+i,name:"P"+i,bankId:db.banks[0].id,cutDay:21,dueDay:16,minPct:5,aprDOP:42,aprUSD:30,limitDOP:1e6,limitUSD:1e4,opened:"2023-01-01",openingDOP:0,openingUSD:0}));db.transactions=[...Array(3000)].map((_,i)=>({id:"pt"+i,type:i%7===0?"card_payment":"card_charge",date:new Date(2023,0,1+Math.floor(i/2.4)).toISOString().slice(0,10),amount:50+(i%13)*10,currency:i%5===0?"USD":"DOP",cardId:"p"+(i%6),accountId:db.accounts[0].id,category:"Compras personales"}))`);
    const r=await p.evaluate(()=>{const t0=performance.now();window.__T.ser('all');const a=performance.now()-t0;const t1=performance.now();window.__T.ser('all');return {a,b:performance.now()-t1}});
    ok(r.a<600,`rendimiento: histórico completo ${r.a.toFixed(0)} ms`);ok(r.b<30,`caché: segunda lectura ${r.b.toFixed(1)} ms`);await ctx.close()}

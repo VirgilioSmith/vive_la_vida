@@ -1,26 +1,7 @@
 /* Wallet y Bancos (PC): densidad compacta para que ambas vistas quepan sin scroll al 90 % de zoom.
    Solo reduce alturas y rellenos; no oculta información ni recorta contenido. */
 @media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic{--cp-pad:10px 14px}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-stat:not(#vk-x){min-height:0!important;padding:8px 14px!important;gap:8px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-stat :is(.vWalletPc-symbol,.vWalletPc-symbol svg):not(#vk-x){transform:scale(.82);transform-origin:left center}
  html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-grid .vWalletPc-panel:not(.vWalletPc-stat):not(#vk-x){padding:12px 14px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-grid>.vce:not(#vk-x){padding:10px 14px!important;gap:6px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vce-plot:not(#vk-x){height:clamp(90px,14vh,170px)!important;min-height:0!important}
- html body #app#app#app main.vWalletPc-world #page#page .vce-plot svg:not(#vk-x){height:100%!important}
- html body #app#app#app main.vWalletPc-world #page#page .vce-ranges button:not(#vk-x){height:24px!important;min-height:0!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-ring:not(#vk-x){width:92px!important;height:92px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-ring>div:not(#vk-x){width:68px!important;height:68px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-ring strong:not(#vk-x){font-size:21px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit .vx-money:not(#vk-x){line-height:1.15!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-state-main:not(#vk-x){gap:14px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit-row:not(#vk-x){min-height:0!important;padding:4px 6px!important}
- html body #app#app#app main.vWalletPc-world #page#page :is(.vWalletPc-limit-row,.vWalletPc-product-list button) .vWalletPc-product-mark:not(#vk-x){width:32px!important;height:32px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-product-list button:not(#vk-x){min-height:0!important;padding:6px 8px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-product-list:not(#vk-x){gap:6px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-right:not(#vk-x){gap:8px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-grid:not(#vk-x){gap:8px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic:not(#vk-x){gap:8px!important}
 
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metrics:not(#vk-x){gap:10px!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-metrics>*:not(#vk-x){min-height:0!important;padding:8px 14px!important;gap:6px!important}
@@ -28,20 +9,6 @@
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-bank:not(#vk-x){min-height:0!important;padding:6px 10px!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-bank-options:not(#vk-x){gap:6px!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile:not(#vk-x){min-height:0!important;padding:4px 10px!important}
-}
-@media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-bank-context:not(#vk-x){margin:0!important;gap:8px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-bank-context .vWalletPc-product-mark:not(#vk-x){width:28px!important;height:28px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-card-actions:not(#vk-x){padding-top:6px!important;margin-top:0!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-card-actions button:not(#vk-x){padding:4px 10px!important;min-height:0!important}
-}
-@media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit>strong:not(#vk-x){font-size:clamp(22px,2vw,30px)!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit small:not(#vk-x){font-size:12px!important;line-height:1.2!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit:not(#vk-x){gap:2px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limit-row .vWalletPc-product-mark:not(#vk-x){width:28px!important;height:28px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-state:not(#vk-x){gap:6px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-limits:not(#vk-x){gap:4px!important;padding-top:6px!important}
 }
 @media (min-width:791px){
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-crow.is-gen{position:relative;cursor:pointer}
@@ -59,9 +26,4 @@
 @media (min-width:791px){
  html body #app#app#app main:is(.vWalletPc-world,.vBanksPc-world) #page#page:not(#vk-x){padding-bottom:0!important}
  html body #app#app#app main:is(.vWalletPc-world,.vBanksPc-world):not(#vk-x){padding-bottom:6px!important}
-}
-@media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-state>header:not(#vk-x){display:flex!important;align-items:center!important;gap:12px!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-state>header .vWalletPc-bank-context:not(#vk-x){margin:0 0 0 auto!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-state>header .vWalletPc-bank-context small:not(#vk-x){display:block}
 }

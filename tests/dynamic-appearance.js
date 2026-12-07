@@ -83,7 +83,7 @@ async function themeMatrix(browser,width,mode,activePalettes){
    await p.evaluate(palette=>{const t=window.__T;t.dbg().settings.paletteChoice=palette;t.go('overview');},palette);
    const ambient=await style(p,'body','backgroundImage');
    assert.match(ambient,/radial-gradient/);assert.notEqual(ambient,seen.ambient);seen.ambient=ambient;
-   for(const route of ['overview','banks','wallet',mobile?'mobilehub':'register']){
+   for(const route of ['overview','banks',...(mobile?['wallet','mobilehub']:['register'])]){
     await go(p,route);
     /* El brillo del acento alterna de lado según la página (vAmbientSide): el fondo es el mismo POR PÁGINA y cambia con el acento */
     const routeAmbient=await style(p,'body','backgroundImage');
@@ -92,9 +92,9 @@ async function themeMatrix(browser,width,mode,activePalettes){
     assert.equal(await style(p,'main.main','backgroundImage'),'none',`${route}: no local gradient`);
     assert.equal(await style(p,'main.main','backgroundColor'),'rgba(0, 0, 0, 0)',`${route}: no opaque background`);
     if(route==='banks'||route==='wallet'){
-     const root=route==='banks'?(mobile?'.vBanks-mobile':'.vBanksPc'):(mobile?'.v68-wallet':'.vWalletPc');
+     const root=route==='banks'?(mobile?'.vBanks-mobile':'.vBanksPc'):'.v68-wallet';
      await p.locator(root).waitFor();
-     const targets=route==='banks'?(mobile?['.vBanks-mobile-hero','.vBanks-mobile-selector','.vBanks-mobile-tiles button svg']:['.vBanksPc-product-filter button[aria-pressed="true"]']):(mobile?['[aria-label="Seleccionar Créditos generales"] .v266-physical-card','.v266-wallet-actions button > span']:['.vWalletPc-stat.is-limit','.vWalletPc-product-mark.is-global','.vWalletPc-state-main .vWalletPc-ring']);
+     const targets=route==='banks'?(mobile?['.vBanks-mobile-hero','.vBanks-mobile-selector','.vBanks-mobile-tiles button svg']:['.vBanksPc-product-filter button[aria-pressed="true"]']):['[aria-label="Seleccionar Créditos generales"] .v266-physical-card','.v266-wallet-actions button > span'];
      /* Hay superficies semánticas (estado, límite) que no cambian con el acento: basta que al menos un elemento de acento de la pantalla lo siga */
      let follows=false;
      for(const selector of targets){
@@ -102,7 +102,7 @@ async function themeMatrix(browser,width,mode,activePalettes){
       if(colours!==seen[selector])follows=true;seen[selector]=colours;
      }
      assert.ok(follows,`${route} ${palette}: algún elemento de acento sigue el color elegido`);
-     const financial=route==='banks'?(mobile?'.vBanks-mobile-net strong':'.vBanksPc-metric strong'):(mobile?'.v565-primary strong':'.vWalletPc-stat strong');
+     const financial=route==='banks'?(mobile?'.vBanks-mobile-net strong':'.vBanksPc-metric strong'):'.v565-primary strong';
      const amount=await p.locator(financial).first().innerText();
      const key=`${route}-${width}-${mode}`;values??={};if(values[key])assert.equal(amount,values[key],`${key} ${palette} ${financial}`);else values[key]=amount;
      if(evidence)await p.screenshot({path:path.join(evidence,`${route}-${width}-${mode}-${palette}.png`),fullPage:true,animations:'disabled'});

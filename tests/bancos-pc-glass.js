@@ -110,12 +110,12 @@ module.exports=async function bancosPcGlass(browser){
   {theme:'light',palhex:'#e0457b',width:1672,height:941,shot:'claro-rosa-1672.png'},{theme:'black',palhex:'#16a085',width:1672,height:941,shot:'black-verde-1672.png'}];
  for(const cfg of base)await run(browser,cfg);
  for(const [w,h] of [[1280,800],[1440,900],[1920,1080],[2000,1176]])await run(browser,{theme:'light',width:w,height:h,shot:`claro-${w}.png`});
- // Wallet PC y Bancos móvil permanecen intactos
+ // Wallet PC ya no existe: /wallet en escritorio abre Bancos › Tarjetas
  delete process.env.PALHEX;process.env.THEME='light';
- {const {ctx,p}=await open(browser,1672,941);await p.evaluate(()=>{window.__T.go('overview');window.__T.go('wallet')});await p.waitForSelector('.vWalletPc');
-  assert.equal(await p.locator('.vBanksPc-kpi').count(),0,'Wallet PC no usa los KPI de Bancos');
-  assert.ok(await p.locator('.vWalletPc-stat').count()>=3,'Wallet PC conserva sus KPI');
-  fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:path.join(OUT,'wallet-pc-referencia.png')});await ctx.close()}
+ {const {ctx,p}=await open(browser,1672,941);await p.evaluate(()=>{window.__T.go('overview');window.__T.go('wallet')});await p.waitForSelector('.vBanksPc');
+  assert.equal(await p.locator('.vWalletPc').count(),0,'Wallet PC fue eliminado');
+  assert.ok(await p.locator('.vBanksPc-kpi').count()>=3,'Wallet en PC redirige a Bancos y sus KPI');
+  fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:path.join(OUT,'bancos-pc-tarjetas.png')});await ctx.close()}
  process.env.TOUCH='1';
  {const {ctx,p}=await open(browser,390,844);await p.evaluate(()=>window.__T.go('banks'));await p.waitForSelector('.vBanks-mobile');
   assert.equal(await p.locator('.vBanksPc-kpi').count(),0,'Bancos móvil no usa los KPI de PC');
