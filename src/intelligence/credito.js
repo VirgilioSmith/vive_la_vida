@@ -15,7 +15,7 @@
  const SYM={DOP:'RD$',USD:'US$',ALL:'RD$'};
  const TIER_RANK={classic:1,gold:2,titanium:2,platinum:3,business:3,signature:4,world:4,black:5,worldelite:6,infinite:6,diamond:6,other:0};
  const TIER_NAME={classic:'Clásica',gold:'Gold',platinum:'Platinum',black:'Black',infinite:'Infinite',signature:'Signature',world:'World',worldelite:'World Elite',diamond:'Diamond',business:'Business',titanium:'Titanium',other:'Otra'};
- const PERIODS={'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,all:null};
+ const PERIODS={'3m':3,'6m':6,'1y':12,annual:null,all:null};   /* annual: un punto por año (cierre del 31-dic; el año en curso, hoy) */
 
  const isNum=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x));
  const num=x=>isNum(x)?Number(x):0;
@@ -154,6 +154,11 @@
   const firstDate=(k,bankId)=>{const ds=history.filter(c=>!c.sharedWith&&c.cur[k]&&(!bankId||c.bankId===bankId)).map(c=>c.cur[k].firstDate);return ds.length?ds.sort()[0]:null};
   function series(k,period,bankId){
    const f=firstDate(k,bankId);if(!f)return [];
+   if(period==='annual'){   /* cierre crediticio anual: el límite vigente de cada tarjeta al cierre del año, sin sumar años entre sí */
+    const y0=+f.slice(0,4),y1=+today.slice(0,4),res=[];
+    for(let y=y0;y<=y1;y++){const d=y===y1?today:y+'-12-31';res.push({date:d,...portfolioAt(k,d,bankId)})}
+    return res;
+   }
    const n=PERIODS[period];let from=n?addMonths(today,-n):f;if(from<f)from=f;
    const months=Math.max(1,monthsBetween(from.slice(0,7)+'-01',today.slice(0,7)+'-01')+1);
    const step=months>72?12:months>36?3:1,out=[];

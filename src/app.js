@@ -10765,7 +10765,7 @@ pages.balance=vBalancePage;
    Motor: src/intelligence/credito.js (ViveCredito, puro y sin red). Aquí solo: adaptador de datos, vista y formularios.
    Fuentes: vigencias de límites que viver ya guarda al editar una tarjeta (tarjeta.condiciones), cambios de categoría del
    registro de auditoría, historial manual (db.creditEvents). Nada se envía fuera. */
-const VCR_PERIODS=[['3m','3 M'],['6m','6 M'],['1y','1 A'],['3y','3 A'],['5y','5 A'],['all','Inicio']];
+const VCR_PERIODS=[['3m','3 M'],['6m','6 M'],['1y','1 A'],['annual','Anual'],['all','Inicio']];
 let vCrMemo={sig:'',model:null};
 /* Tarjetas anteriores (canceladas) que el titular registra en Evolución crediticia: solo historia, nunca entran en Wallet ni en saldos. */
 const vCrPastBankId=p=>p.bankId&&bank(p.bankId)?p.bankId:'past-bank:'+String(p.bankName||'Entidad').trim().toLowerCase();
@@ -10830,8 +10830,8 @@ function vCrChart(series,k,per){
  d+=` H${(L+iw).toFixed(1)}`;
  const grid=[0,.25,.5,.75,1].map(f=>{const v=top*f,y=ys(v).toFixed(1);return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="vcr-grid"/><text x="${L-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" class="vcr-ax">${vCrAxis(v,k)}</text>`}).join('');
  const months=(t1-t0)/864e5/30.4,yearly=months>30;
- const ticks=pts.length===1?[pts[0].date]:[0,.25,.5,.75,1].map(f=>new Date(t0+(t1-t0)*f).toISOString().slice(0,10));
- const labels=ticks.map((dt,i)=>`<text x="${xs(dt).toFixed(1)}" y="${H-8}" text-anchor="${ticks.length>1&&i===ticks.length-1?'end':ticks.length>1&&i===0?'start':'middle'}" class="vcr-ax">${sanitize(yearly?dt.slice(0,4):C.monthName(dt))}</text>`).join('');
+  const annual=per==='annual',ticks=pts.length===1?[pts[0].date]:annual?pts.map(p=>p.date).filter((_,i,a)=>a.length<=8||i%Math.ceil(a.length/8)===0||i===a.length-1):[0,.25,.5,.75,1].map(f=>new Date(t0+(t1-t0)*f).toISOString().slice(0,10));
+ const labels=ticks.map((dt,i)=>`<text x="${xs(dt).toFixed(1)}" y="${H-8}" text-anchor="${ticks.length>1&&i===ticks.length-1?'end':ticks.length>1&&i===0?'start':'middle'}" class="vcr-ax">${sanitize(yearly||annual?dt.slice(0,4):C.monthName(dt))}</text>`).join('');
  const rises=pts.map((p,i)=>i&&p.value>pts[i-1].value?`<circle cx="${xs(p.date).toFixed(1)}" cy="${ys(p.value).toFixed(1)}" r="3" class="vcr-rise"/>`:'').join('');
  const last=pts[pts.length-1],lx=xs(last.date),ly=ys(last.value);
  const data=sanitize(JSON.stringify(pts.map(p=>[p.date,p.value])));
@@ -10928,7 +10928,7 @@ function vCreditPage(){
  const k=vCrKey(M),per=VCR_PERIODS.some(p=>p[0]===ui.credPeriod)?ui.credPeriod:'all';
  const sel=M.banks.some(b=>b.id===ui.credBank)||M.formerBanks.some(b=>b.id===ui.credBank)?ui.credBank:'';
  const S=vCrScope(M,k,sel,per),last=S.series.at(-1);
- const periods=`<div class="vcr-seg" role="group" aria-label="Período">${VCR_PERIODS.map(([id,l])=>`<button type="button" data-act="credPeriod" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}" title="${id==='all'?'Desde la primera apertura':l}">${l}</button>`).join('')}</div>`;
+ const periods=`<div class="vcr-seg" role="group" aria-label="Período">${VCR_PERIODS.map(([id,l])=>`<button type="button" data-act="credPeriod" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}" title="${id==='all'?'Historial completo desde el primer registro':id==='annual'?'Cierre crediticio de cada año':id==='1y'?'Últimos 12 meses':'Últimos '+l.replace(' M',' meses')}">${l}</button>`).join('')}</div>`;
  return `<div class="vcr">${title}${vCrFilter(M,sel)}${vCrKpis(S,k,per)}
   <section class="vcr-panel vcr-chart"><header><div><h2>Capacidad crediticia</h2><p class="vcr-readout" aria-live="polite"><b>${last?vCrFull(last.value,k):'—'}</b><span>${last?'Hoy':''}</span></p></div>${periods}</header>${vCrChart(S.series,k,per)}
   ${k==='ALL'?`<p class="vcr-note">Todo en RD$; los US$ se convierten con la tasa de viver (${sanitize(money(M.fx,'DOP'))} por US$).</p>`:''}</section>

@@ -99,6 +99,10 @@ ok('sin tarjetas: no inventa series',!E.series('DOP','all').length);
  ok('Todo en RD$ = RD$ + US$ × tasa (800,000 + 1,000 × 60)',H.portfolioAt('ALL',today).value===C.cents(800000+1000*60),H.portfolioAt('ALL',today));
  ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===C.cents(300000+1000*60)&&H.ranking('ALL')[0].id==='new');
  ok('serie por entidad: Banco Antiguo en 2015 = 230,000',H.portfolioAt('DOP','2015-06-30','old').value===230000&&H.series('DOP','all','new')[0].date==='2024-02-01'&&H.series('DOP','all','old').at(-1).value===300000);
+ {const an=H.series('DOP','annual');const ys=an.map(p=>p.date.slice(0,4));
+  ok('Anual: un punto por año, sin saltos',ys.every((y,i)=>i===0||+y===+ys[i-1]+1)&&an.at(-1).date===today);
+  ok('Anual: cada punto es el límite vigente al cierre del año (no acumula años)',an.slice(0,-1).every(p=>p.value===H.portfolioAt('DOP',p.date.slice(0,4)+'-12-31').value)&&an.at(-1).value===H.portfolioAt('DOP',today).value);
+  ok('Ya no existen 3 y 5 años',!('3y' in C.PERIODS)&&!('5y' in C.PERIODS));}
  ok('sin tasa: no hay «Todo»',!C.build({today,banks,cards:[{id:'z',bankId:'old',limitDOP:1,limitUSD:1}],rules:[]}).currencies.includes('ALL'));
 }
 

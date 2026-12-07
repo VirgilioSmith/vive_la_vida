@@ -47,7 +47,7 @@ const engine=process.env.ENGINE||'chromium';
   await p.locator('.vcr-chip').first().click();await p.waitForTimeout(250);
   assert.strictEqual(await p.locator('.vcr-ent-detail').count(),0,tag+': «Todas» cierra el desglose');
   /* período dinámico */
-  for(const per of ['3m','6m','1y','3y','5y','all']){await p.locator(`[data-act="credPeriod"][data-id="${per}"]`).click();await p.waitForTimeout(120);assert.strictEqual(await p.locator(`[data-act="credPeriod"][data-id="${per}"]`).getAttribute('aria-pressed'),'true',tag+': período '+per)}
+  for(const per of ['3m','6m','1y','annual','all']){await p.locator(`[data-act="credPeriod"][data-id="${per}"]`).click();await p.waitForTimeout(120);assert.strictEqual(await p.locator(`[data-act="credPeriod"][data-id="${per}"]`).getAttribute('aria-pressed'),'true',tag+': período '+per)}
   /* gráfico interactivo: el cursor actualiza la lectura sin volver a dibujar */
   const box=await p.locator('.vcr-plot svg').boundingBox();
   await p.mouse.move(box.x+box.width*.3,box.y+box.height*.5);await p.waitForTimeout(150);
