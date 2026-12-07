@@ -1013,8 +1013,11 @@ function vDockStrategicOpen(opener){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vdc-checklist]');if(b)vDockStrategicOpen(b)});
 function vDockCenter(){
- const E=window.ViveMomentosEngine,m=E?E.pick(vMomentosSnapshot()):{title:'Datos pendientes',icon:'calendar',tone:'warn',text:'No se pudo verificar tu situación.'};
- return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" data-vdc-checklist="1" aria-haspopup="dialog" aria-label="${sanitize(m.title+'. '+(privacyMode?'':m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(m.title)}</strong><small>Tu agenda financiera</small></span><span class="vdc-chev">${icon('arrow')}</span></button>`;
+ const s=vMomentosSnapshot(),E=window.ViveMomentosEngine,m=E?E.pick(s):{title:'Datos pendientes',icon:'calendar',tone:'warn',text:'No se pudo verificar tu situación.'};
+ const count=s.verified?s.overdue.length+s.upcoming.length+s.cuts.length:0;
+ const title=count&&['overdue','payment','cut'].includes(m.id)?`${count} comprom.`:m.title;
+ const accessibleTitle=title!==m.title?`${count} compromiso${count===1?'':'s'} por atender. ${m.title}`:m.title;
+ return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" data-vdc-checklist="1" aria-haspopup="dialog" aria-label="${sanitize(accessibleTitle+'. '+(privacyMode?'':m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(title)}</strong><small>Tu agenda financiera</small></span><span class="vdc-chev">${icon('arrow')}</span></button>`;
 }
 function mobileBottomNavigation(){
  if((window.scrollY||0)<24)vDockCompact=false;
