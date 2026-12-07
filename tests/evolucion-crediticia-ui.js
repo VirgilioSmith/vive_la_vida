@@ -108,7 +108,7 @@ const engine=process.env.ENGINE||'chromium';
   assert.ok(pc.length===1&&pc[0].deleted===true&&pc[0].deletedAt&&!(await p.locator('.vcr-ent.is-former').count()),tag+': quitar conserva trazabilidad y la saca de la historia');
   /* viver Estratega: presente, compacto y desplegable */
   assert.ok(await p.locator('.vcr-str').count()===1,tag+': viver Estratega presente');
-  const si=p.locator('.vcr-str-item');
+  const si=p.locator('.vcr-str .vcr-str-item');
   if(await si.count()){await si.first().locator('summary').click();await p.waitForTimeout(200);assert.ok(await si.first().evaluate(e=>e.open)&&/Qué hacer/.test(await si.first().innerText()),tag+': la recomendación se despliega');await si.first().locator('summary').click()}
   assert.ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)),tag+': sin desbordamiento horizontal');
   /* interacción real (teclear, desplazar, tocar Guardar): el formulario cabe en pantalla, hace scroll y guarda */
