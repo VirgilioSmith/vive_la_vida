@@ -96,8 +96,8 @@ ok('sin tarjetas: no inventa series',!E.series('DOP','all').length);
  ok('cancelada sin fecha de cancelación: no se inventa su historia',!H.history.some(c=>c.id==='h3'));
  ok('antigüedad de la entidad desde la tarjeta más antigua (incluye canceladas)',H.banks.find(b=>b.id==='old').relationshipStart==='2004-05-01');
  ok('antes del primer aumento rige el límite inicial',H.portfolioAt('DOP','2005-01-01').value===50000);
- ok('Todo en US$ = RD$ ÷ tasa + US$ (800,000 ÷ 60 + 1,000)',H.portfolioAt('ALL',today).value===C.cents(800000/60+1000),H.portfolioAt('ALL',today));
- ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===C.cents(300000/60+1000)&&H.ranking('ALL')[0].id==='new');
+ ok('Todo en RD$ = RD$ + US$ × tasa (800,000 + 1,000 × 60)',H.portfolioAt('ALL',today).value===C.cents(800000+1000*60),H.portfolioAt('ALL',today));
+ ok('Todo: también por entidad',H.banks.find(b=>b.id==='old').per.ALL.current===C.cents(300000+1000*60)&&H.ranking('ALL')[0].id==='new');
  ok('serie por entidad: Banco Antiguo en 2015 = 230,000',H.portfolioAt('DOP','2015-06-30','old').value===230000&&H.series('DOP','all','new')[0].date==='2024-02-01'&&H.series('DOP','all','old').at(-1).value===300000);
  ok('sin tasa: no hay «Todo»',!C.build({today,banks,cards:[{id:'z',bankId:'old',limitDOP:1,limitUSD:1}],rules:[]}).currencies.includes('ALL'));
 }

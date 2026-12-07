@@ -10800,7 +10800,7 @@ function vCrModel(){
 }
 /* Todo se expresa en US$ (RD$ ÷ tasa vigente de viver). Sin tasa: la moneda con datos, sin mezclar. */
 const vCrKey=M=>M.currencies.includes('ALL')?'ALL':M.cards.some(c=>c.cur.USD)&&!M.cards.some(c=>c.cur.DOP)?'USD':'DOP';
-const vCrSym=k=>k==='DOP'?'RD$':'US$';
+const vCrSym=k=>k==='USD'?'US$':'RD$';
 const vCrFull=(v,k)=>money(v,k==='DOP'?'DOP':'USD',2);
 /* Formato compacto sin perder precisión: US$1.5M, US$850K; el valor exacto va en el título del elemento. */
 function vCrCompact(v,k,signed){
@@ -10839,13 +10839,6 @@ function vCrChart(series,k,per){
    <line class="vcr-guide" x1="0" x2="0" y1="${T}" y2="${T+ih}"/><circle class="vcr-cursor" r="5" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}"/>
   </svg></div>`;
 }
-function vCrSpark(tl){
- if(!tl||tl.length<2)return '';
- const W=72,H=24,max=Math.max(...tl.map(p=>p.value)),min=Math.min(...tl.map(p=>p.value)),span=Math.max(1,max-min);
- const t0=Date.parse(tl[0].date),t1=Math.max(t0+864e5,Date.parse(tl[tl.length-1].date));
- let d='';tl.forEach((p,i)=>{const x=((Date.parse(p.date)-t0)/(t1-t0)*W).toFixed(1),y=(H-3-(p.value-min)/span*(H-6)).toFixed(1);d+=i?` H${x} V${y}`:`M${x} ${y}`});
- return `<svg class="vcr-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d} H${W}" fill="none"/></svg>`;
-}
 /* Indicadores del alcance activo (todas las entidades o una): una sola fuente para KPI, gráfico y lista. */
 function vCrScope(M,k,bankId,per){
  const C=window.ViveCredito;
@@ -10880,20 +10873,21 @@ function vCrCardRow(c,k){
 }
 function vCrEntities(M,k,sel){
  const C=window.ViveCredito,rank=M.ranking(k),former=M.formerBanks.filter(b=>b.per[k]);
- const maxCur=Math.max(1,...rank.map(b=>b.per[k].current));
+ const totCur=Math.max(1,rank.reduce((t,b)=>t+b.per[k].current,0));
  const row=b=>{
-  const p=b.per[k],open=sel===b.id,bs=M.series(k,'all',b.id).filter(x=>x.value!==null);
+  const p=b.per[k],open=sel===b.id;
   const end=b.former?p.peak:p.current,g=end-p.startValue,mult=p.startValue>0?end/p.startValue:null;
   const info=b.former?`Hasta ${b.relationshipEnd?C.monthName(b.relationshipEnd):'—'} · ${b.closedCount} ${b.closedCount===1?'tarjeta cancelada':'tarjetas canceladas'}`:`${b.relationshipStart?'Desde '+C.monthName(b.relationshipStart):'Sin fecha'} · ${b.cardCount} ${b.cardCount===1?'tarjeta':'tarjetas'}`;
   const cs=M.history.filter(c=>c.bankId===b.id&&c.cur[k]).sort((x,y)=>(x.closed-y.closed)||(y.acquired||'').localeCompare(x.acquired||''));
   const stat=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  const detail=open?`<div class="vcr-ent-detail"><dl>${stat('Al empezar',vCrMoney(p.startValue,k))}${stat(b.former?'Máximo':'Actual',vCrMoney(b.former?p.peak:p.current,k))}${stat('Crecimiento',vCrMoney(g,k,true)+(mult&&mult>=1.05?' · ×'+(Math.round(mult*10)/10).toLocaleString('es-DO'):''))}${stat(b.former?'Aumentos':'Participación',b.former?String(p.increases):Math.round(p.share)+' %')}${stat('Último aumento',p.lastIncrease?C.monthName(p.lastIncrease):'—')}</dl>
+  const dist=k==='ALL'&&b.per.DOP&&b.per.USD?(f=>`<p class="vcr-dist">Distribución · al empezar ${vCrMoney(b.per.DOP.startValue,'DOP')} + ${vCrMoney(b.per.USD.startValue,'USD')} · hoy ${vCrMoney(b.per.DOP.current,'DOP')} + ${vCrMoney(b.per.USD.current,'USD')}</p>`)():'';
+  const detail=open?`<div class="vcr-ent-detail"><dl>${stat('Al empezar',vCrMoney(p.startValue,k))}${stat(b.former?'Máximo':'Actual',vCrMoney(b.former?p.peak:p.current,k))}${stat('Crecimiento',vCrMoney(g,k,true)+(mult&&mult>=1.05?' · ×'+(Math.round(mult*10)/10).toLocaleString('es-DO'):''))}${stat(b.former?'Aumentos':'Participación',b.former?String(p.increases):Math.round(p.share)+' %')}${stat('Último aumento',p.lastIncrease?C.monthName(p.lastIncrease):'—')}</dl>${dist}
    <div class="vcr-crs">${cs.map(c=>vCrCardRow(c,k)).join('')}</div>
    <button type="button" class="vcr-link" data-act="credAddPast" data-id="${sanitize(b.id)}">${icon('plus')}<span>Agregar tarjeta anterior en ${sanitize(b.name)}</span></button></div>`:'';
   return `<div class="vcr-ent${open?' is-open':''}${b.former?' is-former':''}"><button type="button" class="vcr-ent-row" data-act="credBank" data-id="${sanitize(b.id)}" aria-expanded="${open}">
-   ${bankLogoMark(vCrBank(M,b.id),'vcr-logo')}<span class="vcr-ent-id"><strong>${sanitize(b.name)}</strong><small>${info}</small></span>${vCrSpark(bs)}
-   <span class="vcr-ent-val"><b>${b.former?'—':vCrMoney(p.current,k)}</b><span class="vcr-delta${g>0?' is-up':''}">${b.former?'Anterior':g>0?(p.startValue>0?vCrPct(g/p.startValue*100):'+'+vCrCompact(g,k)):'Sin cambios'}</span></span>
-   ${b.former?'':`<i class="vcr-share" style="--w:${Math.max(3,Math.round(p.current/maxCur*100))}%" aria-hidden="true"></i>`}</button>${detail}</div>`;
+   ${bankLogoMark(vCrBank(M,b.id),'vcr-logo')}<span class="vcr-ent-id"><strong>${sanitize(b.name)}</strong><small>${info}</small></span>
+   <span class="vcr-ent-val"><b>${b.former?'—':vCrMoney(p.current,k)}</b>${b.former?'':`<em class="vcr-share">${Math.round(p.current/totCur*100)}% del total</em>`}<span class="vcr-delta${g>0?' is-up':''}">${b.former?'Anterior':g>0?(p.startValue>0?vCrPct(g/p.startValue*100):'+'+vCrCompact(g,k)):'Sin cambios'}</span></span>
+   </button>${detail}</div>`;
  };
  return `<section class="vcr-panel vcr-ents"><header><div><h2>Evolución por entidades</h2><p>Toca una entidad para ver su desglose.</p></div><div class="vcr-head-actions"><button type="button" class="vcr-pill" data-act="credAddPast">${icon('plus')}<span>Tarjeta anterior</span></button><button type="button" class="vcr-pill" data-act="credAddEvent">${icon('history')}<span>Aumento</span></button></div></header>
   <div class="vcr-ent-list">${[...rank,...former].map(row).join('')||'<p class="vcr-empty">No hay entidades con límite registrado.</p>'}</div></section>`;
@@ -10916,7 +10910,7 @@ function vCreditPage(){
  const periods=`<div class="vcr-seg" role="group" aria-label="Período">${VCR_PERIODS.map(([id,l])=>`<button type="button" data-act="credPeriod" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}" title="${id==='all'?'Desde la primera apertura':l}">${l}</button>`).join('')}</div>`;
  return `<div class="vcr">${title}${vCrFilter(M,sel)}${vCrKpis(S,k,per)}
   <section class="vcr-panel vcr-chart"><header><div><h2>Capacidad crediticia</h2><p class="vcr-readout" aria-live="polite"><b>${last?vCrFull(last.value,k):'—'}</b><span>${last?'Hoy':''}</span></p></div>${periods}</header>${vCrChart(S.series,k,per)}
-  ${k==='ALL'?`<p class="vcr-note">Todo en US$; los RD$ se convierten con la tasa de viver (${sanitize(money(M.fx,'DOP'))} por US$).</p>`:''}</section>
+  ${k==='ALL'?`<p class="vcr-note">Todo en RD$; los US$ se convierten con la tasa de viver (${sanitize(money(M.fx,'DOP'))} por US$).</p>`:''}</section>
   ${vCrEntities(M,k,sel)}${vCrStrategist(M,k)}</div>`;
 }
 pages.credit=vCreditPage;

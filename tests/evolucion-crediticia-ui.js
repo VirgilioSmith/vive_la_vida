@@ -1,4 +1,4 @@
-/* Evolución crediticia (Tarjetas) — vista única en US$, filtro de entidades, período dinámico, gráfico, desglose por entidad y formularios.
+/* Evolución crediticia (Tarjetas) — vista única en RD$, filtro de entidades, período dinámico, gráfico, desglose por entidad y formularios.
    Datos simulados del arnés. ENGINE=webkit para Safari. */
 const assert=require('assert');const open=require('./harness');const pw=require('playwright');
 const engine=process.env.ENGINE||'chromium';
@@ -26,13 +26,13 @@ const engine=process.env.ENGINE||'chromium';
   for(const sel of ['[data-act="credCur"]','[data-act="credView"]','.vcr-tabs','.vcr-timeline','.vcr-intel','.vcr-strategies','.vcr-growth','.vcr-milestones'])assert.strictEqual(await p.locator(sel).count(),0,tag+': eliminado '+sel);
   assert.strictEqual(await p.locator('.vcr-kpi').count(),4,tag+': solo los cuatro indicadores');
   assert.deepStrictEqual(await p.locator('.vcr-kpi small').allInnerTexts(),['Capacidad actual','Crecimiento acumulado','Máximo histórico','Antigüedad crediticia'],tag+': indicadores principales');
-  /* todo en US$ con conversión; formato compacto con el valor exacto en el título */
+  /* todo en RD$ con conversión; formato compacto con el valor exacto en el título */
   const fx=Number(await p.evaluate(()=>window.__T.dbg().settings.fx));
-  const all=await p.evaluate(()=>{const db=window.__T.dbg(),cs=db.cards.filter(c=>!c.archived);return cs.reduce((a,c)=>a+Number(c.limitDOP||0)/Number(db.settings.fx)+Number(c.limitUSD||0),0)});
+  const all=await p.evaluate(()=>{const db=window.__T.dbg(),cs=db.cards.filter(c=>!c.archived);return cs.reduce((a,c)=>a+Number(c.limitDOP||0)+Number(c.limitUSD||0)*Number(db.settings.fx),0)});
   const kpi=p.locator('.vcr-kpi').first().locator('strong span');
-  assert.ok(/^US\$[\d.,]+[KM]?$/.test((await kpi.innerText()).trim()),tag+': formato compacto ('+await kpi.innerText()+')');
+  assert.ok(/^RD\$[\d.,]+[KM]?$/.test((await kpi.innerText()).trim()),tag+': formato compacto ('+await kpi.innerText()+')');
   const exact=Number((await kpi.getAttribute('title')).replace(/[^\d.]/g,''));
-  assert.ok(Math.abs(exact-all)<.011,tag+': capacidad en US$ = RD$ ÷ tasa + US$ ('+exact+' vs '+all.toFixed(2)+', tasa '+fx+')');
+  assert.ok(Math.abs(exact-all)<.011,tag+': capacidad en RD$ = RD$ + US$ × tasa ('+exact+' vs '+all.toFixed(2)+', tasa '+fx+')');
   /* filtro de entidades: cambia indicadores y gráfico; la lista abre el desglose solo al seleccionar */
   const chips=await p.locator('.vcr-chip').count();assert.ok(chips>=3,tag+': Todas + una por entidad ('+chips+')');
   assert.strictEqual(await p.locator('.vcr-ent-detail').count(),0,tag+': sin desglose hasta seleccionar una entidad');
@@ -53,7 +53,7 @@ const engine=process.env.ENGINE||'chromium';
   /* límite compartido: la tarjeta B comparte con A → la capacidad no se duplica */
   await p.evaluate(b=>{const t=window.__T,db=t.dbg();db.cards.find(c=>c.id===b).sharedLimitWith=db.cards.find(c=>c.id!==b&&!c.archived).id;t.inv();t.go('credit')},seed.b);await p.waitForTimeout(400);
   const sh=Number((await p.locator('.vcr-kpi').first().locator('strong span').getAttribute('title')).replace(/[^\d.]/g,''));
-  const a1=await p.evaluate(a=>{const db=window.__T.dbg(),c=db.cards.find(x=>x.id===a);return Number(c.limitDOP||0)/Number(db.settings.fx)+Number(c.limitUSD||0)},seed.a);
+  const a1=await p.evaluate(a=>{const db=window.__T.dbg(),c=db.cards.find(x=>x.id===a);return Number(c.limitDOP||0)+Number(c.limitUSD||0)*Number(db.settings.fx)},seed.a);
   assert.ok(Math.abs(sh-a1)<.011,tag+': límite compartido contado una vez');
   await p.evaluate(b=>{const t=window.__T,db=t.dbg();delete db.cards.find(c=>c.id===b).sharedLimitWith;t.inv();t.go('credit')},seed.b);await p.waitForTimeout(300);
   /* tarjeta cancelada: cuenta en la historia hasta su cancelación, no en la capacidad actual */
@@ -123,7 +123,7 @@ const engine=process.env.ENGINE||'chromium';
   assert.ok(/Banco Real/.test(await p.locator('.vcr-ent.is-former').allInnerTexts().then(a=>a.join(' '))),tag+': tarjeta anterior visible en Evolución por entidades');
   assert.ok(await p.evaluate(()=>{const d=window.__T.dbg();return d.creditPastCards.some(x=>x.bankName==='Banco Real'&&!x.deleted)&&d.creditEvents.some(e=>e.limit===120000&&!e.deleted)}),tag+': los registros quedan en db para sincronizar');
   assert.deepStrictEqual(errors,[],tag+': sin errores de JavaScript');
-  console.log('OK '+tag+': Evolución crediticia (vista única en US$, filtro, período, gráfico, desglose, límites compartidos, historial, tarjetas anteriores)');
+  console.log('OK '+tag+': Evolución crediticia (vista única en RD$, filtro, período, gráfico, desglose, límites compartidos, historial, tarjetas anteriores)');
   await br.close();
  }
 })().catch(e=>{console.error(e);process.exit(1)});

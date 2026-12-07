@@ -7,11 +7,22 @@
   display:flex!important;align-items:center;gap:12px;margin:0!important;font-size:var(--lg-title)!important;font-weight:700!important;letter-spacing:-.025em!important;line-height:1.15!important}
  html body #app#app #page :is(.vWalletPc-right,.vBanksPc-insights) :is(.v371-return-heading h2,.vWalletPc-cuts h2,.vWalletPc-consumption h2,.vBanks-certificates-head h2,.v1301-insight summary h2) button{display:inline-flex!important;align-items:center;gap:12px;font:inherit!important;letter-spacing:inherit!important}
  html body #app#app #page :is(.vWalletPc-right,.vBanksPc-insights) :is(.v371-return-heading h2,.vWalletPc-cuts h2,.vWalletPc-consumption h2,.vBanks-certificates-head h2,.v1301-insight summary h2) svg:first-child{width:28px!important;height:28px!important;flex:none;color:var(--wallet-accent,var(--vx-accent-ink))}
+ html body #app#app #page .vWalletPc-cuts header{display:flex;align-items:center;padding:0!important}
+ html body #app#app #page .vWalletPc-cuts .vWalletPc-symbol{display:none!important}
+ html body #app#app #page .vWalletPc-cuts p{padding-left:0!important;margin:12px 0 14px!important;font-size:var(--lg-text)!important;font-weight:500}
+ html body #app#app #page .vWalletPc-cuts button b{font-size:clamp(17px,1.3vw,22px)!important}
  /* Beneficios y retorno */
  html body #app#app #page :is(.vWalletPc-return,.vBanksPc-insights .v371-card-return) .v371-return-tile{padding:6px 10px!important;gap:6px!important}
  html body #app#app #page :is(.vWalletPc-return,.vBanksPc-insights .v371-card-return) .v371-return-tile small{font-size:var(--lg-label)!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap}
  html body #app#app #page :is(.vWalletPc-return,.vBanksPc-insights .v371-card-return) .v371-return-tile strong{font-size:var(--lg-value)!important;line-height:1.15!important}
  html body #app#app #page :is(.vWalletPc-return,.vBanksPc-insights .v371-card-return) .v371-return-note{font-size:clamp(12px,.88vw,14px)!important;line-height:1.4!important}
+ /* Consumo por tarjeta */
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-chart-layout{grid-template-columns:minmax(120px,clamp(130px,11vw,180px)) minmax(0,1fr)!important;gap:16px!important;align-items:center}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-chart-total strong{font-size:clamp(14px,1.15vw,20px)!important}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-chart-total span{font-size:clamp(12px,.9vw,15px)!important}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-legend{max-height:none!important;overflow:visible!important}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-legend button{font-size:var(--lg-text)!important;padding:7px 2px!important;gap:10px}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-legend button i{width:12px!important}
  /* Certificados */
  html body #app#app #page .vBanks-certificates dt{font-size:var(--lg-label)!important;font-weight:600}
  html body #app#app #page .vBanks-certificates dd{font-size:var(--lg-value)!important;font-weight:700}
@@ -52,6 +63,16 @@
  html body #app#app #page .vBanksPc-overview-name{font-size:clamp(16px,1.2vw,19px)!important}
  html body #app#app #page .vBanksPc-overview-metric strong{font-size:clamp(18px,1.4vw,23px)!important}
 }
+@media(min-width:791px){
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-chart-layout{grid-template-columns:minmax(104px,clamp(108px,8.6vw,140px)) minmax(0,1fr)!important;gap:14px!important}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-legend button{padding:4px 2px!important}
+ html body #app#app #page .vWalletPc-cuts p{margin:8px 0 10px!important}
+ html body #app#app #page .vWalletPc-right{gap:14px!important}
+ html body #app#app #page .vWalletPc-right>section{padding-block:14px!important}
+}
+@media(min-width:791px){
+ html body #app#app #page .vWalletPc-right .vWalletPc-consumption{min-height:0!important;margin-top:0!important}
+}
 /* Beneficios y retorno · cuadrícula 2×2: ninguna cifra se pisa con la vecina (Wallet PC y Bancos PC) */
 @media(min-width:791px){
  html body #app#app #page :is(.vWalletPc-return,.vBanksPc-insights .v371-card-return) .v371-return-values{
@@ -80,6 +101,13 @@
  html body #app#app #page .vWalletPc-right{display:flex!important;flex-direction:column!important;height:auto!important;align-self:stretch!important;gap:14px!important}
  html body #app#app #page .vWalletPc-right>section{flex:1 1 auto!important;min-height:auto!important;overflow:visible!important;margin:0!important;display:flex;flex-direction:column;justify-content:center}
  html body #app#app #page .vWalletPc-right .vWalletPc-cuts>div{margin-top:4px}
+}
+@media(min-width:791px){
+ html body #app#app #page .vWalletPc-right .v371-return-tile{padding:6px 14px!important;gap:2px!important}
+ html body #app#app #page .vWalletPc-right>section{padding-block:10px!important}
+ html body #app#app #page .vWalletPc-right{gap:10px!important}
+ html body #app#app #page .vWalletPc-consumption .vWalletPc-chart-layout{grid-template-columns:minmax(88px,clamp(92px,6.8vw,112px)) minmax(0,1fr)!important}
+ html body #app#app #page .vWalletPc-cuts p{margin:6px 0 8px!important}
 }
 /* Bancos PC · que nada quede cortado: filas y tarjetas laterales más compactas (mismo tamaño legible, menos aire) */
 @media(min-width:791px){

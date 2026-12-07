@@ -6,13 +6,13 @@
    Fuentes: vigencias de límite que viver guarda al editar una tarjeta (tarjeta.condiciones),
    historial manual del titular (confirmado o aproximado), el primer límite conocido extendido hasta
    el mes de adquisición (aproximado) y la cancelación, que retira el límite desde su fecha.
-   DOP y USD se analizan por separado; «ALL» expresa todo en US$ (RD$ ÷ tasa vigente de viver).
+   DOP y USD se analizan por separado; «ALL» expresa todo en RD$ (US$ × tasa vigente de viver).
    Los límites compartidos cuentan una sola vez. No inventa historia ni condiciones bancarias.
    ========================================================================== */
 (function(root){
  'use strict';
  const CUR=['DOP','USD'];
- const SYM={DOP:'RD$',USD:'US$',ALL:'US$'};
+ const SYM={DOP:'RD$',USD:'US$',ALL:'RD$'};
  const TIER_RANK={classic:1,gold:2,titanium:2,platinum:3,business:3,signature:4,world:4,black:5,worldelite:6,infinite:6,diamond:6,other:0};
  const TIER_NAME={classic:'Clásica',gold:'Gold',platinum:'Platinum',black:'Black',infinite:'Infinite',signature:'Signature',world:'World',worldelite:'World Elite',diamond:'Diamond',business:'Business',titanium:'Titanium',other:'Otra'};
  const PERIODS={'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,all:null};
@@ -111,7 +111,7 @@
   function combined(a,b){
    const ds=[...new Set([...(a||[]),...(b||[])].map(p=>p.date))].sort();
    return ds.map(d=>{const va=a?valueAt(a,d):null,vb=b?valueAt(b,d):null,src=[...(a||[]),...(b||[])].filter(p=>p.date===d);
-    return {date:d,value:cents(num(va)/fx+num(vb)),source:src[0]?src[0].source:'registro',confirmed:src.every(p=>p.confirmed),closure:src.length>0&&src.every(p=>p.closure)}});
+    return {date:d,value:cents(num(va)+num(vb)*fx),source:src[0]?src[0].source:'registro',confirmed:src.every(p=>p.confirmed),closure:src.length>0&&src.every(p=>p.closure)}});
   }
   const modelOf=(c,closed)=>{
    const acquired=day(c.acquiredOn),start=acquired||day(c.opened)||today;
@@ -121,7 +121,7 @@
     const tl=k==='ALL'?((cur.DOP||cur.USD)?combined(cur.DOP&&cur.DOP.timeline,cur.USD&&cur.USD.timeline):[]):timeline(c,k,ctx);
     if(!tl.length||(!closed&&tl.every(p=>p.value<=0)&&!(num(k==='ALL'?num(c.limitDOP)+num(c.limitUSD):c['limit'+k])>0))){cur[k]=null;continue}  /* sin línea en esa moneda */
     const ch=changesOf(tl),ups=ch.filter(x=>x.up),downs=ch.filter(x=>!x.up);
-    const live=k==='ALL'?cents(num(c.limitDOP)/fx+num(c.limitUSD)):cents(c['limit'+k]);
+    const live=k==='ALL'?cents(num(c.limitDOP)+num(c.limitUSD)*fx):cents(c['limit'+k]);
     const initial=tl[0].value,current=closed?0:(live||tl[tl.length-1].value),max=Math.max(...tl.map(p=>p.value),current);
     const lastUp=ups.length?ups[ups.length-1].date:null;
     const span=monthsBetween(tl[0].date,today)||0;
