@@ -50,15 +50,16 @@
   for(const e of ctx.events||[]){
    if(e.cardId!==card.id||e.currency!==cur||!isNum(e.limit))continue;
    const d=day(e.date);if(!d||d>today)continue;
-   pts.push({date:d,value:cents(e.limit),source:'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||''});
+   pts.push({date:d,value:cents(e.limit),source:e.kind==='open'?'apertura-manual':'manual',confirmed:e.status!=='approx',eventId:e.id,note:e.note||'',effectiveLimit:e.kind==='up'||e.kind==='down'});
   }
   if(!pts.length&&num(card[key])>0)pts.push({date:day(card.acquiredOn)||day(card.opened)||today,value:cents(card[key]),source:'aprox',confirmed:false});
   /* orden y deduplicación: mismo mes y mismo valor = un solo punto (gana la fuente confirmada) */
-  const rank=p=>p.source==='registro'?0:p.confirmed?1:2;
+  const rank=p=>p.source==='apertura-manual'?-1:p.source==='registro'?0:p.confirmed?1:2;
   pts.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b));
   const out=[];
   for(const p of pts){
-   const dup=out.find(q=>ym(q.date)===ym(p.date)&&q.value===p.value);
+   const previous=out.at(-1);
+   const dup=previous&&!p.effectiveLimit&&ym(previous.date)===ym(p.date)&&previous.value===p.value?previous:null;
    if(dup){if(rank(p)<rank(dup))Object.assign(dup,p);continue}
    const same=out.find(q=>q.date===p.date);
    if(same){if(rank(p)<rank(same))Object.assign(same,p);continue}  /* misma fecha y distinto valor: prevalece la fuente más confiable */
@@ -75,7 +76,7 @@
   }
   /* el valor vigente de la ficha es la verdad actual */
   const curVal=cents(card[key]);
-  if(out[out.length-1].value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
+  if(!out.at(-1).effectiveLimit&&out.at(-1).value!==curVal&&curVal>0)out.push({date:today,value:curVal,source:'registro',confirmed:true,current:true});
   return out;
  }
  function valueAt(tl,d){let v=null;for(const p of tl){if(p.date<=d)v=p.value;else break}return v}
@@ -95,10 +96,12 @@
   const fx=num(input.fx)>0?num(input.fx):0;
   const KS=fx?[...CUR,'ALL']:CUR.slice();
   const bankName=id=>((input.banks||[]).find(b=>b.id===id)||{}).name||'Entidad sin nombre';
-  const cards=(input.cards||[]).filter(c=>c&&c.id&&!c.archived);
+  const active=(input.cards||[]).filter(c=>c&&c.id&&!c.archived);
+  const inBank=c=>!input.bankFilter||c.bankId===input.bankFilter;
+  const cards=active.filter(inBank);
   /* tarjetas canceladas con fecha de cancelación: forman parte de la historia, no de la capacidad actual */
-  const closedCards=(input.cards||[]).filter(c=>c&&c.id&&c.archived&&day(c.closedOn));
-  const byId=new Map(cards.map(c=>[c.id,c]));
+  const closedCards=(input.cards||[]).filter(c=>c&&c.id&&c.archived&&day(c.closedOn)&&inBank(c));
+  const byId=new Map(active.map(c=>[c.id,c]));
   /* límites compartidos: una tarjeta marcada como «comparte límite con» otra no suma capacidad propia */
   const sharedOf=c=>{const t=c.sharedWith&&byId.get(c.sharedWith);return t&&t.id!==c.id&&!(t.sharedWith===c.id&&t.id>c.id)?t.id:null};
   const tierHist=id=>(input.tierChanges||[]).filter(t=>t.cardId===id&&t.date).sort((a,b)=>a.date.localeCompare(b.date));
@@ -130,7 +133,7 @@
      confirmed:tl.every(p=>p.confirmed||p.source==='apertura'),hasApprox:tl.some(p=>!p.confirmed&&p.source!=='apertura'),fromOpening:tl.some(p=>p.source==='apertura'),hasManual:tl.some(p=>p.source==='manual')};
    }
    const th=[...tierHist(c.id),...manualTier(c.id)].sort((a,b)=>a.date.localeCompare(b.date));
-   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:c.tier||'classic',tierRank:tierRank(c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
+   return {id:c.id,name:c.name||'Tarjeta',bankId:c.bankId||'',bank:bankName(c.bankId),tier:th.at(-1)?.to||c.tier||'classic',tierRank:tierRank(th.at(-1)?.to||c.tier),network:c.network||'',acquired,start,tenure,sharedWith:closed?null:sharedOf(c),cur,tierHistory:th,closed:!!closed,closedOn:closed?day(c.closedOn):null,past:!!c.past};
   };
   const cardModels=cards.map(c=>modelOf(c,false));
   const closedModels=closedCards.map(c=>modelOf(c,true));

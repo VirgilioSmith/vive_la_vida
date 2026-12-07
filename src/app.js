@@ -2195,7 +2195,7 @@ function main(){
  h=desktopWallet?['Wallet','']:desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
  return `${mobile?mobileHeader():''}<div class="mobile-bar"><button data-act="mobile" aria-label="Abrir menú">☰</button><strong class="v908-bar-brand" aria-label="${APP_BRAND}">${brandMark()}</strong><span class="mobile-status">Tu vida financiera</span></div><div class="shell">${nav()}<main class="main world-${ui.page}${desktopWallet?' vWalletPc-world':''}${desktopBanks?' vBanksPc-world':bankView?' vBanksMobile-world':''}">
   <header class="topbar"><div class="topbar-intro"><h1 class="top-title" ${db.settings.theme==='black'?'style="color:#f5f7ff!important"':''}>${h[0]}</h1>${ui.page==='advanced'?'':'<p class="top-sub">'+h[1]+'</p>'}</div>${v164HeaderDock()}<div class="top-actions v146-header-actions"><div class="vhd-period" data-vhd-period></div>${window.VIVE_ENABLED===false?'':`<button type="button" class="v934-web-vive" data-vive-open="web" aria-label="Abrir viver" title="viver"><span class="v934-vive-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></span></button>`}<button class="btn ff-header-new" data-act="newTransaction">${icon('plus')} Registrar</button></div></header>
- 
+
  ${bankView||ui.page==='wallet'||ui.page==='credit'||ui.page==='pressure'?'':['overview','recurring','personal','analytics','kpis','advanced','patrimony','projection'].includes(ui.page)?universeSwitch(ui.page):moduleSwitch(ui.page)}
  ${mobile&&ui.page==='overview'?mobileHome():''}<section id="page" aria-label="${sanitize(h[0])}">${v243ExploreReturn()}${ui.page==='mobilehub'?mobileHub():ui.page==='wallet'?(ui.walletCardDetail&&ui.cardId&&card(ui.cardId)?vCardsDetailPage():desktopWallet?vWalletPc():v68Wallet()):pages[ui.page]()}</section></main></div>${mobile?mobileBottomNavigation():''}`;
 }
@@ -4564,7 +4564,7 @@ function comparisonInline(percent,delta,currency='DOP'){
 
 
 function overview(){
- 
+
  const m=monthStats(),period=dateObj(ui.month+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'});
  const fundsDOP=db.accounts.filter(a=>a.currency==='DOP').reduce((s,a)=>s+getAccountBalance(a),0);
  const fundsUSD=db.accounts.filter(a=>a.currency==='USD').reduce((s,a)=>s+getAccountBalance(a),0);
@@ -4593,7 +4593,7 @@ function overview(){
  const qPopover=qGroup?`<section class="ff-quick-pop" role="region" aria-label="Detalle rápido: ${qGroup.name}"><div class="ff-quick-pop-top"><div><small>VISTA RÁPIDA</small><strong>${qGroup.name}</strong></div><button class="ff-pop-close" type="button" data-act="quickCommitment" data-id="${qGroup.key}" aria-label="Cerrar detalle">×</button></div><div class="ff-quick-items">${qItems.length?qItems.slice(0,4).map(t=>`<div class="ff-quick-item"><span><b>${sanitize(t.name)}</b><small>${prettyDate(t.date)} · ${diffDays(t.date,today())<0?'Vencido':'Próximo'}</small></span><strong>${money(t.amount,t.currency,2)}</strong></div>`).join(''):'<div class="ff-quick-empty">No tienes pagos pendientes de este tipo.</div>'}</div><button class="ff-quick-more" type="button" data-act="navigate" data-id="${qGroup.route}">Ver todos los detalles en ${qGroup.name} ${icon('arrow')}</button></section>`:'';
  const allDue=rnd(dueAll.reduce((a,x)=>a+fx(x.amount,x.currency),0));
  const monthlyTotal=monthlyObligations.monthly;
- 
+
  const recent=[...recentTx().map(t=>({kind:'posted',t,date:t.date})),...(db.pendingOperations||[]).map(q=>({kind:'pending',q,date:q.values?.date||String(q.created||today()).slice(0,10)}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  const activity=recent.map(x=>{
    if(x.kind==='pending'){
@@ -4660,7 +4660,7 @@ function overview(){
  const ratioText=ratio===null?'—':`<span class="ff-number-core">${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(ratio)}</span><span class="ff-percent-sign">%</span>`;
  /* V297 · Vista de los cinco meses sin perder los datos usados por el
     gráfico histórico. La escala es compartida para comparar los flujos. */
- 
+
 
  return `<div class="ff-dashboard summary-space">
   <div class="ff-dashboard-tools"><div class="ff-dashboard-filters"><label class="ff-month-filter" title="Cambiar mes de análisis">${icon('calendar')} <input id="monthFilterDash" data-month-filter type="month" value="${ui.month}" aria-label="Mes de análisis"></label></div></div>
@@ -5376,7 +5376,7 @@ function v134WealthWorld(){
    ?`<header class="vwm-head"><h1>Patrimonio</h1><label class="vwm-month">${icon('calendar')}<span>${MONTHS_FULL[Number(p.slice(5,7))-1]} de ${p.slice(0,4)}</span><input type="month" data-v137-wealth-month="1" aria-label="Seleccionar mes de patrimonio" value="${p}" max="${today().slice(0,7)}"></label></header>`
    :`<header class="v134-top v187-wealth-top v1133-compact"><div class="v137-wealth-top-tools"><label class="v137-wealth-month-control"><span>Consultar cierre</span><input type="month" data-v137-wealth-month="1" aria-label="Seleccionar mes de patrimonio" value="${p}" max="${today().slice(0,7)}"></label></div></header>`}
   ${vPatrimonyPositionHero(s,previous,cut)}
- 
+
   <section class="v187-charts" aria-label="Tres gráficos del patrimonio">
    <article class="v134-panel v187-chart-card v187-timeline"><header><div><span>01 / EVOLUCIÓN</span><h3>Tu patrimonio en el tiempo</h3><p>${year} frente a ${year-1} · cierres registrados</p></div><button type="button" class="v187-history-launch" data-act="v187History">${icon('chart')} Histórico ${icon('arrow')}</button></header><div class="v187-mini-chart" data-vpat="${p}">${v134WealthHistory(p)}</div><p class="v187-graph-foot">Sin valores futuros simulados</p></article>
    <article class="v134-panel v187-chart-card v187-assets"><header><div><span>02 / ACTIVOS</span><h3>De dónde viene</h3><p>Composición al cierre elegido</p></div></header><div class="v187-chart-total">${val(s?.assets)}</div>${v187CompositionChart(assets,s?.assets||0,'assets')}</article>
@@ -8920,7 +8920,7 @@ function otherStudioApply(kind){
  const body=document.createElement('div');body.className='other-studio-content';left.appendChild(body);
  const amt=document.createElement('section');amt.className='other-studio-amount';amt.innerHTML=`<span>${config.amount}</span>`;pull('amount',amt);if(amt.querySelector('input')){amt.querySelector('input').placeholder=kind==='adjustment'?'+ 0.00 / − 0.00':'0.00';body.appendChild(amt);}
  const section=(title)=>{const p=document.createElement('p');p.className='other-studio-section-title';p.textContent=title;body.appendChild(p);const d=document.createElement('div');d.className='other-studio-fields';body.appendChild(d);return d};
- 
+
  const core=section('DATOS DE LA OPERACIÓN');
  if(kind==='refund'){['cardId','currency','category','subcategory','date'].forEach(k=>pull(k,core))}
  if(kind==='adjustment'){['accountId','currency','date'].forEach(k=>pull(k,core))}
@@ -11083,9 +11083,11 @@ function vCrPastInput(){
 }
 function vCrInput(){
  const prod=(list,kind)=>(list||[]).filter(x=>x&&x.bankId).map(x=>({bankId:x.bankId,date:String(acquiredOnOf(x,kind)||'').slice(0,10)})).filter(x=>x.date);
- const past=vCrPastInput();
+ const past=vCrPastInput(),manual=(db.creditEvents||[]).filter(e=>!e.deleted);
+ const openings=new Map(manual.filter(e=>e.kind==='open').map(e=>[e.cardId,e]));
+ const closures=new Map(manual.filter(e=>e.kind==='close').map(e=>[e.cardId,e]));
  return {today:today(),fx:num(db.settings?.fx),banks:[...(db.banks||[]).map(b=>({id:b.id,name:b.name})),...past.banks],
-  cards:[...(db.cards||[]).map(c=>({id:c.id,name:c.name,bankId:c.bankId,tier:cardTierKey(c),network:c.network||'',acquiredOn:c.acquiredOn||'',opened:c.opened||'',limitDOP:num(c.limitDOP),limitUSD:num(c.limitUSD),archived:!!c.archived,closedOn:c.archived&&c.cancelledAt?String(c.cancelledAt).slice(0,10):'',sharedWith:c.sharedLimitWith||''})),...past.cards],
+  cards:[...(db.cards||[]).map(c=>({id:c.id,name:c.name,bankId:c.bankId,tier:cardTierKey(c),network:c.network||'',acquiredOn:openings.get(c.id)?.date||c.acquiredOn||'',opened:c.opened||'',limitDOP:num(c.limitDOP),limitUSD:num(c.limitUSD),archived:!!c.archived||closures.has(c.id),closedOn:closures.get(c.id)?.date||(c.archived&&c.cancelledAt?String(c.cancelledAt).slice(0,10):''),sharedWith:c.sharedLimitWith||''})),...past.cards],
   rules:(db.ruleVersions||[]).filter(r=>r.clave==='tarjeta.condiciones').map(r=>({subject:r.sujeto,desde:r.desde,valor:r.valor})),
   tierChanges:(db.auditLog||[]).filter(a=>a&&a.entidad==='tarjeta'&&a.despues&&a.despues.tier!==undefined).map(a=>({cardId:a.idRegistro,date:String(a.en||'').slice(0,10),from:a.antes?.tier||null,to:a.despues.tier})),
   events:[...(db.creditEvents||[]),...past.events],
@@ -11336,7 +11338,6 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('[data-act^="cred"]');if(!el)return;
  const act=el.dataset.act,id=el.dataset.id||'';
- const M=()=>vCrModel();
  switch(act){
   case 'credPeriod':ui.credPeriod=VCR_PERIODS.some(p=>p[0]===id)?id:'all';render();break;
   case 'credAddEvent':vCrEventForm(id);break;
@@ -12497,7 +12498,7 @@ let v55DetailHtml=null;
  function contactDetail(id){const c=contactById(id);if(!c){ui.v56ContactId='';return personDirectory()}const d=contactStatus(c),relations=d.rel.sort((a,b)=>String(b.date).localeCompare(String(a.date)));return `<div class="v56-profile"><div class="v56-profile-back">${tabButton('contactsBack','← Volver a contactos')}</div><header class="v56-profile-header"><div class="v56-avatar big">${clean(initials(c))}</div><div><span class="v56-section-label">CONTACTO REGISTRADO</span><h2>${clean(fullName(c))}</h2><p>${clean(c.alias||'Relación personal')} ${c.phone?' · '+clean(c.phone):''}${c.email?' · '+clean(c.email):''}</p>${c.notes?`<p class="v56-muted">${clean(c.notes)}</p>`:''}</div><div class="v56-profile-actions">${tabButton('editContact','Editar contacto',c.id)}${tabButton('loanNew','+ Nuevo concepto',c.id,'primary')}</div></header><div class="v56-person-summary"><div><span>Total por cobrar RD$</span><strong>${moneyLocal(d.rd)}</strong></div><div><span>Total por cobrar US$</span><strong>${moneyLocal(d.us,'USD')}</strong></div><div><span>Yo debo RD$</span><strong>${moneyLocal(d.payRd)}</strong></div><div><span>Yo debo US$</span><strong>${moneyLocal(d.payUs,'USD')}</strong></div><div><span>Acuerdos activos</span><strong>${d.active}</strong></div></div><div class="v56-profile-columns"><section class="v56-panel"><div class="v56-panel-heading"><div><div class="v56-section-label">CARTERA POR CONCEPTO</div><h3>${d.rel.length} acuerdos registrados</h3><p>Cada acuerdo conserva su motivo, observación, importe y vencimiento.</p></div></div><div class="v56-loan-list">${relations.length?relations.map(loanRow).join(''):empty('Este contacto no tiene deudas todavía','Puedes crear múltiples conceptos para esta misma persona.',tabButton('loanNew','Añadir acuerdo',c.id,'primary'))}</div></section><div>${groupVisual(relations)}<section class="v56-panel"><div class="v56-section-label">ÚLTIMOS ABONOS</div><h3>Movimientos del contacto</h3>${activityViewInner(relations)}</section></div></div></div>`;}
  function activityViewInner(arr){let tx=db.transactions.filter(t=>arr.some(l=>l.id===t.personalLoanId)&&t.type==='personal_settlement').sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);return tx.length?`<div class="v56-mini-activity">${tx.map(t=>`<div><span>${dateLabel(t.date)}<small>${clean(personalLoan(t.personalLoanId)?.concept||'Abono')} · ${clean(t.note||'Sin nota')}</small></span><strong>${moneyLocal(t.principal,t.currency)}</strong></div>`).join('')}</div>`:empty('Aún no hay abonos','Cuando recibas un pago quedará reflejado aquí.')}
  function loanDetail(id){const l=personalLoan(id);if(!l)return '';const c=contactFor(l),bal=personalBalance(l),history=settled(l),paid=v233PersonalPaid(l),forgiven=v233PersonalForgiven(l);return `<div class="v56-profile"><div class="v56-profile-back">${tabButton('detailBack','← Volver a la persona',c?.id||'')}</div><section class="v56-panel v56-detail"><div class="v56-panel-heading"><div><div class="v56-section-label">DETALLE DEL ACUERDO · ${clean(l.currency)}</div><h2>${clean(loanCategory(l))}</h2><p>${clean(c?fullName(c):l.person)} · ${l.direction==='lent'?'Dinero que deben devolverte':'Dinero que debes devolver'}</p></div><div class="v56-profile-actions">${tabButton('editLoan','Editar acuerdo',l.id)}${tabButton('deleteLoan','Eliminar acuerdo',l.id,'danger')}${unpaid(l)?tabButton('payment','+ Registrar abono',l.id,'primary'):''}${l.direction==='lent'&&unpaid(l)?`<button type="button" class="v56-button" data-act="forgivePersonal" data-id="${clean(l.id)}">Perdonar deuda</button>`:''}</div></div><div class="v56-detail-amount"><span>SALDO CAPITAL PENDIENTE</span><strong>${moneyLocal(bal,l.currency)}</strong></div>${l.source==='third_party_card_purchase'?`<section class="v356-person-detail"><h3>Detalle del movimiento rápido</h3><div><span>Compra con tarjeta</span><b>${moneyLocal(l.principal,l.currency)}</b></div><div><span>Dinero recibido</span><b>${moneyLocal(Math.max(0,paid),l.currency)}</b></div><div><span>Por cobrar</span><b>${moneyLocal(bal,l.currency)}</b></div><div><span>Canal</span><b>${clean(l.quickChannel==='internet'?'Internet Banking':'Presencial')}</b></div><div><span>Impuesto de transferencia · estimado</span><b>${l.quickChannel==='internet'?(l.currency==='DOP'?moneyLocal(Number(l.estimatedTransferTax)||0,'DOP'):'Verificar en banco'):'Sin estimar'}</b></div><p>Referencia a cargo del emisor. No se descontó automáticamente de tus cuentas.</p></section>`:''}<div class="v56-detail-grid"><div><span>Capital inicial</span><b>${moneyLocal(l.principal,l.currency)}</b></div><div><span>Capital ya abonado</span><b>${moneyLocal(Math.max(0,paid),l.currency)}</b></div>${forgiven>.005?`<div><span>Capital perdonado</span><b>${moneyLocal(forgiven,l.currency)}</b></div>`:''}<div><span>Fecha de entrega</span><b>${dateLabel(l.date)}</b></div><div><span>Vencimiento</span><b>${dateLabel(l.dueDate)}</b></div><div><span>Tipo de acuerdo</span><b>${clean(agreementLabel(l))}</b></div><div><span>Estado</span><b>${forgiven>.005&&bal<.005?'Perdonado':bal<.005?'Liquidado':l.dueDate&&l.dueDate<today()?'Vencido':'Pendiente'}</b></div></div><div class="v56-observation"><span>CONCEPTO / CLASIFICACIÓN</span><h3>${clean(loanCategory(l))}</h3><span>OBSERVACIÓN DESCRIPTIVA</span><p>${clean(l.note||'Sin descripción adicional.')}</p></div><div class="v56-contract"><div><span class="v56-section-label">ACUERDO ENTRE LAS PARTES</span><h3>Condiciones que registraste</h3><p>${clean(l.agreementTerms||'Sin condiciones adicionales registradas.')}</p><small>${clean(agreementLabel(l))}. Este es un registro personal, no sustituye un contrato firmado ni acredita aceptación por la otra persona.</small></div>${tabButton('copyAgreement','Copiar resumen',l.id)}</div></section><section class="v56-panel"><div class="v56-section-label">TRAZABILIDAD</div><h3>Historial de capital y abonos</h3><div class="v56-ledger"><div class="v56-ledger-row"><span><strong>Capital registrado</strong><small>${dateLabel(l.date)} · ${db.transactions.some(t=>t.type==='personal_issue'&&t.personalLoanId===l.id)?'Entrega contabilizada':'Incluido en saldo inicial, sin movimiento bancario'}</small></span><b>${moneyLocal(l.principal,l.currency)}</b>${db.transactions.filter(t=>t.type==='personal_issue'&&t.personalLoanId===l.id).map(t=>`<span class="v233-personal-tx-actions"><button type="button" class="v56-button" data-act="editTransaction" data-id="${clean(t.id)}">Editar entrega</button><button type="button" class="v56-button v233-danger" data-act="deleteTransaction" data-id="${clean(t.id)}">Eliminar entrega</button></span>`).join('')}</div>${history.length?history.map(t=>`<div class="v56-ledger-row"><span><strong>Abono al capital</strong><small>${dateLabel(t.date)} · ${clean(t.note||'Sin referencia')}</small>${num(t.interest)?`<small>Interés efectivamente cobrado/pagado: ${moneyLocal(t.interest,l.currency)}</small>`:''}</span><b class="v56-positive">− ${moneyLocal(t.principal,l.currency)}</b><span class="v233-personal-tx-actions"><button type="button" class="v56-button" data-act="editTransaction" data-id="${clean(t.id)}">Editar</button><button type="button" class="v56-button v233-danger" data-act="deleteTransaction" data-id="${clean(t.id)}">Eliminar</button></span></div>`).join(''):'<p class="v56-muted">Todavía no hay abonos registrados.</p>'}${forgiven>.005?`<div class="v56-ledger-row v253-forgiven-entry"><span><strong>Capital perdonado · no es un pago</strong><small>${dateLabel(l.forgiveness?.date)} · ${clean(l.forgiveness?.note||'Condonación voluntaria sin movimiento bancario')}</small></span><b>− ${moneyLocal(forgiven,l.currency)}</b></div>`:''}<div class="v56-ledger-total"><span>Pendiente por cobrar / pagar</span><strong>${moneyLocal(bal,l.currency)}</strong></div></div></section></div>`;}
- 
+
  function dashboard(view){const arr=allLoans();const filter=view==='receivable'?'lent':view==='payable'?'borrowed':null;const filtered=filter?arr.filter(l=>l.direction===filter):arr;const cd=contacts();
  if(ui.v56LoanId&&personalLoan(ui.v56LoanId))return loanDetail(ui.v56LoanId);
  if(ui.v56ContactId&&contactById(ui.v56ContactId))return contactDetail(ui.v56ContactId);
@@ -13123,7 +13124,7 @@ function deletePersonalLoan(id){
  const metric=(label,value,note,items)=>({label,value,note,items});
  const fmtMonth=m=>{try{const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString('es-DO',{month:'long',year:'numeric'})}catch(e){return m}};
  const monthly=(m)=>monthlyTotals(Number(m.slice(0,4)),Number(m.slice(5,7)));
- 
+
  const amounts=ls=>ls.reduce((s,x)=>s+num(x.amount),0);
  const sortRows=ls=>ls.slice().sort((a,b)=>num(b.amount)-num(a.amount));
  const eqNote=(amount,c)=>c==='USD'?`${display(amount,'USD')} · equivalente en RD$`:'Importe en RD$';
@@ -13178,7 +13179,7 @@ function deletePersonalLoan(id){
   const unbudgeted=Object.entries(monthData.expenseBy).filter(([name])=>!plan.groups.some(g=>g.category===name)).reduce((s,[,v])=>s+num(v),0);
   return {kicker:`PRESUPUESTO / ${safe(fmtMonth(period).toUpperCase())}`,title:'Tu margen de gasto,<br><em>sin perder el rumbo.</em>',subtitle:'Distingue cuánto asignaste, lo que se ejecutó y la velocidad de gasto frente a los días transcurridos del mes.',main:metric(remaining<0?'EXCESO DE PRESUPUESTO':'MARGEN DISPONIBLE',eq(Math.abs(remaining)),plan.total>0?`Ejecución ${pct(consumed)} del presupuesto del mes`:'Todavía no has definido un presupuesto.',details('Saldo presupuestario por categoría',remaining,sortRows(restRows),'El margen representa límites presupuestarios menos gastos asociados; no es saldo bancario.',{page:'budget',tab:'status'})),cards:[metric('PRESUPUESTO ASIGNADO',eq(plan.total),`${plan.groups.length} categorías`,details('Asignación presupuestaria',plan.total,sortRows(groupLines.map(g=>row(g.name,g.allowed,'Límite vigente del período'))),'Los límites de subcategorías no duplican el límite global de una categoría.',{page:'budget',tab:'overview'})),metric('GASTO PRESUPUESTADO',eq(spend),'Gastos dentro de las categorías cubiertas',details('Ejecución por categoría',spend,sortRows(spentRows),'Solo gastos asociados a los límites del plan seleccionado.',{page:'budget',tab:'status'})),metric('EJECUCIÓN',pct(consumed),`Avance del mes ${pct(elapsed)}`,details('Ritmo de ejecución',null,[row('Porcentaje de presupuesto ejecutado',null,pct(consumed)),row('Porcentaje del mes transcurrido',null,pct(elapsed))],'Las cuotas y pagos fijos pueden concentrarse al principio de mes; este ritmo no es por sí solo una anomalía.',{page:'budget',tab:'status'})),metric('GASTOS SIN LÍMITE',eq(unbudgeted),'Fuera de las categorías presupuestadas',details('Gastos de categorías sin límite',unbudgeted,detailRowsByCategory(Object.fromEntries(Object.entries(monthData.expenseBy).filter(([name])=>!plan.groups.some(g=>g.category===name)))),'Fuera del plan asignado para el período.',{page:'budget',tab:'overview'}))],footer:'Presupuesto disponible no significa efectivo disponible. El ritmo es informativo.',actions:[['Ver ejecución','budget','status'],['Mi presupuesto','budget','overview']]};
  }
- 
+
  
  function buildRegister(){
   const pending=(db.pendingOperations||[]),bad=(db.transactions||[]).filter(t=>['income','expense','card_charge','card_refund'].includes(t.type)&&!String(t.category||'').trim());
@@ -14202,7 +14203,7 @@ const V105_WIDGETS=[
  {id:'cashPressure',title:'Radar de vencimientos · 30 días',hint:'Distribución de compromisos futuros en tramos de 7, 15 y 30 días'},
  {id:'spendingFingerprint',title:'Huella de gastos · 28 días',hint:'Calendario visual de importes registrados, sin contar pagos de tarjetas dos veces'},
  {id:'futureCalendar',title:'Calendario de presión financiera',hint:'Mapa de vencimientos diarios en los próximos 30 días'},
- 
+
 ];
 /* V316: cuatro gráficos financieros esenciales, compatibles con preferencias previas.
    Otros widgets funcionales siguen disponibles desde el editor. */
@@ -18306,7 +18307,7 @@ function v245CleanPersonal(){
 function v245PolishOnRender(){
  if(!isMobileViewport())return;
  if(ui.page==='payments')v245CleanPayments();
- 
+
  if(ui.page==='personal')v245CleanPersonal();
 }
 const v245PreviousRender=render;
@@ -21179,17 +21180,17 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
  const FREQ={monthly:'Mensual',weekly:'Semanal',semi_monthly:'Quincenal',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',yearly:'Anual'};
  const freq=r=>FREQ[r.frequency]||'Periódico';
  const catOf=r=>String(r.category||'').trim()||'Sin categoría';
- 
+
  const local=s=>{const p=ymd(s);return p?new Date(p.y,p.m-1,p.d):null};
  const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
- 
+
  const sourceName=r=>{const [k,id]=String(r.source||'').split(':');const x=k==='card'?card(id):k==='account'?account(id):null;return x?x.name:'Sin fuente'};
  const svc=id=>(db.recurring||[]).find(r=>String(r.id)===String(id));
  const charges=()=>(db.transactions||[]).filter(t=>t&&t.recurringId&&['expense','card_charge'].includes(t.type)&&t.date).map(t=>{if(t.reviewed!==true)t.reviewed=true;return t}).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.created||'').localeCompare(String(a.created||'')));
  const expected=t=>{const s=svc(t.recurringId);const e=t.scheduleSnapshot&&Number.isFinite(Number(t.scheduleSnapshot.amount))?Number(t.scheduleSnapshot.amount):(s?num(s.amount):num(t.amount));return rnd(e)};
  const ico=(r,size='small')=>v45SubIcon(r,size);
  const chev='<svg class="v911-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- 
+
  
 
  /* ---------- Cartera ---------- */
@@ -23333,7 +23334,7 @@ document.addEventListener('click',function(ev){
  }
  function badge(t,tone=''){return '<span class="v384-detail-chip"'+(tone?' data-tone="'+tone+'"':'')+'>'+escape(t)+'</span>'}
  function line(label,value){return '<div class="v384-preview-row"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div>'}
- 
+
  function header(f,x){
   const bankForm=f.id==='bankForm';let label=bankForm?'INSTITUCIONES':'CUENTAS BANCARIAS';
   let title=bankForm?(x.id?'Editar institución':'Nueva institución'):(x.id?'Editar cuenta':'Nueva cuenta');
@@ -25151,7 +25152,7 @@ window.__v866Runners.v865=run;
   const sv=r.querySelector('[data-vive-saved]');if(sv)sv.textContent=favs.length?`Guardadas (${favs.length})`:'Guardadas';
   r.querySelectorAll('[data-vive-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viveTheme===state.theme)));
  }
- 
+
  function next(){
   if(!state.open||state.busy)return;const r=rootEl();if(!r)return;state.busy=true;
   const b=r.querySelector('[data-vive-next]');if(b)b.disabled=true;
