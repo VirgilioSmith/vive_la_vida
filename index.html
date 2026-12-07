@@ -62,6 +62,82 @@
 <link rel="stylesheet" href="./src/wrapped/wrapped.css?v=6"/>
 <link rel="stylesheet" href="./src/notifications.css?v=7"/>
 <link rel="stylesheet" href="./src/home-mobile.css?v=21.1.18"/>
+
+<style id="viver-beneficios-mobile-fix">
+/* Beneficios bancarios: hoja continua, importe y moneda sin superposición.
+   Solo presentación; conserva los controles nativos y la lógica contable. */
+@media(max-width:790px){
+ html body #modal-root#modal-root#modal-root#modal-root .modal:has(>form.other-studio-form[data-special="benefit"]){
+  --benefit-sheet:#f5f6fa;
+  background:var(--benefit-sheet)!important;background-image:none!important;
+  border:0!important;padding:0!important;gap:0!important;
+  height:auto!important;min-height:0!important;max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - 12px)!important;
+  overflow:hidden!important;border-radius:26px!important;
+ }
+ html body:is(.theme-dark,.theme-black) #modal-root#modal-root#modal-root#modal-root .modal:has(>form.other-studio-form[data-special="benefit"]){--benefit-sheet:#0b0b0b}
+ html body #modal-root#modal-root#modal-root#modal-root .modal>form.other-studio-form[data-special="benefit"]{
+  display:flex!important;flex-direction:column!important;flex:0 1 auto!important;
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  max-height:inherit!important;gap:0!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;background:var(--benefit-sheet)!important;border:0!important;box-shadow:none!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]>.other-studio-shell{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;margin:0!important;padding:12px 16px 8px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  background:transparent!important;box-shadow:none!important;border:0!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .other-studio-left{
+  min-height:0!important;height:auto!important;overflow:visible!important;margin:0!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .other-studio-content{
+  gap:10px!important;margin:0!important;padding:0!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .f834-benefit-hero{
+  min-height:0!important;margin:0!important;padding:12px 14px!important;border-radius:16px!important;box-shadow:none!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]:not(.v844-reference) .other-studio-amount:has(>.v790-currency:not([hidden])){
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  gap:8px!important;position:relative!important;min-height:0!important;height:auto!important;
+  padding:10px 12px 12px!important;margin:0!important;border-radius:16px!important;box-shadow:none!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]:not(.v844-reference) .other-studio-amount:has(>.v790-currency:not([hidden]))>span:first-child{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;
+  flex:none!important;min-height:44px!important;width:calc(100% - 110px)!important;
+  margin:0!important;padding:0!important;font-size:12px!important;letter-spacing:0!important;line-height:1.2!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]:not(.v844-reference) .other-studio-amount>label:has(input[name="amount"]){
+  flex:none!important;width:100%!important;max-width:100%!important;margin:0!important;min-height:54px!important;position:relative!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]:not(.v844-reference) .other-studio-amount input[name="amount"]{
+  min-height:54px!important;height:54px!important;font-size:clamp(25px,7vw,34px)!important;
+  padding-left:54px!important;text-align:left!important;font-variant-numeric:tabular-nums!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]:not(.v844-reference) .other-studio-amount .v790-money-symbol{
+  top:auto!important;bottom:30px!important;left:22px!important;font-size:13px!important;line-height:1!important;letter-spacing:0!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .other-studio-amount .v790-currency select{
+  min-height:44px!important;height:44px!important;border-radius:12px!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .v785-benefit-preview{
+  margin:0!important;min-height:0!important;padding:10px 12px!important;border-radius:16px!important;box-shadow:none!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"] .v785-benefit-note{
+  margin:6px 0 0!important;font-size:12px!important;line-height:1.35!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]>.form-foot:not([hidden]){
+  display:flex!important;flex:0 0 auto!important;position:static!important;inset:auto!important;transform:none!important;
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  padding:10px 16px max(12px,env(safe-area-inset-bottom,0px))!important;margin:0!important;gap:0!important;
+  background:var(--benefit-sheet)!important;background-image:none!important;border:0!important;box-shadow:none!important;
+ }
+ html body #modal-root#modal-root#modal-root#modal-root form.other-studio-form[data-special="benefit"]>.form-foot button[type="submit"]{
+  width:100%!important;max-width:100%!important;min-height:50px!important;height:50px!important;
+  margin:0!important;border-radius:14px!important;box-shadow:none!important;
+  background:var(--vive-theme-color,var(--r872-accent,#665fe7))!important;color:#fff!important;
+ }
+}
+</style>
 </head>
 <body>
 <div id="app"></div><div id="modal-root"></div><div id="toast-root"></div>
