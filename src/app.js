@@ -1014,9 +1014,13 @@ function vDockStrategicOpen(opener){
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vdc-checklist]');if(b)vDockStrategicOpen(b)});
 function vDockCenter(){
  const s=vMomentosSnapshot(),E=window.ViveMomentosEngine,m=E?E.pick(s):{title:'Datos pendientes',icon:'calendar',tone:'warn',text:'No se pudo verificar tu situación.'};
- const count=s.verified?s.overdue.length+s.upcoming.length+s.cuts.length:0;
- const title=count&&['overdue','payment','cut'].includes(m.id)?`${count} comprom.`:m.title;
- const accessibleTitle=title!==m.title?`${count} compromiso${count===1?'':'s'} por atender. ${m.title}`:m.title;
+ let title=m.title,accessibleTitle=m.title;
+ if(s.verified&&m.id==='overdue'&&s.overdue.length){
+  const count=s.overdue.length;title=`${count} vencido${count===1?'':'s'}`;accessibleTitle=`${count} compromiso${count===1?'':'s'} vencido${count===1?'':'s'}`;
+ }else if(s.verified&&['payment','cut'].includes(m.id)){
+  const due=[...s.upcoming,...s.cuts],todayCount=due.filter(x=>x.days===0).length,count=todayCount||due.length;
+  if(count){title=todayCount?`${count} hoy`:`${count} próximo${count===1?'':'s'}`;accessibleTitle=`${count} compromiso${count===1?'':'s'} ${todayCount?'para hoy':count===1?'próximo':'próximos'}`;}
+ }
  return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" data-vdc-checklist="1" aria-haspopup="dialog" aria-label="${sanitize(accessibleTitle+'. '+(privacyMode?'':m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(title)}</strong><small>Tu agenda financiera</small></span><span class="vdc-chev">${icon('arrow')}</span></button>`;
 }
 function mobileBottomNavigation(){
