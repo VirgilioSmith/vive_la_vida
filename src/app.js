@@ -530,11 +530,11 @@ for(let t of v115CardTransactions(c.id,ccy)){
  }
 }
 events.sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='charge'?-1:1));let remaining=[],credit=0;let lc=lastCut(c.cutDay);let statementAtCut=0;let running=0;
-for(const e of events){if(e.date>today())continue;if(e.type==='charge'){let v=e.amount;running+=v;if(credit>0){let x=Math.min(v,credit);v-=x;credit-=x}if(v>0)remaining.push({date:e.date,cut:e.cut||cutFor(e.date,c.cutDay),rem:v})}else{let v=e.amount;running-=v;for(let item of remaining){if(!v)break;if(item.date>e.date)continue;let x=Math.min(item.rem,v);item.rem=rnd(item.rem-x);v=rnd(v-x)}if(v>0)credit+=v}}
+for(const e of events){if(e.date>today())continue;if(e.type==='charge'){let v=rnd(e.amount);running=rnd(running+v);if(credit>0){let x=Math.min(v,credit);v=rnd(v-x);credit=rnd(credit-x)}if(v>0)remaining.push({date:e.date,cut:e.cut||cutFor(e.date,c.cutDay),rem:v})}else{let v=rnd(e.amount);running=rnd(running-v);for(let item of remaining){if(!v)break;if(item.date>e.date)continue;let x=Math.min(item.rem,v);item.rem=rnd(item.rem-x);v=rnd(v-x)}if(v>0)credit=rnd(credit+v)}}
 const asOf=events.filter(e=>e.date<=lc||(e.id==='opening-billed'&&e.cut<=lc)).reduce((s,e)=>s+(e.type==='charge'?e.amount:-e.amount),0);statementAtCut=Math.max(0,rnd(asOf));
 let billed=0,unbilled=0,overdue=0,dueMap={};for(const item of remaining){if(item.rem<=.001)continue;let due=cardDue(item.cut,c.dueDay);if(item.cut<=lc){billed+=item.rem;dueMap[due]=(dueMap[due]||0)+item.rem;if(due<today())overdue+=item.rem}else unbilled+=item.rem}
-const nextDue=Object.keys(dueMap).sort()[0]||null;let limit=ccy==='USD'?num(c.limitUSD):num(c.limitDOP),overdraft=ccy==='USD'?num(c.overdraftUSD):num(c.overdraftDOP),debt=Math.max(0,rnd(billed+unbilled-credit));let statements=db.statements.filter(s=>s.cardId===c.id&&s.currency===ccy).sort((a,b)=>b.cutDate.localeCompare(a.cutDate));let official=statements.find(s=>s.cutDate===lc)||null;let asOfOfficial=official?num(official.amount):null;let paidAfter=official?v115CardTransactions(c.id,ccy).filter(t=>t.date>lc&&t.date<=today()&&(['card_payment','card_reward','card_refund'].includes(t.type)||((t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed')||(t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent'))||(t.type==='adjustment'&&!t.accountId&&num(t.amount)<0))).reduce((s,t)=>s+(t.type==='adjustment'?-num(t.amount):num(t.amount)),0):0;
-return {debt,billed:rnd(Math.max(0,billed)),unbilled:rnd(Math.max(0,unbilled)),overdue:rnd(overdue),limit,overdraft,overdraftUsed:rnd(Math.min(overdraft,Math.max(0,debt-limit))),excess:rnd(Math.max(0,debt-limit-overdraft)),available:rnd(Math.max(0,limit-debt)),availableWithOverdraft:rnd(Math.max(0,limit+overdraft-debt)),util:limit?100*debt/limit:0,cut:lc,nextCut:nextCut(c.cutDay),nextDue,statementAtCut,official,officialAmount:asOfOfficial,officialRemaining:official?Math.max(0,rnd(asOfOfficial-paidAfter)):null,credit:rnd(credit),dueMap,minimum:Math.max(0,rnd(billed*num(c.minPct||5)/100)),automatic:true,cycleLedger:v169CardCycleLedger(c,ccy)};}
+const nextDue=Object.keys(dueMap).sort()[0]||null;let limit=ccy==='USD'?num(c.limitUSD):num(c.limitDOP),overdraft=ccy==='USD'?num(c.overdraftUSD):num(c.overdraftDOP),balance=rnd(billed+unbilled-credit),debt=Math.max(0,balance);let statements=db.statements.filter(s=>s.cardId===c.id&&s.currency===ccy).sort((a,b)=>b.cutDate.localeCompare(a.cutDate));let official=statements.find(s=>s.cutDate===lc)||null;let asOfOfficial=official?num(official.amount):null;let paidAfter=official?v115CardTransactions(c.id,ccy).filter(t=>t.date>lc&&t.date<=today()&&(['card_payment','card_reward','card_refund'].includes(t.type)||((t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed')||(t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent'))||(t.type==='adjustment'&&!t.accountId&&num(t.amount)<0))).reduce((s,t)=>s+(t.type==='adjustment'?-num(t.amount):num(t.amount)),0):0;
+return {debt,balance,billed:rnd(Math.max(0,billed)),unbilled:rnd(Math.max(0,unbilled)),overdue:rnd(overdue),limit,overdraft,overdraftUsed:rnd(Math.min(overdraft,Math.max(0,debt-limit))),excess:rnd(Math.max(0,debt-limit-overdraft)),available:rnd(Math.max(0,limit-balance)),availableWithOverdraft:rnd(Math.max(0,limit+overdraft-balance)),util:limit?100*debt/limit:0,cut:lc,nextCut:nextCut(c.cutDay),nextDue,statementAtCut,official,officialAmount:asOfOfficial,officialRemaining:official?Math.max(0,rnd(asOfOfficial-paidAfter)):null,credit:rnd(credit),dueMap,minimum:Math.max(0,rnd(billed*num(c.minPct||5)/100)),automatic:true,cycleLedger:v169CardCycleLedger(c,ccy)};}
 function v102MonthlyTotalsRaw(year,month,transactions=db.transactions,includeEnding=true){const start=year==null?null:periodStart(year,month),end=year==null?null:periodEnd(year,month);let income=0,expense=0,incomeBy={},expenseBy={},incomeSubBy={},expenseSubBy={},cashIn=0,cashOut=0,cardPay=0,principal=0,interest=0;
 for(const t of transactions){if(start&&(t.date<start||t.date>end))continue;const fx=(n,c)=>num(n)*(c==='USD'?num(t.fxRateSnapshot||db.settings.fx):1);let v=fx(t.amount,t.currency||'DOP');if(['expense','card_payment'].includes(t.type)){let fee=fx(num(t.paymentTax)+num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP');if(fee>0){expense+=fee;cashOut+=fee;expenseBy['Impuestos y comisiones']=(expenseBy['Impuestos y comisiones']||0)+fee;for(const [name,val] of [['Impuesto bancario',fx(num(t.paymentTax),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')],[t.paymentSpeed==='instant'?'Pago al instante':'Otros cargos bancarios',fx(num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')]])if(val>0)expenseSubBy['Impuestos y comisiones||'+name]=(expenseSubBy['Impuestos y comisiones||'+name]||0)+val;}}if(['income','card_reward','bank_reward'].includes(t.type)){income+=v;if(['income','bank_reward'].includes(t.type))cashIn+=v;incomeBy[t.category||'Otros ingresos']=(incomeBy[t.category||'Otros ingresos']||0)+v;if(t.subcategory){let key=(t.category||'Otros ingresos')+'||'+t.subcategory;incomeSubBy[key]=(incomeSubBy[key]||0)+v}}
 if(t.type==='expense'||t.type==='card_charge'||t.type==='card_refund'){let delta=t.type==='card_refund'?-v:v;expense+=delta;expenseBy[t.category||'Otros gastos']=(expenseBy[t.category||'Otros gastos']||0)+delta;if(t.subcategory){let key=(t.category||'Otros gastos')+'||'+t.subcategory;expenseSubBy[key]=(expenseSubBy[key]||0)+delta};if(t.type==='expense')cashOut+=delta}
@@ -552,6 +552,7 @@ return {income:rnd(income),expense:rnd(expense),net:rnd(income-expense),ending:r
 const monthStats=()=>{let [y,m]=ui.month.split('-').map(Number);return monthlyTotals(y,m)};
 const totalLiquid=()=>db.accounts.reduce((v,a)=>v+fx(getAccountBalance(a),a.currency),0);
 const totalCardDebt=()=>db.cards.reduce((v,c)=>v+fx(cardStatus(c,'DOP').debt,'DOP')+fx(cardStatus(c,'USD').debt,'USD'),0);
+const totalCardCredit=()=>rnd(db.cards.reduce((v,c)=>v+fx(cardStatus(c,'DOP').credit,'DOP')+fx(cardStatus(c,'USD').credit,'USD'),0));
 const totalLoanDebt=()=>db.loans.reduce((v,l)=>v+fx(loanStatus(l).balance,l.currency),0);
  const certificateCapital=c=>{let funded=(c.capitalMode==='pending'?db.transactions.filter(t=>t.type==='certificate_funding'&&t.certificateId===c.id&&t.date<=today()).reduce((a,t)=>a+num(t.amount),0):num(c.principal));let redeemed=db.transactions.filter(t=>t.type==='certificate_redemption'&&t.certificateId===c.id&&t.date<=today()).reduce((a,t)=>a+num(t.amount),0);return Math.max(0,rnd(funded-redeemed))};
  const totalCertificates=()=>db.certificates.reduce((v,c)=>v+fx(certificateCapital(c),c.currency),0);
@@ -1104,7 +1105,7 @@ function v985PatrimonyMetrics(){
  let liquid=null,debt=null,cert=null,recv=null;
  try{liquid=totalLiquid();debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable;cert=totalCertificates();recv=personalTotals().receivable;}catch(e){console.warn('V985: posición no disponible',e);}
  const finite=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
- const assets=[liquid,cert,recv].every(v=>finite(v)!==null)?liquid+cert+recv:null;
+ const assets=[liquid,cert,recv].every(v=>finite(v)!==null)?liquid+cert+recv+totalCardCredit():null;
  const net=assets!==null&&finite(debt)!==null?assets-debt:null;
  const series=[];
  try{const now=dateObj(today());for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const end=periodEnd(d.getFullYear(),d.getMonth()+1);const day=end>today()?today():end;series.push(day===today()?net:finite(historicalPosition(day)?.net));}}catch(e){}
@@ -1336,7 +1337,7 @@ function v1149Pct(){
  return k=>`<small class="v1149-pct" title="Participación en los compromisos pendientes del mes">${sum>0?(Math.round((by[k]||0)/sum*1000)/10).toFixed(1).replace(/\.0$/,''):'0'}%</small>`;
 }
 function mobileHome(){
- const m=monthStats(),liquid=totalLiquid(),debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable-debt;
+ const m=monthStats(),liquid=totalLiquid(),debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
  // Exclusivamente obligaciones por pagar: nunca sumar préstamos por cobrar.
  const monthEnd=v99End(ui.month);
  const commitments=v99PendingForPeriod(ui.month).filter(o=>Number(o.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||'')));
@@ -1707,8 +1708,8 @@ function vCeSeries(cards,range){
   for(const d of vCeDates(range,first)){
    const active=starts.filter(x=>x.start<=d);
    if(!active.length)continue;
-   const dop=rnd(active.reduce((v,x)=>v+v12CardHistorical({...x.c,opened:x.start},'DOP',d),0));
-   const usd=rnd(active.reduce((v,x)=>v+v12CardHistorical({...x.c,opened:x.start},'USD',d),0));
+   const dop=rnd(active.reduce((v,x)=>v+Math.max(0,v12CardHistorical({...x.c,opened:x.start},'DOP',d)),0));
+   const usd=rnd(active.reduce((v,x)=>v+Math.max(0,v12CardHistorical({...x.c,opened:x.start},'USD',d)),0));
    if(usd>.005&&!(rate>0)){missingFx=true;continue}
    pts.push({d,v:rnd(dop+usd*rate),dop,usd});
   }
@@ -1844,7 +1845,7 @@ function v68Wallet(){
  const globalStatus=ccy=>{
   const rows=cards.map(c=>cardStatus(c,ccy)),sum=key=>rnd(rows.reduce((s,st)=>s+num(st[key]),0));
   const nextDue=rows.filter(st=>num(st.billed)>.005&&st.nextDue).map(st=>st.nextDue).sort()[0]||null;
-  return {debt:sum('debt'),available:sum('available'),billed:sum('billed'),nextDue};
+  return {debt:sum('debt'),balance:sum('balance'),credit:sum('credit'),available:sum('available'),billed:sum('billed'),nextDue};
  };
  const dop=global?globalStatus('DOP'):cardStatus(active,'DOP'),usd=global?globalStatus('USD'):cardStatus(active,'USD');
  const debt=dop.debt+fx(usd.debt,'USD');
@@ -1868,8 +1869,8 @@ function v68Wallet(){
    <div class="v550-balance-column v565-primary"><span>CRÉDITO DISPONIBLE</span><strong>${money(available)}</strong>
     <div class="v550-currency-breakdown" aria-label="Disponible en pesos y dólares"><span><i>RD$</i><b>${num(availableDOP).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span><span><i>US$</i><b>${num(availableUSD).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span></div>
    </div>
-   <div class="v266-selected-debt v550-balance-column v565-secondary"><small>DEUDA UTILIZADA</small><b>${money(debt)}</b>
-    <div class="v550-currency-breakdown" aria-label="Deuda en pesos y dólares"><span><i>RD$</i><b>${num(dop.debt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span><span><i>US$</i><b>${num(usd.debt).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span></div>
+   <div class="v266-selected-debt v550-balance-column v565-secondary"><small>${!global&&(dop.balance<0||usd.balance<0)?'BALANCE A LA FECHA':'DEUDA UTILIZADA'}</small><b>${money(global?debt:dop.balance+fx(usd.balance,'USD'),'DOP',2)}</b>
+    <div class="v550-currency-breakdown" aria-label="Deuda en pesos y dólares"><span><i>RD$</i><b>${num(global?dop.debt:dop.balance).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span><span><i>US$</i><b>${num(global?usd.debt:usd.balance).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></span></div>
    </div>
   </div>
  <div class="v266-wallet-actions" aria-label="Acciones de tarjeta"><button type="button" ${action('pay',`data-act="payCard" data-id="${sanitize(active.id)}"`)}><span>${icon('wallet')}</span><b>Pagar</b></button><button type="button" ${action('cuts',`data-act="goCard" data-id="${sanitize(active.id)}"`)}><span>${icon('calendar')}</span><b>Corte</b></button><button type="button" ${action('advance',`data-v900-action="advance" data-id="${sanitize(active.id)}"`)} aria-label="Solicitar avance de efectivo"><span>${icon('cashAdvance')}</span><b>Avance</b></button><button type="button" ${action('edit',`data-act="editCard" data-id="${sanitize(active.id)}"`)}><span>${icon('settings')}</span><b>Editar</b></button></div>`;
@@ -1881,6 +1882,7 @@ function v68Wallet(){
  </details>
  <div class="v1244-main"><div class="v1244-gauge ${usage>=75?'is-high':usage>=50?'is-mid':''}" role="meter" aria-label="Porcentaje utilizado del límite" aria-valuemin="0" aria-valuemax="${Math.max(100,usage).toFixed(1)}" aria-valuenow="${usage.toFixed(1)}" style="--u:${Math.min(100,usage)}"><div><b>${usage.toFixed(1)}%</b><small>utilizado</small></div></div>
  <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong><div class="v1244-ccy"><span><i>RD$</i>${num(active.limitDOP).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span><span><i>US$</i>${num(active.limitUSD).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span></div></div></div>
+ ${dop.credit>0||usd.credit>0?`<div class="v1244-ccy" aria-label="Saldo a favor"><strong>Saldo a favor</strong>${dop.credit>0?`<span>${money(-dop.credit,'DOP',2)}</span>`:''}${usd.credit>0?`<span>${money(-usd.credit,'USD',2)}</span>`:''}</div>`:''}
  ${global?v1301WalletLimitRows(cards):''}
 </section>
  <section class="v266-wallet-panel v1244-cutpanel" aria-label="Cortes pendientes">
@@ -3175,7 +3177,7 @@ function cardHistoricalView(c){
  </section>`;
 }
 
-function cardDetail(c){if(ui.cardDetailTab==='history')return cardHistoricalView(c);let a=cardStatus(c,'DOP'),b=cardStatus(c,'USD');let box=(s,ccy)=>`<div class="outline-box"><div class="split"><strong>Cuenta en ${ccy==='DOP'?'pesos dominicanos':'dólares'}</strong><span class="pill blue">${ccy}</span></div><div class="stats-inline" style="margin-top:14px;grid-template-columns:1fr 1fr"><div class="stat-box"><div class="small-label">DEUDA TOTAL</div><div class="val" style="font-size:19px">${money(s.debt,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">PENDIENTE FACTURADO</div><div class="val" style="font-size:19px">${money(s.billed,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">CONSUMO SIN CORTE</div><div class="val" style="font-size:19px">${money(s.unbilled,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">IMPORTE AL ÚLTIMO CORTE (CALCULADO)</div><div class="val" style="font-size:19px">${money(s.statementAtCut,ccy,ccy==='USD'?2:0)}</div></div></div><div class="statement-detail"><div class="mini-row"><span>Deuda inicial importada</span><strong>${money(ccy==='DOP'?c.openingDOP:c.openingUSD,ccy,2)}</strong></div><div class="mini-row"><span>Facturado al iniciar</span><strong>${(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD)==null?'Sin clasificar (versión anterior)':money(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro autorizado</span><strong>${money(s.overdraft,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro utilizado</span><strong>${money(s.overdraftUsed,ccy,2)}</strong></div><div class="mini-row"><span>Exceso no autorizado</span><strong class="${s.excess>0?'negative':''}">${money(s.excess,ccy,2)}</strong></div><div class="mini-row"><span>Disponible con sobregiro</span><strong>${money(s.availableWithOverdraft,ccy,2)}</strong></div><div class="mini-row"><span>Último corte calculado</span><strong>${prettyDate(s.cut)}</strong></div><div class="mini-row"><span>Próximo corte automático</span><strong>${prettyDate(s.nextCut)} · ${whenTxt(s.nextCut)}</strong></div><div class="mini-row"><span>Fecha límite del próximo ciclo</span><strong>${prettyDate(s.cycleLedger.next.dueDate)}</strong></div><div class="mini-row"><span>Próxima fecha exigible</span><strong>${s.nextDue?prettyDate(s.nextDue):'Sin deuda facturada'}</strong></div><div class="mini-row"><span>Saldo vencido</span><strong class="${s.overdue?'negative':''}">${money(s.overdue,ccy,2)}</strong></div><div class="mini-row"><span>Interés mensual orientativo (tasa anual / 12)</span><strong>${money(window.FinanzasReglas.interesTarjetaMensual(s.billed,ccy==='DOP'?c.aprDOP:c.aprUSD),ccy,2)}</strong></div><div class="mini-row"><span>Último estado automático · ${prettyDate(s.cut)}</span><strong>${money(s.cycleLedger.latest?.amount||0,ccy,2)}</strong></div><div class="mini-row"><span>Pago mínimo estimado (${num(c.minPct||5)}%)</span><strong>${money(s.minimum,ccy,2)}</strong></div><div class="mini-row"><span>Próximo ciclo · ${prettyDate(s.nextCut)}</span><strong>${money(s.unbilled,ccy,2)} pendiente de corte</strong></div>${s.official?`<div class="mini-row"><span>Registro bancario histórico conservado · ${prettyDate(s.official.cutDate)}</span><strong>${money(s.officialAmount,ccy,2)}</strong></div>`:''}</div><div class="split"><span class="tiny muted">Utilización: ${s.util.toFixed(1)}% · Disponible ordinario: ${money(s.available,ccy)}</span><div class="hstack"><button class="btn sm ghost" data-act="rewardCard" data-id="${c.id}" data-ccy="${ccy}">Cashback</button><button class="btn sm soft" data-act="payCard" data-id="${c.id}" data-ccy="${ccy}">Pagar ${ccy}</button></div></div><p class="footnote">Las estimaciones de interés y pago mínimo no son montos contractuales. Intereses, comisiones e impuestos bancarios deben registrarse como cargos para reflejar la deuda exacta.</p></div>${cardChangeHistoryPanel(c)}`;
+function cardDetail(c){if(ui.cardDetailTab==='history')return cardHistoricalView(c);let a=cardStatus(c,'DOP'),b=cardStatus(c,'USD');let box=(s,ccy)=>`<div class="outline-box"><div class="split"><strong>Cuenta en ${ccy==='DOP'?'pesos dominicanos':'dólares'}</strong><span class="pill blue">${ccy}</span></div><div class="stats-inline" style="margin-top:14px;grid-template-columns:1fr 1fr"><div class="stat-box"><div class="small-label">${s.balance<0?'SALDO A FAVOR':'BALANCE A LA FECHA'}</div><div class="val" style="font-size:19px">${money(s.balance,ccy,2)}</div></div><div class="stat-box"><div class="small-label">PENDIENTE FACTURADO</div><div class="val" style="font-size:19px">${money(s.billed,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">CONSUMO SIN CORTE</div><div class="val" style="font-size:19px">${money(s.unbilled,ccy,ccy==='USD'?2:0)}</div></div><div class="stat-box"><div class="small-label">IMPORTE AL ÚLTIMO CORTE (CALCULADO)</div><div class="val" style="font-size:19px">${money(s.statementAtCut,ccy,ccy==='USD'?2:0)}</div></div></div><div class="statement-detail"><div class="mini-row"><span>Deuda inicial importada</span><strong>${money(ccy==='DOP'?c.openingDOP:c.openingUSD,ccy,2)}</strong></div><div class="mini-row"><span>Facturado al iniciar</span><strong>${(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD)==null?'Sin clasificar (versión anterior)':money(ccy==='DOP'?c.openingBilledDOP:c.openingBilledUSD,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro autorizado</span><strong>${money(s.overdraft,ccy,2)}</strong></div><div class="mini-row"><span>Sobregiro utilizado</span><strong>${money(s.overdraftUsed,ccy,2)}</strong></div><div class="mini-row"><span>Exceso no autorizado</span><strong class="${s.excess>0?'negative':''}">${money(s.excess,ccy,2)}</strong></div><div class="mini-row"><span>Disponible con sobregiro</span><strong>${money(s.availableWithOverdraft,ccy,2)}</strong></div><div class="mini-row"><span>Último corte calculado</span><strong>${prettyDate(s.cut)}</strong></div><div class="mini-row"><span>Próximo corte automático</span><strong>${prettyDate(s.nextCut)} · ${whenTxt(s.nextCut)}</strong></div><div class="mini-row"><span>Fecha límite del próximo ciclo</span><strong>${prettyDate(s.cycleLedger.next.dueDate)}</strong></div><div class="mini-row"><span>Próxima fecha exigible</span><strong>${s.nextDue?prettyDate(s.nextDue):'Sin deuda facturada'}</strong></div><div class="mini-row"><span>Saldo vencido</span><strong class="${s.overdue?'negative':''}">${money(s.overdue,ccy,2)}</strong></div><div class="mini-row"><span>Interés mensual orientativo (tasa anual / 12)</span><strong>${money(window.FinanzasReglas.interesTarjetaMensual(s.billed,ccy==='DOP'?c.aprDOP:c.aprUSD),ccy,2)}</strong></div><div class="mini-row"><span>Último estado automático · ${prettyDate(s.cut)}</span><strong>${money(s.cycleLedger.latest?.amount||0,ccy,2)}</strong></div><div class="mini-row"><span>Pago mínimo estimado (${num(c.minPct||5)}%)</span><strong>${money(s.minimum,ccy,2)}</strong></div><div class="mini-row"><span>Próximo ciclo · ${prettyDate(s.nextCut)}</span><strong>${money(s.unbilled,ccy,2)} pendiente de corte</strong></div>${s.official?`<div class="mini-row"><span>Registro bancario histórico conservado · ${prettyDate(s.official.cutDate)}</span><strong>${money(s.officialAmount,ccy,2)}</strong></div>`:''}</div><div class="split"><span class="tiny muted">Utilización: ${s.util.toFixed(1)}% · Disponible ordinario: ${money(s.available,ccy)}</span><div class="hstack"><button class="btn sm ghost" data-act="rewardCard" data-id="${c.id}" data-ccy="${ccy}">Cashback</button><button class="btn sm soft" data-act="payCard" data-id="${c.id}" data-ccy="${ccy}">Pagar ${ccy}</button></div></div><p class="footnote">Las estimaciones de interés y pago mínimo no son montos contractuales. Intereses, comisiones e impuestos bancarios deben registrarse como cargos para reflejar la deuda exacta.</p></div>${cardChangeHistoryPanel(c)}`;
 let tx=recentTx().filter(t=>t.cardId===c.id).slice(0,15);return `<div class="panel section card-detail"><div class="panel-head"><h3>Estado de cuenta · ${sanitize(c.name)}</h3><div class="hstack">${productControls('card',c.id,c.archived)}<button class="btn sm soft" data-act="cardHistory" data-id="${c.id}">${icon('chart')} Ver histórico</button><button class="btn sm soft" data-act="editCard" data-id="${c.id}">Editar tarjeta</button><button class="btn sm ghost" data-act="closeCardDetails">Cerrar</button></div></div><div class="grid columns equal">${box(a,'DOP')}${box(b,'USD')}</div>${v900CardDetailPanel(c)}${cardBenefitsBlock(c)}<div class="section-title section"><h2>Últimos movimientos de la tarjeta</h2><button class="btn sm ghost" data-act="newTransaction" data-type="card_charge" data-id="${c.id}">${icon('plus')} Nuevo consumo</button></div>${v149CardLifecycle(c)}${smallTxTable(tx)}</div>`}
 /* viver — CENTRO DE PRÉSTAMOS
  * Contrato original inmutable en presencia de pagos, libro real separado,
@@ -3641,7 +3643,7 @@ function v265LedgerModel(){
    if(state.kind==='account')state.balance=rnd(state.balance+leg.delta);
    else state.debt=rnd(state.debt+leg.delta);
    // For same-account transfers preserve both legs in order (fee remains a cost).
-   const balance=state.kind==='account'?state.balance:Math.max(0,rnd(state.limit-Math.max(0,state.debt)));
+   const balance=state.kind==='account'?state.balance:Math.max(0,rnd(state.limit-state.debt));
    const openingInFuture=!dateOK(state.begins)||t.date<state.begins;
    const currencyMismatch=state.kind==='account'&&t.type!=='transfer'&&t.type!=='card_payment'&&t.type!=='loan_payment'&&t.currency&&t.currency!==state.ccy;
    const unsafe=!state.known||openingInFuture||state.usedBeforeOpening||currencyMismatch||ambiguous.has(t);
@@ -4277,7 +4279,7 @@ function historicalPosition(date){
     if(['card_payment','card_refund','card_reward'].includes(t.type)||t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed'||t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent')return acc-num(t.amount);
     return acc;
    },0);
-   return total+fx(Math.max(0,op+changes),cur);
+   return total+fx(Math.max(0,rnd(op+changes)),cur);
   },0);
   return s+current;
  },0);
@@ -4300,7 +4302,8 @@ function historicalPosition(date){
   if(l.direction==='lent')res.receivable+=v;else res.payable+=v;
   return res;
  },{receivable:0,payable:0});
- return {liquid:accounts,debt:cardDebt+loans+people.payable,net:accounts+investments+people.receivable-cardDebt-loans-people.payable};
+ const cardCredit=db.cards.reduce((sum,c)=>sum+fx(Math.max(0,-v12CardHistorical(c,'DOP',date)),'DOP')+fx(Math.max(0,-v12CardHistorical(c,'USD',date)),'USD'),0);
+ return {liquid:accounts,debt:cardDebt+loans+people.payable,cardCredit:rnd(cardCredit),net:accounts+investments+people.receivable+cardCredit-cardDebt-loans-people.payable};
 }
 function positionYearOverYear(){
  const prior=previousYearPoint();
@@ -4826,7 +4829,7 @@ function v12CardHistorical(c,cur,end,movements=db.transactions){
   const minus=['card_payment','card_refund','card_reward'].includes(t.type)||(issue&&l?.direction==='borrowed')||(pay&&l?.direction==='lent');
   return v+(plus?num(t.amount):minus?-num(t.amount):0);
  },0);
- return Math.max(0,opening+change);
+ return rnd(opening+change);
 }
 
 function v14HistoricalAvailable(date){
@@ -4911,7 +4914,7 @@ function v23PatrimonyActualComparison(year=ui.year){
 }
 function patrimonyWorld(){
  const funds=totalLiquid(),cert=totalCertificates(),p=personalTotals(),cards=totalCardDebt(),loans=totalLoanDebt();
- const assets=funds+cert+p.receivable,liabilities=cards+loans+p.payable,net=assets-liabilities;
+ const assets=funds+cert+p.receivable+totalCardCredit(),liabilities=cards+loans+p.payable,net=assets-liabilities;
  const yoy=positionYearOverYear(),old=yoy.position||{},lastYear=ui.year-1;
  const model=v14ForecastBasis(),scenario=['base','conservative','optimistic'].includes(ui.forecastScenario)?ui.forecastScenario:'base';
  const delta=v14MonthlyScenario(model,scenario),canProject=model.sampleCount>0;
@@ -5051,7 +5054,9 @@ function v134WealthSnapshot(cut,groups=null,currency=null,rows=db.transactions){
  const convert=currency?(v,c)=>(c||'DOP')===currency?v:0:fx;
  const calculate=()=>{
   const liquid=source.accounts.reduce((sum,a)=>sum+(a.opened&&a.opened>cut?0:convert(currency?vHistAccountBalance(a,cut):getAccountBalance(a,cut),a.currency)),0);
-  const cardDebt=source.cards.reduce((sum,c)=>sum+(c.opened&&c.opened>cut?0:convert(v12CardHistorical(c,'DOP',cut,rows),'DOP')+convert(v12CardHistorical(c,'USD',cut,rows),'USD')),0);
+  const cardBalances=source.cards.flatMap(c=>['DOP','USD'].map(ccy=>({ccy,balance:v12CardHistorical(c,ccy,cut,rows)})));
+  const cardDebt=cardBalances.reduce((sum,x)=>sum+convert(Math.max(0,x.balance),x.ccy),0);
+  const cardCredit=cardBalances.reduce((sum,x)=>sum+convert(Math.max(0,-x.balance),x.ccy),0);
   let estimatedLoan=false;
   const loanDebt=source.loans.reduce((sum,l)=>{if(currency&&(l.currency||'DOP')!==currency)return sum;const res=v134WealthLoanAsOf(l,cut,rows);estimatedLoan=estimatedLoan||res.estimated;return sum+convert(res.balance,l.currency)},0);
   const certificates=source.certificates.reduce((sum,c)=>{
@@ -5068,9 +5073,9 @@ function v134WealthSnapshot(cut,groups=null,currency=null,rows=db.transactions){
    if(l.direction==='lent')acc.receivable+=remaining;else acc.payable+=remaining;
    return acc;
   },{receivable:0,payable:0});
-  const assets=rnd(liquid+certificates+people.receivable);
+  const assets=rnd(liquid+certificates+people.receivable+cardCredit);
   const liabilities=rnd(cardDebt+loanDebt+people.payable);
-  return {date:cut,assets,liabilities,net:rnd(assets-liabilities),liquid:rnd(liquid),certificates:rnd(certificates),receivable:rnd(people.receivable),cards:rnd(cardDebt),loans:rnd(loanDebt),payable:rnd(people.payable),estimatedLoan};
+  return {date:cut,assets,liabilities,net:rnd(assets-liabilities),liquid:rnd(liquid),certificates:rnd(certificates),receivable:rnd(people.receivable),cardCredit:rnd(cardCredit),cards:rnd(cardDebt),loans:rnd(loanDebt),payable:rnd(people.payable),estimatedLoan};
  };
  return groups?calculate():v99Memo('wealth-v134:'+cut,calculate);
 }
@@ -5957,7 +5962,7 @@ let draft={};
 // A card reconciliation is a signed liability adjustment, not a purchase or payment.
 function adjustmentCard(value){return String(value||'').startsWith('card:')?card(String(value).slice(5)):null;}
 function adjustmentCurrencies(c){const available=['DOP','USD'].filter(k=>num(c['limit'+k])||num(c['opening'+k])||db.transactions.some(t=>t.cardId===c.id&&t.currency===k));return available.length?available:[c.currency==='USD'?'USD':'DOP'];}
-function adjustmentCardBalance(c,ccy){const s=cardStatus(c,ccy);return rnd(s.debt-s.credit);}
+function adjustmentCardBalance(c,ccy){const s=cardStatus(c,ccy);return s.balance;}
 function legacyTransactionForm(partial={},editId=null){let o={type:'expense',date:today(),accountId:db.accounts[0]?.id||'',toAccountId:db.accounts[1]?.id||'',cardId:db.cards[0]?.id||'',loanId:db.loans[0]?.id||'',certificateId:db.certificates[0]?.id||'',currency:'DOP',amount:'',sourceAmount:'',targetAmount:'',category:'Alimentación',subcategory:'',note:'',tags:'',principal:'',interest:'',fee:0,insurance:0,paymentKind:'regular',installmentPeriod:'',...partial};let type=o.type;if(type==='loan_payment'&&!editId){if(partial.insurance===undefined)o.insurance='';if(partial.fee===undefined)o.fee='';}draft=o;
 if(editId&&/^\d{4}-\d{4}$/.test(o.date))o.date=o.date.slice(0,7)+'-'+o.date.slice(7);let typeOptions=Object.entries(TRANSL).filter(([k])=>k!=='bank_reward'||!!editId).map(([k,v])=>[k,v]);let ac=db.accounts.map(a=>[a.id,`${a.name} (${a.currency})`]);let ca=db.cards.map(c=>[c.id,`${c.name} · ${bankOf(c)}`]);let lo=db.loans.map(l=>[l.id,`${l.name} (${l.currency})`]);
 let body=`${editId?`<input type="hidden" name="type" value="${sanitize(type)}"><div class="form-full tx-type-frozen">Tipo: <strong>${sanitize(TRANSL[type]||type)}</strong><small>Para proteger la contabilidad, la naturaleza de una operación existente no se cambia desde el editor.</small></div>`:formSelect('type','Tipo de operación',typeOptions,type,'id="txType"')}${formItem('date','Fecha de operación',o.date,'date','required max="'+today()+'"')}`;
@@ -7434,11 +7439,9 @@ if(v.type==='adjustment'&&v.accountId&&v.reconciliationObserved!==undefined){
  base.reconciliationOrderAt=new Date().toISOString();
 }
 if(v.type==='card_payment'){
- /* El pago debe ser positivo y no superar la deuda de la tarjeta en esa moneda (al editar se devuelve primero el importe anterior). */
- {const pagoNum=Number(v.amount),tarjetaPago=card(v.cardId);
-  if(!Number.isFinite(pagoNum)||pagoNum<=0)throw Error('Escribe un monto de pago mayor que cero.');
-  if(tarjetaPago){const deudaPago=Math.max(0,cardStatus(tarjetaPago,v.currency||base.currency).debt)+(previous&&previous.cardId===v.cardId&&previous.currency===(v.currency||base.currency)?num(previous.amount):0);
-   if(pagoNum>deudaPago+.011)throw Error('El pago ('+money(pagoNum,v.currency||base.currency,2)+') supera la deuda de la tarjeta ('+money(deudaPago,v.currency||base.currency,2)+'). Ajusta el monto.');}}
+ /* El excedente de un pago positivo permanece como saldo a favor en su moneda. */
+ {const pagoNum=Number(v.amount);
+  if(!Number.isFinite(pagoNum)||rnd(pagoNum)<=0)throw Error('Escribe un monto de pago mayor que cero.');}
  const a=account(v.accountId),rate=num(v.paymentFxRate||previous?.paymentFxRate||db.settings.fx);
  const cross=base.currency!==a.currency;
  if(cross&&!(rate>0))throw Error('Escribe la tasa a la que compraste US$1.');
@@ -14132,7 +14135,7 @@ function v105Customizer(){
 function v1015CardPayDefaults(c,ccy='DOP',mode='cut'){
  const other=ccy==='USD'?'DOP':'USD',a=c?cardStatus(c,ccy):null,b=c?cardStatus(c,other):null;
  let cur=ccy,st=a,note='';
- if(c&&(a?.debt||0)<=.004&&(b?.debt||0)>.004){cur=other;st=b;note='La deuda de esta tarjeta está en '+(other==='USD'?'dólares':'pesos')+'.'}
+ if(c&&mode!=='custom'&&(a?.debt||0)<=.004&&(b?.debt||0)>.004){cur=other;st=b;note='La deuda de esta tarjeta está en '+(other==='USD'?'dólares':'pesos')+'.'}
  let m=mode;
  if(c&&(m==='cut'||m==='total')){
   if((st?.debt||0)<=.004){m='custom';note=note||'Esta tarjeta no tiene deuda pendiente en '+(cur==='USD'?'dólares':'pesos')+'.'}
@@ -16957,7 +16960,7 @@ document.addEventListener('change',event=>{
 
 function v242SettingsPreview(){
  const chosen=db.settings.mobilePositionStyle==='integral'?'creative':(db.settings.mobilePositionStyle==='matrix'?'matrix':'creative');
- const liquid=totalLiquid(), debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable-debt;
+ const liquid=totalLiquid(), debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
  return `<section class="v242-appearance-picker" aria-label="Estilo del indicador principal en iPhone"><div class="v242-preference-title"><div><span class="summary-tag">RESUMEN · SOLO IPHONE</span><h3>Tu posición financiera</h3><p>Elige uno de dos estilos. Las miniaturas usan tus cifras reales y muestran la composición de cada tarjeta. El escritorio conserva su apariencia actual.</p></div><span class="v242-setting-kicker">Se sincroniza con tu cuenta</span></div><div class="v242-appearance-grid">
  <button type="button" class="v242-style-option v342-style-creative ${chosen==='creative'?'selected':''}" data-v242-style="creative" aria-pressed="${chosen==='creative'}"><span class="v242-style-art v342-mini-creative v421-mini-creative"><span class="v342-preview-kicker">PANORAMA FINANCIERO</span><strong>${bubbleMoney(net)}</strong><span class="v421-mini-split"><i><small>Liquidez</small><b>${bubbleMoney(liquid)}</b></i><i><small>Deudas</small><b>${bubbleMoney(debt)}</b></i></span><span class="v342-mini-progress"><b style="width:${Math.max(0,Math.min(100,v290BudgetSnapshot().percent||0))}%"></b></span><small>${v290BudgetPct(v290BudgetSnapshot().percent)} · ${v290BudgetSnapshot().remaining<0?'Exceso':'Libre'} ${bubbleMoney(Math.abs(v290BudgetSnapshot().remaining||0))}</small></span><span class="v242-style-description"><strong>Original</strong><small>Todo el presupuesto en un solo vistazo</small><i aria-hidden="true">${chosen==='creative'?'✓':'○'}</i></span></button>
 
@@ -20249,7 +20252,7 @@ let scheduled=false;const scan=()=>{for(const f of root.querySelectorAll('form.o
           try{if(destination==='account'){
             const accId=f.elements.namedItem('accountId')?.value;const a=typeof db!=='undefined'&&db.accounts.find(x=>String(x.id)===String(accId));if(a&&typeof getAccountBalance==='function'){prior=Number(getAccountBalance(a));after=prior+amount;label='Saldo de cuenta';toLabel='Cuenta estimada';}note='Cashback acreditado en cuenta. No se crea un segundo ingreso.';
           }else{
-            const id=f.elements.namedItem('cardId')?.value;const c=typeof db!=='undefined'&&db.cards.find(x=>String(x.id)===String(id));if(c&&typeof cardStatus==='function'){prior=Number(cardStatus(c,currency).debt);after=Math.max(0,prior-amount);label='Deuda de tarjeta';toLabel='Deuda estimada';}note='El cashback en tarjeta reduce su deuda y no se contabiliza dos veces.';
+            const id=f.elements.namedItem('cardId')?.value;const c=typeof db!=='undefined'&&db.cards.find(x=>String(x.id)===String(id));if(c&&typeof cardStatus==='function'){prior=Number(cardStatus(c,currency).balance);after=rnd(prior-amount);label=prior<0?'Saldo a favor':'Balance de tarjeta';toLabel=after<0?'Saldo a favor':'Balance estimado';}note='El cashback en tarjeta reduce su deuda y no se contabiliza dos veces.';
           }}catch(_){prior=null;after=null}
         }else{note='Beneficio no monetario: registro informativo, sin alterar efectivo ni deudas.';}
         const fmt=n=>n===null||!Number.isFinite(n)?'—':moneyFmt(n);
@@ -21302,7 +21305,7 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
   const row=(l,v,cls='')=>`<div class="v1190-row"><span>${l}</span><b class="${cls}">${v}</b></div>`;
   return `<section class="v1190-panel" aria-label="Estado del ciclo en ${ccy==='USD'?'dólares':'pesos'}">
    <header><h3>Estado del ciclo</h3><span class="v1190-ccy">${sym(ccy)}</span></header>
-   <div class="v1190-debt"><small>Deuda total</small><strong>${money(st.debt,ccy,2)}</strong>${util!==null?`<span class="v1190-gauge" role="img" aria-label="Utilización ${util.toFixed(1)}%"><i style="width:${util}%"></i></span><em>${util.toFixed(1)}% del límite · disponible ${money(Math.max(0,num(st.availableWithOverdraft)),ccy,2)}</em>`:''}</div>
+   <div class="v1190-debt"><small>${st.balance<0?'Saldo a favor':'Balance a la fecha'}</small><strong>${money(st.balance,ccy,2)}</strong>${util!==null?`<span class="v1190-gauge" role="img" aria-label="Utilización ${util.toFixed(1)}%"><i style="width:${util}%"></i></span><em>${util.toFixed(1)}% del límite · disponible ${money(Math.max(0,num(st.availableWithOverdraft)),ccy,2)}</em>`:''}</div>
    ${row('Facturado al corte',money(st.billed,ccy,2),num(st.overdue)>0.005?'bad':'')}${row('Consumo sin corte',money(st.unbilled,ccy,2))}${row('Pagado en este ciclo',money(paid,ccy,2))}${row('Pago mínimo',money(st.minimum,ccy,2))}
    <div class="v1190-dates" aria-label="Fechas importantes"><div><small>Último corte</small><b>${st.cut?esc(prettyDate(st.cut)):'—'}</b></div><div><small>Próximo corte</small><b>${st.nextCut?esc(prettyDate(st.nextCut)):'—'}</b>${st.nextCut?dueChip(st.nextCut):''}</div><div><small>Fecha límite de pago</small><b>${st.nextDue?esc(prettyDate(st.nextDue)):'—'}</b>${st.nextDue?dueChip(st.nextDue):''}</div></div>
   </section>`;
@@ -21647,7 +21650,7 @@ function vIntelBuildSnapshot(date){
  let cert=0,recv=0,pay=0;try{cert=totalCertificates();const pt=personalTotals();recv=pt.receivable;pay=pt.payable}catch(_){}
  const totLiquid=(()=>{try{return totalLiquid()}catch(_){return liquid}})();
  const debtAll=(()=>{try{return totalCardDebt()+totalLoanDebt()+pay}catch(_){return cardDebt+snap.loans.reduce((s,l)=>s+l.balanceDop,0)+pay}})();
- const assets=totLiquid+cert+recv;
+ const assets=totLiquid+cert+recv+totalCardCredit();
  snap.position={liquid,assets,debt:debtAll,net:assets-debtAll,series:[]};
  try{for(let i=3;i>=0;i--){const d=new Date(Y,M-1-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const end=periodEnd(d.getFullYear(),d.getMonth()+1);const day=end>t?t:end;snap.position.series.push({ym:k,net:Number(historicalPosition(day).net)||0})}}catch(_){}
  snap.usd={debtDop:usdDebt,assetsDop:snap.accounts.filter(a=>a.ccy==='USD').reduce((s,a)=>s+Math.max(0,a.balanceDop),0)};
@@ -22646,7 +22649,7 @@ document.addEventListener('click',function(ev){
    const a=typeof account==='function'?account(read(f,'accountId')):null;
    const debtCurrency=read(f,'currency')||'DOP',sourceCurrency=a?.currency||'DOP';
    const st=c&&typeof cardStatus==='function'?cardStatus(c,debtCurrency):null;
-   const debt=st?Number(st.debt):NaN, billed=st?Number(st.billed):NaN;
+   const debt=st?Number(st.balance):NaN, billed=st?Number(st.billed):NaN;
    const amount=numeric(read(f,'amount'));
    const mode=read(f,'cardPaymentMode')||'cut';
    const fx=sourceCurrency!==debtCurrency;
@@ -22678,10 +22681,7 @@ document.addEventListener('click',function(ev){
    if(taxable&&!(Number.isFinite(pct)&&pct>=0&&pct<=100))reasons.push('Revisa el porcentaje del impuesto.');
    if(!(Number.isFinite(fee)&&fee>=0))reasons.push('Revisa las comisiones del pago.');
    if(!(Number.isFinite(debitTotal)&&debitTotal>0))reasons.push('El débito total debe ser positivo y estar calculado.');
-   // Avoid silently generating card credit balances. A bank credit in excess of debt
-   // is a separate adjustment operation, not a normal payment from this assistant.
-   if(!editing&&Number.isFinite(debt)&&Number.isFinite(amount)&&amount>debt+.01)reasons.push('El abono supera la deuda registrada. Revisa el importe o concilia el saldo bancario.');
-   if(!editing&&Number.isFinite(debt)&&debt<=.005)reasons.push('Esta moneda no tiene deuda registrada para pagar.');
+   // Un pago específico puede generar o aumentar el saldo a favor de esta moneda.
    if(!editing&&mode==='cut'&&Number.isFinite(billed)&&billed<=.005)reasons.push('No hay saldo facturado al corte. Selecciona pago total o un monto específico.');
    return {c,a,st,debt,billed,amount,mode,fx,rate,manual,debit,fee,tax,charges,debitTotal,pct,taxable,sourceCurrency,debtCurrency,editing,todayRecord,sourceBalance,reasons};
  }
@@ -22691,9 +22691,9 @@ document.addEventListener('click',function(ev){
    const canEstimate=x.todayRecord&&!x.reasons.length&&Number.isFinite(x.sourceBalance)&&Number.isFinite(x.debt);
    let html='<header class="v382-pay-head"><h3>Pago de tarjeta</h3><span>IMPACTO ANTES DE GUARDAR</span></header>';
    html+='<div class="v382-pay-route"><div><small>SALE DE</small><strong>'+esc(x.a?.name||'Cuenta por seleccionar')+'</strong><em>'+esc(x.sourceCurrency)+'</em></div><div class="v382-pay-arrow">→</div><div><small>SE ABONA A</small><strong>'+esc(x.c?.name||'Tarjeta por seleccionar')+'</strong><em>'+esc(x.debtCurrency)+'</em></div></div>';
-   html+='<div class="v382-pay-numbers"><div><small>Reduce deuda de tarjeta</small><strong>'+currency(x.amount,x.debtCurrency)+'</strong></div><div class="v382-pay-positive"><small>Sale de la cuenta (con cargos)</small><strong>'+currency(x.debitTotal,x.sourceCurrency)+'</strong></div></div>';
+   html+='<div class="v382-pay-numbers"><div><small>Abono a la tarjeta</small><strong>'+currency(x.amount,x.debtCurrency)+'</strong></div><div class="v382-pay-positive"><small>Sale de la cuenta (con cargos)</small><strong>'+currency(x.debitTotal,x.sourceCurrency)+'</strong></div></div>';
    html+='<div class="v382-pay-breakdown">';
-   html+=line('Deuda registrada',currency(x.debt,x.debtCurrency));
+   html+=line(x.debt<0?'Saldo a favor':'Balance a la fecha',currency(x.debt,x.debtCurrency));
    html+=line('Saldo facturado al corte',currency(x.billed,x.debtCurrency));
    html+=line('Tipo de pago',({cut:'Al corte',total:'Total',custom:'Monto específico'})[x.mode]||'—');
    if(x.fx)html+=line('Tipo de cambio',Number.isFinite(x.rate)&&x.rate>0?'RD$ '+x.rate.toFixed(4)+' por US$1':'Pendiente');
@@ -22701,14 +22701,14 @@ document.addEventListener('click',function(ev){
    html+=line('Impuesto bancario',currency(x.tax,x.sourceCurrency));
    html+=line('Otros cargos',currency(x.fee,x.sourceCurrency));
    if(canEstimate){
-    html+=line('Deuda después del pago',currency(Math.max(0,rounded(x.debt-x.amount)),x.debtCurrency));
+    html+=line(rounded(x.debt-x.amount)<0?'Saldo a favor después del pago':'Balance después del pago',currency(rounded(x.debt-x.amount),x.debtCurrency));
     html+=line('Cuenta: antes → estimado',currency(x.sourceBalance,x.sourceCurrency)+' → '+currency(rounded(x.sourceBalance-x.debitTotal),x.sourceCurrency));
    }
    html+='</div>';
    if(x.reasons.length)html+='<div class="v382-pay-warning" role="status">'+esc(x.reasons[0])+'</div>';
    if(x.editing)html+='<p class="v382-pay-note">Edición: los saldos deben recalcularse con los movimientos posteriores. No se simula un nuevo pago ni se crea otro registro.</p>';
    else if(!x.todayRecord)html+='<p class="v382-pay-note">Pago con fecha histórica: se recalculará el historial. No se anticipan saldos de hoy.</p>';
-   else html+='<p class="v382-pay-note">Este pago reduce una deuda existente; solo los impuestos y las comisiones reales cuentan como gasto. Vista previa informativa: nada cambia hasta confirmar.</p>';
+   else html+='<p class="v382-pay-note">Este pago reduce la deuda o genera saldo a favor; solo los impuestos y las comisiones reales cuentan como gasto. Vista previa informativa: nada cambia hasta confirmar.</p>';
    pane.innerHTML=html;
    f.dataset.v382PaymentError=x.reasons[0]||'';
  }
