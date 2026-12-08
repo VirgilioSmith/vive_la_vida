@@ -311,7 +311,7 @@ function ensureDefaultCashAccounts(data){
  }
  return data;
 }
-const init=()=>({version:4,settings:{fx:60,fxAcknowledged:false,menuLayout:'rail',theme:'light',transferTaxPct:0.20,transferFeeDOP:0,transferFeeUSD:0,paletteChoice:'original',paletteHex:'#6866f3',mobilePositionStyle:'creative'},banks:[],ruleVersions:[],recordSnapshots:[],auditLog:[],customCategories:[],hiddenTaxonomy:{categories:[],subcategories:[]},accounts:defaultCashAccounts(),cards:[],loans:[],transactions:[],recurring:[],statements:[],budgets:[],certificates:[],perkUses:[],personalLoans:[],personalContacts:[],txRevisions:[],pendingOperations:[],creditEvents:[],creditNegotiations:[],creditPastCards:[],demo:false});
+const init=()=>({version:4,settings:{fx:60,fxAcknowledged:false,menuLayout:'rail',theme:'light',transferTaxPct:0.20,transferFeeDOP:0,transferFeeUSD:0,paletteChoice:'original',paletteHex:'#6866f3'},banks:[],ruleVersions:[],recordSnapshots:[],auditLog:[],customCategories:[],hiddenTaxonomy:{categories:[],subcategories:[]},accounts:defaultCashAccounts(),cards:[],loans:[],transactions:[],recurring:[],statements:[],budgets:[],certificates:[],perkUses:[],personalLoans:[],personalContacts:[],txRevisions:[],pendingOperations:[],creditEvents:[],creditNegotiations:[],creditPastCards:[],demo:false});
 let db=(()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.accounts)&&Array.isArray(x.transactions))return {...init(),...x,settings:{...init().settings,...(x.settings||{})}}}catch(e){}return init()})();
 let privacyMode=false;
 const ui={projectionMenu:false,movementTab:'all',navExpanded:null,showHidden:false,kpiBank:'',kpiEditing:false,page:'overview',expenseRange:'month',bankId:null,bankScope:'all',month:today().slice(0,7),year:nowYear(),search:'',transType:'all',txPeriod:'all',reviewFilter:'all',v361Category:'all',cardId:null,cardDetailTab:'status',cardHistoryCurrency:'DOP',cardHistoryYear:nowYear(),accountId:null,loanId:null,annualDetails:true,annualCurrency:'DOP',forecastScenario:'base',forecastHorizon:12,mobile:false};
@@ -681,7 +681,7 @@ const v153DockIcon=(name)=>`<svg viewBox="0 0 24 24" fill="none" stroke="current
 function nav(){
  const one=([id,label,ic,description])=>{let active=id==='overview'?navFamilyForPage(ui.page)==='overview':navFamilyForPage(ui.page)===id;return `<button type="button" class="rail-action ${active?'active':''}" data-wallet-label="${label}" data-act="navigate" data-id="${id}" title="${label}" aria-label="${label}: ${description}" ${active?'aria-current="page"':''}><span class="rail-symbol">${v153RailIcon(ic)}</span><span class="rail-tooltip" role="presentation"><strong>${label}</strong><small>${description}</small></span></button>`};
  return `<aside class="sidebar rail-sidebar ${ui.mobile?'open':''}" aria-label="Navegación principal">
-   <div class="rail-top"><button type="button" class="vive-p-brand" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="El costo de mañana"><span class="v908-wm is-compact" aria-hidden="true"><span class="v908-b">V</span></span></button></div>
+   <div class="rail-top"><button type="button" class="vive-p-brand" aria-label="viver"><span class="v908-wm is-compact" aria-hidden="true"><span class="v908-b">V</span></span></button></div>
    <div class="rail-main" role="navigation" aria-label="Módulos financieros">${RAIL_DESTINATIONS.filter(d=>d[0]!=='wallet'||!isMobileViewport()).map(one).join('')}</div>
    <div class="rail-bottom">
      <div class="rail-hairline"></div>
@@ -945,7 +945,7 @@ document.addEventListener('click',e=>{
 function mobileHeader(){
  if(ui.page!=='overview')return '';
  const pageName={credit:'Evolución crediticia',pressure:'Presión financiera',overview:'Inicio',cards:'Tarjetas',mobilehub:'Explorar',settings:'Ajustes',banks:'Instituciones',accounts:'Cuentas',register:'Movimientos',payments:'Compromisos',income:'Ingresos',budget:'Presupuestos',recurring:'Suscripciones',personal:'Entre personas',loans:'Préstamos',certificates:'Certificados',benefits:'Beneficios',advanced:'Analítica',kpis:'Indicadores',patrimony:'Patrimonio',categories:'Categorías'};
- return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" data-v119-open="1" aria-label="viver · Abrir El costo de mañana" title="Abrir El costo de mañana">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
+ return `<header class="vive-mobile-top" aria-label="Encabezado móvil"><button class="vive-mobile-brand" type="button" aria-label="viver">${brandMark()}</button><span class="vive-mobile-location">${ui.page==='cards'?'Wallet':ui.page==='banks'?'Bancos':(ui.page==='wallet'?'Wallet':pageName[ui.page])||'Tus finanzas'}</span><div class="v65-header-tools v146-mobile-actions">${v402SyncButton()}${v36Bell()}${window.VIVE_ENABLED===false?'':`<button type="button" class="vive-mobile-head-access" data-vive-open="mobile" aria-label="Abrir viver" title="viver"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/></svg></button>`}<button type="button" class="v65-settings-button v271-settings-access ${ui.page==='settings'?'active':''}" data-act="navigate" data-id="settings" aria-label="Abrir Configuración" title="Configuración"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.91 1.91-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.52V20h-3v-.08a1.65 1.65 0 0 0-1-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06-1.91-1.91.06-.06A1.65 1.65 0 0 0 7.6 15a1.65 1.65 0 0 0-1.52-1H6v-3h.08A1.65 1.65 0 0 0 7.6 10a1.65 1.65 0 0 0-.33-1.82l-.06-.06 1.91-1.91.06.06A1.65 1.65 0 0 0 11 6.6a1.65 1.65 0 0 0 1-1.52V5h3v.08A1.65 1.65 0 0 0 16 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.91 1.91-.06.06A1.65 1.65 0 0 0 19.4 10a1.65 1.65 0 0 0 1.52 1H21v3h-.08A1.65 1.65 0 0 0 19.4 15Z" transform="translate(-1.5 -0.5) scale(1.05)"/></svg></button></div></header>`;
 }
 /* Centro estratégico · adaptador: convierte el estado financiero ya cargado en un snapshot para el motor (sin red ni consultas). */
 function vMomentosSnapshot(){
@@ -1283,50 +1283,6 @@ function v290BudgetWeb(){
  </section>`;
 }
 
-function v342CreativePositionMobile(liquid,debt,net){
- const p=v290BudgetSnapshot(),capacity=v89DebtCapacity(),m=monthStats();
- const pct=Number.isFinite(p.percent)?p.percent:null;
- const debtRatio=Number.isFinite(capacity.ratio)?capacity.ratio:null;
- const commit=v560ReconcileCommitments();
- const todayMonth=ui.month||today().slice(0,7);
- const nextDate=dateObj(todayMonth+'-01');nextDate.setMonth(nextDate.getMonth()+1);
- const nextMonth=dateStr(nextDate).slice(0,7);
- const nextDue=v99DebtMonth(nextMonth).monthly;
- const pctLabel=n=>n===null?'—':v85Pct(n);
- const clamp=n=>n===null?0:Math.max(0,Math.min(100,n));
- const budgetState=pct===null?'soft':pct>100?'urgent':pct>=85?'watch':'stable';
- const coverMonths=capacity.monthly>0?liquid/capacity.monthly:null;
- const pressure=(()=>{
-   if(!Number.isFinite(capacity.monthly)||capacity.monthly<=0)return {label:'Sin presión actual',tone:'soft',detail:'No hay compromisos exigibles registrados este mes.'};
-   if(debtRatio!==null&&debtRatio>=100)return {label:'Presión alta',tone:'urgent',detail:'Tus compromisos consumen o superan tus ingresos del mes.'};
-   if((coverMonths!==null&&coverMonths>=2) || (debtRatio!==null&&debtRatio<60))return {label:'Presión baja',tone:'stable',detail:'Tu liquidez puede absorber tus compromisos con holgura.'};
-   if((coverMonths!==null&&coverMonths>=1) || (debtRatio!==null&&debtRatio<85))return {label:'Presión estable',tone:'watch',detail:'Tus pagos son manejables con tu nivel actual de ingresos y liquidez.'};
-   return {label:'Presión activa',tone:'watch',detail:'Tus pagos requieren atención, aunque todavía no desbordan tus ingresos.'};
- })();
- const budgetLine=pct===null?'Sin presupuesto definido':pct>100?'Ya excediste el presupuesto del mes':'Tu ejecución va según lo registrado';
- const freeBudget=p.percent===null?'Sin definir':money(Math.abs(p.remaining));
- /* V881: misma fuente financiera y mismos handlers; se restituyen iconos y jerarquía de la referencia. */
-  const meter=(title,kpi,caption,tone,action,aria,progress,foot)=>`<button type="button" class="v421-meter ${tone}" ${action} aria-label="${sanitize([aria,kpi,caption.replace(/\.$/,''),foot].join(". "))}"><span class="v421-meter-top"><small>${title}</small><strong>${kpi}</strong></span><p>${caption}</p><span class="v881-meter-side"><span class="v421-meter-track" aria-hidden="true"><i style="width:${clamp(progress)}%"></i></span><em>${foot}</em></span></button>`;
-  const metric=(label,value,kind,ico,action)=>`<button type="button" class="v881-metric v881-${kind}" ${action}><span class="v881-metric-icon" aria-hidden="true">${icon(ico)}</span><span class="v881-metric-copy"><small>${label}</small><strong>${value}</strong></span></button>`;
-  const mini=(label,value,caption,kind,ico,action)=>`<button type="button" class="v421-mini-card v881-mini v881-${kind}" ${action}><span class="v881-metric-icon" aria-hidden="true">${icon(ico)}</span><span class="v881-metric-copy"><small>${label}</small><strong>${value}</strong><span>${caption}</span></span></button>`;
-  return `<section class="v344-creative v342-creative-position v421-creative-compact v881-panorama" aria-label="Panel creativo compacto de situación financiera">
-    <div class="v421-head"><span class="v421-kicker">PANORAMA FINANCIERO</span></div>
-    <button type="button" class="v421-net" data-act="v186Deep" data-id="net" aria-label="Abrir el detalle de tu posición neta"><span class="v881-net-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small>TU POSICIÓN FINANCIERA</small><strong>${money(net,'DOP',2)}</strong><span>Activos menos deudas · equivalente RD$</span></button>
-    <div class="v421-core-metrics" aria-label="Indicadores principales">
-      ${metric('Liquidez',bubbleMoney(liquid),'liquidity','wallet','data-act="v186Deep" data-id="liquidity"')}
-      ${metric('Deudas',bubbleMoney(debt),'debt','card','data-act="v186Deep" data-id="debt"')}
-      ${metric('Presupuesto libre',p.percent===null?'—':bubbleMoney(p.remaining),'budget','coins2','data-v290-budget-open="execution"')}
-    </div>
-    <div class="v421-meter-grid" aria-label="Presupuesto y compromisos del mes">
-      ${meter('Presupuesto',pctLabel(pct),budgetLine,budgetState,'data-v290-budget-open="execution"','Abrir presupuesto mensual',pct,p.percent===null?'Aún no has definido un límite':`Gastado ${money(p.spent)} · ${p.remaining<0?'Exceso':'Libre'} ${freeBudget}`)}
-      ${meter('Pendiente del mes',money(commit.pending),pressure.detail,pressure.tone,'data-act="navigate" data-id="pressure"','Abrir compromisos del mes',commit.total>0?commit.paid/commit.total*100:0,commit.total>0?`Pagado ${money(commit.paid)} de ${money(commit.total)} · ${pctLabel(commit.paid/commit.total*100)} cubierto${capacity.overdueDop>0?` · + ${money(capacity.overdueDop)} vencido anterior`:''}`:'Sin compromisos programados este mes')}
-    </div>
-    <div class="v421-bottom-strip" aria-label="Resumen complementario">
-      ${mini('Balance del mes',bubbleMoney(m.net),'Ingresos − egresos','balance','cycle','data-act="navigate" data-id="advanced"')}
-      ${mini('El costo del mañana',money(nextDue),'Próximo mes · estimación','tomorrow','calendar','data-act="navigate" data-id="pressure"')}
-    </div>
-  </section>`;
-}
 /* V732: tres refinamientos visuales en Inicio; solo datos ya sincronizados. */
 
 
@@ -1366,7 +1322,7 @@ function mobileHome(){
  const vis=db.settings.visualDesign==='vision';
  const v64Compare=v64PositionComparison();
  const balancePanel=vis?`<section class="vive-mobile-balance vive-mobile-net-balance" aria-label="Posición neta y evolución"><div class="vive-mobile-balance-light"></div><div class="vive-mobile-balance-top"><span>Tu posición financiera</span><span>${icon('wallet')}</span></div><button type="button" class="vive-mobile-balance-amount v186-mobile-amount" data-act="v186Deep" data-id="net" title="Ver composición de la posición neta · ${money(net,'DOP',2)}">${money(net)}</button><div class="vive-mobile-balance-sub">${v105BubblePercent(net,v64Compare.position?.net,v64Compare)}</div><div class="vive-mobile-balance-sub">Evolución de la posición neta registrada</div><div class="vive-mobile-vision-trend">${visionPositionHistory(5,net).graph}</div><div class="vive-mobile-balance-foot"><span><small>Liquidez</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="liquidity" title="Ver cuentas y efectivo · ${money(liquid,'DOP',2)}"><b>${money(liquid)}</b></button></span><span><small>Deudas totales</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="debt" title="Ver todas las deudas · ${money(debt,'DOP',2)}"><b>${money(debt)}</b></button></span></div></section>`:`<section class="vive-mobile-balance" aria-label="Posición financiera"><div class="vive-mobile-balance-light"></div><div class="vive-mobile-balance-top"><span>Liquidez disponible</span><span>${icon('wallet')}</span></div><button type="button" class="vive-mobile-balance-amount v186-mobile-amount" data-act="v186Deep" data-id="liquidity" title="Ver cuentas con saldo · ${money(liquid)}">${money(liquid)}</button><div class="vive-mobile-balance-sub">${v105BubblePercent(liquid,v64Compare.position?.liquid,v64Compare)}</div><div class="vive-mobile-balance-sub">Disponible registrado en pesos equivalentes</div><div class="vive-mobile-balance-divider"></div><div class="vive-mobile-balance-foot"><span><small>Deudas</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="debt" title="Ver detalle de deudas · ${money(debt)}"><b>${money(debt)}</b></button></span><span><small>Posición neta</small><button type="button" class="v186-mobile-foot-amount" data-act="v186Deep" data-id="net" title="Ver composición neta · ${money(net)}"><b>${money(net)}</b></button></span></div></section>`;
- const v242BalancePanel=db.settings.mobilePositionStyle==='matrix'?`<div class="v742-primary-kpi v1124-matrix-kpi">${v985SimplificationWidget(true)}</div>`:v342CreativePositionMobile(liquid,debt,net);/* V965: «Original móvil» eliminado; el estilo por defecto es Balance y posición neta */
+ const v242BalancePanel=`<div class="v742-primary-kpi v1124-matrix-kpi">${v985SimplificationWidget(true)}</div>`;/* V965: «Original móvil» eliminado; el estilo por defecto es Balance y posición neta */
  const paymentsHtml=upcomingPayments.map(o=>{
    const overdue=o.date<today();
    const kindName=o.kind==='card'?'Tarjeta':o.kind==='loan'?'Préstamo':o.kind==='personal'?'Entre personas':'Suscripción';
@@ -1892,7 +1848,7 @@ function v68WalletBenefits(cards){
 
 
 
-/* V164: A single lowercase brand pill opens El costo de mañana directly; magnifier opens real Spotlight. */
+/* V164: encabezado mínimo; la lupa abre el Spotlight real. */
 function v164HeaderDock(){
  // V363: la marca aparece como subtítulo; no se inserta una píldora en el encabezado.
  return '';
@@ -4515,7 +4471,6 @@ function widgetsState(){
 }
 function saveWidgets(ids){
  db.settings.widgetsBoard=ids.slice(0,90);
- db.settings.v133TomorrowWidgetConfigured=true;
  persist();
 }
 
@@ -4552,7 +4507,6 @@ function v195ExtraMetric(id){
 
 
 function widgetPicture(id){
- if(id==='tomorrowCost'){const b=v119Baseline(30);return {value:money(Math.max(0,b.minimum)),foot:b.critical?'Primer día crítico: '+prettyDate(b.critical):'Sin días críticos previstos en 30 días',route:'kpis'};}
  const m=monthStats(),fundD=db.accounts.filter(a=>a.currency==='DOP').reduce((s,a)=>s+getAccountBalance(a),0),fundU=db.accounts.filter(a=>a.currency==='USD').reduce((s,a)=>s+getAccountBalance(a),0),liq=fundD+fx(fundU,'USD'),debtC=totalCardDebt(),debtL=totalLoanDebt(),p=personalTotals(),debt=debtC+debtL+p.payable,limitD=db.cards.reduce((s,c)=>s+num(c.limitDOP),0),limitU=db.cards.reduce((s,c)=>s+num(c.limitUSD),0),limit=limitD+fx(limitU,'USD'),creditRatio=limit?100*debtC/limit:0;
  const give=(value,foot,route)=>({value,foot,route});
  const extra=v195ExtraMetric(id);if(extra)return extra;
@@ -7642,9 +7596,9 @@ function render(){
  v99ResetRenderCache();
  vRenderAppearance();
  document.body.classList.toggle('privacy-finanzas',privacyMode);
- if(isMobileViewport())v250DockGlassApply(db.settings.mobileDockGlassLevel ?? 50);
+ if(isMobileViewport())v250DockGlassApply(50);
  else v443NavApply(db.settings.webNavGlassLevel ?? 0);
- window.ViveGlass?.apply(vGlassGet());
+ window.ViveGlass?.apply(window.ViveGlass.DEFAULTS);
   const app=document.getElementById('app');
   const shell=!isMobileViewport()&&app.querySelector(':scope > .shell');
   const markup=main();
@@ -14091,7 +14045,6 @@ render=function(...args){const value=v105OldRender.apply(this,args);v105ApplyWid
    Simulaciones en memoria: no crean transacciones ni realizan llamadas de red.
    Se parte del saldo líquido confirmado hoy y se separan ingresos programados
    de cargos pendientes con fecha. Nunca se infieren ingresos no programados. */
-const v119DecisionState={amount:'10000',scenario:'today',horizon:30};
 function v119DateAfter(n,from=today()){const d=dateObj(from);d.setDate(d.getDate()+n);return dateStr(d)}
 function v119ForecastEvents(horizon=90){
  const start=today(),end=v119DateAfter(horizon),events=[],seen=new Set();
@@ -14181,128 +14134,6 @@ function v119Baseline(horizon=30){return v99Memo('v119:baseline:'+today()+':'+ho
 
 
 
-/* V143: transparencia para El costo de mañana. Las deudas totales son
-   un stock informativo; solo los vencimientos previstos salen del saldo. */
-function v143TomorrowOutstanding(){
- const personal=personalTotals();
- return {cards:rnd(totalCardDebt()),loans:rnd(totalLoanDebt()),people:rnd(Math.max(0,num(personal.payable))),
-  total:rnd(totalCardDebt()+totalLoanDebt()+Math.max(0,num(personal.payable)))};
-}
-
-
-/* V159 · Motor de escenarios no persistentes, basado en el calendario real.
-   La ruta de gasto utiliza v119Decision sin modificar su regla histórica.
-   El ingreso se agrega exactamente una vez a partir de la fecha elegida. */
-
-
-/* V169 · El costo de mañana: sólo ingresos y gastos, vista compacta. */
-/* V174 — Radiografía antes/después basada en saldos y compromisos reales.
-   La pro forma es una variación patrimonial derivada de una decisión nueva.
-   NO se interpreta una salida por gasto como pago de deuda; las cuotas no
-   se descuentan de nuevo al construir el snapshot patrimonial. */
-
-
-
-/* V178 · El costo de mañana: ingreso/gasto y cuatro KPIs compactos.
-   Se reutilizan los saldos de la aplicación sin crear ni guardar transacciones. */
-function v178Data(){
- const kind=v119DecisionState.kind==='income'?'income':'expense';
- const amount=Math.max(0,rnd(Number(v119DecisionState.amount)||0));
- const impact=rnd((kind==='income'?1:-1)*amount);
- const liquid=rnd(v119AvailableToday());
- const debt=rnd(v143TomorrowOutstanding().total);
- // Misma fuente de Compromisos → Total programado, mes vigente: nunca mezclar
- // liquidez de hoy con obligaciones de un mes histórico filtrado.
- const commitments=rnd(v89DebtCapacity(today().slice(0,7)).monthly);
- const personal=personalTotals();
- const net=rnd(liquid+totalCertificates()+Math.max(0,num(personal.receivable))-debt);
- return {kind,amount,liquid,debt,commitments,net,liquidAfter:rnd(liquid+impact),debtAfter:debt,commitmentsAfter:commitments,netAfter:rnd(net+impact)};
-}
-function v178Kpi(label,before,after,className){
- const beforeLong=money(before).length>=15?' v708-money-long':'';
- const afterLong=money(after).length>=15?' v708-money-long':'';
- const change=rnd(after-before);
- const movement=change>0?'is-positive':change<0?'is-negative':'is-steady';
- const ico=className.includes('liquid')?'wallet':className.includes('debt')?'card':className.includes('commit')?'cal':'trend';
- return `<article class="v178-kpi v708-impact-card v986-kpi ${className} ${movement}" aria-label="${sanitize(label)}: antes ${money(before)}, después ${money(after)}">
-  <div class="v708-card-top"><span class="v986-kico" aria-hidden="true">${v985Svg(V985_ICO[ico],20)}</span><span class="v178-kpi-name">${sanitize(label)}</span><span class="v708-card-indicator" aria-hidden="true">${change===0?'—':change>0?'↗':'↘'}</span></div>
-  <div class="v986-flow">
-   <div class="v708-card-before"><small>ANTES</small><strong class="${beforeLong}">${money(before)}</strong></div>
-   <div class="v708-card-divider" aria-hidden="true"><span>→</span></div>
-   <div class="v178-kpi-new v708-card-after"><small>DESPUÉS</small><strong class="${afterLong} ${after<0?'v178-value-negative':''}">${money(after)}</strong></div>
-  </div>
-  <div class="v708-card-delta ${movement}">${change===0?'Sin variación':`${change>0?'+':'−'}${money(Math.abs(change))}`}</div>
- </article>`;
-}
-function v178Kpis(){
- const d=v178Data();
- return `${v178Kpi('Liquidez',d.liquid,d.liquidAfter,'v178-liquid')}
- ${v178Kpi('Deudas totales',d.debt,d.debtAfter,'v178-debt')}
- ${v178Kpi('Compromisos',d.commitments,d.commitmentsAfter,'v178-commitments')}
- ${v178Kpi('Posición financiera',d.net,d.netAfter,'v178-net')}`;
-}
-function v183TomorrowInsight(){
- const d=v178Data();
- if(!(d.amount>0))return '<span>Escribe un importe para visualizar su efecto inmediato, sin registrar ninguna operación.</span>';
- if(d.kind==='expense'){
-  if(d.liquid<d.amount)return `<span>Este gasto superaría tu liquidez actual por <b>${money(d.amount-d.liquid)}</b>. Deudas y compromisos permanecen iguales.</span>`;
-  const pct=d.liquid>0?d.amount/d.liquid*100:0;
-  return `<span>El gasto representa <b>${pct.toFixed(1)}%</b> de la liquidez actual y reduciría tu posición financiera en <b>${money(d.amount)}</b>.</span>`;
- }
- if(d.commitments>0)return `<span>Este ingreso equivaldría al <b>${(d.amount/d.commitments*100).toFixed(1)}%</b> de tus compromisos actuales. No se contabiliza como recibido.</span>`;
- return `<span>El ingreso incrementaría tu liquidez en <b>${money(d.amount)}</b>, sin aumentar tus deudas ni compromisos.</span>`;
-}
-
-function v119Markup(){
- const kind=v119DecisionState.kind==='income'?'income':'expense';
- return `<div class="v119-content v159-tomorrow v169-simple-tomorrow v178-tomorrow v315-tomorrow v986-tomorrow is-${kind}">
-  <section class="v986-hero" aria-label="Simulación">
-   <span class="v986-eyebrow">SIMULADOR · NO REGISTRA NINGÚN MOVIMIENTO</span>
-   <div class="v169-choice v986-seg" role="group" aria-label="Tipo de simulación">
-    <button type="button" data-v159-kind="expense" class="${kind==='expense'?'active is-expense':''}" aria-pressed="${kind==='expense'}">${icon('down')} Gasto</button>
-    <button type="button" data-v159-kind="income" class="${kind==='income'?'active is-income':''}" aria-pressed="${kind==='income'}">${icon('up')} Ingreso</button>
-   </div>
-   <label class="v169-amount v178-amount v986-amount"><span>${kind==='income'?'¿Cuánto recibirías?':'¿Cuánto gastarías?'}</span>
-    <div><small>RD$</small><input id="v119-amount" type="number" inputmode="decimal" min="0" step="0.01" value="${sanitize(String(v119DecisionState.amount||''))}" placeholder="0.00" aria-label="Importe que ${kind==='income'?'recibirías':'gastarías'}"></div>
-   </label>
-   <p class="v986-insight" id="v986-insight" role="status" aria-live="polite">${v183TomorrowInsight()}</p>
-  </section>
-  <section class="v708-impact-section v986-impact" aria-label="Impacto financiero de la decisión">
-   <div class="v708-impact-heading"><div><span class="v708-eyebrow">ANTES Y DESPUÉS</span><h3>El impacto de tu decisión</h3></div><span class="v708-live-label">${kind==='income'?'Ingreso simulado':'Gasto simulado'}</span></div>
-   <div class="v178-kpi-grid" id="v178-kpis" role="group" aria-label="Liquidez, deudas totales, compromisos y posición financiera antes y después">${v178Kpis()}</div>
-   <p class="v708-impact-foot">Las obligaciones solo varían si la operación realmente las modifica. Esta simulación no altera tus saldos.</p>
-  </section>
- </div>`;
-}
-
-
-
-function v119Open(){
- v119DecisionState.kind='expense';v119DecisionState.amount='';
- const root=document.getElementById('modal-root');if(!root)return;
- root.innerHTML=`<div class="modal-layer" data-backdrop="true"><section class="modal wide v119-modal" role="dialog" aria-modal="true" aria-label="El costo de mañana"><div class="modal-head"><h2>El costo de mañana</h2><button type="button" class="close" data-act="closeModal" aria-label="Cerrar">×</button></div><div id="v119-results">${v119Markup()}</div></section></div>`;
-}
-function v119Refresh(){const node=document.getElementById('v119-results');if(node)node.innerHTML=v119Markup()}
-document.addEventListener('click',event=>{
- const open=event.target.closest?.('[data-v119-open]');if(open){event.preventDefault();if(document.getElementById('v71-search-overlay'))v71SearchClose(false);v119Open();return}
- const kind=event.target.closest?.('[data-v159-kind]');if(kind){v119DecisionState.amount=document.getElementById('v119-amount')?.value??v119DecisionState.amount;v119DecisionState.kind=kind.dataset.v159Kind==='income'?'income':'expense';v119Refresh();return}
- const timing=event.target.closest?.('[data-v159-timing]');if(timing){v119DecisionState.amount=document.getElementById('v119-amount')?.value??v119DecisionState.amount;if(v119DecisionState.kind==='income')v119DecisionState.incomeTiming=timing.dataset.v159Timing;else v119DecisionState.scenario=timing.dataset.v159Timing;v119Refresh();return}
- const horizon=event.target.closest?.('[data-v119-horizon]');if(horizon){v119DecisionState.amount=document.getElementById('v119-amount')?.value??v119DecisionState.amount;v119DecisionState.horizon=Number(horizon.dataset.v119Horizon);v119Refresh();return}
-});
-document.addEventListener('change',event=>{
- if(event.target.id!=='v167-target')return;
- v119DecisionState.amount=document.getElementById('v119-amount')?.value??v119DecisionState.amount;
- if(v119DecisionState.kind==='debt')v119DecisionState.debtTarget=event.target.value;
- if(v119DecisionState.kind==='commitment')v119DecisionState.commitmentTarget=event.target.value;
- v119Refresh();
-});
-document.addEventListener('input',event=>{
- if(event.target.id!=='v119-amount')return;
- v119DecisionState.amount=event.target.value;
- const grid=document.getElementById('v178-kpis');
- if(grid)grid.innerHTML=v178Kpis();
- const ins=document.getElementById('v986-insight');if(ins)ins.innerHTML=v183TomorrowInsight();
-});
 /* Reutiliza el Resumen existente, sin reestructurar las demás vistas. */
 /* V123 · Alertas de gasto por categoría, exclusivamente desde datos locales.
    Las tres referencias son meses completos anteriores al mes actual.
@@ -14871,7 +14702,6 @@ function v71SearchOpen(){
    <button type="button" data-v153-search-nav="accounts" title="Cuentas y efectivo" aria-label="Ir a Cuentas y efectivo">${v153DockIcon('folder')}<span>Cuentas</span></button>
    <button type="button" data-v153-search-nav="cards" title="Tarjetas" aria-label="Ir a Tarjetas">${v153DockIcon('layers')}<span>Tarjetas</span></button>
    <button type="button" data-v153-search-nav="register" title="Movimientos" aria-label="Ir a Movimientos">${v153DockIcon('files')}<span>Movimientos</span></button>
-   <button type="button" data-v119-open="1" data-v159-open-from-spotlight="1" title="Simula ingresos y gastos" aria-label="Abrir El costo de mañana">${icon('chart')}<span>El costo de mañana</span></button>
   </div>
  </div><div class="v71-search-content" id="v71-search-results"></div><footer class="v149-spotlight-footer"><span>${index.length} registros y accesos disponibles</span><span class="v149-desktop-hint"><kbd>↑</kbd> <kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>Esc</kbd> cerrar</span></footer></section>`;
  document.body.appendChild(overlay);v71SearchView('');overlay.querySelector('input')?.focus({preventScroll:true});
@@ -16697,62 +16527,6 @@ function v250DockGlassApply(raw){
  style.setProperty('--v250-glass-meter',n+'%');
  return n;
 }
-function v250DockGlassPanel(){
- const value=v250DockGlassValue(db.settings.mobileDockGlassLevel ?? 50);
- return `<section class="v250-dock-settings panel" aria-labelledby="v250-dock-title">
-  <div class="v250-dock-head"><div><span class="v250-dock-kicker">NAVEGACIÓN · SOLO MÓVIL</span><h3 id="v250-dock-title">Intensidad de Liquid Glass</h3><p>Regula cuánto se difumina el fondo detrás de la barra inferior. No cambia los demás paneles ni el botón Registrar.</p></div><output id="v250-dock-value" for="v250-dock-slider">${value}%</output></div>
-  <div class="v250-dock-preview" aria-hidden="true"><span class="v250-dock-preview-shape"></span><span class="v250-dock-preview-shape second"></span><div class="v250-dock-preview-bar"><span>${icon('home')}</span><span>${icon('card')}</span><span>${icon('building')}</span><span>${icon('grid')}</span><span>${icon('search')}</span></div></div>
-  <label class="v250-dock-range-label" for="v250-dock-slider">Nivel de efecto</label>
-  <input id="v250-dock-slider" type="range" min="0" max="100" step="1" value="${value}" aria-label="Intensidad Liquid Glass de la barra inferior" aria-valuetext="${value} por ciento" style="--v250-slider-progress:${value}%">
-  <div class="v250-dock-extremes"><span>Más transparente</span><span>Más esmerilado</span></div>
-  <p class="v250-dock-foot">El cambio se ve al instante y se guarda al soltar el control.</p>
- </section>`;
-}
-/* viver Glass Engine · panel de personalización global (Apariencia). Guarda UNA vez al soltar el control. */
-/* Preferencias planas en db.settings (compatibles con la tabla relacional existente). */
-function vGlassGet(){const st=db.settings||{},D=window.ViveGlass?.DEFAULTS||{};return {intensity:Math.min(window.ViveGlass?.LIMITS?.intensity??100,Math.max(0,st.glassIntensity??D.intensity??100)),accent:st.glassAccent??D.accent,light:st.glassLight??D.light,reduceTransparency:st.glassReduceTransparency===true,reduceMotion:st.glassReduceMotion===true}}
-function vGlassSet(g){const st=db.settings;st.glassIntensity=g.intensity;st.glassAccent=g.accent;st.glassLight=g.light;st.glassReduceTransparency=!!g.reduceTransparency;st.glassReduceMotion=!!g.reduceMotion}
-function vGlassPanel(){
- const g=vGlassGet();
- const row=(id,label,hint,val)=>`<label class="vg-pref" for="vg-${id}"><span><strong>${label}</strong><small>${hint}</small></span><output id="vg-${id}-out" for="vg-${id}">${val}%</output><input id="vg-${id}" data-vg-pref="${id}" type="range" min="0" max="${window.ViveGlass?.LIMITS?.[id]??(id==='intensity'?100:160)}" step="5" value="${val}" aria-label="${label}"></label>`;
- return `<section class="vg-prefs panel" aria-labelledby="vg-prefs-title"><div class="v250-dock-head"><div><span class="v250-dock-kicker">MATERIAL UNIVERSAL</span><h3 id="vg-prefs-title">Liquid Glass de toda la app</h3><p>Se aplica a todas las pantallas al instante y se guarda al soltar el control.</p></div></div>
- ${row('intensity','Intensidad del cristal','100 % deja ver más el fondo, con cristal sutil',g.intensity)}
- ${row('accent','Intensidad del acento','Cuánto color toma el material',g.accent)}
- ${row('light','Intensidad de iluminación','Reflejos y bordes luminosos',g.light)}
- <label class="vg-check"><input type="checkbox" data-vg-pref="reduceTransparency" ${g.reduceTransparency?'checked':''}><span><strong>Reducir transparencia</strong><small>Superficies casi opacas y sin desenfoque</small></span></label>
- <label class="vg-check"><input type="checkbox" data-vg-pref="reduceMotion" ${g.reduceMotion?'checked':''}><span><strong>Reducir movimiento</strong><small>Sin transiciones ni animaciones</small></span></label>
- <button type="button" class="btn ghost" data-vg-restore="1">Restaurar valores esenciales</button></section>`;
-}
-(()=>{
- const read=()=>{const o={};document.querySelectorAll('[data-vg-pref]').forEach(el=>{o[el.dataset.vgPref]=el.type==='checkbox'?el.checked:Number(el.value)});return Object.assign({},window.ViveGlass.DEFAULTS,o)};
- document.addEventListener('input',e=>{const el=e.target;if(!el?.dataset?.vgPref||!window.ViveGlass)return;const g=read();window.ViveGlass.apply(g);if(el.type==='range'){const out=document.getElementById('vg-'+el.dataset.vgPref+'-out');if(out)out.textContent=el.value+'%'}});
- document.addEventListener('change',e=>{const el=e.target;if(!el?.dataset?.vgPref||!window.ViveGlass)return;const prev=vGlassGet();vGlassSet(read());if(!persist()){vGlassSet(prev);window.ViveGlass.apply(prev);toast('No se pudo guardar el Liquid Glass. Comprueba la sincronización.')}});
- document.addEventListener('click',e=>{const b=e.target.closest?.('[data-vg-restore]');if(!b||!window.ViveGlass)return;const prev=vGlassGet();vGlassSet(window.ViveGlass.DEFAULTS);window.ViveGlass.apply(vGlassGet());if(!persist()){vGlassSet(prev);window.ViveGlass.apply(prev)}else render()});
-})();
-document.addEventListener('input',event=>{
- const slider=event.target;
- if(slider?.id!=='v250-dock-slider')return;
- const n=v250DockGlassApply(slider.value);
- slider.style.setProperty('--v250-slider-progress',n+'%');
- slider.setAttribute('aria-valuetext',n+' por ciento');
- const output=document.getElementById('v250-dock-value');if(output)output.textContent=n+'%';
-});
-document.addEventListener('change',event=>{
- const slider=event.target;
- if(slider?.id!=='v250-dock-slider')return;
- const prev=v250DockGlassValue(db.settings.mobileDockGlassLevel ?? 50);
- const next=v250DockGlassValue(slider.value);
- if(next===prev)return;
- db.settings.mobileDockGlassLevel=next;
- if(!persist()){
-  db.settings.mobileDockGlassLevel=prev;
-  slider.value=String(prev);slider.style.setProperty('--v250-slider-progress',prev+'%');
-  slider.setAttribute('aria-valuetext',prev+' por ciento');
-  const output=document.getElementById('v250-dock-value');if(output)output.textContent=prev+'%';
-  v250DockGlassApply(prev);
-  toast('No se pudo guardar la intensidad. Comprueba la sincronización.');
- }
-});
 
 /* V443 · Control separado para intensidad de barras de navegación web. */
 function v443NavLevel(raw){
@@ -16837,14 +16611,6 @@ document.addEventListener('change',event=>{
 });
 
 
-function v242SettingsPreview(){
- const chosen=db.settings.mobilePositionStyle==='integral'?'creative':(db.settings.mobilePositionStyle==='matrix'?'matrix':'creative');
- const liquid=totalLiquid(), debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
- return `<section class="v242-appearance-picker" aria-label="Estilo del indicador principal en iPhone"><div class="v242-preference-title"><div><span class="summary-tag">RESUMEN · SOLO IPHONE</span><h3>Tu posición financiera</h3><p>Elige uno de dos estilos. Las miniaturas usan tus cifras reales y muestran la composición de cada tarjeta. El escritorio conserva su apariencia actual.</p></div><span class="v242-setting-kicker">Se sincroniza con tu cuenta</span></div><div class="v242-appearance-grid">
- <button type="button" class="v242-style-option v342-style-creative ${chosen==='creative'?'selected':''}" data-v242-style="creative" aria-pressed="${chosen==='creative'}"><span class="v242-style-art v342-mini-creative v421-mini-creative"><span class="v342-preview-kicker">PANORAMA FINANCIERO</span><strong>${bubbleMoney(net)}</strong><span class="v421-mini-split"><i><small>Liquidez</small><b>${bubbleMoney(liquid)}</b></i><i><small>Deudas</small><b>${bubbleMoney(debt)}</b></i></span><span class="v342-mini-progress"><b style="width:${Math.max(0,Math.min(100,v290BudgetSnapshot().percent||0))}%"></b></span><small>${v290BudgetPct(v290BudgetSnapshot().percent)} · ${v290BudgetSnapshot().remaining<0?'Exceso':'Libre'} ${bubbleMoney(Math.abs(v290BudgetSnapshot().remaining||0))}</small></span><span class="v242-style-description"><strong>Original</strong><small>Todo el presupuesto en un solo vistazo</small><i aria-hidden="true">${chosen==='creative'?'✓':'○'}</i></span></button>
-
- <button type="button" class="v242-style-option v1124-style-matrix ${chosen==='matrix'?'selected':''}" data-v242-style="matrix" aria-pressed="${chosen==='matrix'}"><span class="v242-style-art v1124-mini-matrix">${v985Preview()}</span><span class="v242-style-description"><strong>Matriz Jobs</strong><small>Entender, actuar, anticipar y decidir en una sola vista</small><i aria-hidden="true">${chosen==='matrix'?'✓':'○'}</i></span></button></div><p class="v242-picker-note">Los dos estilos reutilizan tus cifras reales; el escritorio conserva su diseño. Cambiar el estilo no modifica registros.</p></section>`;
-}
 
 
 /* V747 · Familia visual única para los indicadores de Personalización.
@@ -17130,26 +16896,12 @@ document.addEventListener('click',function v772PersonalizationActions(event){
    Reutiliza los controles originales, sus atributos data-act y los ajustes
    persistentes sin modificar lógica financiera. */
 
-/* Personalización → Navegación y gestos (preferencias locales; las lee ViveUniversalNavigation). */
-function vNavSettingsSection(){
- const p=(window.ViveUniversalNavigation&&window.ViveUniversalNavigation.prefs())||{enabled:true,sides:'both',sensitivity:'normal',animations:true,reducedMotion:false};
- const sel=(k,opts)=>`<select data-vnav-pref="${k}" aria-label="${k}">${opts.map(([v,l])=>`<option value="${v}"${p[k]===v?' selected':''}>${l}</option>`).join('')}</select>`;
- const chk=(k,l,d)=>`<label class="vnav-row"><span><strong>${l}</strong><small>${d}</small></span><input type="checkbox" data-vnav-pref="${k}"${p[k]?' checked':''}></label>`;
- return `<section id="vnav-settings" class="v296-block vnav-settings" aria-label="Navegación y gestos"><header><span class="summary-tag">NAVEGACIÓN Y GESTOS</span><h3>Regresar con un deslizamiento</h3><p>Desliza desde el borde de la pantalla hacia el centro para volver. El botón de regresar siempre permanece visible.</p></header>
- ${chk('enabled','Gesto universal para regresar','Activado por defecto')}
- <label class="vnav-row"><span><strong>Orientación</strong><small>Desde qué lateral se inicia</small></span>${sel('sides',[['both','Ambos laterales'],['left','Solo izquierda'],['right','Solo derecha']])}</label>
- <label class="vnav-row"><span><strong>Sensibilidad</strong><small>Qué tan fácil se activa</small></span>${sel('sensitivity',[['low','Baja'],['normal','Normal'],['high','Alta']])}</label>
- ${chk('animations','Animaciones de navegación','Arrastre y transición al regresar')}
- ${chk('reducedMotion','Movimiento reducido','Sin animaciones; el gesto sigue funcionando')}</section>`;
-}
 function v296PersonalizePage(){
  // V778: una sola página de Personalización, encabezado único + cuatro KPI + indicadores.
  // Se conservan los controles, las preferencias y la persistencia existentes.
  return `<div class="v296-personalize v766-page v776-personalization v778-personalization" aria-label="Personalización de viver"><div class="v296-settings-body">
- <section id="v296-kpi-styles" class="v296-block v776-kpi-block" aria-label="Seleccionar uno de los tres estilos del KPI">${v242SettingsPreview()}</section>
  <header class="v778-page-heading"><span class="v778-overline">TU INICIO · PERSONALIZACIÓN</span><h1>Tu espacio, a tu manera</h1><p>Mantén presionado el control de bloques para mover cualquier indicador, incluso entre áreas. También puedes usar las flechas. Tu orden se conserva en este Resumen.</p></header>
  <section id="v296-widgets" class="v296-block v776-widgets-block" aria-label="Organizar los indicadores de Inicio">${v273SettingsWidgetEditor()}</section>
- ${vNavSettingsSection()}
  </div></div>`;
 }
 
@@ -17172,7 +16924,7 @@ function v300AppearancePane(){
  ['original','Nube original','#d9e7fa','#f4f6fd','La atmósfera original'],['glacier','Glaciar','#bceaf0','#dbf5e8','Azul hielo y agua marina'],['sunset','Atardecer','#f1cadd','#f8c4cd','Rosa suave y arena']
 ].map(([key,name,a,b,desc])=>`<button type="button" class="vive-palette-choice v15-bg-choice ${((s.backgroundChoice||'original')===key)?'selected':''}" data-act="backgroundTheme" data-id="${key}" aria-pressed="${(s.backgroundChoice||'original')===key}"><span class="v15-bg-art" style="background:linear-gradient(135deg,${a},${b})"><i class="v15-bg-rail"></i><i class="v15-bg-card"></i><i class="v15-bg-card small"></i></span><strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>
 <div class="vive-custom-palette"><div><strong>Personalizado</strong></div><label for="viveBackgroundColor">Color</label><input type="color" id="viveBackgroundColor" value="${/^#[0-9a-f]{6}$/i.test(s.backgroundHex||'')?s.backgroundHex:'#9db8ef'}" aria-label="Color personalizado del fondo"><button class="btn sm soft" type="button" data-act="backgroundCustom">Aplicar fondo</button></div></div>
-${isMobileViewport()?`<div class="settings-group-title" id="v176-setting-04"><div><h3>Barra inferior</h3></div></div>${v250DockGlassPanel()}`:`<div class="settings-group-title" id="v176-setting-04"><div><h3>Barras superiores</h3></div></div>${v443NavPanel()}`}<div class="settings-group-title" id="v176-setting-05"><div><h3>Liquid Glass</h3></div></div>${vGlassPanel()}</div>`;
+${isMobileViewport()?'':`<div class="settings-group-title" id="v176-setting-04"><div><h3>Barras superiores</h3></div></div>${v443NavPanel()}`}</div>`;
 }
 
 
@@ -17361,29 +17113,6 @@ function v309ExtraCharts(){
   <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de enero a diciembre. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><text x="2" y="9" class="v315-wealth-ytick v315-wealth-unit">RD$</text>${grid}${xl}<g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg></div>`;
  }
  const wealthSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget" data-v105-widget="patrimonyTrend" aria-label="Tendencia de patrimonio neto"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PATRIMONIO · EVOLUCIÓN</span><h2>Tendencia de patrimonio</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="patrimony" aria-label="Abrir detalle del patrimonio">Ver detalle ${icon('arrow')}</button></div>${historyHTML}</section>`;
- /* V316 · Gráfico 03/04 — El costo de mañana.
-    No equivale a la deuda total: solamente cobros y vencimientos calendarizados. */
- const forecast=v119Baseline(30);
- const fMin=Number.isFinite(forecast.minimum)?forecast.minimum:0;
- const fEnd=Number.isFinite(forecast.ending)?forecast.ending:0;
- const fStart=Number.isFinite(forecast.initial)?forecast.initial:0;
- const fCritical=forecast.critical;
- const fMinLabel=fMin<0?'Faltante máximo':'Mínimo previsto';
- const dayValues=(forecast.dayByDay||[]).filter((r,i)=>i===0||i%3===0||i===forecast.dayByDay.length-1);
- const values=[fStart,...dayValues.map(x=>x.balance)],vLo=Math.min(...values,0),vHi=Math.max(...values,0),vRange=Math.max(1,vHi-vLo);
- const FW=332,FH=90,FP=12;
- const fY=v=>FP+(vHi-v)/vRange*(FH-2*FP);
- const fPoints=dayValues.map((d,i)=>({x:FP+i*(FW-2*FP)/Math.max(1,dayValues.length-1),y:fY(d.balance)}));
- const cashLine=fPoints.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join(' ');
- const zeroY=fY(0).toFixed(2);
- const fLast=fPoints.at(-1);
- const fTimeline=dayValues.length?`<div class="v316-cash-chart"><svg viewBox="0 0 ${FW} ${FH}" preserveAspectRatio="none" role="img" aria-label="Proyección de liquidez diaria a 30 días, desde ${displayMoney(fStart)} hasta ${displayMoney(fEnd)}"><line class="v316-cash-zero" x1="12" x2="320" y1="${zeroY}" y2="${zeroY}"/><polyline class="v316-cash-path ${fMin<0?'at-risk':''}" points="${cashLine}"/><circle class="v316-cash-point" cx="${fLast.x.toFixed(2)}" cy="${fLast.y.toFixed(2)}" r="4"/></svg><div class="v316-cash-axis"><span>Hoy</span><span>+15 días</span><span>+30 días</span></div></div>`:'';
- const tomorrowSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget v316-chart-widget v316-tomorrow" data-v105-widget="tomorrowInsight" aria-label="El costo de mañana: proyección de liquidez a 30 días">
-  <div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PROYECCIÓN · 30 DÍAS</span><h2>El costo de mañana</h2></div><button type="button" class="vive-mobile-view-all" data-v119-open="1" aria-label="Abrir simulador del costo de mañana">Simular ${icon('arrow')}</button></div>
-  <div class="v316-tomorrow-pair"><div><small>HOY · DISPONIBLE</small><strong>${displayMoney(fStart)}</strong></div><span class="v316-tomorrow-arrow" aria-hidden="true">→</span><div><small>EN 30 DÍAS · ESTIMADO</small><strong class="${fEnd<0?'v316-negative':''}">${displayMoney(fEnd)}</strong></div></div>
-  ${fTimeline}
-  <div class="v316-tomorrow-foot"><span>${fMinLabel} <b class="${fMin<0?'v316-negative':''}">${displayMoney(Math.abs(fMin))}</b></span><span>${fCritical?'Primer día crítico: '+prettyDate(fCritical):'Sin días críticos previstos'}</span></div>
- </section>`;
 
  /* V316 · Gráfico 04/04 — Pulso de ejecución presupuestaria.
     A diferencia de una puntuación, más de 100% indica límite superado. */
@@ -17405,7 +17134,7 @@ function v309ExtraCharts(){
  </section>`;
  /* V317 · NUEVOS GRÁFICOS: radar de vencimientos y huella de gasto registrado.
     Se calculan en el dispositivo a partir de las mismas fuentes de la app. */
- const v317DueEvents=(forecast.events||[]).filter(e=>e.type==='expense'&&e.amount>0);
+ const v317DueEvents=(v119Baseline(30).events||[]).filter(e=>e.type==='expense'&&e.amount>0);
  const v317Limits=[7,15,30];
  const v317Buckets=v317Limits.map((limit,i)=>{
   const start=i? v317Limits[i-1]+1:0;
@@ -17450,7 +17179,7 @@ function v309ExtraCharts(){
   <div class="v317-heat-foot"><span>Sin gasto registrado</span><div class="v317-heat-legend"><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i></div><span>Mayor gasto</span></div>
   ${v317ActiveDays?`<div class="v317-peak"><span>Día de mayor consumo · ${sanitize(prettyDate(v317Peak.date))}</span><strong>${displayMoney(v317Peak.amount)}</strong></div>`:''}
  </section>`;
- return wealthSection+tomorrowSection+budgetSection+dueSection+fingerprintSection;
+ return wealthSection+budgetSection+dueSection+fingerprintSection;
 }
 
 /* V318 · El costo de mañana — 10 visualizaciones analíticas vinculadas al motor real.
@@ -17745,17 +17474,11 @@ document.addEventListener('click',event=>{
 },true);
 
 document.addEventListener('click',event=>{
- const sect=event.target.closest('[data-v242-section]'),back=event.target.closest('[data-v242-back]'),choice=event.target.closest('[data-v242-style]');
- if(!sect&&!back&&!choice)return;
+ const sect=event.target.closest('[data-v242-section]'),back=event.target.closest('[data-v242-back]');
+ if(!sect&&!back)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(sect){v242SettingsPane=sect.dataset.v242Section;render();if(isMobileViewport())window.scrollTo({top:0,behavior:'instant'});return;}
  if(back){v242SettingsPane='home';render();window.scrollTo({top:0,behavior:'instant'});return;}
- if(choice){const next=choice.dataset.v242Style;if(!['creative','matrix'].includes(next))return;
-  const previous=(db.settings.mobilePositionStyle==='matrix'?'matrix':'creative');if(next===previous)return;
-  db.settings.mobilePositionStyle=next;
-  if(!persist()){db.settings.mobilePositionStyle=previous;toast('No se pudo guardar la preferencia. Comprueba tu sesión y la sincronización.');return;}
-  render();toast(next==='matrix'?'Estilo Matriz Jobs activado.':next==='balance'?'Estilo Simple activado.':next==='creative'?'Estilo Original activado.':next==='integral'?'KPI integral con presupuesto activado.':next==='circles'?'Estilo de tres círculos activado para iPhone.':'Estilo original móvil restaurado.');
- }
 },true);
 
 
@@ -18801,9 +18524,6 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   
   
 
-  // Image 2: reuse the existing fully dynamic financial map/handlers.
-  const creativeMap=v342CreativePositionMobile;
-  v342CreativePositionMobile=function(...args){return creativeMap(...args).replace('v344-creative v342-creative-position','v344-creative v342-creative-position v410-financial-map')};
   // V417: El Inicio de escritorio conserva íntegra su vista nativa.
   // El diseño de mapa móvil solo funciona dentro del Inicio móvil original.
 

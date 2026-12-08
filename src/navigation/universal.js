@@ -4,8 +4,7 @@
 (function(){
  'use strict';
  const C=window.ViveNavConfig;if(!C)return;
- const readPrefs=()=>{try{return Object.assign({},C.defaults,JSON.parse(localStorage.getItem(C.storageKey)||'{}'))}catch(_){return Object.assign({},C.defaults)}};
- let prefs=readPrefs();
+ let prefs=Object.assign({},C.defaults);
  const P=()=>{const s=C.sensitivity[prefs.sensitivity]||{};return Object.assign({},C,s)};
  const reducedOS=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const animOn=()=>prefs.animations&&!prefs.reducedMotion&&!reducedOS();
@@ -101,8 +100,6 @@
  function mount(){for(const [t,n,f,o] of L)t.addEventListener(n,f,o)}
  function unmount(){for(const [t,n,f,o] of L)t.removeEventListener(n,f,o);abort();if(G.ind){G.ind.remove();G.ind=null}}
  mount();
- /* Preferencias (Personalización → Navegación y gestos), delegadas una sola vez. */
- const onPref=e=>{const el=e.target.closest&&e.target.closest('[data-vnav-pref]');if(!el)return;const k=el.dataset.vnavPref;let v=el.type==='checkbox'?el.checked:el.value;prefs=Object.assign({},prefs,{[k]:v});try{localStorage.setItem(C.storageKey,JSON.stringify(prefs))}catch(_){}};
- document.addEventListener('change',onPref);
- window.ViveUniversalNavigation={prefs:()=>Object.assign({},prefs),setPrefs(o){prefs=Object.assign({},prefs,o);try{localStorage.setItem(C.storageKey,JSON.stringify(prefs))}catch(_){}},plan,unmount,get active(){return G.on||G.busy},config:C};
+ /* Sin ajustes de usuario: siempre los valores por defecto (setPrefs solo lo usan las pruebas, en memoria). */
+ window.ViveUniversalNavigation={prefs:()=>Object.assign({},prefs),setPrefs(o){prefs=Object.assign({},prefs,o)},plan,unmount,get active(){return G.on||G.busy},config:C};
 })();

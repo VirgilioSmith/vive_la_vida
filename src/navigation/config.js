@@ -10,6 +10,5 @@ window.ViveNavConfig=Object.freeze({
  cancelMs:300,           // retorno elástico
  maxMobileWidth:790,     // sólo móvil/táctil
  sensitivity:{low:{edgeZone:20,confirmRatio:.38,confirmVelocity:.85},normal:{},high:{edgeZone:34,confirmRatio:.2,confirmVelocity:.5}},
- storageKey:'vive.nav.prefs.v1',
  defaults:{enabled:true,sides:'both',sensitivity:'normal',animations:true,reducedMotion:false}
 });

@@ -42,7 +42,7 @@ for(const theme of ['light','black']){process.env.THEME=theme;const {p}=await op
  await swipe(p,cdp,6,420,240,0,12,200);ok((await page(p))==='mobilehub',tag+' solo izquierda: izquierda funciona');
  await p.evaluate(()=>window.ViveUniversalNavigation.setPrefs({sides:'both'}));
  /* sección de ajustes */
- await p.evaluate(()=>window.__T.go('personalize'));await p.waitForTimeout(500);ok(await p.locator('#vnav-settings').count()===1,tag+' sección Navegación y gestos en Personalización');
+ await p.evaluate(()=>window.__T.go('personalize'));await p.waitForTimeout(500);ok(await p.locator('#vnav-settings').count()===0,tag+' Personalización ya no muestra ajustes de gestos (todo por defecto)');
  ok(sb===0,tag+' sin peticiones a Supabase ('+sb+')');ok(errs.length===0,tag+' sin errores de consola '+errs.join('|'));
  await p.close()}
 /* PC: el ratón no se intercepta */
