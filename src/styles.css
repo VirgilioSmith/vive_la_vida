@@ -50344,3 +50344,8 @@ html body #app#app #page .vpat-pc .v1170-kpis{align-content:center}
  html body #app#app#app #page#page .v68-wallet .vce-fold:not([open])>:not(summary){display:none!important}
  html body #app#app#app #page#page .v68-wallet .v1244-cutpanel{padding-bottom:14px!important}
 }
+
+/* Inicio PC: el scroll es el nativo del navegador (ventana), no el de html/body */
+@media(min-width:791px){
+ html:has(.main.world-overview.world-overview),html:has(.main.world-overview.world-overview) body{height:auto!important;min-height:100%;overflow:visible!important}
+}
