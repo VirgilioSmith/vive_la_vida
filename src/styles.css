@@ -50314,9 +50314,11 @@ html body #modal-root#modal-root#modal-root#modal-root .v235-register-dialog :is
 
 /* Registrar (solo PC): el contenido del paso no se comprime sobre el botón Continuar y los selectores de tarjeta/préstamo se centran como diálogo. */
 @media(min-width:791px){
-  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-panels{flex:0 0 auto}
+  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-main{overflow:hidden}
+  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) :is(.studio-brand,.studio-rail-name){display:none}
+  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-panels{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:6px}
   html body #modal-root:has(.v235-register-dialog) dialog[open].v827-picker-backdrop{align-items:center!important}
-  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-navigation{position:sticky;bottom:0;z-index:2;background:var(--financial-surface,#fff);padding-bottom:12px}
+  #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-navigation{flex:none;padding-bottom:12px}
   #modal-root:has(.v235-register-dialog) dialog[open].v827-picker-backdrop .v827-picker-sheet{border-radius:26px;box-shadow:0 30px 80px rgba(14,18,35,.35)}
 }
 
