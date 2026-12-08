@@ -9589,7 +9589,7 @@ main.main.world-register > .module-switch-shell .module-switch-tab span{min-widt
 .v362-pressure-heading small{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--muted,#70809a)}
 .v362-pressure-heading h1{font-size:clamp(20px,2.2vw,30px);margin:3px 0!important;line-height:1.15}
 .v362-pressure-month-nav{display:flex;align-items:center;gap:10px;min-width:0}
-.v362-pressure-month-nav strong{font-size:clamp(14px,1.5vw,18px);text-transform:capitalize;text-align:center;min-width:145px}
+.v362-pressure-month-nav strong{font-size:clamp(14px,1.5vw,18px);text-align:center;min-width:145px}
 .v362-pressure-month-nav button{width:39px;height:39px;border-radius:12px;background:var(--card,#f4f6fa);color:inherit;border:1px solid var(--border,#cbd5e1);font-size:28px;line-height:1;cursor:pointer}
 .v362-pressure-month-nav button:disabled{opacity:.28;cursor:default}
 .v362-pressure-summary{display:flex;gap:8px 20px;flex-wrap:wrap;color:var(--muted,#718198);font-size:12px;padding:5px 0 9px}

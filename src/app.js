@@ -652,18 +652,19 @@ const NAV_FAMILIES=[
 const NAV_SECTIONS={
  register:{title:'Movimientos',hint:'Historial, conciliación y análisis financiero; usa Registrar para crear operaciones.',tabs:[['register','Movimientos','cycle'],['flow','Flujo','analytics'],['budget','Presupuestos','chart'],['categories','Categorías','receipt']]},
 };
-function navFamilyForPage(page){if(page==='credit')return isMobileViewport()?'wallet':'banks';if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(page==='patrimony')return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
+function navFamilyForPage(page){if(page==='credit')return isMobileViewport()?'wallet':'banks';if(['flow','income','expenses','balance'].includes(page))return 'register';if(['recurring','personal'].includes(page))return 'overview';if(['patrimony','pressure'].includes(page))return 'overview';if(['overview','analytics','kpis','advanced','projection'].includes(page))return 'overview';for(const g of NAV_FAMILIES)for(const item of g.items)if(item.id===page||item.children.some(c=>c[0]===page))return item.id;return page}
 /* Four clear navigation worlds; contextual horizontal switches remain unchanged. */
 const RAIL_DESTINATIONS=[
  ['overview','Resumen','home','Inicio, suscripciones y entre personas'],
  ['banks','Bancos','landmark','Instituciones y productos bancarios'],
- ['register','Movimientos','cycle','Registrar y consultar operaciones'],
+ ['register','Movimientos','swap','Registrar y consultar operaciones'],
 ];
 /* V153: distinctive stroke icons, scoped to the desktop navigation rail. */
 const V153_RAIL_ICONS={
  landmark:'<path d="m2.5 9.2 9.5-6.2 9.5 6.2M3.4 9.3h17.2M3.4 21h17.2M6.5 11v8m3.7-8v8m3.6-8v8m3.7-8v8"/>',
  home:'<path d="m3.4 10.1 8.6-7.2 8.6 7.2v9a1.9 1.9 0 0 1-1.9 1.9H5.3a1.9 1.9 0 0 1-1.9-1.9z"/><path d="M9.2 21v-7.5h5.6V21"/>',
  building:'<rect x="4.5" y="3" width="15" height="18" rx="3.1"/><path d="M9 7.6h1.2m3.6 0H15M9 12h1.2m3.6 0H15M9.3 16.4h5.4" stroke-linecap="round"/>',
+ swap:'<path d="M4 8h14m-3-3 3 3-3 3M20 16H6m3-3-3 3 3 3"/>',
  cycle:'<path d="M20 8v4h-4M4 16v-4h4"/><path d="M5.8 9a7 7 0 0 1 12.1-2l2.1 2M18.2 15A7 7 0 0 1 6 17l-2-2"/>',
  calendar:'<rect x="3.5" y="5.2" width="17" height="15.7" rx="2.8"/><path d="M7.7 3.1v4.5m8.6-4.5v4.5M3.6 10h16.8"/>',
  eye:'<circle cx="12" cy="12" r="2.7"/><path d="M2.2 12s3.8-6 9.8-6 9.8 6 9.8 6-3.8 6-9.8 6-9.8-6-9.8-6Z"/>',
@@ -17664,7 +17665,7 @@ function v360PressurePage(){
   cells+=`<button type="button" class="v322-cal-cell v362-pressure-day level-${level}${isPast?' v362-pressure-past':''}" data-v360-pressure-day="${d}" aria-label="${sanitize(prettyDate(d))}: ${sanitize(v318Money(amount))} en compromisos" title="${sanitize(prettyDate(d)+' · '+v318Money(amount))}"><span>${day}</span></button>`;
  }
  const total=Array.from(daily.values()).reduce((a,b)=>a+b,0);
- const label=first.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
+ const label=first.toLocaleDateString('es-DO',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
  return `<div class="v360-pressure-page v361-pressure-compact v362-pressure-month" aria-label="Calendario de presión financiera completo"><section class="v360-pressure-calendar" aria-label="Calendario ampliado de ${sanitize(label)}"><header class="v362-pressure-toolbar"><div class="v362-pressure-heading"><small>PRESIÓN FINANCIERA</small><h1>Presión financiera</h1></div><nav aria-label="Cambiar mes" class="v362-pressure-month-nav"><button type="button" data-v362-month="-1" aria-label="Mes anterior" ${offset===0?'disabled':''}>‹</button><strong aria-live="polite">${sanitize(label)}</strong><button type="button" data-v362-month="1" aria-label="Mes siguiente" ${offset===11?'disabled':''}>›</button></nav></header>${offset===0?`<div class="v942-next30-summary" aria-label="Compromisos de los próximos 30 días"><div><span>PRÓXIMOS 30 DÍAS · ${next30Days} ${next30Days===1?'día':'días'} con obligaciones</span><br><strong>${v318Money(next30Total)}</strong></div><span>Del ${sanitize(prettyDate(next30Start))} al ${sanitize(prettyDate(next30End))} · previsión, no pago registrado</span></div>`:''}<div class="v362-pressure-summary"><span><b>${Array.from(daily.values()).filter(x=>x>0).length}</b> días con compromisos</span><span><b>${v318Money(total)}</b> previstos en el mes</span></div><div class="v362-pressure-grid" role="group" aria-label="Días del mes">${weekdays}${cells}</div>${v705ScaleLegend(total>0?max:0)}<p class="v362-pressure-disclaimer">${offset===0?'Este mes: compromisos previstos desde la fecha actual.':'Proyección de compromisos registrados; no incluye gastos futuros sin programar.'}</p></section></div>`;
 }
 /* V361: la selección abre el detalle en una vista superpuesta, sin reducir el calendario. */
