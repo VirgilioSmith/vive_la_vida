@@ -18649,21 +18649,21 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   if(!activeCards().length&&!db.accounts.some(a=>!a.archived)){toast('Primero registra una tarjeta o cuenta en Bancos.');return;}
   const mobile=mobileQuick(),c=activeCards().find(x=>x.id===initial.cardId)||activeCards()[0]||null;
   const purchaseSource=initial.purchaseSource==='account'||!c?'account':'card';
-  const purchaseAccounts=activeAccounts(mobile?null:initial.currency||'DOP');
+  const purchaseAccounts=activeAccounts(mobile||!c?null:initial.currency||'DOP');
   const purchaseAcc=purchaseAccounts.find(a=>a.id===initial.purchaseAccountId)||purchaseAccounts[0]||null;
-  const cc=mobile?(purchaseSource==='account'?purchaseAcc?.currency||'DOP':cardCurrency(c,initial.currency)):initial.currency||'DOP';
+  const cc=purchaseSource==='account'?(purchaseAcc?.currency||'DOP'):mobile?cardCurrency(c,initial.currency):initial.currency||'DOP';
   const ac=activeAccounts(cc),accountId=ac.some(a=>a.id===initial.accountId)?initial.accountId:(ac[0]?.id||'');
   const sourceProduct=purchaseSource==='account'?purchaseAcc:c;
   const selectedPerson=String(initial.person||'').trim(),personInitials=selectedPerson.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toLocaleUpperCase('es')||'?';
   const personOptions=[...new Set([...(db.personalContacts||[]).map(x=>[x.firstName,x.lastName].filter(Boolean).join(' ').trim()),...(db.personalLoans||[]).map(x=>x.person)].filter(Boolean))];
   const datalist='<datalist id="v354-people">'+personOptions.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>';
   const personField=matchMedia('(max-width:790px)').matches?
-   '<div class="v355-person"><span>¿Para quién fue?</span><input type="hidden" name="person" value="'+esc(selectedPerson)+'"><input type="hidden" name="contactId" value="'+esc(initial.contactId||'')+'"><button type="button" class="v354-person-trigger" data-v354-act="pickPerson" aria-label="Abrir selector de contactos"><span class="v354-person-avatar">'+esc(personInitials)+'</span><span><strong>'+esc(selectedPerson||'Seleccionar una persona')+'</strong><small>Contactos de Entre personas · seleccionar o crear</small></span>'+icon('chevron-right')+'</button></div>':
-   '<label class="v355-person">¿Para quién fue?<input name="person" list="v354-people" maxlength="85" required placeholder="Ej. Mi hermano" value="'+esc(selectedPerson)+'"></label>';
+   '<div class="v355-person"><span>¿Para quién fue?</span><input type="hidden" name="person" value="'+esc(selectedPerson)+'"><input type="hidden" name="contactId" value="'+esc(initial.contactId||'')+'"><button type="button" class="v354-person-trigger" data-v354-act="pickPerson" aria-label="Abrir selector de contactos"><span class="v354-person-avatar">'+esc(personInitials)+'</span><span><strong>'+esc(selectedPerson||'Sin persona (opcional)')+'</strong><small>Contactos de Entre personas · seleccionar o crear</small></span>'+icon('chevron-right')+'</button></div>':
+   '<label class="v355-person">¿Para quién fue?<input name="person" list="v354-people" maxlength="85" placeholder="Ej. Mi hermano" value="'+esc(selectedPerson)+'"></label>';
   const instrumentField=matchMedia('(max-width:790px)').matches?
    '<div class="v355-person v354-purchase-field"><span>¿Con qué realizaste la compra?</span><input type="hidden" name="purchaseSource" value="'+esc(purchaseSource)+'"><input type="hidden" name="purchaseAccountId" value="'+esc(purchaseAcc?.id||'')+'"><button type="button" class="v354-person-trigger v354-instrument-trigger" data-v354-act="pickPurchase" aria-label="Seleccionar tarjeta o cuenta utilizada"><span class="v354-person-avatar v354-instrument-icon">'+icon(purchaseSource==='card'?'card':'wallet')+'</span><span><strong>'+esc(sourceProduct?.name||'Seleccionar tarjeta o cuenta')+'</strong><small>'+esc(sourceProduct?bankOf(sourceProduct)||'':'Sin institución')+' · '+esc(purchaseSource==='card'?'Tarjeta':'Cuenta')+(sourceProduct?.last4?' · •••• '+esc(sourceProduct.last4):'')+(sourceProduct?' · '+esc(cc):'')+'</small></span>'+icon('chevron-right')+'</button></div>':
-   '<input type="hidden" name="purchaseSource" value="card"><input type="hidden" name="purchaseAccountId" value="">';
-  const content='<div class="v355-intro"><strong>Una compra para alguien</strong><span>Registra el instrumento y lo que te entregaron.</span></div>'+
+   '<input type="hidden" name="purchaseSource" value="'+esc(purchaseSource)+'"><input type="hidden" name="purchaseAccountId" value="'+esc(purchaseAcc?.id||'')+'">';
+  const content='<div class="v355-intro"><strong>Registra una compra</strong><span>Persona opcional. Indica el origen y el dinero recibido, si aplica.</span></div>'+
    '<div id="v354-error" class="v354-error" role="alert" aria-live="polite"></div>'+
    '<form id="v354-form" class="v354-fields v355-fast-form" autocomplete="off">'+datalist+personField+instrumentField+
    '<div class="v355-sums"><label>Compra total<input name="purchase" type="number" inputmode="decimal" step="0.01" min="0.01" required value="'+esc(initial.purchase??'')+'" placeholder="6000"></label><label>Me entregó<input name="received" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(initial.received??'')+'" placeholder="5000"></label></div>'+
@@ -18686,8 +18686,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   if(mobileQuick()){
    const $f=s=>f.querySelector(s),make=(html)=>{const el=document.createElement('div');el.innerHTML=html;return el.firstElementChild};
    $('.v354-dialog').classList.add('vQuick-mobile');
-   $('.v355-intro').innerHTML='<span>Registra una compra para alguien.</span>';
-   $f('.v355-person small').textContent='Entre personas';
+   $('.v355-intro').innerHTML='<span>Registra una compra, con o sin persona.</span>';
+   $f('.v355-person small').textContent='Opcional · Entre personas';
    const instrument=$f('.v354-purchase-field'),origin=make('<section class="vQuick-origin"><h3>Origen y destino</h3></section>');
    $f('.v355-result').after(origin);origin.append(instrument);instrument.querySelector(':scope > span').remove();
    instrument.querySelector('.v354-person-avatar').outerHTML=productMark(sourceProduct,purchaseSource==='card');
@@ -18701,7 +18701,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
    const paid=$f('#v355-paid-label');origin.append(paid);
    for(const name of ['purchase','received','paidAmount']){const input=f.elements[name];input.type='text';input.inputMode='decimal';input.autocomplete='off';}
    const date=f.elements.date;date.closest('label').hidden=true;
-   $f('.v355-result').append(make('<small>'+esc(selectedPerson||'Selecciona una persona')+' · Entre personas</small>'));
+   $f('.v355-result').append(make('<small>'+esc(selectedPerson?selectedPerson+' · Entre personas':'Movimiento personal')+'</small>'));
    $f('.v355-result').append(make('<div class="vQuick-track"><i></i></div>'));
   }
   recalc(f); // Sin foco automático en campos numéricos o texto.
@@ -18715,7 +18715,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   const seen=new Set(saved.map(c=>c.name.toLocaleLowerCase('es')));
   for(const l of db.personalLoans||[]){const name=String(l.person||'').trim();if(name&&!seen.has(name.toLocaleLowerCase('es'))){saved.push({id:'',name,detail:'Relación existente'});seen.add(name.toLocaleLowerCase('es'));}}
   saved.sort((a,b)=>a.name.localeCompare(b.name,'es'));
-  const content='<div class="v354-people"><label class="v354-people-search">'+icon('search')+'<input id="v354-person-search" type="search" autocomplete="off" placeholder="Buscar contacto por nombre" aria-label="Buscar contactos"></label><div class="v354-people-list">'+saved.map(c=>'<button type="button" class="v354-person-row" data-v354-act="choosePerson" data-id="'+esc(c.id)+'" data-name="'+esc(c.name)+'" data-person-search="'+esc(c.name.toLocaleLowerCase('es'))+'"><span class="v354-person-avatar">'+esc(initialsOf(c.name))+'</span><span><strong>'+esc(c.name)+'</strong><small>'+esc(c.detail)+'</small></span>'+icon('chevron-right')+'</button>').join('')+'</div><p id="v354-person-empty" class="v354-person-empty" '+(saved.length?'hidden':'')+'>No hay coincidencias. Puedes añadir un contacto.</p></div>';
+  const content='<div class="v354-people"><label class="v354-people-search">'+icon('search')+'<input id="v354-person-search" type="search" autocomplete="off" placeholder="Buscar contacto por nombre" aria-label="Buscar contactos"></label><div class="v354-people-list">'+'<button type="button" class="v354-person-row" data-v354-act="clearPerson" data-person-search="sin persona"><span class="v354-person-avatar">—</span><span><strong>Sin persona</strong><small>Movimiento personal</small></span></button>'+saved.map(c=>'<button type="button" class="v354-person-row" data-v354-act="choosePerson" data-id="'+esc(c.id)+'" data-name="'+esc(c.name)+'" data-person-search="'+esc(c.name.toLocaleLowerCase('es'))+'"><span class="v354-person-avatar">'+esc(initialsOf(c.name))+'</span><span><strong>'+esc(c.name)+'</strong><small>'+esc(c.detail)+'</small></span>'+icon('chevron-right')+'</button>').join('')+'</div><p id="v354-person-empty" class="v354-person-empty" '+(saved.length?'hidden':'')+'>No hay coincidencias. Puedes añadir un contacto.</p></div>';
   if(mobileQuick())quickSheet('Seleccionar persona',content,'<button class="primary" type="button" data-v354-act="newPerson">Registrar nuevo contacto</button>');
   else makeShell('Seleccionar persona','CONTACTOS · ENTRE PERSONAS',fmt(pickerData.purchase,pickerData.currency),content,'<button type="button" data-v354-act="pickerBack">Volver</button><button class="primary" type="button" data-v354-act="newPerson">+ Nuevo contacto</button>');
  }
@@ -18728,7 +18728,9 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   if(!form)return;
   const v=Object.fromEntries(new FormData(form).entries()),p=Number(v.purchase)||0,r=Number(v.received)||0,cc=v.currency||'DOP';
   let mode=v.receiptMode||'';
-  const fromAccount=v.purchaseSource==='account';
+  const fromAccount=v.purchaseSource==='account',hasPerson=!!String(v.person||'').trim();
+  form.elements.receiptMode.required=hasPerson||r>0;
+  form.elements.dueDate.required=hasPerson;
   for(const opt of form.elements.receiptMode?.options||[]){if(['card','account_and_paid'].includes(opt.value)){opt.hidden=fromAccount;opt.disabled=fromAccount}}
   if(fromAccount&&['card','account_and_paid'].includes(mode)){form.elements.receiptMode.value='';mode='';}
   const needAcc=mode==='account'||mode==='account_and_paid';
@@ -18740,15 +18742,15 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
    const paidLabel=$('#v355-paid-label');if(paidLabel)paidLabel.hidden=mode!=='account_and_paid';
   if(cardLabel)cardLabel.textContent=fromAccount?account(v.purchaseAccountId)?.name||'Seleccionar cuenta':card(v.cardId)?.name||'Seleccionar tarjeta';
   if(amountLabel)amountLabel.textContent=p>0?fmt(p,cc):fmt(0,cc);
-  if(owed)owed.textContent=p>0?fmt(Math.abs(p-r),cc):'—';
-   if(caption)caption.textContent=r>p?'Por devolver · Yo debo':p>r?'Por cobrar · Me deben':'Sin saldo pendiente';
+  if(owed)owed.textContent=p>0?fmt(hasPerson?Math.abs(p-r):p,cc):'—';
+   if(caption)caption.textContent=!hasPerson?'Compra personal':r>p?'Por devolver · Yo debo':p>r?'Por cobrar · Me deben':'Sin saldo pendiente';
   const modeHint={
    card:'El abono a la tarjeta reduce el corte pendiente cuando el banco lo aplicó.',
    account:fromAccount?'El dinero llegó a tu cuenta y se concilia con la compra desde la cuenta de origen.':'El dinero llegó a tu cuenta; el corte sigue pendiente hasta pagar la tarjeta.',
    account_and_paid:'El dinero entró en tu cuenta y ya hiciste un pago real a la tarjeta.',
    none:'Aún no has recibido dinero; quedará por cobrar a esta persona.'
   };
-  if(hint)hint.textContent=modeHint[mode]||'No se registran ingresos ni gastos personales por esta compra.';
+  if(hint)hint.textContent=hasPerson?(modeHint[mode]||'No se registran ingresos ni gastos personales por esta compra.'):'Sin persona: solo se registran movimientos financieros reales, sin deudas ni compromisos.';
   const tax=v356TaxInfo(v.channel,r,cc,v.date);
   const taxAmount=$('#v356-tax-amount'),taxExplain=$('#v356-tax-explainer');
   if(taxAmount)taxAmount.textContent=!tax.applicable?(r>0&&v.channel==='presencial'?'Sin estimar':'No aplica'):!tax.estimable?'Verifica en tu banco':fmt(tax.amount,'DOP')+' estimados';
@@ -18756,8 +18758,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
    !tax.estimable?'Transferencia en dólares: se necesita la tasa del banco para estimar el impuesto en pesos.':'Referencia '+(tax.rate*100).toFixed(2)+'%. Normalmente lo paga quien envía. No se descontará de tus cuentas.';
  }
  function validated(raw){
-  const person=String(raw.person||'').trim().replace(/\s+/g,' '),ccy=String(raw.currency||''),c=card(raw.cardId),source=raw.purchaseSource==='account'?'account':'card',purchaseAcc=account(raw.purchaseAccountId),p=Number(raw.purchase),r=Number(raw.received),mode=raw.receiptMode,date=String(raw.date||''),dueDate=String(raw.dueDate||''),channel=String(raw.channel||'');
-  if(!person||person.length>85)throw Error('Indica quién te debe el dinero.');
+  const person=String(raw.person||'').trim().replace(/\s+/g,' '),ccy=String(raw.currency||''),c=card(raw.cardId),source=raw.purchaseSource==='account'?'account':'card',purchaseAcc=account(raw.purchaseAccountId),p=Number(raw.purchase),r=Number(raw.received),mode=raw.receiptMode||(!person&&r===0?'none':''),date=String(raw.date||''),dueDate=String(raw.dueDate||''),channel=String(raw.channel||'');
+  if(person.length>85)throw Error('El nombre no puede superar 85 caracteres.');
   if(source==='card'&&(!c||c.archived))throw Error('Selecciona una tarjeta activa.');
    if(source==='account'&&(!purchaseAcc||purchaseAcc.archived||purchaseAcc.currency!==ccy))throw Error('Selecciona una cuenta activa en la moneda de la compra.');
   if(!['DOP','USD'].includes(ccy)||(mobileQuick()&&source==='card'&&!adjustmentCurrencies(c).includes(ccy)))throw Error('Selecciona un origen con una moneda válida.');
@@ -18774,12 +18776,21 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
    const a=['account','account_and_paid'].includes(mode)?account(raw.accountId):null;
   if(['account','account_and_paid'].includes(mode)&&(!a||a.archived||a.currency!==ccy))throw Error('Elige una cuenta o efectivo activo en la misma moneda.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today())throw Error('Indica la fecha real de la compra.');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||dueDate<date)throw Error('La fecha para cobrarle debe ser igual o posterior a la compra.');
+  if(person&&(!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||dueDate<date))throw Error('La fecha para cobrarle debe ser igual o posterior a la compra.');
   const tax=v356TaxInfo(channel,r,ccy,date);
-  return {person,contactId:String(raw.contactId||''),purchaseSource:source,purchaseAccountId:source==='account'?purchaseAcc.id:'',purchaseAccountName:source==='account'?purchaseAcc.name:'',cardId:source==='card'?c.id:'',cardName:source==='card'?c.name:'',currency:ccy,purchase:Math.round(p*100)/100,received:Math.round(r*100)/100,receiptMode:mode,channel,transferTaxEstimate:tax.amount,transferTaxRate:tax.applicable?tax.rate:0,transferTaxEstimable:tax.estimable,accountId:a?.id||'',accountName:a?.name||'',paidAmount:Math.round(paid*100)/100,date,dueDate,note:String(raw.note||'').trim().slice(0,120)};
+  return {person,contactId:person?String(raw.contactId||''):'',purchaseSource:source,purchaseAccountId:source==='account'?purchaseAcc.id:'',purchaseAccountName:source==='account'?purchaseAcc.name:'',cardId:source==='card'?c.id:'',cardName:source==='card'?c.name:'',currency:ccy,purchase:Math.round(p*100)/100,received:Math.round(r*100)/100,receiptMode:mode,channel,transferTaxEstimate:tax.amount,transferTaxRate:tax.applicable?tax.rate:0,transferTaxEstimable:tax.estimable,accountId:a?.id||'',accountName:a?.name||'',paidAmount:Math.round(paid*100)/100,date,dueDate,note:String(raw.note||'').trim().slice(0,120)};
  }
  function review(v){
   draft={...v};
+  if(!v.person){
+   const details=[['Compra personal',fmt(v.purchase,v.currency)],['Origen',v.purchaseSource==='account'?v.purchaseAccountName:v.cardName]];
+   if(v.received>0)details.push([v.receiptMode==='card'?'Abono directo a tarjeta':'Dinero recibido en '+v.accountName,fmt(v.received,v.currency)]);
+   if(v.receiptMode==='account_and_paid')details.push(['Pago real a tarjeta',fmt(v.paidAmount,v.currency)]);
+   const summary='<div class="v355-review-hero"><span>Movimiento personal</span><strong>'+fmt(v.purchase,v.currency)+'</strong><small>Sin persona asociada</small></div><div class="v354-panel v355-review-panel"><h3>Revisa el movimiento</h3>'+rows(details)+'</div>';
+   makeShell(mobileQuick()?'Confirma tu movimiento':'Revisar movimiento',mobileQuick()?'':'PASO 2 DE 2 · REVISIÓN',fmt(v.purchase,v.currency),summary,'<button type="button" data-v354-act="back">Editar</button><button class="primary" type="button" data-v354-act="confirm">Confirmar y guardar</button>');
+   if(mobileQuick())$('.v354-dialog').classList.add('vQuick-mobile','vQuick-review');
+   return;
+  }
   const due=Math.max(0,Math.round((v.purchase-v.received)*100)/100),surplus=Math.max(0,Math.round((v.received-v.purchase)*100)/100);
   const payLabel=v.receiptMode==='card'?'Abono directo a tarjeta':v.receiptMode==='account_and_paid'?'Recibido y pagado a tarjeta':v.receiptMode==='account'?'Recibido en '+v.accountName:'Todavía no recibido';
   let summary='<div class="v355-review-hero"><span>'+(surplus>0?'Por devolver · Yo debo':due>0?'Por cobrar · Me deben':'Sin saldo pendiente')+'</span><strong>'+fmt(surplus||due,v.currency)+'</strong><small>'+esc(v.person)+'</small></div>'+
@@ -18805,7 +18816,23 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
   if(processing)return;processing=true;
   const button=$('[data-v354-act="confirm"]');if(button)button.disabled=true;
   try{
-   const x=validated(v),now=new Date().toISOString(),relationId=uuid();
+   const x=validated(v),now=new Date().toISOString();
+   if(!x.person){
+    // Anonymous quick movements are ordinary financial entries, never personal loans.
+    const common={created:now,date:x.date,currency:x.currency,fxRateSnapshot:num(db.settings.fx),quickChannel:x.channel,reviewed:false};
+    const purchase={...common,id:uuid(),type:x.purchaseSource==='card'?'card_charge':'expense',cardId:x.cardId,accountId:x.purchaseAccountId,amount:x.purchase,category:'Otros gastos',note:x.note||'Compra personal',paymentTax:0,paymentFee:0};
+    const entries=[purchase];
+    if(x.received>0){
+     if(x.receiptMode==='card')entries.push({...common,id:uuid(),type:'card_refund',cardId:x.cardId,accountId:'',amount:x.received,category:purchase.category,note:'Abono directo recibido en tarjeta'});
+     else entries.push({...common,id:uuid(),type:'income',accountId:x.accountId,cardId:'',amount:x.received,category:'Otros ingresos',note:'Dinero recibido'});
+    }
+    if(x.receiptMode==='account_and_paid')entries.push({...common,id:uuid(),type:'card_payment',accountId:x.accountId,cardId:x.cardId,amount:x.paidAmount,sourceAmount:x.paidAmount,paymentTax:0,paymentFee:0,category:'Movimiento patrimonial',note:'Pago real a tarjeta'});
+    const ids=new Set(entries.map(t=>t.id));
+    try{db.transactions.push(...entries);if(persist()===false)throw Error('No se pudo guardar. Inicia sesión y vuelve a intentarlo.');}
+    catch(err){db.transactions=db.transactions.filter(t=>!ids.has(t.id));if(typeof v99Invalidate==='function')v99Invalidate();throw err;}
+    close();render();toast('Movimiento rápido guardado.');return;
+   }
+   const relationId=uuid();
     const receivedForPurchase=Math.min(x.purchase,x.received),surplus=Math.max(0,Math.round((x.received-x.purchase)*100)/100),due=Math.max(0,Math.round((x.purchase-x.received)*100)/100);
     db.personalContacts=Array.isArray(db.personalContacts)?db.personalContacts:[];
     let contact=db.personalContacts.find(c=>c.id===x.contactId)||db.personalContacts.find(c=>nameOf(c).toLocaleLowerCase('es')===x.person.toLocaleLowerCase('es'));
@@ -18854,6 +18881,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
    }
    else if(action==='pickerBack'){formScreen(pickerData||{});}
    else if(action==='newPerson'){newPersonScreen();}
+   else if(action==='clearPerson'){pendingContact=null;formScreen({...pickerData,person:'',contactId:''});}
    else if(action==='choosePerson'){const c=(db.personalContacts||[]).find(c=>c.id===b.dataset.id),chosen=c?nameOf(c):String(b.dataset.name||'').trim();if(!chosen)return;pendingContact=null;formScreen({...pickerData,person:chosen,contactId:c?.id||''});}
   else if(action==='back'){const v=draft;draft=null;formScreen(v||{});}
   else if(action==='confirm'){if(draft)save(draft);}
