@@ -1402,7 +1402,6 @@ function v243ExploreReturn(){
  return `<nav class="v243-explore-return" aria-label="Volver a Explorar"><button type="button" data-v243-explore-back="1" aria-label="Volver a Explorar">${icon('arrow')}<span>Explorar</span></button><span aria-hidden="true">/</span><strong>${sanitize(({'income':'Ingresos','expenses':'Egresos','budget':'Presupuestos','categories':'Categorías','payments':'Visión global','vision':'Visión global','recurring':'Suscripciones','personal':'Entre personas','patrimony':'Patrimonio','analytics':'Visión global','advanced':'Analítica avanzada','pressure':'Presión financiera'})[ui.page]||'Módulo')}</strong></nav>`;
 }
 /* V1278 · Galería «La vida que quiero»: 20 metas con su frase. Solo lectura; se muestra en Explorar. */
-const V1278_METAS=[["El océano", "Libertad, calma y momentos por vivir.", "Joseando por mi próximo amanecer frente al mar.", "#2f8f9d", "#a7d8d9", "waves"], ["Miami", "Un apartamento con vista al mar.", "El apartamento frente al mar no se paga solo.", "#3a7ca5", "#e8c4a0", "sun"], ["Constanza", "Un lugar entre montañas y naturaleza.", "Joseando por Constanza.", "#5b8c5a", "#c9dcb4", "leaf"], ["Mi papá", "Cuidarlo y compartir más tiempo.", "Que papá disfrute el resultado de tanto joseo.", "#6b8e6b", "#d9e5c8", "users"], ["Mi mamá", "Dar amor, bienestar y tranquilidad.", "Que mamá nunca vuelva a preocuparse por dinero.", "#b66a7e", "#f0cdd3", "heart"], ["Egipto", "Pirámides, historia y un viaje que cambia la mirada.", "Hoy lo estamos construyendo.", "#c58b3a", "#f1dba8", "sun"], ["Londres", "Calles con historia y una ciudad que nunca duerme.", "De soñarlo a vivirlo.", "#5a6b8c", "#c9d1e3", "building"], ["China", "Una cultura milenaria por descubrir paso a paso.", "Cada joseo me acerca a la meta.", "#b5443f", "#f0c9a8", "star"], ["Joseo", "La vuelta es progresar.", "Siempre joseando, siempre evolucionando.", "#6d69f1", "#cfcbf7", "chart"], ["Salud", "Energía para seguir joseando y disfrutar.", "Salud para seguir joseando.", "#2f9a68", "#cdeedd", "cross"], ["Mi libertad", "Ser dueño de mi tiempo.", "Joseando para ser dueño de mi tiempo.", "#3f6fb5", "#cddbf2", "unlock"], ["Mi familia", "Que en casa nunca falte nada.", "Mi familia es el motivo del joseo.", "#a8643c", "#f0d6c3", "home"], ["Mi negocio", "Facturar con mentalidad de dueño.", "Facturando con mentalidad de dueño.", "#3b5b7a", "#c9d6e4", "briefcase"], ["Aprender", "Cursos, libros y conversaciones que me hacen crecer.", "Invertir en lo que aprendes es invertir en quien serás.", "#7a5aa8", "#ddd0f0", "book"], ["Descanso", "Dormir bien y tener tardes sin pendientes.", "Descansar no es perder tiempo; es recuperar el que vas a vivir.", "#4a7f9e", "#cfe3ef", "moon"], ["Alimentación", "Comer mejor. Vivir mejor.", "Alimentarme bien también es invertir.", "#7aa14a", "#e0edc6", "apple"], ["Generosidad", "Compartir con quienes necesitan de ti.", "Compartir también es una forma de prosperar.", "#c0627a", "#f3cfd8", "gift"], ["Mi casa", "Un hogar propio, tranquilo y mío.", "Que en casa nunca falte nada.", "#8a6a4a", "#e6d8c6", "home"], ["Un viaje", "Un recuerdo que valga más que cualquier objeto.", "Invierte en recuerdos, no solamente en posesiones.", "#3a8fb5", "#cde6f1", "plane"], ["Mi futuro", "Hoy construyo, mañana decido.", "Hoy construyo, mañana decido.", "#555fa8", "#d5d8f0", "target"]];
 
 document.addEventListener('click',ev=>{const c=ev.target.closest?.('[data-v1278]');if(!c)return;const on=c.classList.contains('is-on');document.querySelectorAll('.v1278-card.is-on').forEach(x=>x.classList.remove('is-on'));if(!on)c.classList.add('is-on')});
 function mobileHub(){
@@ -1652,19 +1651,6 @@ const vWalletPcSplit=(dop,usd,digits=2)=>`${vWalletPcAmount(dop,'DOP',digits)} �
 const vWalletPcEquivalent=(dop,usd)=>num(dop)+fx(usd,'USD');
 const vWalletPcUsage=(debt,limit)=>limit>0?Math.max(0,100*debt/limit):0;
 
-function vBanksCreditTrend(cards){
- const {months}=v1301WalletConsumption(cards);
- const now=dateObj((ui.month||today().slice(0,7))+'-01'),keys=Array.from({length:6},(_,i)=>{
-  const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);
-  return {key:dateStr(d).slice(0,7),label:d.toLocaleDateString('es-DO',{month:'short'})};
- });
- const values=keys.map(x=>months.get(x.key));
- const valid=values.every(v=>!v?.missingFx),raw=values.map(v=>v?.equivalent||0);
- const max=Math.max(1,...raw.map(Math.abs));
- const total=raw.reduce((sum,v)=>sum+v,0);
- const bars=keys.map((m,i)=>`<div class="vBanks-credit-month" title="${sanitize(m.key)} · ${valid?money(raw[i]):'Conversión no disponible'}"><span class="vBanks-credit-track"><i class="${raw[i]<0?'negative':''}" style="--bar:${Math.max(0,Math.min(100,Math.abs(raw[i])/max*100))}%"></i></span><small>${sanitize(m.label)}</small></div>`).join('');
- return `<section class="vBanks-credit-trend" aria-label="Evolución mensual del consumo bancario"><header><strong>Consumo mensual</strong><span>${valid?money(total):'—'} · 6 meses</span></header><div class="vBanks-credit-chart">${bars}</div><p>Compras menos devoluciones registradas; no equivale al saldo de deuda.</p></section>`;
-}
 // Wallet: shared cutoff badge for both viewports; amounts, not dates, determine paid status.
 function vWalletCutStatus(dop,usd,due){
  const pending=num(dop)>.005||num(usd)>.005;
@@ -2401,7 +2387,6 @@ function vPatPaint(root=document){
 }
 /* Control de mes reutilizable (Wallet y Bancos): mismo <input id=monthFilter type=month> y mismo manejador `change` que Inicio, Presupuesto y demás;
    vMesSelectores() le pone el texto «Mes actual» / «Noviembre de 2026» y el botón ↺. */
-const vMesCorte=()=>{const m=/^\d{4}-\d{2}$/.test(ui.month||'')?ui.month:today().slice(0,7);return dateStr(new Date(+m.slice(0,4),+m.slice(5,7),0))};
 const vMesControl=(cls='')=>`<label class="vmes vmes-ctl ${cls}" title="Cambiar mes de análisis">${icon('calendar')}<input id="monthFilter" type="month" value="${sanitize(ui.month||today().slice(0,7))}" aria-label="Período de análisis"></label>`;
 function vBanksPcKpis(active,selected,f,prior){
  const [y,m]=String(ui.month||today().slice(0,7)).split('-').map(Number);
@@ -4645,7 +4630,6 @@ function widgetPicture(id){
 
 
 
-const VIVE_CHART_KEYS=new Set(['futureCostKpi','futureCalendar','patrimonyTrend','budgetPulse','cashPressure','spendingFingerprint',...['futureFlow','futureBubbles'],'referenceBalance','referenceCredit','referenceCashflow','referenceComparison',"incomeVsExpense", "creditVisual", "fundsVisual", "subscriptionVisual", "incomeYoYTrend", "expenseYoYTrend", "netYoYTrend", "incomeYtdYoY", "expenseYtdYoY", "netYtdYoY", "netTrendChart", "liquidityTrendChart", "incomeMixChart", "expenseMixChart", "subscriptionsParetoChart", "creditByCardChart", "loanBalancesChart", "assetMixChart"]);
 /* V326 · contenido de los doce módulos que Personalización ya ofrece,
    sin crear métricas ficticias ni duplicar datos contables. */
 /* V560 · Conciliación de compromisos contra el libro real.
@@ -9405,7 +9389,6 @@ function f33Ready(){
  setTimeout(()=>{if(f33Active)Promise.resolve().then(()=>v212Load()).then(()=>v212Sync()).catch(err=>console.warn('Apple Pay:',err));},1600);
  setTimeout(()=>{if(f33Active)Promise.resolve().then(()=>f34UpdateFx(false)).catch(err=>console.warn('Consulta de divisas:',err));},0);
 }
-let f993Fails=0,f993Failed=false;
 let f33ReadController=null;
 let f33Stage='sesión';
 const f33SafeBoot=()=>new URLSearchParams(location.search).get('safe')==='1';
@@ -16748,7 +16731,6 @@ function v230BenefitsWorkspace(scope=null,back=null,action='closeBenefitComparis
   </div>`;
 }
 // Legacy deep links: do not present Beneficios as an independent destination.
-const v230OldBenefitsPage=pages.benefits;
 pages.benefits=function(){ui.v230BenefitComparison=true;return v230BenefitsWorkspace()};
 const v230OriginalMain=main;
 main=function(){
@@ -17639,9 +17621,7 @@ const V318_GRAPH_META=[
  ['futureFlow','El río de tu dinero','Origen, obligaciones y saldo previsto en 30 días','activity'],
  ['futureBubbles','Matriz de importes y urgencia','Relación entre importe y días hasta vencer','decisions'],
 ];
-const V318_GRAPH_IDS=new Set(V318_GRAPH_META.map(x=>x[0]));
 const V318_LEGACY_MAP={creditUtil:'Utilización por tarjeta',patrimonyTrend:'Tendencia de patrimonio',budgetPulse:'Pulso presupuestario',cashPressure:'Radar de vencimientos',spendingFingerprint:'Huella de gastos · 28 días',futureCostKpi:'Costo del mañana',futureCalendar:'Calendario de presión financiera'};
-const V318_ALL_CHART_IDS=[...Object.keys(V318_LEGACY_MAP),...V318_GRAPH_META.map(x=>x[0])];
 
 function v318IsoMonth(offset){const d=dateObj(today());const t=new Date(d.getFullYear(),d.getMonth()+offset,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
 function v318MonthEnd(offset){const d=dateObj(today());const t=new Date(d.getFullYear(),d.getMonth()+offset+1,0);return dateStr(t)}
