@@ -2089,10 +2089,14 @@ function vBanksScope(){
  const byId=new Map(institutions.map(b=>[b.id,{}]));
  const groups={};
  for(const [key] of V_BANKS_GROUPS){
-  const items=db[key].filter(x=>(ui.showHidden||!isHidden(x))&&(key!=='accounts'||x.kind!=='cash'));
+  const items=db[key].filter(x=>(ui.showHidden||!isHidden(x)));
   groups[key]=[];
   for(const b of byId.values())b[key]=[];
   for(const item of items){
+   if(key==='accounts'&&item.kind==='cash'){
+    if(!isHidden(item)&&v61InstitutionProfile==='all'&&v42InstitutionFilter==='all')groups[key].push(item);
+    continue;
+   }
    const bucket=byId.get(item.bankId);
    if(bucket)bucket[key].push(item);
    if(bucket||(!bank(item.bankId)&&v61InstitutionProfile==='all'&&v42InstitutionFilter==='all'))groups[key].push(item);
@@ -2100,10 +2104,11 @@ function vBanksScope(){
  }
  return {institutions,selected,byId,groups,active:selected?byId.get(selected.id):groups};
 }
+function vBanksAccountTotal(accounts){return rnd(accounts.reduce((s,a)=>s+fx(getAccountBalance(a),a.currency),0));}
 function vBanksPosition(groups){
  const sum=(items,amount)=>items.reduce((total,item)=>total+amount(item),0);
  const limits=['DOP','USD'].map(ccy=>sum(groups.cards,c=>num(c['limit'+ccy])));
- const funds=sum(groups.accounts,a=>fx(getAccountBalance(a),a.currency));
+ const funds=sum(groups.accounts.filter(a=>a.kind!=='cash'),a=>fx(getAccountBalance(a),a.currency));
  const cardDebt=sum(groups.cards,c=>vWalletPcEquivalent(cardStatus(c,'DOP').debt,cardStatus(c,'USD').debt));
  const loanDebt=sum(groups.loans,l=>fx(loanStatus(l).balance,l.currency));
  const invested=sum(groups.certificates,c=>fx(certificateCapital(c),c.currency));
@@ -2154,6 +2159,7 @@ function vBanksChange(now,previous,isDebt=false){
  return `<small class="vBanksPc-change ${tone}"><span aria-hidden="true">${tone?(percent>0?'▲':'▼'):'·'}</span> ${percent>=.05?'+':''}${percent.toFixed(1)}% <span>vs. mes anterior</span></small>`;
 }
 function vBanksPrior(groups){
+ groups={...groups,accounts:groups.accounts.filter(a=>a.kind!=='cash')};
  const date=dateObj(today()),cut=dateStr(new Date(date.getFullYear(),date.getMonth(),0));
  const products=[...groups.accounts,...groups.cards,...groups.loans,...groups.certificates];
  const ids=new Set(products.map(item=>item.id));
@@ -2193,7 +2199,7 @@ function vBanksProductRows(key,items,bankId,total=items.length){
  const rows=items.map(item=>{
   const name=bankOf(item),institution=bankId?'':sanitize(name)+' · ';
   let note,value,mark=v1002BankGlyph(item,glyph),meter='';
-  if(key==='accounts'){note=institution+sanitize(item.currency);value=money(getAccountBalance(item),item.currency,2);}
+  if(key==='accounts'){note=item.kind==='cash'?'Efectivo · '+sanitize(item.currency):institution+sanitize(item.currency);value=money(getAccountBalance(item),item.currency,2);if(item.kind==='cash')mark=icon('coins2');}
   if(key==='cards'){
    const limit=vWalletPcEquivalent(item.limitDOP,item.limitUSD);
    const debt=vWalletPcEquivalent(cardStatus(item,'DOP').debt,cardStatus(item,'USD').debt);
@@ -2274,7 +2280,7 @@ function vBanksProducts(groups,bankId,f,mobile){
    const loanLine=(()=>{const ls=groups.loans.map(l=>{try{return loanStatus(l)}catch(_){return null}}).filter(Boolean);if(!ls.length)return '';const q=ls.reduce((n,x)=>n+fx(num(x.installment),'DOP'),0),d=ls.reduce((n,x)=>n+num(x.payments),0),t=ls.reduce((n,x)=>n+num(x.payments)+num(x.remaining),0);return `<em title="Avance de pago"> · ${t>0?Math.round(d/t*100):0}%</em>`})();
    const rows=[
     ['cards','Tarjetas','card','Deuda utilizada',`${money(f.cardDebt)}<em> · ${vBanksFlags(f)}</em>`,f.cardDebt],
-    ['accounts','Cuentas','wallet','Balance total',money(f.funds),f.funds],
+    ['accounts','Cuentas','wallet','Balance total',money(vBanksAccountTotal(groups.accounts),'DOP',2),vBanksAccountTotal(groups.accounts)],
     ['loans','Préstamos','landmark','Deuda total',`${money(f.loanDebt)}${loanLine}`,f.loanDebt],
     ['certificates','Certificados','layers','Capital invertido',money(f.invested),f.invested]
    ];
@@ -2297,9 +2303,9 @@ function vBanksProducts(groups,bankId,f,mobile){
  const lanes=V_BANKS_GROUPS.filter(([key])=>current===key||(current==='all'&&groups[key].length))
   .sort(([a],[b])=>(a==='cards'?-1:0)-(b==='cards'?-1:0))
   .map(([key])=>vBanksProductRows(key,groups[key],bankId)).join('');
- const values={accounts:f.funds,cards:f.cardDebt,loans:f.loanDebt,certificates:f.invested};
+ const values={accounts:vBanksAccountTotal(groups.accounts),cards:f.cardDebt,loans:f.loanDebt,certificates:f.invested};
  return `<section class="vBanks-mobile-products"><h2><button class="vBanksPc-benefits-link" type="button" data-act="banksMobileProducts" aria-expanded="${!!ui.vBanksMobileProducts}">${icon('layers')}Mis productos ${icon('arrow')}</button></h2>
-  <div class="vBanks-mobile-tiles">${V_BANKS_GROUPS.map(([key,label,glyph])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${!!ui.vBanksMobileProducts&&current===key}">${icon(glyph)}<small aria-label="${groups[key].length} productos">${groups[key].length}</small><span>${label}</span><strong ${vBanksAmountSize(money(values[key]))}>${money(values[key])}</strong></button>`).join('')}</div></section>
+  <div class="vBanks-mobile-tiles">${V_BANKS_GROUPS.map(([key,label,glyph])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${!!ui.vBanksMobileProducts&&current===key}">${icon(glyph)}<small aria-label="${groups[key].length} productos">${groups[key].length}</small><span>${label}</span><strong ${vBanksAmountSize(money(values[key],'DOP',key==='accounts'?2:0))}>${money(values[key],'DOP',key==='accounts'?2:0)}</strong></button>`).join('')}</div></section>
   ${ui.vBanksMobileProducts&&current==='all'?lanes:''}`;
 }
 
@@ -2315,7 +2321,7 @@ function vBanksMobileKpi(kind,f,groups){
  const cell=(label,value,sub='')=>`<div><dt>${label}</dt><dd ${vBanksAmountSize(value)}>${value}</dd>${sub?`<small>${sub}</small>`:''}</div>`;
  if(kind==='accounts'){
   const usd=groups.accounts.filter(a=>a.currency==='USD').reduce((n,a)=>n+num(getAccountBalance(a)),0);
-  return `<section class="vBanks-kpi" aria-label="Fondos disponibles"><small class="vBanks-kpi-label">Fondos disponibles</small><strong ${vBanksAmountSize(money(f.funds))}>${money(f.funds)}</strong>${usd?`<small class="vBanks-kpi-sub">${money(usd,'USD')}</small>`:''}</section>`;
+  return `<section class="vBanks-kpi" aria-label="Fondos disponibles"><small class="vBanks-kpi-label">Fondos disponibles</small><strong ${vBanksAmountSize(money(vBanksAccountTotal(groups.accounts),'DOP',2))}>${money(vBanksAccountTotal(groups.accounts),'DOP',2)}</strong>${usd?`<small class="vBanks-kpi-sub">${money(usd,'USD')}</small>`:''}</section>`;
  }
  if(kind==='cards')return `<section class="vBanks-kpi" aria-label="Deuda de tarjetas"><dl class="vBanks-kpi-row">${cell(icon('card')+'Deuda utilizada',money(f.cardDebt))}${cell(icon('landmark')+'Límite total',money(f.limit))}</dl><div class="vBanks-mobile-utilization"><span>Utilización del crédito <strong>${vBanksFlags(f)}</strong></span>${f.usage===null?'<span class="vBanksPc-meter" aria-hidden="true"></span>':vBanksMeter(f.usage)}</div></section>`;
  if(kind==='loans'){
@@ -2423,7 +2429,7 @@ function vBanksPcTotalsStrip(kind,active,f){
   cells=item('Límite total',money(f.limit),vWalletPcSplit(...f.limits,0))+item('Deuda utilizada',money(f.cardDebt),vBanksFlags(f));
  }else if(kind==='accounts'){
   const usd=active.accounts.filter(a=>a.currency==='USD').reduce((n,a)=>n+num(getAccountBalance(a)),0);
-  cells=item('Balance total',money(f.funds),usd?money(usd,'USD')+' en cuentas US$':'');
+  cells=item('Balance total',money(vBanksAccountTotal(active.accounts),'DOP',2),usd?money(usd,'USD',2)+' en cuentas US$':'');
  }else if(kind==='loans'){
   let q=0;for(const l of active.loans){try{q+=fx(num(loanStatus(l).installment),l.currency||'DOP')}catch(_){}}
   cells=item('Deuda pendiente',money(f.loanDebt))+item('Cuota mensual',q>0?money(q):'—');
@@ -8098,6 +8104,10 @@ case 'mobile':ui.mobile=!ui.mobile;render();break;
 case 'registrationGroup':ui.registrationGroup=['receive','pay','move','other'].includes(id)?id:'pay';if(document.querySelector('#modal-root .v235-register-dialog'))openRegisterAssistant();else render();break;
 case 'guidedFlow':{
   const mode=el.dataset.mode;
+  const cashAccount=id?account(id):null;
+  if(cashAccount?.kind==='cash'&&['income','spend','own'].includes(mode)){
+   transactionForm({type:({income:'income',spend:'expense',own:'transfer'})[mode],flowMode:mode,accountId:cashAccount.id,currency:cashAccount.currency,paymentSource:'account',paymentChannel:'presencial'});break;
+  }
   // V753: Todos los accesos móviles de ingreso/gasto/transferencia comparten
   // el registro visual V749; servicios, tarjetas y préstamos conservan su flujo.
   if(isMobileViewport()&&['income','spend','own','outgoing'].includes(mode)){
@@ -8458,7 +8468,7 @@ if(['loanAmount','loanInterest','loanFee','loanInsurance'].includes(t.id)){let f
    if(existing){existing.opening=rnd(amount);existing.opened=opened;existing.bankId='';existing.bank='';existing.archived=false;existing.systemCash=true;}
    else db.accounts.push({...defaultCashAccounts().find(a=>a.currency===currency),opening:rnd(amount),opened});
   }
-  persist();closeModal();ui.page='accounts';render();toast('Efectivo RD$ / US$ actualizado sin duplicar movimientos.');
+  persist();closeModal();if(ui.page!=='banks')ui.page='accounts';render();toast('Efectivo RD$ / US$ actualizado sin duplicar movimientos.');
  }catch(err){showError(err.message||'No se pudo guardar el efectivo.')}},true);
 
 })();
@@ -16792,7 +16802,7 @@ document.addEventListener('click',function(event){
     const isCash=cash(selected),balance=num(getAccountBalance(selected));
     return shell({kind:'account',back:'Todas mis cuentas',kicker:`${isCash?'EFECTIVO PERSONAL':'CUENTA BANCARIA'} · ${selected.currency}`,title:sanitize(selected.name),sub:isCash?'Billetera permanente':bankCaption(bankOf(selected)),label:'SALDO DISPONIBLE',amount:fmt(balance,selected.currency),
       foot:[isCash?'No depende de un banco':selected.kind==='savings'?'Ahorros':'Corriente',selected.last4?'•••• '+sanitize(selected.last4):'Movimientos reales'],
-      actions:btn('Recibir','guidedFlow',{mode:'income',ico:'up',primary:true})+btn('Enviar','guidedFlow',{mode:'own',ico:'cycle'})+btn(isCash?'Configurar':'Editar',isCash?'addCashWallet':'editAccount',{id:selected.id,ico:'receipt'}),
+      actions:btn('Recibir','guidedFlow',{mode:'income',ico:'up',primary:true,id:isCash?selected.id:undefined})+(isCash?btn('Pagar','guidedFlow',{mode:'spend',ico:'down',id:selected.id}):'')+btn(isCash?'Transferir':'Enviar','guidedFlow',{mode:'own',ico:'cycle',id:isCash?selected.id:undefined})+btn(isCash?'Editar efectivo':'Editar',isCash?'addCashWallet':'editAccount',{id:selected.id,ico:'receipt'}),
       facts:facts('Información de la cuenta',[['Saldo inicial',fmt(selected.opening,selected.currency)],['Fecha de apertura',cDate(selected.opened)],['Interés mensual orientativo',fmt(Math.max(0,balance)*num(selected.annualRate)/1200,selected.currency)],['Movimientos registrados',String(list.length)]],'El interés es una estimación, no un ingreso contabilizado.'),
       side:activity('Actividad reciente',list,selected.currency)+(isCash?'':manage('Administrar esta cuenta','account',selected.id,selected.archived))});
   };
