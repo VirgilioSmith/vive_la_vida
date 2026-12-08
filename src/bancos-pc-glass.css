@@ -2,10 +2,10 @@
    Todo hereda el acento (--ui-*) y funciona en Claro y Black. Solo escritorio. */
 @media(min-width:791px){
  html body #app#app#app main.vBanksPc-world{
-  --bg-glass:rgba(255,255,255,.34);--bg-glass-2:rgba(255,255,255,.5);--bg-edge:rgba(255,255,255,.6);--bg-ink:#10182e;--bg-muted:#55637c;
+  --bg-glass:var(--lg-shine),var(--lg-glass),rgba(255,255,255,.08);--bg-glass-2:rgba(255,255,255,.5);--bg-edge:rgba(255,255,255,.9);--bg-ink:#10182e;--bg-muted:#55637c;
   --bg-good:#0f8a5a;--bg-good-bg:rgba(34,170,110,.15);--bg-bad:#c9303a;--bg-bad-bg:rgba(222,64,76,.13);--bg-flat:#5c6a82;--bg-flat-bg:rgba(100,116,140,.14);
   --bg-acc:var(--ui-solid,var(--v424-accent-strong,#4f5bd5));
-  --bg-shadow:0 12px 32px rgba(25,65,110,.08),inset 0 1px 0 rgba(255,255,255,.65)}
+  --bg-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 8px rgba(28,39,59,.03)}
  html body.theme-black #app#app#app main.vBanksPc-world,html body.theme-dark #app#app#app main.vBanksPc-world{
   --bg-glass:rgba(255,255,255,.06);--bg-glass-2:rgba(255,255,255,.10);--bg-edge:rgba(255,255,255,.12);--bg-ink:#f3f6fb;--bg-muted:#aab4c6;
   --bg-good:#5fe0a6;--bg-good-bg:rgba(60,200,140,.16);--bg-bad:#ff8a90;--bg-bad-bg:rgba(255,100,110,.16);--bg-flat:#b9c3d4;--bg-flat-bg:rgba(255,255,255,.10);

@@ -6201,7 +6201,7 @@ body.theme-dark #v40IncomeForm .v48-question,body.theme-dark #v40IncomeForm .v48
  .v51-mobile-ledger{padding:12px!important}
  .v51-ledger-more{border:1px solid #cad9ef;background:#edf4fd;color:#244976;padding:13px;border-radius:14px;font-size:12px;font-weight:700}
  .ledger-world .ledger-scroll{display:none!important}
- .v51-mobile-movement{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #e6edf6;background:rgba(255,255,255,.92);padding:13px 11px;border-radius:17px;box-shadow:0 6px 16px #274a6d0a}
+ .v51-mobile-movement{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--lg-edge,#e6edf6);background:var(--lg-shine,none),var(--lg-glass,rgba(255,255,255,.92)),rgba(255,255,255,.08);padding:13px 11px;border-radius:17px;box-shadow:0 6px 16px #274a6d0a}
  .v51-mobile-movement-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:12px;background:#edf2fb;color:#536c9f}
  .v51-mobile-movement-icon svg{width:16px;height:16px}
  .v51-mobile-movement-info{min-width:0;display:flex;flex-direction:column;gap:3px}
