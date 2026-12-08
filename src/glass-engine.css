@@ -979,3 +979,54 @@ html body.theme-black #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-fi
 html body:is(.theme-black,.theme-dark) .vx2-card{color:#f5f6f8;border-color:rgba(255,255,255,.12);background:linear-gradient(158deg,rgba(255,255,255,.085),rgba(255,255,255,.02)),#0b0b0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 30px -14px rgba(0,0,0,.8)}
 html body:is(.theme-black,.theme-dark) .vx2-go{background:rgba(255,255,255,.12);color:#fff}
 html body #app#app #page#page .vx2-card{display:grid!important;align-items:start!important;justify-items:stretch;text-align:left!important}
+
+
+/* Desktop express register: mobile interaction language, desktop spatial hierarchy.
+   Existing form nodes, dynamic advisor, account selector and validation stay intact. */
+@media (min-width:791px){
+ html body #modal-root#modal-root .modal.fastx-single.v204-form-dialog:has(form.fastx-form.fastx-no-aside):not(#vk-x){
+  width:min(900px,calc(100vw - 48px))!important;max-width:900px!important;
+ }
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-head:not(#vk-x){padding:16px 24px 12px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:start;align-content:start;gap:12px 24px!important;padding:14px 24px 16px!important;
+ }
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x)>*{
+  grid-column:1/-1!important;min-width:0!important;max-width:100%!important;margin-block:0!important;
+ }
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x)>.fastx-category-section{grid-column:1!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x)>.fastx-source-section{grid-column:2!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-section-title:not(#vk-x){margin:0 0 8px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-section-title strong:not(#vk-x){font-size:12px!important;letter-spacing:.06em!important;color:var(--vx-text,inherit)!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-amount-zone:not(#vk-x){min-height:94px!important;padding:12px 18px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-amount-zone #flowAmount:not(#vk-x){font-size:42px!important;min-height:48px!important;height:48px!important;line-height:1.15!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-category-grid:not(#vk-x){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-cat:not(#vk-x){display:flex!important;width:100%!important;min-width:0!important;min-height:44px!important;justify-content:flex-start!important;text-align:left!important;white-space:normal!important;border-radius:10px!important;padding:7px 9px!important;gap:7px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-cat>span:last-child:not(#vk-x){white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-category-controls:not(#vk-x){display:grid!important;grid-template-columns:minmax(0,1fr)!important;margin-top:8px!important;gap:7px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-category-controls select:not(#vk-x){min-height:42px!important;font-size:13px!important;width:100%!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-sources:not(#vk-x){grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .v1028-picker-btn:not(#vk-x){min-height:58px!important;width:100%!important;min-width:0!important;text-align:left!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-date-and-channel:not(#vk-x){
+  display:grid!important;grid-template-columns:minmax(140px,.8fr) minmax(0,1.8fr)!important;gap:8px 12px!important;
+ }
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-date-and-channel:has([name="paymentChannel"]):not(#vk-x){grid-template-columns:minmax(120px,.8fr) minmax(120px,1fr) minmax(0,1.6fr)!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-date-and-channel>:is(label,div):not(#vk-x){min-width:0!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-date-and-channel :is(input,select,textarea):not(#vk-x){width:100%!important;min-width:0!important;min-height:42px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-fold>summary:not(#vk-x){min-height:40px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-inline-extra:not(#vk-x){gap:8px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .v80-advisor:not(#vk-x){padding:11px 14px!important;gap:8px!important;border-radius:12px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .v107-pill-metrics:not(#vk-x){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1.5fr)!important;gap:8px 16px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .v107-pill-metrics strong:not(#vk-x){white-space:normal!important;overflow-wrap:anywhere}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-bottom-actions:not(#vk-x){padding:10px 24px!important;gap:10px!important;justify-content:flex-end!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-bottom-actions button:not(#vk-x){min-height:44px!important;height:44px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--vx-accent,#6d69f1)!important;outline-offset:2px}
+}
+@media (min-width:791px) and (max-width:900px){
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x){gap:10px 16px!important;padding-inline:18px!important}
+}
+@media (min-width:791px) and (max-height:780px){
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-body:not(#vk-x){gap:8px 20px!important;padding-block:10px!important}
+ html body #modal-root#modal-root form.fastx-form.fastx-no-aside .fastx-amount-zone:not(#vk-x){min-height:80px!important;padding-block:8px!important}
+}
