@@ -17,7 +17,8 @@ async function fixture(page){
   db.accounts=[
    {id:'acc-a',bankId:'bank-a',kind:'savings',name:'Ahorros Alfa',currency:'DOP',opening:100000,opened,archived:false},
    {id:'acc-b',bankId:'bank-b',kind:'savings',name:'Ahorros General',currency:'USD',opening:1000,opened,archived:false},
-   {id:'cash',kind:'cash',name:'Efectivo fuera de bancos',currency:'DOP',opening:99999,opened,archived:false}
+   {id:'cash',kind:'cash',name:'Efectivo · Pesos',currency:'DOP',opening:99999.12,opened,archived:false},
+   {id:'cash-usd',kind:'cash',name:'Efectivo · Dólares',currency:'USD',opening:10.25,opened,archived:false}
   ];
   db.cards=[
    {...card,id:'card-a',bankId:'bank-a',name:'Visa Alfa',last4:'1234',network:'Visa',opened,limitDOP:100000.37,limitUSD:1000.02,openingDOP:0,openingUSD:0,annualFeeAmount:4500,annualFeeCurrency:'DOP',archived:false},
@@ -69,7 +70,7 @@ async function testBanks(browser,width,theme='light'){
    assert.equal(await root.locator('.vBanksPc-overview-tile').count(),4,'Productos resume cuatro categorías sin listar productos individuales.');
    assert.equal(await root.locator('.vBanksPc-lanes').count(),0,'Productos no debe repetir los listados de detalle.');
    assert.match(await root.locator('.vBanksPc-overview-tile[data-id="cards"]').innerText(),/Deuda utilizada\s+RD\$6,500 · 1\.8%/);
-   assert.match(await root.locator('.vBanksPc-overview-tile[data-id="accounts"]').innerText(),/RD\$120,000/);
+   assert.match(await root.locator('.vBanksPc-overview-tile[data-id="accounts"]').innerText(),/RD\$220,614\.12/);
    assert.match(await root.locator('.vBanksPc-overview-tile[data-id="loans"]').innerText(),/Deuda total\s*RD\$[\d,]+ · \d+%/);
    assert.match(await root.locator('.vBanksPc-overview-tile[data-id="certificates"]').innerText(),/RD\$70,000/);
    assert.match(await root.locator('.vBanksPc-mp-total').innerText(),/Total: \d+ productos/);
@@ -106,8 +107,8 @@ async function testBanks(browser,width,theme='light'){
   if(mobile){
    assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$70,000');
    assert.equal(await root.locator('.vBanks-mobile-tiles > button').count(),4);
-   assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > small').allTextContents(),['2','2','2','2']);
-   assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > strong').allTextContents(),['RD$120,000',await root.locator('.vBanks-mobile-tiles > button[data-id="cards"] strong').innerText(),'RD$24,000','RD$70,000']);
+   assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > small').allTextContents(),['4','2','2','2']);
+   assert.deepEqual(await root.locator('.vBanks-mobile-tiles > button > strong').allTextContents(),['RD$220,614.12',await root.locator('.vBanks-mobile-tiles > button[data-id="cards"] strong').innerText(),'RD$24,000','RD$70,000']);
    assert.equal(await root.locator('.vBanks-certificates,.v1301-insight').count(),0);
    assert.doesNotMatch(await root.innerText(),/Movimientos recientes|Actividad reciente|Consumo por tipo/);
    assert.match(await root.locator('.vBanks-limit-split').innerText(),/RD\$300,000.*US\$1,000/);
@@ -122,6 +123,18 @@ async function testBanks(browser,width,theme='light'){
    assert.equal(await certDd(0),'RD$70,000');
    assert.equal(await certDd(1),'8.00%');
   }
+  // Cuentas consolidadas incluye ambos registros de efectivo sin inventar una institución.
+  await root.locator(mobile?'.vBanks-mobile-tiles [data-id="accounts"]':'.vBanksPc-overview-tile[data-id="accounts"]').click();
+  const cashRows=root.locator('.vBanksPc-product[data-kind="accounts"]');
+  assert.equal(await cashRows.count(),4);
+  assert.match(await cashRows.filter({hasText:'Efectivo · Pesos'}).innerText(),/RD\$99,999\.12/);
+  assert.match(await cashRows.filter({hasText:'Efectivo · Dólares'}).innerText(),/US\$10\.25/);
+  await cashRows.filter({hasText:'Efectivo · Dólares'}).click();
+  await root.locator('.vBanks-detail').getByRole('heading',{name:'Efectivo · Dólares',exact:true}).waitFor();
+  assert.equal(await root.locator('.vBanks-detail [data-act="guidedFlow"][data-id="cash-usd"]').count(),3);
+  assert.equal(await root.locator('.vBanks-detail [data-act="addCashWallet"][data-id="cash-usd"]').count(),1);
+  await root.locator('[data-act="banksCloseProduct"]:visible').first().click();
+  await root.locator(mobile?'[data-act="banksMobileBack"]':'.vBanksPc-product-filter [data-id="all"]').click();
   if(mobile)assert.match(await selector.innerText(),/Todos los bancos/);
   else assert.equal(await root.locator('.vBanksPc-bank').first().getAttribute('aria-pressed'),'true');
   const checkFit=()=>root.evaluate(el=>el.scrollWidth<=el.clientWidth+2&&document.documentElement.scrollWidth<=innerWidth+2);
