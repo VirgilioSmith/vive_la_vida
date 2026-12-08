@@ -2281,7 +2281,7 @@ function vBanksProducts(groups,bankId,f,mobile){
   .map(([key])=>vBanksProductRows(key,groups[key],bankId)).join('');
  const values={accounts:vBanksAccountTotal(groups.accounts),cards:f.cardDebt,loans:f.loanDebt,certificates:f.invested};
  return `<section class="vBanks-mobile-products"><h2><button class="vBanksPc-benefits-link" type="button" data-act="banksMobileProducts" aria-expanded="${!!ui.vBanksMobileProducts}">${icon('layers')}Mis productos ${icon('arrow')}</button></h2>
-  <div class="vBanks-mobile-tiles">${V_BANKS_GROUPS.map(([key,label,glyph])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${!!ui.vBanksMobileProducts&&current===key}">${icon(glyph)}<small aria-label="${groups[key].length} productos">${groups[key].length}</small><span>${label}</span><strong ${vBanksAmountSize(money(values[key],'DOP',key==='accounts'?2:0))}>${money(values[key],'DOP',key==='accounts'?2:0)}</strong></button>`).join('')}</div></section>
+  <div class="vBanks-mobile-tiles">${V_BANKS_GROUPS.map(([key,label,glyph])=>`<button type="button" data-act="banksPcProducts" data-id="${key}" aria-pressed="${!!ui.vBanksMobileProducts&&current===key}">${icon(glyph)}<small aria-label="${groups[key].length} productos">${groups[key].length}</small><span>${label}</span><strong ${vBanksAmountSize(money(values[key],'DOP',0))}>${money(values[key],'DOP',0)}</strong></button>`).join('')}</div></section>
   ${ui.vBanksMobileProducts&&current==='all'?lanes:''}`;
 }
 

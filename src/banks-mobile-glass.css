@@ -247,9 +247,9 @@
 /* 320–340 px: último recurso, el importe puede partirse en lugar de salirse de la tarjeta */
 @media (max-width:340px){html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-hero dd,.vBanks-mobile-hero .vBanks-limit-split,.vBanks-mobile-tiles>button>strong,.vBanks-mobile-hero dl .vx-money,.vBanks-mobile-tiles .vx-money){white-space:normal!important;overflow-wrap:anywhere!important}}
 /* Importes de Mis productos y límite: tamaño ajustado al ancho real de la subtarjeta (gana a reglas .vx-money previas) */
-html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>strong{font-size:clamp(calc(11px - max(0, var(--bank-chars,10) - 13) * 1px),calc((50vw - 94px) / (var(--bank-chars,10) * .68)),17px)!important}
+html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>strong{font-size:clamp(11px,calc((50vw - 91px) / (max(12, var(--bank-chars,12)) * .6)),15px)!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-tiles>button>strong,.vBanks-mobile-hero dl dd:not(.vBanks-icon-definition,.vBanks-limit-definition)) .vx-money{font-size:inherit!important}
-html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl dd:not(.vBanks-icon-definition,.vBanks-limit-definition){font-size:clamp(calc(11px - max(0, var(--bank-chars,10) - 13) * 1px),calc((50vw - 82px) / (var(--bank-chars,10) * .86)),20px)!important}
+html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl dd:not(.vBanks-icon-definition,.vBanks-limit-definition){font-size:clamp(11px,calc((50vw - 91px) / (max(12, var(--bank-chars,12)) * .6)),15px)!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero .vBanks-limit-split{font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere!important;min-width:0}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl .vBanks-limit-split.vx-money{white-space:normal!important;overflow-wrap:anywhere!important}
 /* Pantalla individual de institución (móvil) */
@@ -258,12 +258,15 @@ html body #app#app #page .vBanks-mobile-head.is-bank .vBanks-bank-logo{display:i
 html body #app#app #page .vBanks-mobile-head.is-bank .vBanks-bank-logo>*{width:100%!important;height:100%!important;min-width:0!important;border-radius:inherit}
 /* Rótulos con el carácter tipográfico de Wallet: mayúsculas, semibold, espaciado entre letras (12 px mínimo) */
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-net>span,.vBanks-mobile-hero dt,.vBanks-mobile-tiles>button>span,.vBanks-return-main>span,.vBanks-return-secondary>span,.vBanks-util>span:first-child,.vBanks-util-label){text-transform:uppercase!important;letter-spacing:.09em!important;font-weight:600!important;font-size:12px!important;line-height:1.25!important;white-space:nowrap}
-html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dt{letter-spacing:.07em!important}
+html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dt{letter-spacing:.05em!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-products h2,.vBanks-mobile-return h2){letter-spacing:-.01em}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dt{letter-spacing:.04em!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:.03em!important;font-size:12px!important;padding-right:30px!important;overflow:visible!important;text-overflow:clip!important}
 @media(max-width:340px){html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-hero dt,.vBanks-mobile-tiles>button>span){letter-spacing:.01em!important}}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl dt{letter-spacing:.03em!important}
+html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl>div{grid-template-columns:34px minmax(0,1fr)!important;column-gap:8px!important}
+html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl>div:nth-child(even){padding-left:10px!important}
+html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero .vBanks-ind-ico{width:34px;height:34px;border-radius:11px}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:.015em!important;padding-right:34px!important}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{min-width:24px;height:24px;font-size:12px}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:0!important;padding-right:30px!important}
