@@ -462,3 +462,28 @@
 }
 /* Movimientos PC: el bloque de indicadores y la tabla arrancaban pegados a las pestañas; baja unos píxeles para respirar como en los demás módulos. */
 @media (min-width:791px){html body #app#app #page #ledger-world.movement-desktop{padding-top:12px!important}}
+
+/* Movimientos PC: filtros en dos filas legibles (búsqueda y acciones arriba, cinco selectores abajo) y tabla con más aire. */
+@media (min-width:1141px){
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth)){
+  grid-template-columns:repeat(15,minmax(0,1fr))!important;gap:10px!important;
+ }
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth))>:nth-child(1){grid-column:1/7!important;grid-row:1!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth))>:nth-child(n+2):nth-child(-n+6){grid-row:2!important;grid-column:span 3!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth))>:nth-child(7){grid-column:7/10!important;grid-row:1!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth))>:nth-child(8){grid-column:10/13!important;grid-row:1!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-controls:not(:has(#ledgerMonth))>:nth-child(9){grid-column:13/16!important;grid-row:1!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll th{padding:11px 8px!important;overflow-wrap:normal!important;hyphens:none!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(1){width:9%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(2){width:14%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(3){width:9%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(4){width:12%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(5){width:11%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(6){width:9%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(7){width:8%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(8){width:12%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(9){width:11%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll thead th:nth-child(10){width:5%!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll td{padding-left:8px!important;padding-right:8px!important}
+ html body #app#app #page #ledger-world.movement-desktop .ledger-scroll tbody tr:hover td{background:rgba(91,87,214,.05)}
+}
