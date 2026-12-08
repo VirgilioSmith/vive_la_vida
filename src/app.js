@@ -1944,14 +1944,6 @@ function v357AdvancedNumber(value){
  const full=money(n,'DOP',2);
  return `<span class="v357-compact-num" title="${sanitize(full)}" aria-label="${sanitize(full)}">${short}</span>`;
 }
-function compactAnnualSummary(opts={}){
- const data=Array.from({length:12},(_,i)=>monthlyTotals(ui.year,i+1));
- const limit=ui.year===nowYear()?nowMonth():ui.year<nowYear()?12:0;
- const rows=[['Ingresos','income'],['Egresos','expense'],['Neto','net'],['Saldo final','ending']];
- const cell=(key,i)=>i>=limit?'<span class="quiet">—</span>':`<span title="${MON[i]} ${ui.year} · ${money(data[i][key])}">${opts.inAdvanced?v357AdvancedNumber(data[i][key]):matrixAmount(data[i][key])}</span>`;
- return `<section class="summary-glass compact-balance refined-balance matrix-fit ${opts.inAdvanced?'v19-flat-summary':''}"><div class="summary-panel-header"><div><span class="summary-tag">BALANCE ANUAL · ${ui.year}</span><h2><span class="v20-table-currency" title="Valores en pesos dominicanos" aria-label="Pesos dominicanos">RD$</span> Un año, cuatro cifras.</h2><p>Lectura mensual · valores en <b>RD$</b>; símbolo discreto junto a cada importe</p></div><div class="hstack">${opts.inAdvanced?'':'<button class="year-btn" data-act="prevYear" aria-label="Año anterior">‹</button>'}<strong class="year-label">${ui.year}</strong>${opts.inAdvanced?'':'<button class="year-btn" data-act="nextYear" aria-label="Año siguiente">›</button>'}${!opts.inAdvanced?`<button class="section-arrow" data-act="navigate" data-id="advanced" title="Desglose avanzado">${icon('arrow')}</button>`:''}</div></div>
- <div class="table-wrap matrix-scroll refined-table-wrap"><table class="annual-table compact-grid matrix-numeric" aria-label="Resumen mensual en RD$"><colgroup><col class="matrix-name-col"/>${Array.from({length:12},()=>'<col/>').join('')}<col class="matrix-tail-col"/><col class="matrix-tail-col"/></colgroup><thead><tr><th>Concepto</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Total</th><th>Prom.</th></tr></thead><tbody>${rows.map(([label,key])=>{const values=data.slice(0,limit).map(r=>r[key]);const total=values.reduce((a,b)=>a+b,0);const average=values.length?total/values.length:0;return `<tr class="v27-balance-${key} ${key==='net'?'sum':key==='ending'?'ending':''}"><td>${label}</td>${data.map((_,i)=>`<td class="matrix-num">${cell(key,i)}</td>`).join('')}<td class="matrix-num">${key==='ending'?'—':(opts.inAdvanced?v357AdvancedNumber(total):matrixAmount(total))}</td><td class="matrix-num">${opts.inAdvanced?v357AdvancedNumber(average):matrixAmount(average)}</td></tr>`}).join('')}</tbody></table></div><p class="matrix-footnote">Cifras compactas: K = miles, M = millones. Pasa el cursor o enfoca cada cifra para ver el importe completo; las sumas y los promedios no cambian.</p></section>`;
-}
 
 
 /* NUEVA EXPERIENCIA VISIÓN: usa datos existentes y no crea movimientos. */
@@ -3952,16 +3944,16 @@ const matrixAmount=(v)=>Math.abs(num(v))<0.005?'—':new Intl.NumberFormat('en-U
 // Keep the original formatter and arithmetic unchanged elsewhere in the application.
 
 const MON=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-function annual(embedded=false){
+function annualMatrix(){
  const year=ui.year;
  const monthly=Array.from({length:12},(_,i)=>monthlyTotals(year,i+1));
  const lastYear=year===nowYear()?nowMonth():year<nowYear()?12:0;
  ui.matrixExpanded ||= {};
  const incomes=[...new Set([...INC,...monthly.flatMap(m=>Object.keys(m.incomeBy))])].filter(c=>monthly.some(m=>num(m.incomeBy[c])!==0));
  const expenses=[...new Set([...EXP,...monthly.flatMap(m=>Object.keys(m.expenseBy))])].filter(c=>monthly.some(m=>num(m.expenseBy[c])!==0));
- const td=(amount,i,hide=false)=>`<td class="matrix-num ${hide&&i>=lastYear?'matrix-muted':''}" title="${MON[i]} ${year}: ${money(amount)}">${hide&&i>=lastYear?'—':matrixAmount(amount)}</td>`;
+ const td=(amount,i,hide=false)=>`<td class="matrix-num ${hide&&i>=lastYear?'matrix-muted':''}" title="${MON[i]} ${year}: ${money(amount)}">${hide&&i>=lastYear?'—':v357AdvancedNumber(amount)}</td>`;
  const numeric=(a)=>a.reduce((s,v)=>s+num(v),0);
- const rowValues=(arr,ending=false)=>`${arr.map((v,i)=>td(v,i,ending)).join('')}<td class="matrix-num matrix-strong">${ending?'—':matrixAmount(numeric(arr))}</td><td class="matrix-num">${matrixAmount(ending?(lastYear?numeric(arr.slice(0,lastYear))/lastYear:0):numeric(arr)/12)}</td>`;
+ const rowValues=(arr,ending=false)=>`${arr.map((v,i)=>td(v,i,ending)).join('')}<td class="matrix-num matrix-strong">${ending?'—':v357AdvancedNumber(numeric(arr))}</td><td class="matrix-num">${v357AdvancedNumber(ending?(lastYear?numeric(arr.slice(0,lastYear))/lastYear:0):numeric(arr)/12)}</td>`;
  const categoryRows=(kind,cats)=>cats.length?cats.map(cat=>{
    const income=kind==='income',property=income?'incomeBy':'expenseBy',subsKey=income?'incomeSubBy':'expenseSubBy';
    const vals=monthly.map(x=>num(x[property][cat]));
@@ -3973,11 +3965,11 @@ function annual(embedded=false){
  const totalRow=(name,key,ending=false)=>{const vals=monthly.map(x=>num(x[key]));return `<tr class="matrix-total ${ending?'matrix-end':''}"><td class="matrix-label"><strong>${name}</strong></td>${rowValues(vals,ending)}</tr>`};
  const yearIncome=numeric(monthly.map(x=>x.income)),yearExpense=numeric(monthly.map(x=>x.expense));
  return `<div class="matrix-report"><div class="section-title matrix-report-head"><div><span class="summary-tag">MATRIZ DE RESULTADOS / ${year}</span><h2>Ingresos y gastos, mes a mes</h2><p>Valores en <strong>RD$</strong> · Selecciona una categoría para consultar sus subcategorías</p></div><div class="hstack"><button class="btn sm ghost" data-act="prevYear" aria-label="Año anterior">←</button><span class="year-control">${year}</span><button class="btn sm ghost" data-act="nextYear" aria-label="Año siguiente">→</button><button class="btn sm soft" data-act="print">Imprimir / PDF</button></div></div>
- ${embedded?'':`<div class="grid kpis matrix-top-kpis">${shellKpi('Ingresos',money(yearIncome),'Acumulado anual','up','positive')}${shellKpi('Egresos',money(yearExpense),'Acumulado anual','down')}${shellKpi('Neto',money(yearIncome-yearExpense),'Ingreso menos gasto','wallet',yearIncome>=yearExpense?'positive':'negative')}${shellKpi('Último saldo',money(lastYear?monthly[lastYear-1].ending:0),'Saldo al cierre','building')}</div>`}
+ <div class="grid kpis matrix-top-kpis">${shellKpi('Ingresos',money(yearIncome),'Acumulado anual','up','positive')}${shellKpi('Egresos',money(yearExpense),'Acumulado anual','down')}${shellKpi('Neto',money(yearIncome-yearExpense),'Ingreso menos gasto','wallet',yearIncome>=yearExpense?'positive':'negative')}${shellKpi('Último saldo',money(lastYear?monthly[lastYear-1].ending:0),'Saldo al cierre','building')}</div>
  <section class="panel matrix-report-panel"><div class="matrix-table-scroll v198-auto-matrix-scroll" tabindex="0" aria-label="Matriz anual, desplázate horizontalmente para consultar los meses"><table class="annual-table matrix-detail-table" aria-label="Desglose de ingresos y gastos en RD$"><colgroup><col class="matrix-name-col"/>${Array.from({length:12},()=>'<col/>').join('')}<col class="matrix-tail-col"/><col class="matrix-tail-col"/></colgroup><thead><tr><th>Concepto</th>${MON.map(m=>`<th>${m}</th>`).join('')}<th>Total</th><th>Prom.</th></tr></thead><tbody>
  <tr class="matrix-group"><td colspan="15">INGRESOS <span>${incomes.length} categorías</span></td></tr>${categoryRows('income',incomes)}${totalRow('TOTAL INGRESOS','income')}
  <tr class="matrix-group"><td colspan="15">EGRESOS <span>${expenses.length} categorías</span></td></tr>${categoryRows('expense',expenses)}${totalRow('TOTAL EGRESOS','expense')}${totalRow('NETO','net')}${totalRow('SALDO FINAL','ending',true)}
- </tbody></table></div><p class="matrix-footnote">Las cifras no repiten el símbolo de pesos. Toca cualquier categoría con una flecha para abrir solo su detalle. Los meses sin movimiento muestran «—»; el promedio de ingresos y gastos divide entre los 12 meses.</p></section></div>`;
+ </tbody></table></div><p class="matrix-footnote">K = miles, M = millones; la cifra exacta aparece al señalar una celda. Toca cualquier categoría con una flecha para abrir solo su detalle. Los meses sin movimiento muestran «—»; el promedio de ingresos y gastos divide entre los 12 meses.</p></section></div>`;
 }
 function vPatrimonyExposure(averageIncome){
  const cardDebt=totalCardDebt(),loanDebt=totalLoanDebt(),debt=cardDebt+loanDebt;
@@ -4926,24 +4918,6 @@ function patrimonyWorld(){
   <div class="grid columns equal section v14-patrimony-details">${listed(groups,'Composición de activos')}${listed(owed,'Composición de obligaciones')}</div>
  </div>`;
 }
-function annualSplitTables(){
- const y=ui.year,data=Array.from({length:12},(_,i)=>monthlyTotals(y,i+1)),hdr=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
- const cells=(values)=>{let total=values.reduce((a,b)=>a+num(b),0);return `${values.map(v=>`<td class="num" title="${money(num(v))}">${v357AdvancedNumber(v)}</td>`).join('')}<td class="num v12-total" title="${money(total)}">${v357AdvancedNumber(total)}</td><td class="num" title="${money(total/12)}">${v357AdvancedNumber(total/12)}</td>`};
- const table=(kind)=>{
-  const key=kind==='income'?'incomeBy':'expenseBy',subKey=kind==='income'?'incomeSubBy':'expenseSubBy';
-  const names=[...new Set(data.flatMap(m=>Object.keys(m[key]||{})))].filter(cat=>data.some(m=>num(m[key]?.[cat])!==0)).sort((a,b)=>data.reduce((s,m)=>s+num(m[key]?.[b]),0)-data.reduce((s,m)=>s+num(m[key]?.[a]),0));
-  const rows=names.map(cat=>{
-   const subs=[...new Set(data.flatMap(m=>Object.keys(m[subKey]||{}).filter(v=>v.startsWith(cat+'||')).map(v=>v.split('||')[1])))];
-   const expanded=!!ui.matrixExpanded?.[kind+':'+cat];
-   const row=`<tr class="v12-split-main"><td class="v12-sticky">${subs.length?`<button type="button" class="matrix-expand" data-act="matrixCategory" data-kind="${kind}" data-cat="${sanitize(cat)}" aria-expanded="${expanded}"><span class="matrix-chevron">${expanded?'⌄':'›'}</span>${sanitize(cat)}</button>`:`<span>${sanitize(cat)}</span>`}</td>${cells(data.map(m=>m[key]?.[cat]||0))}</tr>`;
-   return row+(expanded?subs.map(sub=>`<tr class="v12-split-sub"><td class="v12-sticky">↳ ${sanitize(sub)}</td>${cells(data.map(m=>m[subKey]?.[cat+'||'+sub]||0))}</tr>`).join(''):'');
-  }).join('');
-  const label=kind==='income'?'Ingresos':'Egresos',iconName=kind==='income'?'up':'down',vals=data.map(m=>m[kind]);
-  return `<section class="panel v12-split-table v16-clean-table v16-${kind}"><div class="v12-split-head"><div><span class="summary-tag">${label.toUpperCase()} · ${y}</span><h3><span class="v19-table-trend v27-trend-${kind}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${kind==='income'?'<path d="m3 17 7-7 4 3 7-9"/><path d="M16 4h5v5"/>':'<path d="m3 6 7 7 4-3 7 9"/><path d="M16 19h5v-5"/>'}</svg></span>${label} por categoría <span class="v20-table-currency" title="Valores en pesos dominicanos" aria-label="Pesos dominicanos">RD$</span></h3><p>Pulsa una categoría para ver sus subcategorías · Valores expresados en RD$</p></div><strong class="v27-category-total v27-${kind}-total">${money(vals.reduce((a,b)=>a+b,0))}</strong></div><div class="v12-table-scroller v198-auto-category-scroll" tabindex="0" role="region" aria-label="Tabla anual de ${label.toLowerCase()} por categoría, valores compactos en K y M; selecciona cada cifra para conocer su importe completo"><table class="v12-year-table v198-category-year-table"><colgroup><col class="v198-category-col"/>${hdr.map(()=>'<col class="v198-month-col"/>').join('')}<col class="v198-total-col"/><col class="v198-average-col"/></colgroup><thead><tr><th class="v12-sticky">Categoría</th>${hdr.map(m=>`<th class="num">${m}</th>`).join('')}<th class="num">TOTAL</th><th class="num">PROM.</th></tr></thead><tbody>${rows||`<tr><td colspan="15" class="v14-empty-table">Sin ${label.toLowerCase()} registrados en ${y}.</td></tr>`}<tr class="v12-split-footer"><td class="v12-sticky">TOTAL ${label.toUpperCase()}</td>${cells(vals)}</tr></tbody></table></div></section>`;
- };
- return `<div class="v12-year-sections v14-year-sections">${table('income')}${table('expense')}</div>`;
-}
-
 function quickBenefitPicker(){
  if(!db.cards.length){toast('Primero registra una tarjeta para asociar el beneficio.');return}
  if(db.cards.length===1){manualBenefitForm(db.cards[0].id);return}
@@ -5199,7 +5173,7 @@ document.addEventListener('change', event=>{
 });
 
 const vwmHead=t=>window.matchMedia&&window.matchMedia('(max-width:790px)').matches?`<header class="vwm-head"><h1>${t}</h1></header>`:'';
-const pages={pressure:v360PressurePage,wallet:v68Wallet,projection:patrimonyWorld,patrimony:v134WealthWorld,register:moneyRegister,income:()=>'',expenses:()=>'',banks,overview,benefits,personal,payments,advanced,transactions,annual,analytics,settings};
+const pages={pressure:v360PressurePage,wallet:v68Wallet,projection:patrimonyWorld,patrimony:v134WealthWorld,register:moneyRegister,income:()=>'',expenses:()=>'',banks,overview,benefits,personal,payments,advanced,transactions,annual:advanced,analytics,settings};
 const formItem=(name,label,value='',type='text',attrs='')=>`<label><span class="filter-label">${label}</span><input class="field" type="${type}" name="${name}" value="${sanitize(value)}" ${attrs}/></label>`;
 const formSelect=(name,label,opts,val='',attrs='')=>`<label><span class="filter-label">${label}</span><select class="field" name="${name}" ${attrs}>${opts.map(o=>{let [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${sanitize(v)}" ${String(v)===String(val)?'selected':''}>${sanitize(l)}</option>`}).join('')}</select></label>`;
 const para=(s)=>`<p class="form-note form-full">${s}</p>`;
@@ -5343,88 +5317,6 @@ function annualExpenseReading(monthly){
  return {primary,share,count:Math.min(3,list.length)};
 }
 
-/* V1401 · Rendimiento financiero (Analítica avanzada).
-   Reutiliza monthlyTotals (ingresos y egresos reconocidos por mes, ya con la tasa histórica de cada movimiento; transferencias y pagos de capital fuera) y su saldo de cierre.
-   Cada indicador muestra el ÚLTIMO mes observado del año y su variación frente al MES ANTERIOR; la línea punteada es la misma serie desplazada un mes (mes anterior).
-   Neto = Ingresos − Egresos; Saldo final = balance disponible al cierre del mes (los saldos de distintos meses no se suman).
-   Un mes anterior al primer registro no se dibuja; sin mes anterior comparable la variación es «Sin referencia» y se omite la serie punteada. */
-const VRF_DEF={income:['Ingresos','Ingresos reconocidos en el mes'],expense:['Egresos','Egresos reconocidos en el mes'],net:['Neto','Ingresos menos egresos del mes'],ending:['Saldo final','Balance disponible al cierre del mes']};
-function vRfMonth(y,m){const d=new Date(y,m-1,1);return {y:d.getFullYear(),m:d.getMonth()+1}}
-function vRfPoint(x){
- const t=monthlyTotals(x.y,x.m),end=periodEnd(x.y,x.m);
- let ending=null;try{const v=Number(t.ending);if(Number.isFinite(v))ending=v}catch(_){}
- return {y:x.y,m:x.m,income:num(t.income),expense:num(t.expense),net:rnd(num(t.income)-num(t.expense)),ending,known:v14HistoricalAvailable(end)};
-}
-function vRfModel(y){
- const ny=nowYear(),nm=nowMonth(),last=y===ny?nm:y<ny?12:0,months=[];
- for(let m=1;m<=last;m++)months.push(vRfMonth(y,m));
- const pts=months.map(vRfPoint),prevOf=x=>vRfPoint(vRfMonth(x.y,x.m-1)),prevs=pts.map(prevOf);
- const lastPt=pts[pts.length-1]||null,prevPt=prevs[prevs.length-1]||null,hasCmp=!!(lastPt&&prevPt&&prevPt.known);
- const name=x=>x?`${MONTHS_FULL[x.m-1].toLowerCase()} ${x.y}`:'';
- const inds=['income','expense','net','ending'].map(k=>{
-  const cur=lastPt&&lastPt.known?lastPt[k]:null,prev=hasCmp?prevPt[k]:null;
-  const pct=cur!==null&&prev!==null&&prev!==undefined&&Math.abs(prev)>.005?(cur-prev)/Math.abs(prev)*100:null;
-  const favorable=pct===null?null:k==='expense'?pct<=0:pct>=0;
-  const mlabel=x=>`${VCE_MES[x.m-1].toLowerCase()} ${x.y}`;
-  return {k,label:VRF_DEF[k][0],def:VRF_DEF[k][1],cur,prev,pct,favorable,series:pts.map(x=>x.known?x[k]:null),cmp:hasCmp?prevs.map(x=>x.known?x[k]:null):null,labels:pts.map(mlabel),clabels:hasCmp?prevs.map(mlabel):null};
- });
- const first=months[0],lastM=months[months.length-1];
- return {months,pts,hasCmp,inds,
-  start:first?`1 ${VCE_MES[first.m-1].toLowerCase()} ${first.y}`:'',
-  end:lastM?`${lastM.y===ny&&lastM.m===nm?Number(today().slice(8)):Number(periodEnd(lastM.y,lastM.m).slice(8))} ${VCE_MES[lastM.m-1].toLowerCase()} ${lastM.y}`:''};
-}
-function vRendimientoFinanciero(y){
- const md=vRfModel(y);
- const ind=i=>{
-  const pct=i.pct===null?'<span class="vrf-pct is-none">Sin referencia</span>':`<span class="vrf-pct ${i.favorable?'is-good':'is-bad'}">${i.pct>0?'+':''}${i.pct.toFixed(1)}%</span>`;
-  const data=sanitize(JSON.stringify({k:i.k,a:i.series,c:i.cmp,l:i.labels,cl:i.clabels,s:md.start,e:md.end}));
-  const has=md.pts.length>1&&i.series.some(v=>v!==null&&Number.isFinite(v));
-  return `<article class="vrf-ind" data-k="${i.k}"><h3 class="vrf-name">${i.label}<span class="vrf-info" tabindex="0" role="img" aria-label="${sanitize(i.def+(md.lastName?' · '+md.lastName:''))}" title="${sanitize(i.def+(md.lastName?' · '+md.lastName:''))}">i</span></h3><div class="vrf-val"><span>${i.cur===null?'—':money(i.cur)}</span>${pct}</div>${has?`<div class="vrf-plot" data-vrf="${data}" role="group" aria-label="${sanitize(i.label+': evolución mensual')}" tabindex="0"></div>`:'<p class="vrf-empty">Sin meses registrados en este período.</p>'}</article>`;
- };
- return `<section class="vrf" aria-labelledby="vrf-title"><header class="vrf-head"><h2 id="vrf-title">Rendimiento financiero</h2></header><div class="vrf-grid">${md.inds.map(ind).join('')}</div></section>`;
-}
-function vRfDraw(el){
- let d;try{d=JSON.parse(el.dataset.vrf||'null')}catch(_){return}
- if(!d||!Array.isArray(d.a)||d.a.length<2)return;
- const W=el.clientWidth,H=el.clientHeight;if(W<90||H<50)return;
- const all=[...d.a,...(d.c||[])].filter(v=>v!==null&&Number.isFinite(v));if(!all.length)return;
- const lo0=Math.min(...all),hi0=Math.max(...all);
- const span=Math.max(hi0-lo0,Math.abs(hi0)*.1,1),{step}=vCeNice(span,3),lo=Math.floor(lo0/step)*step,hi=Math.max(Math.ceil(hi0/step)*step,lo+step);
- const dig=step<1?2:0,labHi=money(hi,'DOP',dig),labLo=money(lo,'DOP',dig),fs=10.5,RW=Math.min(W*.46,Math.max(labHi.length,labLo.length)*fs*.6+10),pw=W-RW-6,T=6,B=18,ph=H-T-B;
- const n=d.a.length,X=i=>n===1?0:i/(n-1)*pw,Y=v=>T+ph-(hi===lo?.5:(v-lo)/(hi-lo))*ph;
- const path=arr=>{let out='',pen=false;arr.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){pen=false;return}out+=`${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`;pen=true});return out};
- let g="";
- g+=`<text class="vrf-ax" x="${W}" y="${(Y(hi)+3.5).toFixed(1)}" text-anchor="end">${labHi}</text><text class="vrf-ax" x="${W}" y="${(Y(lo)+3.5).toFixed(1)}" text-anchor="end">${labLo}</text>`;
- g+=`<text class="vrf-ax vrf-date" x="0" y="${H-4}" text-anchor="start">${d.s}</text><text class="vrf-ax vrf-date" x="${pw}" y="${H-4}" text-anchor="end">${d.e}</text>`;
- if(d.c)g+=`<path class="vrf-cmp" d="${path(d.c)}"/>`;
- g+=`<path class="vrf-main" d="${path(d.a)}"/><line class="vrf-cursor" x1="0" x2="0" y1="${T}" y2="${T+ph}" hidden/><circle class="vrf-dot" r="3.2" cx="0" cy="0" hidden/>`;
- el.innerHTML=`<svg class="vrf-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${g}</svg><div class="vrf-tip" role="status" hidden></div>`;
- el.__vrf={d,X,Y,n,pw,W,H,T,ph};
-}
-function vRfShow(el,i){
- const m=el.__vrf;if(!m)return;const {d}=m,v=d.a[i],c=d.c?d.c[i]:null,tip=el.querySelector('.vrf-tip'),cur=el.querySelector('.vrf-cursor'),dot=el.querySelector('.vrf-dot');if(!tip||v===null||v===undefined)return;
- const x=m.X(i),y=m.Y(v);cur.setAttribute('x1',x);cur.setAttribute('x2',x);cur.hidden=false;dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.hidden=false;
- const diff=c!==null&&c!==undefined?rnd(v-c):null;
- tip.innerHTML=`<b>${d.l[i]}</b><span>${money(v,'DOP',2)}</span>${diff!==null?`<small>${d.cl[i]}: ${money(c,'DOP',2)} · ${diff>0?'+':diff<0?'-':''}${money(Math.abs(diff),'DOP',2)}</small>`:'<small>Sin referencia comparable</small>'}`;
- tip.hidden=false;const tw=tip.offsetWidth,th=tip.offsetHeight;let left=x-tw/2;left=Math.max(0,Math.min(m.W-tw,left));let top=y-th-10;if(top<0)top=y+10;
- tip.style.left=left.toFixed(0)+'px';tip.style.top=top.toFixed(0)+'px';el.dataset.on=String(i);
-}
-function vRfHide(el){const tip=el.querySelector('.vrf-tip'),cur=el.querySelector('.vrf-cursor'),dot=el.querySelector('.vrf-dot');if(tip)tip.hidden=true;if(cur)cur.hidden=true;if(dot)dot.hidden=true;el.dataset.on=''}
-function vRfPaint(root=document){
- root.querySelectorAll?.('.vrf-plot[data-vrf]').forEach(el=>{
-  if(!el.__vrfObs&&typeof ResizeObserver==='function'){el.__vrfObs=new ResizeObserver(()=>{cancelAnimationFrame(el.__vrfRaf);el.__vrfRaf=requestAnimationFrame(()=>{if(el.isConnected)vRfDraw(el)})});el.__vrfObs.observe(el)}
-  if(typeof ResizeObserver!=='function')vRfDraw(el);
- });
-}
-(()=>{
- const near=(el,e)=>{const m=el.__vrf;if(!m)return -1;const r=el.getBoundingClientRect(),x=e.clientX-r.left;return Math.max(0,Math.min(m.n-1,Math.round(m.pw?x/m.pw*(m.n-1):0)))};
- document.addEventListener('pointermove',e=>{const el=e.target.closest?.('.vrf-plot');if(!el||e.pointerType==='touch')return;const i=near(el,e);if(i>=0&&String(i)!==el.dataset.on)vRfShow(el,i)},{passive:true});
- document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('.vrf-plot');document.querySelectorAll('.vrf-plot').forEach(p=>{if(p!==el)vRfHide(p)});if(!el)return;const i=near(el,e);if(i>=0)vRfShow(el,i)},{passive:true});
- document.addEventListener('pointerleave',e=>{const el=e.target?.closest?.('.vrf-plot');if(el&&e.pointerType!=='touch')vRfHide(el)},true);
- document.addEventListener('keydown',e=>{const el=e.target?.closest?.('.vrf-plot');if(!el||!el.__vrf)return;const n=el.__vrf.n,cur=el.dataset.on===''?n:Number(el.dataset.on);
-  if(e.key==='ArrowLeft'){e.preventDefault();vRfShow(el,Math.max(0,cur-1))}else if(e.key==='ArrowRight'){e.preventDefault();vRfShow(el,Math.min(n-1,cur+1))}else if(e.key==='Escape')vRfHide(el)});
- document.addEventListener('focusout',e=>{const el=e.target?.closest?.('.vrf-plot');if(el)vRfHide(el)});
-})();
 let vAdvancedExpenseReading=null;
 function advanced(){
  const y=ui.year,monthly=Array.from({length:12},(_,i)=>monthlyTotals(y,i+1));
@@ -5434,11 +5326,7 @@ function advanced(){
  const period=observed===12?'Enero–diciembre':observed>0?`Enero–${new Date(y,observed-1,1).toLocaleDateString('es-DO',{month:'long'})}`:'Sin meses cerrados';
  return `<div class="v142-advanced" id="v142Advanced">
   <header class="advanced-hero v142-advanced-hero"><div><span class="hero-eyebrow">ANALÍTICA AVANZADA · ${y}</span><h2>Tu año, con otra perspectiva.</h2><p>Ingresos, egresos y neto. Comparación ${period.toLowerCase()} ${y} frente al mismo tramo de ${y-1}.</p></div><button class="btn light" data-act="advancedCsv">Exportar Excel ${icon('download')}</button></header>
-  ${vRendimientoFinanciero(y)}
-  <div class="v142-advanced-section-title v142-advanced-table-heading"><div><span>01 / BALANCE ANUAL</span><h3>Cuatro cifras. Una lectura del año completo.</h3></div></div>
-  ${compactAnnualSummary({inAdvanced:true})}
-  <div class="v142-advanced-section-title v142-advanced-table-heading"><div><span>02 / DETALLE POR CATEGORÍA</span><h3>De dónde viene y adónde va el dinero</h3><p>12 meses visibles en escritorio · K = miles, M = millones · cifra exacta al señalar una celda.</p></div></div>
-  ${annualSplitTables()}
+  ${annualMatrix()}
   <p class="footnote v14-comparison-foot">Comparación: ${period.toLowerCase()} de ${y} frente al mismo período de ${y-1}. El pago de capital no vuelve a contabilizarse como gasto. Si ${y-1} no tiene datos registrados, se indica «Sin base».</p>
  </div>`;
 }
@@ -7808,7 +7696,7 @@ function render(){
   }else app.innerHTML=markup;
   if(ui.page==='mobilehub'&&isMobileViewport())v154SearchResultsUpdate();
   v402Paint();
- f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vRfPaint(document.getElementById('app'));vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
+ f04MarkMoney(document.getElementById('app'));vMesSelectores(document.getElementById('app'));vHeaderPeriod();vCePaint(document.getElementById('app'));requestAnimationFrame(()=>requestAnimationFrame(vLedgerFit));vnSyncAppBadge();vPatPaint(document.getElementById("app"));vPatPaint(document.getElementById('app'));
  v394DecorateNavigation();
 
  if(f33Active){clearTimeout(v360SaveRenderTimer);v360SaveRenderTimer=setTimeout(v360SaveUI,120)}
