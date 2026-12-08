@@ -10670,8 +10670,10 @@ function vFlowChart(series,mode){
  const live=series.filter(x=>x.inc!==null);if(!live.length)return '<p class="vexp-empty">Sin movimientos registrados en este período.</p>';
  const W=760,H=250,L=52,R=14,T=14,B=36,iw=W-L-R,ih=H-T-B,n=series.length,step=iw/n;
  const vals=live.flatMap(x=>[x.inc,x.exp,x.net]);const max=Math.max(1,...vals.map(v=>Math.max(0,v)))*1.12,min=Math.min(0,...vals.map(v=>v));
- const lo=min<0?min*1.12:0,span=max-lo;const Y=v=>T+ih-(v-lo)/span*ih;
- const grid=[0,.25,.5,.75,1].map(f=>{const v=lo+span*f,y=Y(v);return `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="vflow-g"/><text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" class="vexp-ax">${shorten(v)}</text>`}).join('');
+ let lo=min<0?min*1.12:0,span=max-lo,ticks=[0,.25,.5,.75,1].map(f=>lo+span*f);
+ if(!isMobileViewport()){const raw=(max-lo)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||raw;lo=Math.floor(lo/st)*st;const hi=Math.ceil(max/st)*st;span=hi-lo;ticks=[];for(let v=lo;v<=hi+st/2;v+=st)ticks.push(v)}
+ const Y=v=>T+ih-(v-lo)/span*ih;
+ const grid=ticks.map(v=>{const y=Y(v);return `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="vflow-g"/><text x="${L-8}" y="${(y+4).toFixed(1)}" text-anchor="end" class="vexp-ax">${shorten(v)}</text>`}).join('');
  const cx=i=>L+step*(i+.5);
  let body='';
  if(mode==='amounts'){const bw=Math.min(20,step*.28);body=series.map((x,i)=>x.inc===null?'':`<g><rect x="${(cx(i)-bw-1.5).toFixed(1)}" y="${Y(Math.max(0,x.inc)).toFixed(1)}" width="${bw}" height="${Math.max(1,Y(0)-Y(Math.max(0,x.inc))).toFixed(1)}" rx="4" class="vflow-inc" data-chart-tip="${sanitize(x.label)}|Ingresos: ${money(x.inc)}|Egresos: ${money(x.exp)}|Neto: ${money(x.net)}" tabindex="0"/><rect x="${(cx(i)+1.5).toFixed(1)}" y="${Y(Math.max(0,x.exp)).toFixed(1)}" width="${bw}" height="${Math.max(1,Y(0)-Y(Math.max(0,x.exp))).toFixed(1)}" rx="4" class="vflow-exp" data-chart-tip="${sanitize(x.label)}|Ingresos: ${money(x.inc)}|Egresos: ${money(x.exp)}|Neto: ${money(x.net)}" tabindex="0"/></g>`).join('')}
@@ -10690,7 +10692,6 @@ function vFlowPage(){
  const pInc=S.prior?S.prior.reduce((a,m)=>a+vFlowIncomeMonth(m),0):null,pExp=S.prior?S.prior.reduce((a,m)=>a+vExpMonth(m).total,0):null,pNet=pInc===null?null:pInc-pExp;
  const pl=S.mode==='month'?'vs. '+vExpFmtMonth(S.prior[0]).toLowerCase():S.mode==='year'?'vs. mismo tramo '+(S.y-1):'';
  const rate=cur>.005?net/cur*100:null,pRate=pInc!==null&&pInc>.005?pNet/pInc*100:null;
- const prevT=rnd(S.months.reduce((a,m)=>a+vExpMonth(m).prev,0)),capT=rnd(S.months.reduce((a,m)=>a+vExpMonth(m).cap,0));
  const mode=ui.vFlowChart==='trend'?'trend':'amounts';
  const series=vFlowSeries();
  const closeOf=m=>{if(!m)return null;const t=monthlyTotals(+m.slice(0,4),+m.slice(5,7));return Number.isFinite(Number(t.ending))?Number(t.ending):null};
@@ -10704,7 +10705,7 @@ function vFlowPage(){
   <div class="vflow-grid"><section class="vexp-panel vflow-evo"><header><span class="vexp-ico">${icon('chart')}</span><div><h2>Evolución ${S.mode==='all'?'anual':'mensual'}</h2><p>Ingresos, egresos y resultado • ${S.mode==='all'?'Histórico':S.y}</p></div><div class="vexp-kind" role="group" aria-label="Tipo de gráfico">${[['amounts','Montos'],['trend','Tendencia']].map(([k,l])=>`<button type="button" data-act="flowChart" data-id="${k}" aria-pressed="${mode===k}" class="${mode===k?'is-on':''}">${l}</button>`).join('')}</div></header>${vFlowChart(series,mode)}</section>
    <section class="vexp-panel vflow-rate"><div class="vflow-donut" role="img" aria-label="Tasa de ahorro ${rate===null?'sin datos':rate.toFixed(1)+'%'}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="vflow-track"/><circle cx="60" cy="60" r="50" class="vflow-arc" pathLength="100" stroke-dasharray="${arc.toFixed(1)} 100" transform="rotate(-90 60 60)"/></svg><div><small>Tasa de ahorro</small><strong>${rate===null?'—':rate.toFixed(1)+'%'}</strong></div></div>
     <div class="vflow-rows"><div><span>${icon('analytics')}Ahorro ${noun}</span><b>${money(net)}</b></div>${S.mode==='all'?'':`<div><span>${icon('calendar')}${S.mode==='month'?'Mes anterior':'Mismo tramo '+(S.y-1)}</span><b>${pRate===null?'—':pRate.toFixed(1)+'%'}</b></div>`}${pp===null?'':`<div class="vflow-pp ${pp>=0?'good':'bad'}"><span>${pp>=0?'+':''}${pp.toFixed(1)} pp</span><small>${pl}</small></div>`}</div></section></div>
-  <p class="vflow-note"><b>Flujo efectivo:</b> ${money(net)} (neto depositado − gasto en efectivo). <b>Resultado económico:</b> ${money(net+prevT+capT)} al sumar lo retenido que no es gasto (AFP ${money(prevT)} y capital de préstamos de nómina ${money(capT)}), que va a ahorro previsional y reducción de deuda. Los ingresos incluyen las retenciones tratadas como gasto (ISR, ARS/SFS, intereses y otras) para no restarlas dos veces; no se cuentan transferencias propias, pagos de tarjeta ni capital de préstamos.</p></div>`;
+ </div>`;
 }
 /* Saldo final: cierre de cada período (liquidez de cuentas), con su evolución y la distribución por cuenta. Solo lectura. */
 function vBalanceEnd(m){const t=monthlyTotals(+m.slice(0,4),+m.slice(5,7));return Number.isFinite(Number(t.ending))?Number(t.ending):null}
