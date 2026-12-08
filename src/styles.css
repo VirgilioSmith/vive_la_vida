@@ -50311,12 +50311,3 @@ html body #modal-root#modal-root#modal-root#modal-root .v235-register-dialog :is
 /* Ajustes: controles con área táctil mínima de 24 px (todo visible a la vez). */
 .v242-settings-inner input[type=range]{min-height:24px;box-sizing:border-box}
 .v242-settings-inner input[type=checkbox]{min-width:24px;min-height:24px}
-
-/* Analítica avanzada · matriz anual: 15 columnas ajustadas al ancho disponible, sin desplazamiento horizontal en escritorio. */
-@media(min-width:791px){
-  html body #app#app .world-advanced #page .matrix-report .matrix-detail-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
-  html body #app#app .world-advanced #page .matrix-report .matrix-detail-table :is(th,td){padding:10px 6px!important;font-size:12px!important}
-  html body #app#app .world-advanced #page .matrix-report .matrix-detail-table :is(td,th):is(:nth-last-child(2),:last-child){position:static!important}
-}
-.world-advanced #page .matrix-report .matrix-block{margin-top:14px}
-.world-advanced #page .matrix-report .matrix-block-head{padding:2px 4px 8px}
