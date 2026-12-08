@@ -2,8 +2,8 @@
    Respeta el color de acento del usuario (--vx-accent-strong) y los colores semánticos (verde/rojo/ámbar). */
 @media (min-width:791px){
  :root,body{--vx-blur-card:0px;--vx-blur-sub:0px;--vx-glow:none;--vx-refract:none;--vx-highlight:none;--vx-shadow-1:0 1px 2px rgba(15,32,56,.07);--vx-shadow-2:0 2px 8px rgba(15,32,56,.09)}
- :root,body{--fp-panel:#fff;--fp-row:transparent;--fp-line:rgba(30,50,80,.12)}
- body.theme-black,body.theme-dark{--fp-panel:#0f0f13;--fp-row:transparent;--fp-line:rgba(255,255,255,.10);--vx-shadow-1:none;--vx-shadow-2:0 2px 8px rgba(0,0,0,.35)}
+ :root,body{--fp-panel:rgba(255,255,255,.08);--fp-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 8px rgba(28,39,59,.03);--fp-row:transparent;--fp-line:rgba(30,50,80,.12)}
+ body.theme-black,body.theme-dark{--fp-panel:rgba(255,255,255,.03);--fp-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.35);--fp-row:transparent;--fp-line:rgba(255,255,255,.10);--vx-shadow-1:none;--vx-shadow-2:0 2px 8px rgba(0,0,0,.35)}
 
  /* Patrimonio · «Tu posición neta» y hero de Analítica: superficie plana del acento, sin ornamentos ni contenedores internos decorados */
  html body #app#app#app#app#app#app #page#page .analytic-hero:not(#vk-x){background:var(--vx-accent-strong)!important;background-image:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:14px!important}
@@ -18,7 +18,7 @@
  html body #app#app#app#app#app#app #page#page .analytic-hero .vPatrimony-position-part:not(#vk-x)::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
 
  /* Paneles y tarjetas principales: superficie sólida, filete fino, sin sombra, brillo ni desenfoque */
- html body #app#app#app#app main #page#page :is(.vWalletPc-panel,.vBanksPc-kpi,.vBanksPc-bank-list,.vBanksPc-institution,.v266-wallet-panel,.v1301-insight,.v134-panel,.v187-chart-card):not(#vk-x){background:var(--fp-panel)!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--fp-line)!important}
+ html body #app#app#app#app main #page#page :is(.vWalletPc-panel,.vBanksPc-kpi,.vBanksPc-bank-list,.vBanksPc-institution,.v266-wallet-panel,.v1301-insight,.v134-panel,.v187-chart-card):not(#vk-x){background:var(--fp-panel)!important;background-image:var(--lg-shine),var(--lg-glass)!important;box-shadow:var(--fp-shadow)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;border:1px solid var(--lg-edge)!important}
  html body #app#app#app#app main #page#page :is(.vWalletPc-panel,.vBanksPc-kpi,.vBanksPc-bank-list,.vBanksPc-institution,.v266-wallet-panel,.v1301-insight,.v134-panel,.v187-chart-card):not(#vk-x)::before,
  html body #app#app#app#app main #page#page :is(.vWalletPc-panel,.vBanksPc-kpi,.vBanksPc-bank-list,.vBanksPc-institution,.v266-wallet-panel,.v1301-insight,.v134-panel,.v187-chart-card):not(#vk-x)::after{content:none!important;display:none!important}
  /* Elementos anidados: filas planas separadas por un filete, sin tarjeta dentro de tarjeta */
@@ -29,18 +29,18 @@
  html body #app#app#app#app main #page#page .vBanksPc-overview-tile:not(#vk-x){background:var(--fp-row)!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1px solid var(--fp-line)!important;border-radius:0!important}
  html body #app#app#app#app main.main>.topbar .vhd-ctl:not(#vk-x){background:transparent!important;box-shadow:none!important;border:1px solid var(--fp-line)!important}
  /* Resumen: burbujas y barras sin volumen 3D (esferas, brillos ni degradados) */
- html body #app#app#app#app main #page#page .ff-bubble:not(#vk-x){background:var(--fp-panel)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--fp-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html body #app#app#app#app main #page#page .ff-bubble:not(#vk-x){background:var(--fp-panel)!important;background-image:var(--lg-shine),var(--lg-glass)!important;box-shadow:var(--fp-shadow)!important;border:1px solid var(--lg-edge)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important}
  html body #app#app#app#app main #page#page .ff-bubble.featured:not(#vk-x){background:var(--vx-accent-strong)!important;border-color:transparent!important;color:#fff!important}
  html body #app#app#app#app main #page#page .ff-bubble:not(#vk-x)::before,html body #app#app#app#app main #page#page .ff-bubble:not(#vk-x)::after{content:none!important;display:none!important}
  html body #app#app#app#app main #page#page .ff-bar:not(#vk-x){background-image:none!important;border-radius:4px 4px 2px 2px!important;box-shadow:none!important}
  html body #app#app#app#app main #page#page .ff-bar-in:not(#vk-x){background-color:var(--vx-accent)!important}
  html body #app#app#app#app main #page#page .ff-bar-out:not(#vk-x){background-color:color-mix(in srgb,var(--vx-text) 28%,transparent)!important}
- html body #app#app#app#app main #page#page .ff-tile:not(.ff-health-card):not(#vk-x){background:var(--fp-panel)!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--fp-line)!important}
+ html body #app#app#app#app main #page#page .ff-tile:not(.ff-health-card):not(#vk-x){background:var(--fp-panel)!important;background-image:var(--lg-shine),var(--lg-glass)!important;box-shadow:var(--fp-shadow)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;border:1px solid var(--lg-edge)!important}
  html body #app#app#app#app main #page#page .ff-health-card.ff-tile:not(#vk-x){background:var(--vx-accent-strong)!important;background-image:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  html body #app#app#app#app main #page#page :is(.ff-balance,.ff-health-card).ff-tile:not(#vk-x)::before,html body #app#app#app#app main #page#page :is(.ff-balance,.ff-health-card).ff-tile:not(#vk-x)::after{content:none!important;display:none!important}
  html body #app#app#app#app main #page#page .ff-tile:not(#vk-x)::before,html body #app#app#app#app main #page#page .ff-tile:not(#vk-x)::after{content:none!important;display:none!important}
  /* Egresos, Ingresos, Presupuesto, Categorías, Suscripciones, Entre personas */
- html body #app#app#app#app main #page#page :is(.vexp-kpi,.vexp-panel,.vinc-kpi,.v1170-panel,.v1170-bcard,.v1170-card):not(#vk-x){background:var(--fp-panel)!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--fp-line)!important}
+ html body #app#app#app#app main #page#page :is(.vexp-kpi,.vexp-panel,.vinc-kpi,.v1170-panel,.v1170-bcard,.v1170-card):not(#vk-x){background:var(--fp-panel)!important;background-image:var(--lg-shine),var(--lg-glass)!important;box-shadow:var(--fp-shadow)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;border:1px solid var(--lg-edge)!important}
  html body #app#app#app#app main #page#page :is(.vexp-kpi,.vexp-panel,.vinc-kpi,.v1170-panel,.v1170-bcard,.v1170-card,.v1170-hero,.v1200-hero):not(#vk-x)::before,html body #app#app#app#app main #page#page :is(.vexp-kpi,.vexp-panel,.vinc-kpi,.v1170-panel,.v1170-bcard,.v1170-card,.v1170-hero,.v1200-hero):not(#vk-x)::after{content:none!important;display:none!important}
  html body #app#app#app#app main #page#page :is(.v1170-hero,.v1200-hero):not(#vk-x){background:var(--vx-accent-strong)!important;background-image:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  /* Indicadores dentro de héroes: columnas separadas por un filete, sin cajas internas */

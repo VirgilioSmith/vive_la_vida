@@ -44347,7 +44347,7 @@ html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root .fastx-mode-
 html body #modal-root#modal-root .fastx-shell :is(.fastx-mode-tabs button,.fastx-category-grid button,.fastx-methods button,.fastx-close,.fastx-fold>summary){min-height:var(--v953-tap)!important}
 html body #modal-root#modal-root .fastx-shell .fastx-close{min-width:var(--v953-tap)!important}
 /* Texto en color de acento: mismo morado, un tono más profundo para superar 4.5:1. */
-html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root .fastx-shell :is(.v700-eyebrow,.v700-index,.fastx-currency-badge,.fastx-mode-tabs button.active,.fastx-method.active,.fastx-cat-ico,.fastx-category-grid button.active,.fastx-category-grid button[aria-pressed="true"],.fastx-category-grid button.active span){color:#4f4ad6!important;-webkit-text-fill-color:#4f4ad6!important}
+html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root .fastx-shell :is(.v700-eyebrow,.v700-index,.fastx-currency-badge,.fastx-mode-tabs button.active,.fastx-method.active,.fastx-cat-ico,.fastx-category-grid button.active,.fastx-category-grid button[aria-pressed="true"],.fastx-category-grid button.active span){color:var(--vx-accent-strong,#4f4ad6)!important;-webkit-text-fill-color:var(--vx-accent-strong,#4f4ad6)!important}
 html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root .fastx-shell .fastx-method:not(.active){color:var(--v953-muted)!important}
 /* Estructura: el formulario ocupa el alto del modal y solo el cuerpo se ajusta (sin empujar el pie). */
 html body #modal-root#modal-root .modal:has(.fastx-shell)>form.fastx-form{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:100%!important}

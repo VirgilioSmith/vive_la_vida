@@ -4,7 +4,7 @@
  html body #app#app#app :is(main.vBanksPc-world,main.vWalletPc-world) #page#page#page#page:not(#vk-x):not(#vk-y) :is(.vBanksPc,.vWalletPc){
   --bw-acc:var(--vx-accent-strong,#4f46b8);--bw-ink:#14172b;--bw-mut:#667089;
   --bw-card:linear-gradient(165deg,rgba(255,255,255,.92),rgba(247,245,255,.74));
-  --bw-edge:rgba(255,255,255,.95);--bw-line:rgba(99,91,190,.14);
+  --bw-edge:rgba(255,255,255,.95);--bw-line:color-mix(in srgb,var(--v424-accent-strong,#635bbe) 14%,transparent);
   --bw-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 22px 48px -24px rgba(64,52,170,.34),0 3px 10px rgba(64,52,170,.06);
   --bw-g1:#18a56f;--bw-g2:#e0345b;--bw-g3:#6c5ce7;--bw-g4:#0f9bb0;--bw-g5:#e08a14}
  html body.theme-dark #app#app#app :is(main.vBanksPc-world,main.vWalletPc-world) #page#page#page#page:not(#vk-x):not(#vk-y) :is(.vBanksPc,.vWalletPc){
