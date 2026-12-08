@@ -50319,3 +50319,8 @@ html body #modal-root#modal-root#modal-root#modal-root .v235-register-dialog :is
   #modal-root .studio-form:is([data-mode="own"],[data-mode="outgoing"]) .studio-navigation{position:sticky;bottom:0;z-index:2;background:var(--financial-surface,#fff);padding-bottom:12px}
   #modal-root:has(.v235-register-dialog) dialog[open].v827-picker-backdrop .v827-picker-sheet{border-radius:26px;box-shadow:0 30px 80px rgba(14,18,35,.35)}
 }
+
+/* Patrimonio (PC): el banner usa las celdas de Suscripciones; al ser botones heredan texto claro y alineación izquierda. */
+html body #app#app #page .vpat-pc button.v1170-kpi{color:#fff;text-align:left;font:inherit;cursor:pointer;align-items:flex-start;justify-content:flex-start}
+html body #app#app #page .vpat-pc button.v1170-kpi:hover{background:rgba(255,255,255,.22)}
+html body #app#app #page .vpat-pc .v1170-kpi b{color:#fff}
