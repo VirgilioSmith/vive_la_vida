@@ -1,12 +1,15 @@
-/* Inicio móvil · Personalización y mes en una sola fila, sin encabezado redundante. */
+/* Inicio móvil · Mes a la derecha; «Personalizar» va en la fila de Matriz Jobs para subir la línea de Vive Intelligence. */
 @media (max-width:790px){
   html body #app main.world-overview .vive-mobile-home .v1302-home-controls{
     display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
-    justify-content:space-between!important;gap:8px!important;width:100%;min-width:0;
+    justify-content:flex-end!important;gap:8px!important;width:100%;min-width:0;
   }
-  html body #app main.world-overview .vive-mobile-home .v1302-home-controls .v273-personalize-link{
-    align-self:center!important;flex:0 0 auto;margin:0!important;padding-inline:3px!important;
+  html body #app#app .v985-matrix .v985-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  html body #app#app .v985-matrix .v985-title .v273-personalize-link{
+    margin:0!important;min-height:0!important;padding:6px 4px!important;background:transparent!important;border:0!important;box-shadow:none!important;
+    color:var(--v424-accent-strong,#4f4cad)!important;-webkit-text-fill-color:var(--v424-accent-strong,#4f4cad)!important;flex:0 0 auto;
   }
+  html body #app#app .v985-matrix .v985-title .v273-personalize-link svg{stroke:currentColor!important}
   html body #app main.world-overview .vive-mobile-home .v1302-home-controls .v732-period{
     flex:0 1 auto;min-width:0;margin:0!important;white-space:nowrap;
   }

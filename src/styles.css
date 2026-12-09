@@ -23097,12 +23097,12 @@ body.theme-black .v266-wallet .v266-wallet-actions button>span,body.theme-dark .
     padding:0!important;border-radius:50%!important;
     border:1px solid rgba(255,255,255,.9)!important;
     background:linear-gradient(145deg,rgba(255,255,255,.73),rgba(242,247,255,.64))!important;
-    color:#526784!important;box-shadow:0 6px 18px rgba(40,64,100,.075)!important;
+    color:var(--v424-accent-strong,#526784)!important;box-shadow:0 6px 18px rgba(40,64,100,.075)!important;
     -webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);
   }
   .vive-mobile-top .v271-settings-access svg{width:20px!important;height:20px!important;stroke-width:1.8!important}
-  .vive-mobile-top .v271-settings-access:focus-visible{outline:2px solid #547ad2!important;outline-offset:3px!important}
-  .vive-mobile-top .v271-settings-access.active{background:rgba(88,125,196,.18)!important;color:#385eae!important}
+  .vive-mobile-top .v271-settings-access:focus-visible{outline:2px solid var(--v424-accent-strong,#547ad2)!important;outline-offset:3px!important}
+  .vive-mobile-top .v271-settings-access.active{background:color-mix(in srgb,var(--v424-accent-strong,#385eae) 18%,transparent)!important;color:var(--v424-accent-strong,#385eae)!important}
   .v205-explore-links .v205-explore-link[data-id="antExpenses"] .v205-explore-link-icon{
     color:#5d65bb!important;background:linear-gradient(140deg,rgba(202,211,250,.62),rgba(236,231,250,.72))!important;
   }
