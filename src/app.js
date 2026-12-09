@@ -4389,10 +4389,9 @@ function moneyRegister(mode="page"){
  const group=registerGroups[rg]||registerGroups.pay;
  const operationIcon={income:'r803-income',spend:'r803-spend',service:'r803-service',own:'r803-own',outgoing:'r803-outgoing',cardpay:'r803-cardpay'};
  const amountCashD=cashD?getAccountBalance(cashD):0,amountCashU=cashU?getAccountBalance(cashU):0;
- const artOf={spend:['bag','left'],income:['tray','right'],own:['arrows','right']};
- const actionTile=(mode)=>{const c=FLOW_CATALOG[mode];const ar=isMobileViewport()?artOf[mode]:null;return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon${ar?' v1160-art v1160-'+ar[1]:''}">${ar?v1160Art(ar[0]):icon(operationIcon[mode])}</span><span class="vr-operation-copy"><strong>${c.name}</strong><small>${c.subtitle}</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
+ const actionTile=(mode)=>{const c=FLOW_CATALOG[mode];return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon">${icon(operationIcon[mode])}</span><span class="vr-operation-copy"><strong>${c.name}</strong><small>${c.subtitle}</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
  /* Móvil: «Movimiento rápido» (Gasto/Ingreso/Transferencia con selector interno) sustituye a Gasto en Pagar; Recibir conserva Ingreso. */
- const quickTile=mode=>{const art=artOf[mode]||artOf.spend;return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon v1160-art v1160-${art[1]}">${v1160Art(art[0])}</span><span class="vr-operation-copy"><strong>Movimiento rápido</strong><small>Gasto, ingreso o transferencia en segundos</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
+ const quickTile=mode=>{return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon">${icon(operationIcon.spend)}</span><span class="vr-operation-copy"><strong>Movimiento rápido</strong><small>Gasto, ingreso o transferencia en segundos</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
  const vrGroupTiles=modes=>isMobileViewport()?modes.map(m=>m==='spend'?quickTile(m):actionTile(m)).join(''):modes.map(actionTile).join('');
  const vrCount=rg==='other'?4:group.modes.length;
  const formTiles=`<div class="vr-register">
