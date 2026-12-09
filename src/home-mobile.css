@@ -140,3 +140,8 @@ body.theme-black .vdc-strategic-dialog{--vdc-bg:#000}
 .vdc-strategic-dialog .vdc-agenda-empty strong{font-size:15px;font-weight:650;color:var(--vdc-good)}
 .vdc-strategic-dialog .vdc-agenda-empty small{font-size:12px;line-height:1.45}
 @media(max-width:360px){.vdc-strategic-dialog .vdc-agenda-summary{gap:8px}.vdc-strategic-dialog .vdc-agenda-summary b{font-size:22px}}
+@media (max-width:790px){
+  /* Vive Intelligence sube justo bajo la barra superior; el selector de mes queda debajo. */
+  html body #app main.world-overview .vive-mobile-home.vive-mobile-home-essential{display:flex!important;flex-direction:column!important}
+  html body #app main.world-overview .vive-mobile-home.vive-mobile-home-essential>.vi-strip{order:-1!important;margin-bottom:0!important}
+}
