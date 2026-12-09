@@ -926,7 +926,7 @@ html body.theme-black #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-fi
 .vx2-income{background:linear-gradient(160deg,#eaf8f1,#f6fbf8)}.vx2-expenses{background:linear-gradient(160deg,#fdeef1,#fbf6f7)}.vx2-budget,.vx2-patrimony{background:linear-gradient(160deg,#efeafd,#f7f5fd)}.vx2-categories{background:linear-gradient(160deg,#e8f3fb,#f4f8fc)}.vx2-recurring{background:linear-gradient(160deg,#ebecfb,#f5f5fc)}.vx2-personal{background:linear-gradient(160deg,#fcf0e3,#fbf7f1)}
 .vx2-top{display:flex;align-items:center;gap:9px;margin-bottom:3px;min-width:0;max-width:100%}
 .vx2-top strong{font-size:14px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vx2-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:rgba(109,105,241,.14);color:#5b57d6}
+.vx2-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:color-mix(in srgb,var(--vx-accent-strong,#5b57d6) 14%,transparent);color:var(--vx-accent-strong,#5b57d6)}
 .vx2-income .vx2-ic{background:rgba(24,170,110,.18);color:#0f9a63}.vx2-expenses .vx2-ic{background:rgba(225,29,72,.14);color:#d11f4c}
 .vx2-ic svg{width:15px;height:15px}
 .vx2-val{display:block;margin-top:2px;font-size:clamp(16px,4.6vw,18px);font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;max-width:100%}
