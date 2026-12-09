@@ -2137,7 +2137,7 @@ function vBanksProductRows(key,items,bankId,total=items.length){
    const debt=vWalletPcEquivalent(cardStatus(item,'DOP').debt,cardStatus(item,'USD').debt);
    const use=limit>0?vWalletPcUsage(debt,limit):null, last4=String(item.last4||'').replace(/\D/g,'').slice(-4);
    note=!isMobileViewport()?vWalletPcSplit(item.limitDOP,item.limitUSD,0):last4?'•••• '+last4:'';
-   value=`<span title="Límite consolidado en pesos">${money(limit)}</span>`;
+   value=`<span title="Deuda utilizada en pesos">${money(debt)}</span>`;
    if(use!==null)meter=`<span class="vBanksPc-usage">${vBanksMeter(use)}<small>${use.toFixed(1)}%</small></span>`;
   }
   if(key==='loans'){const ls=loanStatus(item),done=num(ls.payments),total=done+num(ls.remaining),prog=total>0?Math.min(100,done/total*100):0;
