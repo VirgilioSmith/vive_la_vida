@@ -153,3 +153,10 @@ body.theme-black .vdc-strategic-dialog{--vdc-bg:#000}
   html body #app main.world-overview .vive-mobile-home.vive-mobile-home-essential>.vi-strip{gap:6px!important}
   html body #app main.world-overview .vive-mobile-home.vive-mobile-home-essential>.vi-strip .vi-copy,html body #app main.world-overview .vive-mobile-home.vive-mobile-home-essential>.vi-strip .vi-copy strong{font-size:12px!important}
 }
+
+/* Compromisos del mes / Utilización: sin contornos duros, mismo vidrio suave que «Balance del mes» */
+html body #app#app#app .v412-premium.v410-credit-widget{border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important}
+html body #app#app#app .v412-premium .v410-credit-kpis>div{border:0!important;background:rgba(255,255,255,.72)!important;box-shadow:none!important}
+html body #app#app#app .v412-premium .v410-credit-head button{border:0!important;background:rgba(255,255,255,.72)!important;box-shadow:none!important}
+html body #app#app#app .v412-premium .v410-credit-track{border:0!important;box-shadow:none!important}
+html body #app#app#app .v412-premium.v410-credit-widget{padding:4px 6px!important}
