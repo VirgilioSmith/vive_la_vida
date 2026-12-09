@@ -104,3 +104,9 @@ html body #app#app#app .v242-ios-settings .vive-custom-palette{flex-wrap:nowrap!
 html body #app#app#app .v242-ios-settings .vive-custom-palette>div{flex:1 1 auto;min-width:0}
 html body #app#app#app .v242-ios-settings .vive-custom-palette label{display:none!important}
 html body #app#app#app .v242-ios-settings .vive-custom-palette .btn{width:auto!important;flex:none;min-height:34px;padding:0 14px;border-radius:10px!important}
+html body #app#app#app .v242-ios-settings .theme-choice-row{grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-auto-flow:column!important}
+html body #app#app#app .v242-ios-settings .theme-choice{justify-content:center!important;overflow:hidden;min-width:0!important}
+html body #app#app#app .v242-ios-settings .theme-choice-row>.theme-choice{width:100%!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette>div{flex:1 1 0!important;width:auto!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette>*{margin:0!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette strong{white-space:nowrap}
