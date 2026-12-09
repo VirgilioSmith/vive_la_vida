@@ -31,19 +31,7 @@ html body #app#app .v242-ios-settings .v726-linked-intro h2{font-size:13px!impor
 html body #app#app .v242-ios-settings .v726-linked-tabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(120,126,150,.1)!important;border:0!important}
 html body #app#app .v242-ios-settings .v726-linked-tabs button{min-height:38px;border:0!important;border-radius:11px!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;font-weight:600;color:rgba(50,58,84,.85)!important}
 html body #app#app .v242-ios-settings .v726-linked-tabs button.is-active{background:#fff!important;color:var(--cfg-acc)!important;box-shadow:0 1px 4px rgba(28,39,59,.12)!important}
-html body #app#app .v242-ios-settings .v726-linked-list{gap:0!important;margin-top:8px;background:var(--cfg-glass);border:1px solid rgba(255,255,255,.85);border-radius:20px;overflow:hidden;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 10px rgba(28,39,59,.04)}
-html body #app#app .v242-ios-settings .v726-linked-record{display:grid!important;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"ic dt" "ac ac";align-items:center;gap:6px 12px!important;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--cfg-line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-html body #app#app .v242-ios-settings .v726-linked-record:last-child{border-bottom:0!important}
-html body #app#app .v242-ios-settings .v726-linked-icon{grid-area:ic;width:40px!important;height:40px!important;border-radius:12px!important}
-html body #app#app .v242-ios-settings .v726-linked-detail{grid-area:dt;min-width:0}
-html body #app#app .v242-ios-settings .v726-linked-detail strong{font-size:15px!important}
-html body #app#app .v242-ios-settings .v726-linked-detail small{font-size:13px!important}
-html body #app#app .v242-ios-settings .v726-linked-actions{grid-area:ac;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px!important;justify-content:flex-start;padding-left:52px}
-html body #app#app .v242-ios-settings .v726-linked-actions button{width:auto!important;min-height:30px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:600;border-radius:9px!important;border:0!important;background:rgba(120,126,150,.1)!important;box-shadow:none!important}
-html body #app#app .v242-ios-settings .v726-linked-actions button:last-child{background:rgba(220,70,90,.1)!important;color:#c23a4f!important}
 @media (min-width:791px){
- html body #app#app .v242-ios-settings .v726-linked-record{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ic dt ac"}
- html body #app#app .v242-ios-settings .v726-linked-actions{padding-left:0;justify-content:flex-end}
  html body #app#app .v242-ios-settings .vive-palette-choice small{display:block!important;font-size:12px;opacity:.75}
  html body #app#app .v242-ios-settings .vive-palette-choice .vive-palette-art,html body #app#app .v242-ios-settings .vive-palette-choice .v15-bg-art{height:48px!important}
 }
@@ -81,3 +69,38 @@ html body #app#app#app#app .v242-ios-settings .f34-fx-panel .f34-fx-value{-webki
 html body #app#app#app#app .v242-ios-settings .vn-lead-row>.theme-choice-row{width:100%!important;max-width:none!important;justify-self:stretch!important;display:grid!important}
 html body #app#app#app#app .v242-ios-settings .vn-lead-row .theme-choice{min-width:0!important;width:auto!important}
 html body #app#app#app#app .v242-ios-settings .vn-lead-row{grid-template-columns:minmax(0,1fr)!important}
+
+/* Más simple: menos texto, una acción visible por fila y el resto en «⋯» */
+html body #app#app#app .v242-ios-settings .v242-settings-eyebrow,html body #app#app#app .v242-ios-settings .v439-mac-eyebrow,html body #app#app#app .v242-ios-settings .v242-settings-subhead p{display:none!important}
+html body #app#app#app .v242-ios-settings .v726-profile-quick{display:none!important}
+html body #app#app#app .v242-ios-settings .f34-private-status{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px!important}
+html body #app#app#app .v242-ios-settings .f34-private-status p{display:none!important}
+html body #app#app#app .v242-ios-settings .f34-private-status strong{font-size:14px!important}
+html body #app#app#app .v242-ios-settings .v726-linked-list{display:block!important;margin-top:8px;background:var(--cfg-glass);border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 10px rgba(28,39,59,.04)}
+html body #app#app#app .v242-ios-settings .v726-linked-record{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 12px 11px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--cfg-line)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #app#app#app .v242-ios-settings .v726-linked-record:last-child{border-bottom:0!important}
+html body #app#app#app .v242-ios-settings .v726-linked-icon{width:40px!important;height:40px!important;border-radius:12px!important}
+html body #app#app#app .v242-ios-settings .v726-linked-detail{min-width:0}
+html body #app#app#app .v242-ios-settings .v726-linked-detail strong{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #app#app#app .v242-ios-settings .v726-linked-detail small{font-size:13px!important;display:block;opacity:.75}
+html body #app#app#app .v242-ios-settings .v726-linked-actions{display:flex!important;flex-direction:row!important;align-items:center;gap:6px!important;padding:0!important}
+html body #app#app#app .v242-ios-settings .cfg-view{width:auto!important;min-height:32px!important;padding:0 14px!important;border:0!important;border-radius:10px!important;background:rgba(120,126,150,.12)!important;color:var(--cfg-acc)!important;font-size:13px!important;font-weight:650;box-shadow:none!important}
+html body #app#app#app .v242-ios-settings .cfg-more{position:relative;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html body #app#app#app .v242-ios-settings .cfg-more>summary{list-style:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-size:20px;line-height:1;color:rgba(70,78,104,.85);cursor:pointer}
+html body #app#app#app .v242-ios-settings .cfg-more>summary::-webkit-details-marker{display:none}
+html body #app#app#app .v242-ios-settings .cfg-more[open]>summary{background:rgba(120,126,150,.12)}
+html body #app#app#app .v242-ios-settings .cfg-menu{position:absolute;right:0;top:36px;z-index:30;min-width:140px;display:grid;gap:2px;padding:6px;border-radius:14px;background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(28,39,59,.18);backdrop-filter:blur(20px)}
+html body #app#app#app .v242-ios-settings .cfg-menu button{width:100%;min-height:38px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;font-size:14px;font-weight:600;color:#1f2a44}
+html body #app#app#app .v242-ios-settings .cfg-menu button.danger{color:#c23a4f}
+html body #app#app#app .v242-ios-settings .cfg-menu button:hover{background:rgba(120,126,150,.1)}
+/* Apariencia: sin vista previa ni textos largos */
+html body #app#app#app .v242-ios-settings .v443-nav-preview,html body #app#app#app .v242-ios-settings .v443-nav-extremes,html body #app#app#app .v242-ios-settings .v443-nav-head p,html body #app#app#app .v242-ios-settings .v443-nav-kicker,html body #app#app#app .v242-ios-settings .v443-nav-range-label{display:none!important}
+/* Financiera: pestañas de una línea */
+@media (max-width:790px){html body #app#app#app .v242-ios-settings .v975-tab small{display:none!important}}
+html body #app#app#app .v242-ios-settings .f34-fx-panel p,html body #app#app#app .v242-ios-settings .f34-fx-panel .form-note{font-size:12px!important;opacity:.7}
+html body #app#app#app .v242-ios-settings .theme-choice,html body #app#app#app .v242-ios-settings .theme-choice *{white-space:nowrap!important}
+html body #app#app#app .v242-ios-settings .theme-choice .theme-sun,html body #app#app#app .v242-ios-settings .theme-choice .v200-black-mark{transform:none!important;margin:0!important;width:20px!important;height:20px!important;flex:none}
+html body #app#app#app .v242-ios-settings .vive-custom-palette{flex-wrap:nowrap!important;gap:8px!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette>div{flex:1 1 auto;min-width:0}
+html body #app#app#app .v242-ios-settings .vive-custom-palette label{display:none!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette .btn{width:auto!important;flex:none;min-height:34px;padding:0 14px;border-radius:10px!important}
