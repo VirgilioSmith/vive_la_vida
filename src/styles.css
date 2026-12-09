@@ -50349,3 +50349,5 @@ html body #app#app #page .vpat-pc .v1170-kpis{align-content:center}
 @media(min-width:791px){
  html:has(.main.world-overview.world-overview),html:has(.main.world-overview.world-overview) body{height:auto!important;min-height:100%;overflow:visible!important}
 }
+/* Registrar: «Otras categorías» (Tipo de ingreso/gasto) queda justo bajo las categorías y antes de Subcategoría, no al final. */
+html body #modal-root .fastx-form .fastx-category-section>.v134-category-more{order:0!important}

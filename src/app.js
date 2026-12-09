@@ -21004,7 +21004,7 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
    const owed=open.filter(l=>l.direction!=='lent').reduce((n,l)=>n+eq(l,personalBalance(l)),0);
    const late=open.some(l=>l.dueDate&&l.dueDate<t0);
    const next=open.map(l=>l.dueDate).filter(Boolean).sort()[0]||'';
-   return {...g,open,lent,owed,net:lent-owed,late,next};
+   return {...g,open,lent,owed,net:lent-owed,late,next,hidden:g.loans.every(l=>l.hiddenFromList)};
   }).sort((a,b)=>(b.open.length>0)-(a.open.length>0)||Math.abs(b.net)-Math.abs(a.net)||a.name.localeCompare(b.name,'es'));
  }
  const ini=n=>String(n).trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase()||'?';
@@ -21033,24 +21033,35 @@ const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
   const hist=ev.map(e=>`<div class="v1200-ev"><span class="v1200-dot ${e.sign>0?'in':e.sign<0?'out':''}"></span><span class="v1200-evmain"><strong>${esc(e.k)}</strong><small>${esc(prettyDate(e.d))}${e.cc?' · '+esc(e.cc):''}${e.extra?' · '+esc(e.extra):''}</small></span><span class="v1200-evamt"><b class="${e.sign>0?'in':''}">${e.sign>0?'+':e.sign<0?'−':''}${money(e.amt,e.cur,2)}</b><small>saldo ${money(e.bal,e.cur,2)}</small></span></div>`).join('');
   const admin=g.loans.map(l=>`<div class="v1200-adm"><span>${esc(l.concept||l.note||'Acuerdo')} · ${money(l.principal,l.currency||'DOP',2)}</span><button type="button" data-v56="editLoan" data-id="${esc(l.id)}">Editar</button><button type="button" class="danger" data-v56="deleteLoan" data-id="${esc(l.id)}">Eliminar</button></div>`).join('');
   return `<div class="v1200"><button type="button" class="v1200-back" data-v1200-p="">${G('<path d="M19 12H5m6-6-6 6 6 6"/>')}<span>Entre personas</span></button>
-   <section class="v1200-hero v1200-hero-p"><div><span class="v1200-kick">${esc(dir)}</span><h2>${esc(g.name)}</h2></div><strong class="v1200-big">${g.open.length?money(Math.abs(g.net)):'RD$0'}</strong>${g.lent>.005&&g.owed>.005?`<p>${money(g.lent)} por cobrar · ${money(g.owed)} por pagar</p>`:''}<div class="v1200-acts"><button type="button" class="v1200-primary" data-v56="loanNew" data-id="${esc(cid)}">Nuevo concepto</button>${cid?`<button type="button" class="v1200-sec" data-v56="editContact" data-id="${esc(cid)}">Editar contacto</button>`:''}</div></section>
+   <section class="v1200-hero v1200-hero-p"><div><span class="v1200-kick">${esc(dir)}</span><h2>${esc(g.name)}</h2></div><strong class="v1200-big">${g.open.length?money(Math.abs(g.net)):'RD$0'}</strong>${g.lent>.005&&g.owed>.005?`<p>${money(g.lent)} por cobrar · ${money(g.owed)} por pagar</p>`:''}<div class="v1200-acts"><button type="button" class="v1200-primary" data-v56="loanNew" data-id="${esc(cid)}">Nuevo concepto</button>${cid?`<button type="button" class="v1200-sec" data-v56="editContact" data-id="${esc(cid)}">Editar contacto</button>`:''}<button type="button" class="v1200-sec" data-v1200-hide="${esc(g.key)}">Eliminar persona</button></div></section>
    ${abiertos?`<section class="v1200-panel"><h3>Pendiente</h3>${abiertos}</section>`:''}
    <section class="v1200-panel"><h3>Historia financiera</h3>${hist||'<p class="v1200-empty">Sin movimientos.</p>'}</section>
    <details class="v1200-more"><summary>Administrar acuerdos</summary><div class="v1200-body">${admin}</div></details></div>`;
  }
  function lista(){
-  const gs=grupos(),lent=gs.reduce((n,g)=>n+g.lent,0),owed=gs.reduce((n,g)=>n+g.owed,0),net=lent-owed;
+  const gs=grupos().filter(g=>!g.hidden),lent=gs.reduce((n,g)=>n+g.lent,0),owed=gs.reduce((n,g)=>n+g.owed,0),net=lent-owed;
   const dir=net>.005?'Te deben más de lo que debes':net<-.005?'Debes más de lo que te deben':'Estás a mano';
   const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const nOwe=gs.filter(g=>g.lent>.005).length,nDebt=gs.filter(g=>g.owed>.005).length;
   return `<div class="v1200"><section class="v1200-hero v1200-hero2"><div class="v1200-hmain"><span class="v1200-kick">ENTRE PERSONAS · BALANCE NETO</span><strong class="v1200-big">${net<-.005?'−':''}${money(Math.abs(net))}</strong><p class="v1200-dir">${dir}</p><button type="button" class="v1200-primary" data-v56="loanNew" data-id="">${ic('<path d="M12 5v14M5 12h14"/>')}<span>Nueva relación</span></button></div>
     <div class="v1200-kpis"><div class="v1200-kpi"><span class="v1200-kpi-ic">${ic('<path d="M12 19V5M5 12l7-7 7 7"/>')}</span><div><small>Me deben</small><b>${money(lent)}</b><em>${nOwe} persona${nOwe===1?'':'s'}</em></div></div><div class="v1200-kpi"><span class="v1200-kpi-ic">${ic('<path d="M12 5v14M5 12l7 7 7-7"/>')}</span><div><small>Debo</small><b>${money(owed)}</b><em>${nDebt} persona${nDebt===1?'':'s'}</em></div></div></div></section>
-   ${gs.length?`<section class="v1200-list" aria-label="Personas">${gs.map(fila).join('')}</section>`:`<section class="v1272-empty" aria-label="Sin relaciones"><span class="v1272-empty-ic">${icon('wallet')}</span><h3>Todavía no hay nadie aquí</h3><p>Anota quién te debe y a quién le debes. Cada abono queda en su historial, sin perder la cuenta.</p><button type="button" class="v1272-empty-cta" data-act="addPersonal">${icon('plus')} Nueva relación</button></section>`}</div>`;
+   ${gs.length?`<section class="v1200-list" aria-label="Personas">${gs.map(fila).join('')}</section>`:`<section class="v1272-empty" aria-label="Sin relaciones"><span class="v1272-empty-ic">${icon('wallet')}</span><h3>Todavía no hay nadie aquí</h3><p>Anota quién te debe y a quién le debes. Cada abono queda en su historial, sin perder la cuenta.</p><button type="button" class="v1272-empty-cta" data-act="addPersonal">${icon('plus')} Nueva relación</button></section>`}
+   </div>`;
  }
  pages.personal=function(){
   const k=ui.v1200p,g=k?grupos().find(x=>x.key===k):null;
   return g?detalle(g):vwmHead('Entre personas')+lista();
  };
+ /* Eliminar persona no borra datos: marca sus acuerdos (hiddenFromList) y deja de listarse; historial, abonos y movimientos se conservan. Un acuerdo nuevo con ella la vuelve a mostrar. */
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-v1200-hide]');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const g=grupos().find(x=>x.key===b.dataset.v1200Hide);if(!g)return;
+  if(!confirm('¿Eliminar a '+g.name+' de Entre personas? Su historial, abonos y movimientos se conservan intactos'+(g.open.length?' (su saldo pendiente seguirá contando fuera de esta pantalla)':'')+'.'))return;
+  try{v233PersonalMutation('Eliminar persona de la lista · '+g.name,()=>{for(const l of g.loans)l.hiddenFromList=true});
+   ui.v1200p='';render();window.scrollTo(0,0);toast('Persona eliminada; su historial se conserva.');
+  }catch(err){showError(err.message||'No se pudo guardar el cambio.')}
+ },true);
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v1200-p]');if(!b)return;e.preventDefault();ui.v1200p=b.dataset.v1200P||'';ui.v56ContactId='';ui.v56LoanId='';render();window.scrollTo(0,0)},true);
 })();
 
