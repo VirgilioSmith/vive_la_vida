@@ -160,3 +160,9 @@ html body #app#app#app .v412-premium .v410-credit-kpis>div{border:0!important;ba
 html body #app#app#app .v412-premium .v410-credit-head button{border:0!important;background:rgba(255,255,255,.72)!important;box-shadow:none!important}
 html body #app#app#app .v412-premium .v410-credit-track{border:0!important;box-shadow:none!important}
 html body #app#app#app .v412-premium.v410-credit-widget{padding:4px 6px!important}
+html body #app#app#app .v412-premium.v410-credit-widget{padding:6px 17px 8px!important}
+html body #app#app#app .v412-premium .v410-credit-kpis{gap:8px!important}
+html body #app#app#app .v412-premium .v410-credit-kpis>div{padding:10px 12px!important;border-radius:16px!important}
+html body #app#app#app .v412-premium .v410-credit-kpis small{font-size:11px!important;letter-spacing:.04em}
+html body #app#app#app .v412-premium .v410-credit-kpis strong{font-size:15px!important;white-space:nowrap}
+html body #app#app#app .v412-premium .v410-credit-bar-row{margin-top:12px!important}
