@@ -50351,3 +50351,9 @@ html body #app#app #page .vpat-pc .v1170-kpis{align-content:center}
 }
 /* Registrar: «Otras categorías» (Tipo de ingreso/gasto) queda justo bajo las categorías y antes de Subcategoría, no al final. */
 html body #modal-root .fastx-form .fastx-category-section>.v134-category-more{order:0!important}
+/* Pagar servicios: horizonte Semana · Mes · Año (control segmentado con conteo). */
+html body #modal-root .v923-horizon{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 12px;border-radius:16px;background:rgba(255,255,255,.08);background-image:var(--lg-shine),var(--lg-glass);border:1px solid rgba(255,255,255,.9);position:sticky;top:0;z-index:2;backdrop-filter:blur(22px) saturate(150%)}
+html body #modal-root .v923-horizon button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:12px;background:transparent;color:inherit;font:700 14px inherit;cursor:pointer}
+html body #modal-root .v923-horizon button span{min-width:22px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 14%,transparent);color:var(--vx-accent-strong,#8e3b54)}
+html body #modal-root .v923-horizon button.is-on{background:var(--vx-accent-strong,#8e3b54);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 30%,transparent)}
+html body #modal-root .v923-horizon button.is-on span{background:rgba(255,255,255,.25);color:#fff}

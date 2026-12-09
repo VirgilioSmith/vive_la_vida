@@ -20563,17 +20563,18 @@ function v917BillDetail(id){
 // Preserve existing generic entry: only show pending bills (no category catalogue).
 function v923ServiceChooser(){
  const all=v261PendingServices();
- // Prioritize overdue/today and the nearest due dates. No categories or independent card/loan actions.
  const ranked=all.slice().sort((a,b)=>String(a.x.date).localeCompare(String(b.x.date)));
- const pending=ranked.filter(({x})=>diffDays(x.date,today())<=7).slice(0,6);
- const taken=new Set(pending.map(({r})=>String(r.id)));
- const extraPending=ranked.filter(({r,x})=>!taken.has(String(r.id))&&diffDays(x.date,today())<=7);
- const future=ranked.filter(({x})=>diffDays(x.date,today())>7);
- const group=(title,detail,items)=>`<section class="v261-group v923-service-group"><div class="v261-group-head"><div><h3>${title}</h3><small>${detail}</small></div><span class="v261-number">${items.length}</span></div><div class="v261-bill-list">${items.length?items.map(({r,x})=>v261BillRow(r,x)).join(''):'<div class="v261-none"><strong>Sin pagos en este grupo</strong><small>Los vencimientos se mostrarán cuando estén pendientes.</small></div>'}</div></section>`;
- const pendingOverflow=extraPending.length?`<p class="v923-pending-overflow" role="status">Hay ${extraPending.length} compromiso${extraPending.length===1?'':'s'} pendiente${extraPending.length===1?'':'s'} adicional${extraPending.length===1?'':'es'}; la lista muestra los seis más próximos. <button type="button" data-act="navigate" data-id="recurring" data-tab="next">Ver todos en Suscripciones →</button></p>`:'';
- const body=`${group('Pendientes','Hasta seis cargos vencidos o próximos, por fecha',pending)}${pendingOverflow}${group('Próximos pagos y programados','Otros compromisos futuros',future)}`;
+ /* Navegación por horizonte: Semana (vencidos y próximos 7 días), Mes (hasta 31 días) y Año (más adelante). Una lista a la vez, con conteo y total. */
+ const days=({x})=>diffDays(x.date,today());
+ const tabs=[['week','Semana','Vencidos y próximos 7 días',ranked.filter(r=>days(r)<=7)],['month','Mes','De 8 a 31 días',ranked.filter(r=>days(r)>7&&days(r)<=31)],['year','Año','Más adelante',ranked.filter(r=>days(r)>31)]];
+ let cur=ui.v923Horizon;if(!tabs.some(t=>t[0]===cur&&t[3].length))cur=(tabs.find(t=>t[3].length)||tabs[0])[0];
+ const active=tabs.find(t=>t[0]===cur),items=active[3];
+ const totals=['DOP','USD'].map(c=>[c,items.filter(({x})=>(x.currency||'DOP')===c).reduce((n,{x})=>n+num(x.amount),0)]).filter(([,v])=>v>0).map(([c,v])=>money(v,c,2)).join(' · ');
+ const nav=`<div class="v923-horizon" role="tablist" aria-label="Horizonte de pagos">${tabs.map(([k,name,,list])=>`<button type="button" role="tab" class="${k===cur?'is-on':''}" aria-selected="${k===cur}" data-v923-h="${k}"><strong>${name}</strong><span>${list.length}</span></button>`).join('')}</div>`;
+ const body=`${nav}<section class="v261-group v923-service-group"><div class="v261-group-head"><div><h3>${active[1]==='Semana'?'Esta semana':active[1]==='Mes'?'Este mes':'Más adelante'}</h3><small>${active[2]}${totals?' · Total '+totals:''}</small></div><span class="v261-number">${items.length}</span></div><div class="v261-bill-list">${items.length?items.map(({r,x})=>v261BillRow(r,x)).join(''):'<div class="v261-none"><strong>Sin pagos en este horizonte</strong><small>Los vencimientos se mostrarán cuando estén pendientes.</small></div>'}</div></section>`;
  v261ServiceFrame('Pagar servicios','Selecciona un compromiso pendiente para confirmar el pago',body);
 };
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-v923-h]');if(!b)return;e.preventDefault();ui.v923Horizon=b.dataset.v923H;v923ServiceChooser();document.querySelector('#modal-root .v923-horizon')?.scrollIntoView({block:'start'})},true);
 v261OpenBill=v917BillDetail;
 payRecurring=function(id){return v917BillDetail(id)};
 document.addEventListener('submit',function(e){
