@@ -14329,10 +14329,32 @@ function vBanksAnnualBenefitsAction(cards,hero=false){
  if(cards.length===1)return '<button type="button" class="'+style+'" data-act="annualFee" data-id="'+sanitize(cards[0].id)+'">'+icon('receipt')+' Registrar anualidad y seguros</button>';
  return '<details class="vBanks-annual-chooser"><summary class="'+style+'">'+icon('receipt')+' Registrar anualidad y seguros</summary><div class="vBanks-annual-list" aria-label="Seleccionar tarjeta para anualidad">'+cards.map(item).join('')+'</div></details>';
 }
+/* Beneficios · móvil: resultado neto arriba, filtros en una fila y una tarjeta compacta por producto (solo cambia la presentación; mismos datos y acciones). */
+function v144BenefitsMobile(cards,shown,scope){
+ const rows=shown.map(c=>({c,s:v144CardStats(c),f:v144CardDue(c)}));
+ const gross=rnd(rows.reduce((n,x)=>n+x.s.gross,0)),paid=rnd(rows.reduce((n,x)=>n+x.s.paidAmount,0)),net=rnd(gross-paid);
+ const fee=rnd(rows.reduce((n,x)=>n+(x.f.amount>0?v144AmountDOP(x.f.amount,x.f.currency):0),0));
+ const m=ui.v144BenefitMonth||'all',names=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ const when=(ui.v144BenefitYear||nowYear())+' · '+(m==='all'?'Año completo':names[Number(m)-1]||'Año completo');
+ const pct=gross+paid>0?Math.round(gross/(gross+paid)*100):0;
+ const filters=scope?v144CardFilterUI([['all','Tarjetas de esta selección'],...cards.map(c=>[c.id,c.name])]):v144CardFilterUI();
+ const card=({c,s,f})=>`<article class="vbm-card"><header><div><strong>${sanitize(c.name)}</strong><small>${sanitize(bankOf(c))}</small></div><b class="${s.net>=0?'pos':'neg'}">${v144Value(s.net)}</b></header>
+  <dl><div><dt>Cobrado</dt><dd>${v144Value(s.gross)}</dd></div><div><dt>Pagado</dt><dd>${v144Value(s.paidAmount)}</dd></div><div><dt>Sin conciliar</dt><dd>${v144Value(s.billedAmount)}</dd></div></dl>
+  <footer><span>${f.amount>0?'Anualidad '+v144Value(f.amount,f.currency)+' · no es un pago':'Anualidad sin configurar'}</span><button type="button" data-v144-action="open-benefits" data-id="${sanitize(c.id)}">Ver detalles ${icon('chevron-right')}</button></footer></article>`;
+ return `<div class="v144-benefit-world vbm" id="v144Benefits"><section class="vbm-hero" aria-label="Resultado de beneficios"><span class="vbm-kick">RESULTADO NETO · ${sanitize(when)}</span><strong class="vbm-net ${net<0?'neg':''}">${v144Value(net)}</strong><p>${rows.length} tarjeta${rows.length===1?'':'s'} · lo que recibes menos lo que pagas</p>
+  <div class="vbm-bar" role="img" aria-label="Recibido ${pct}% frente a costo pagado"><i style="width:${pct}%"></i></div>
+  <div class="vbm-split"><div><small>Recibido</small><b>${v144Value(gross)}</b></div><div><small>Costo pagado</small><b>${v144Value(paid)}</b></div></div>
+  <p class="vbm-fee">Anualidad configurada ${v144Value(fee)} · informativa, no es un gasto hasta que se pague.</p></section>
+  <div class="vbm-actions"><button type="button" class="vbm-add" data-v144-action="new-cashback" data-id="${sanitize(shown[0]?.id||cards[0].id)}">${icon('plus')} Registrar beneficio</button>${vBanksAnnualBenefitsAction(shown)}</div>
+  <div class="vbm-filters">${filters}</div>
+  <section class="vbm-list" aria-label="Beneficios por tarjeta">${rows.map(card).join('')}</section>
+  <p class="vbm-note">Los cargos sin conciliar no se suman al costo hasta pagarse. ${db.settings.fxAcknowledged?'US$ convertido a RD$ al tipo de cambio configurado.':'US$ convertido al tipo de referencia: confirma la tasa en Configuración.'}</p></div>`;
+}
 function v144BenefitsPage(scope=null){
  v144Ready();const cards=(scope||db.cards).filter(c=>ui.showHidden||!isHidden(c));
  const selected=ui.v144BenefitsCard||'all',shown=cards.filter(c=>selected==='all'||c.id===selected);
  if(cards.length&&!shown.length){ui.v144BenefitsCard='all';return v144BenefitsPage(scope)}
+ if(isMobileViewport()&&cards.length)return v144BenefitsMobile(cards,shown,scope);
  const hero=typeof window.v180BenefitsHero==='function'?window.v180BenefitsHero(!isMobileViewport()?scope:null):'';
  return `<div class="v144-benefit-world v180-benefits-clean v187-benefits-only" id="v144Benefits">${hero}${v389BenefitsKPIs(shown)}
  <section class="v187-benefits-ledger" aria-label="Tabla de beneficios por tarjeta"><div class="v187-benefits-ledger-head"><div><span>RESULTADO POR TARJETA</span><h3>Beneficios y costos</h3><p>Solo beneficio acreditado y costo efectivamente pagado forman el resultado neto.</p></div>${cards.length?`<div class="${!isMobileViewport()&&ui.page==='wallet'&&ui.vWalletPcBenefits?'vWalletPc-benefit-actions':''}"><button type="button" class="v187-benefits-add" data-v144-action="new-cashback" data-id="${sanitize(shown[0]?.id||cards[0].id)}">${icon('plus')} Registrar beneficio</button>${vBanksAnnualBenefitsAction(shown)}</div>`:''}</div>
