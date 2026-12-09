@@ -34,7 +34,7 @@ html body #app #page .vcr *{box-sizing:border-box}
 html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-accent-strong);color:var(--vx-on-accent)}
 #page .vcr-plot{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
 #page .vcr-plot svg{display:block;width:100%;height:auto;overflow:visible}
-@media (min-width:791px){#page .vcr-plot{width:100%;max-width:860px;margin-inline:auto}}
+@media (min-width:791px){#page .vcr-plot{width:100%}}
 #page .vcr-grid{stroke:var(--vx-hairline);stroke-width:1;stroke-dasharray:2 4}
 #page .vcr-ax{fill:var(--vx-text-3);font-size:11px;font-variant-numeric:tabular-nums}
 #page .vcr-line{fill:none;stroke:var(--vx-accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
@@ -160,7 +160,8 @@ html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-a
 #page .vcr-year-grid>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;border:1px solid var(--vx-hairline);background:var(--vx-glass-1,transparent)}
 #page .vcr-year-grid small{font-size:11.5px;color:var(--vx-text-3)}
 #page .vcr-year-grid strong{font-size:22px;line-height:1.2;font-weight:var(--vx-fw-bold,700);font-variant-numeric:tabular-nums}
-#page .vcr-year-grid span{font-size:12px;font-weight:600;color:var(--vx-text-3)}
+#page .vcr-year-grid>div>span{font-size:12px;font-weight:600;color:var(--vx-text-3)}
+#page .vcr-year-grid strong *{font:inherit;color:inherit}
 #page .vcr-year-grid .is-up strong,#page .vcr-year-grid .is-up span{color:var(--vx-positive)}
 #page .vcr-year-grid .is-down strong,#page .vcr-year-grid .is-down span{color:var(--vx-negative)}
 @media (max-width:560px){#page .vcr-year-grid{grid-template-columns:1fr}#page .vcr-year-grid>div{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}}
