@@ -1823,7 +1823,7 @@ function v68Wallet(){
  <div class="v1244-main"><div class="v1244-gauge ${usage>=75?'is-high':usage>=50?'is-mid':''}" role="meter" aria-label="Porcentaje utilizado del límite" aria-valuemin="0" aria-valuemax="${Math.max(100,usage).toFixed(1)}" aria-valuenow="${usage.toFixed(1)}" style="--u:${Math.min(100,usage)}"><div><b>${usage.toFixed(1)}%</b><small>utilizado</small></div></div>
  <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong><div class="v1244-ccy"><span><i>RD$</i>${num(active.limitDOP).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span><span><i>US$</i>${num(active.limitUSD).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span></div></div></div>
  ${dop.credit>0||usd.credit>0?`<div class="v1244-ccy" aria-label="Saldo a favor"><strong>Saldo a favor</strong>${dop.credit>0?`<span>${money(-dop.credit,'DOP',2)}</span>`:''}${usd.credit>0?`<span>${money(-usd.credit,'USD',2)}</span>`:''}</div>`:''}
- ${global?v1301WalletLimitRows(cards):''}
+
 </section>
  <section class="v266-wallet-panel v1244-cutpanel" aria-label="Cortes pendientes">
  <div class="v1244-cutbox">${(()=>{const L=[[dop,'DOP','RD$'],[usd,'USD','US$']].map(([st,cc,sym])=>{const bill=num(st.billed),has=bill>.005&&!!st.nextDue;return {st,cc,sym,bill,has,late:has&&st.nextDue<today(),date:has?st.nextDue:''}});const act=L.filter(x=>x.has),lateL=act.filter(x=>x.late),isLate=lateL.length>0,cutStatus=vWalletCutStatus(dop.billed,usd.billed,act.map(x=>x.date).sort()[0]),title=global?(isLate?'CORTES ATRASADOS':'CORTES PENDIENTES'):(isLate?'CORTE ATRASADO':'CORTE PENDIENTE');
@@ -1832,7 +1832,8 @@ function v68Wallet(){
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global&&!isMobileViewport()?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
  ${isMobileViewport()?'':vCreditEvolution(global?cards:[active],{pc:false})}
- ${vCrEntry()}</section>`;
+ ${vCrEntry()}
+ ${global?`<section class="v266-wallet-panel v1244-state v1244-percard" aria-label="Detalle por tarjeta"><div class="v266-panel-heading"><div><span class="wallet-section-kicker">DETALLE</span><h2>Detalle por tarjeta</h2></div></div>${v1301WalletLimitRows(cards)}</section>`:''}</section>`;
 }
 
 function v68WalletBenefits(cards){
@@ -4390,8 +4391,10 @@ function moneyRegister(mode="page"){
  const operationIcon={income:'r803-income',spend:'r803-spend',service:'r803-service',own:'r803-own',outgoing:'r803-outgoing',cardpay:'r803-cardpay'};
  const amountCashD=cashD?getAccountBalance(cashD):0,amountCashU=cashU?getAccountBalance(cashU):0;
  const actionTile=(mode)=>{const c=FLOW_CATALOG[mode];return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon">${icon(operationIcon[mode])}</span><span class="vr-operation-copy"><strong>${c.name}</strong><small>${c.subtitle}</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
- const vrGroupTiles=modes=>modes.map(actionTile).join('');
- const vrCount=rg==='other'?4:group.modes.length;
+ const quickTile=`<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="spend"><span class="vr-operation-icon">${icon(operationIcon.spend)}</span><span class="vr-operation-copy"><strong>Movimiento rápido</strong><small>Gasto, ingreso o transferencia en segundos</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`;
+ const withQuick=isMobileViewport()&&rg==='receive';
+ const vrGroupTiles=modes=>modes.map(actionTile).join('')+(withQuick?quickTile:'');
+ const vrCount=rg==='other'?4:group.modes.length+(withQuick?1:0);
  const formTiles=`<div class="vr-register">
   <section class="vr-hero"><div class="vr-hero-content"><div class="vr-eyebrow"><span class="vr-star">✦</span> viver <span class="vr-hero-divider"></span> CENTRO DE REGISTRO</div><h2>Un movimiento.<br><em>Todo bajo control.</em></h2><p>Registra lo importante en pocos pasos. Sin formularios interminables, sin cargos escondidos y con cada saldo en su moneda.</p><div class="vr-hero-actions"><button type="button" class="vr-hero-primary" data-act="newTransaction">${icon('plus')} Nueva operación</button><span>Registro inteligente · RD$ y US$</span></div></div><div class="vr-hero-art"><span class="vr-orbit vr-orbit-1"></span><span class="vr-orbit vr-orbit-2"></span><div class="vr-art-card"><span>DISPONIBLE EN EFECTIVO</span><strong>${money(amountCashD,'DOP',2)}</strong><div class="vr-art-bottom"><span>También en US$</span><b>${money(amountCashU,'USD',2)}</b></div></div><div class="vr-art-chip">✓&nbsp; Registro organizado</div></div></section>
   <section class="vr-workspace"><header class="vr-workspace-head"><div><span class="vr-small-kicker">EMPEZAR</span><h3>${rg==='other'?'Gestiones avanzadas':'¿Qué necesitas hacer?'}</h3><p>${rg==='other'?'Operaciones especiales, ajustes y correcciones.':'Selecciona una categoría y elige tu operación.'}</p></div><span class="vr-timehint">ELIGE UNA OPERACIÓN</span></header>
