@@ -1,5 +1,5 @@
 /* Evolución crediticia · mismo lenguaje que Explorar › Flujo (tokens --vx-*; Claro, Oscuro y Black). */
-html body #app #page .vcr{display:flex;flex-direction:column;gap:var(--vx-gap-card,14px);width:min(100%,960px);margin:0 auto;padding:0 0 calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text);min-width:0}
+html body #app #page .vcr{display:flex;flex-direction:column;gap:var(--vx-gap-card,14px);width:100%;margin:0;padding:0 0 calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text);min-width:0}
 html body #app #page .vcr *{box-sizing:border-box}
 #page .vcr-hero{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #page .vcr-hero h1{margin:0;font-size:var(--vx-fs-display,32px);font-weight:var(--vx-fw-bold,700);letter-spacing:-.03em;line-height:1.1;color:var(--vx-text)}
@@ -34,6 +34,7 @@ html body #app #page .vcr *{box-sizing:border-box}
 html body #app #page .vcr .vcr-seg button.is-on:not(#vk-x){background:var(--vx-accent-strong);color:var(--vx-on-accent)}
 #page .vcr-plot{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
 #page .vcr-plot svg{display:block;width:100%;height:auto;overflow:visible}
+@media (min-width:791px){#page .vcr-plot{width:100%;max-width:860px;margin-inline:auto}}
 #page .vcr-grid{stroke:var(--vx-hairline);stroke-width:1;stroke-dasharray:2 4}
 #page .vcr-ax{fill:var(--vx-text-3);font-size:11px;font-variant-numeric:tabular-nums}
 #page .vcr-line{fill:none;stroke:var(--vx-accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
