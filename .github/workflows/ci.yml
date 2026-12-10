@@ -113,6 +113,10 @@ jobs:
         run: node tests/certificacion-financiera.js
         env:
           ARRANQUE_BROWSER: ${{ matrix.browser }}
+      - name: Utilización crediticia (recálculo independiente)
+        run: node tests/utilizacion-crediticia.js
+        env:
+          ARRANQUE_BROWSER: ${{ matrix.browser }}
       - name: Capturas y resultados de conciliación
         if: always()
         uses: actions/upload-artifact@v4
