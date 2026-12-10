@@ -37,7 +37,8 @@ const ok=(c,m)=>{assert.ok(c,m);n++};const eq=(a,b,m)=>{assert.strictEqual(a,b,m
    tcd:T.tcd(),tcc:T.tcc(),
    LB:T.ls(D.loans[0]),LA:T.la(D.loans[0]),MB:T.ls(D.loans[1]),tl:T.tl(),
    CP:T.cp(D.certificates[0]),DP:T.cp(D.certificates[1]),cc:T.cc(D.certificates[0]),tcert:T.tcert(),
-   liq:T.liq(),hp:T.hp(td),hpPast:T.hp(ad(-31)),hpMid:T.hp(ad(-25))};
+   liq:T.liq(),hp:T.hp(td),hpPast:T.hp(ad(-31)),hpMid:T.hp(ad(-25)),
+   ...(()=>{D.settings.fx=75;T.inv();return {hpPast75:T.hp(ad(-31)),hpMid75:T.hp(ad(-25)),hpNow75:T.hp(td)}})()};
  });
 
  /* ---------- FASE 2 · Tarjetas ---------- */
@@ -78,10 +79,14 @@ const ok=(c,m)=>{assert.ok(c,m);n++};const eq=(a,b,m)=>{assert.strictEqual(a,b,m
  eq(C(R.hp.cardCredit),C(R.tcc),'Patrimonio: saldo a favor de tarjetas coincide');
  eq(C(R.hp.net),C(R.liq)+C(R.tcert)+C(R.tcc)-C(R.tcd)-C(R.tl),'Patrimonio neto = fondos + certificados + saldo a favor − tarjetas − préstamos');
  /* punto histórico anterior a los consumos: solo apertura de tarjeta y capital de certificados */
- eq(C(R.hpPast.net),C(100000)+C(50000)+C(1000)*60-C(5000),'Patrimonio hace 31 días: fondos + certificados − apertura de tarjeta (préstamos aún no existen)');
+ eq(C(R.hpPast.net),C(100000)+C(50000)+C(1000)*58-C(5000),'Patrimonio hace 31 días: fondos + certificados (USD a la tasa registrada en esa fecha, 58) − apertura de tarjeta');
  eq(C(R.hpPast.debt),C(5000),'Deuda hace 31 días: solo la apertura de la tarjeta');
  /* hace 25 días ya existen consumos y el avance: el avance debe reflejarse en la deuda histórica */
- eq(C(R.hpMid.debt),C(5000)+C(12000.5)+C(3000)+C(100.25)*60+C(80)*60,'Deuda hace 25 días: apertura + consumos + avance de efectivo + USD (el préstamo nace hace 20 días)');
+ eq(C(R.hpMid.debt),C(5000)+C(12000.5)+C(3000)+C(100.25)*58+C(80)*58,'Deuda hace 25 días: apertura + consumos + avance de efectivo + USD (el préstamo nace hace 20 días)');
+ /* Histórico intacto: cambiar la tasa vigente (60 → 75) no reescribe el patrimonio de fechas pasadas; el presente sí se revalúa */
+ eq(C(R.hpPast75.net),C(R.hpPast.net),'Cambiar la tasa de cambio no altera el patrimonio de hace 31 días');
+ eq(C(R.hpMid75.net),C(R.hpMid.net),'Cambiar la tasa de cambio no altera el patrimonio de hace 25 días');
+ ok(C(R.hpNow75.net)!==C(R.hp.net),'El patrimonio de hoy sí usa la tasa vigente');
  ok(errs.length===0,'Sin errores JS: '+errs.join('|'));
  await b.close();console.log('OK certificacion-productos ('+(process.env.ARRANQUE_BROWSER||'chromium')+') — '+n+' comprobaciones');
 })().catch(e=>{console.error(e.message);process.exit(1)});

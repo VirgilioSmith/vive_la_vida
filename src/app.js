@@ -368,6 +368,15 @@ const persist=()=>{
  }catch(e){console.error('Error preparando registro',e);toast('No se pudo preparar el registro; los datos locales permanecen sin alterar.');return false;}
 };
 const fx=(v,c)=>num(v)*(c==='USD'?num(db.settings.fx)||0:1);
+/* Tasa USD→DOP en una fecha pasada: la última registrada en una operación hasta ese día (nunca la tasa actual), para que cambiar la tasa no reescriba el histórico. Hoy o futuro: la vigente. */
+function fxAt(date){
+ const cur=num(db.settings?.fx)||0;if(!date||date>=today())return cur;
+ let best=null,bestD='',first=null,firstD='9999';
+ for(const t of db.transactions||[]){if(t.currency!=='USD'||!(num(t.fxRateSnapshot)>0)||t.fxRateEstimated||!/^\d{4}-\d{2}-\d{2}$/.test(t.date||''))continue;
+  if(t.date<=date&&t.date>=bestD){best=num(t.fxRateSnapshot);bestD=t.date}
+  if(t.date<firstD){first=num(t.fxRateSnapshot);firstD=t.date}}
+ return best||first||cur;
+}
 /* Monto de un movimiento en RD$: usa la tasa guardada con el movimiento; solo si falta, la vigente. */
 const txDop=(t,amount)=>num(amount??t.amount)*((t.currency||'DOP')==='USD'?(num(t.fxRateSnapshot)>0?num(t.fxRateSnapshot):(num(db.settings.fx)||0)):1);
 const xconvert=(v,from,to)=>from===to?num(v):to==='DOP'?fx(v,from):num(v)/(num(db.settings.fx)||1);
@@ -4203,6 +4212,7 @@ function previousYearPoint(ref=today()){
  const d=dateObj(ref);return monthDay(d.getFullYear()-1,d.getMonth()+1,d.getDate());
 }
 function historicalPosition(date){
+ const rate=fxAt(date),fx=(v,c)=>num(v)*(c==='USD'?rate:1);   /* valoriza con la tasa de esa fecha */
  const accounts=db.accounts.reduce((s,a)=>s+fx(getAccountBalance(a,date),a.currency),0);
  const cardDebt=db.cards.reduce((s,c)=>s+['DOP','USD'].reduce((total,cur)=>total+fx(Math.max(0,v12CardHistorical(c,cur,date)),cur),0),0);   /* misma fórmula que el saldo a favor: incluye avances de efectivo */
  const loans=db.loans.reduce((s,l)=>{
