@@ -1134,7 +1134,8 @@ function v985SimplificationWidget(asKpi){
  let d=null;try{d=v89DebtCapacity();}catch(e){}
  const sumKind=k=>d?d.lines.filter(x=>x.kind===k).reduce((t,x)=>t+v99MoneyInDop(x.amount,x.currency),0):0;
  const pending=d?d.monthly:0,full=d&&d.basis==='remaining'?d.fullMonthly:0;
- const paidShare=full>0?100*(1-Math.min(1,pending/full)):0;
+ let paidShare=full>0?100*(1-Math.min(1,pending/full)):0;
+ try{const rc=v560ReconcileCommitments(v99Period(period));if(rc&&rc.total>0)paidShare=100*Math.min(1,rc.paid/rc.total)}catch(e){}
  const ratio=d&&Number.isFinite(d.ratio)?d.ratio:null,health=ratio===null?0:Math.max(0,Math.min(100,100-ratio));
  const room=d&&d.balance!==null?d.balance:0;
  let budgetTxt=null;try{const bs=v290BudgetSnapshot(period);if(bs&&bs.allocated>0)budgetTxt=Math.round(bs.percent)+'% usado';}catch(e){}
@@ -1293,7 +1294,7 @@ function v1149Pct(){
  return k=>`<small class="v1149-pct" title="Participación en los compromisos pendientes del mes">${sum>0?(Math.round((by[k]||0)/sum*1000)/10).toFixed(1).replace(/\.0$/,''):'0'}%</small>`;
 }
 function mobileHome(){
- const m=monthStats(),liquid=totalLiquid(),debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
+ const m=monthStats(),liquid=totalLiquid(),closing=Number.isFinite(m.ending)?m.ending:liquid,debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
  // Exclusivamente obligaciones por pagar: nunca sumar préstamos por cobrar.
  const commitments=v99PendingForPeriod(ui.month).filter(o=>Number(o.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||'')));
  const monthlyBurden=v89DebtCapacity().monthly;
@@ -1337,7 +1338,7 @@ function mobileHome(){
    <!-- V319: tarjeta resumen redundante eliminada; presupuesto sigue en su módulo. -->
    <section data-v105-widget="commitments" class="vive-mobile-commitments" aria-label="Desglose de compromisos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TUS OBLIGACIONES</span><h2>Compromisos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div><div class="vive-mobile-commitment-value" title="Total comprometido: ${money(monthlyBurden,'DOP',2)}">${money(monthlyBurden)}</div><div class="vive-mobile-commitment-foot">${v82CapacityBadge(monthlyBurden)}<span class="v82-late-pill${late.length?' has-late':''}">${late.length?late.length+' pago'+(late.length===1?'':'s')+' vencido'+(late.length===1?'':'s'):'Sin pagos vencidos'}</span></div><div class="v36-commitment-list" aria-label="Pagos desglosados por tipo">${commitmentBreakdown}</div></section>
    <section data-v105-widget="payments" class="vive-mobile-dues" aria-label="Próximos pagos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TU CALENDARIO</span><h2>Próximos pagos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div>${paymentsHtml||'<p class="vive-mobile-empty-dues">No tienes pagos pendientes registrados.</p>'}</section>
-   <section data-v105-widget="net" class="vive-mobile-net-card v36-month-capsule" aria-label="Balance del mes"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RESUMEN MENSUAL</span><h2>Balance del mes</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="advanced">Ver análisis ${icon('up')}</button></div><div class="v36-month-columns"><span><small>Ingresos</small><strong class="v36-income">${money(m.income)}</strong></span><span><small>Egresos</small><strong class="v36-expense">${money(m.expense)}</strong></span></div><div class="v36-month-columns v36-month-closing"><span><small>Neto</small><strong class="vive-mobile-net-value ${m.net<0?'negative':''}" title="Ingresos menos egresos: ${money(m.net,'DOP',2)}">${money(m.net)}</strong></span><span><small>Saldo final</small><strong title="Efectivo y cuentas: ${money(liquid,'DOP',2)}">${money(liquid)}</strong></span></div></section>
+   <section data-v105-widget="net" class="vive-mobile-net-card v36-month-capsule" aria-label="Balance del mes"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RESUMEN MENSUAL</span><h2>Balance del mes</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="advanced">Ver análisis ${icon('up')}</button></div><div class="v36-month-columns"><span><small>Ingresos</small><strong class="v36-income">${money(m.income)}</strong></span><span><small>Egresos</small><strong class="v36-expense">${money(m.expense)}</strong></span></div><div class="v36-month-columns v36-month-closing"><span><small>Neto</small><strong class="vive-mobile-net-value ${m.net<0?'negative':''}" title="Ingresos menos egresos: ${money(m.net,'DOP',2)}">${money(m.net)}</strong></span><span><small>Saldo final</small><strong title="Cierre del mes en cuentas: ${money(closing,'DOP',2)} · Hoy en cuentas: ${money(liquid,'DOP',2)}">${money(closing)}</strong></span></div></section>
    <section data-v105-widget="chart" class="v105-mobile-extra" aria-label="Gráfico de ingresos y egresos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">EVOLUCIÓN</span><h2>Ingresos y egresos</h2></div></div>${mobileMiniTrend()}</section>
    <section data-v105-widget="people" class="v105-mobile-extra" aria-label="Compromisos entre personas"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RELACIONES</span><h2>Entre personas</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="personal">Ver relaciones ${icon('up')}</button></div><div class="v105-mobile-people"><span><small>Por cobrar</small><strong>${money(personalTotals().receivable)}</strong></span><span><small>Por devolver</small><strong>${money(personalTotals().payable)}</strong></span></div></section>
    ${v273OverviewExtraWidgets()}
@@ -21322,7 +21323,7 @@ function vIntelBuildSnapshot(date){
   for(const [k,v] of Object.entries(byKey)){const ms=[...v.months].sort();if(ms.length<3)continue;const last3=ms.slice(-3);const cons=last3.every((m,i)=>i===0||(()=>{const a=new Date(last3[i-1]+'-01'),b=new Date(m+'-01');return (b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()===1})());if(!cons)continue;const a=last3.map(m=>v.amts[m]);const mx=Math.max(...a),mn=Math.min(...a);if(mn<=0||mx/mn>1.15||a[0]<500)continue;snap.recurringCandidates.push({key:k,label:v.label,months:last3.length,amountDop:a[2]})}
  }catch(_){}
  // Presupuesto (mismo cálculo que Inicio)
- try{const b=v290BudgetSnapshot(ym);snap.budget=b&&b.allocated>0?{allocated:b.allocated,spent:b.spent,percent:b.percent}:null}catch(_){snap.budget=null}
+ try{const b=v290BudgetSnapshot(ym);let toDate=b?b.spent:0;if(b&&ym===today().slice(0,7)){const [yy,mm]=ym.split('-').map(Number);toDate=Math.max(0,budgetCoveredSpend(v102MonthlyTotalsRaw(yy,mm,db.transactions.filter(x=>x.date<=today()),false),ym))}snap.budget=b&&b.allocated>0?{allocated:b.allocated,spent:b.spent,spentToDate:toDate,percent:b.percent}:null}catch(_){snap.budget=null}
  // Certificados
  snap.certificates=[];try{for(const c of db.certificates||[]){if(hidden(c)||!c.maturityDate)continue;snap.certificates.push({id:c.id,bank:bankOf(c),name:c.name||'Certificado',days:diffDays(c.maturityDate,t),capitalDop:cvt(certificateCapital(c),c.currency||'DOP')})}}catch(_){}
  // Entre personas
@@ -21450,7 +21451,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=7','discovery.js?v=12','ui.js?v=41'];
+ const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=8','discovery.js?v=12','ui.js?v=41'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }

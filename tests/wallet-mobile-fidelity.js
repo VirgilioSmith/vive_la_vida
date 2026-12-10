@@ -61,10 +61,10 @@ const screenshot=async(p,dir,name)=>p.screenshot({path:path.join(dir,name+'.png'
    try{
     await p.evaluate(()=>window.__T.go('wallet'));
     const wallet=p.locator('.v68-wallet');await wallet.waitFor();
-    assert.equal(await p.locator('.v68-wallet > .v1244-state').count(),1,'Crédito no es primera tarjeta');
+    assert.equal(await p.locator('.v68-wallet > .v1244-state:not(.v1244-percard)').count(),1,'Crédito no es primera tarjeta');
     assert.equal(await p.locator('.v68-wallet > .v1244-cutpanel').count(),1);
     assert.equal(await p.locator('.v68-wallet > .v371-card-return').count(),1);
-    assert.equal(await p.locator('.v68-wallet > .v1301-distribution').count(),1);
+    assert.equal(await p.locator('.v68-wallet > .v1301-distribution').count(),0,'El consumo vive en Bancos, no en Wallet móvil');
     await p.getByRole('heading',{name:'Estado del crédito',exact:true}).waitFor();
     assert.equal(await p.locator('.v68-wallet > .v266-gallery').count(),1,'El carrusel debe ser visible fuera del menú +');
     assert.ok(await visible(p.locator('.v68-wallet > .v266-gallery')),'El carrusel de tarjetas está oculto');
@@ -115,7 +115,7 @@ const screenshot=async(p,dir,name)=>p.screenshot({path:path.join(dir,name+'.png'
       const r=s=>document.querySelector(s)?.getBoundingClientRect();
       const first=r('.v68-wallet-gallery > .v68-wallet-face:first-child');
       const summary=r('.v68-wallet > .wallet-mobile-summary');
-      const state=r('.v68-wallet > .v1244-state');
+      const state=r('.v68-wallet > .v1244-state:not(.v1244-percard)');
       const paint=document.querySelector('.v68-wallet-gallery > .v68-wallet-face:first-child .v277-physical-card');
       return {firstLeft:first?.left,firstRight:first?.right,summaryLeft:summary?.left,
         stateLeft:state?.left,chip:getComputedStyle(paint,'::after').content};
@@ -129,7 +129,7 @@ const screenshot=async(p,dir,name)=>p.screenshot({path:path.join(dir,name+'.png'
     run.checks.push({screen:'encabezado-carrusel',top});
 
     const gauge=await p.locator('.v1244-gauge b').innerText();assert.match(gauge,/^-?\d+(\.\d+)?%$/);
-    const glass=await p.locator('.v1244-state').evaluate(el=>{const x=getComputedStyle(el);const m=x.backgroundColor.match(/[\d.]+/g)||[];return 'fondo '+x.backgroundColor+' · imagen '+(x.backgroundImage!=='none')});
+    const glass=await p.locator('.v1244-state:not(.v1244-percard)').evaluate(el=>{const x=getComputedStyle(el);const m=x.backgroundColor.match(/[\d.]+/g)||[];return 'fondo '+x.backgroundColor+' · imagen '+(x.backgroundImage!=='none')});
     /* Política de materiales (Fase 03): el contenido es vidrio translúcido sin backdrop-filter; solo la interacción desenfoca. */
     assert.ok(!/rgb\(255, 255, 255\)/.test(glass.split(' · ')[0]),'Superficie de contenido translúcida, no blanca opaca: '+glass);
     let g=await readGeometry(p);assertGeometry(g,theme+' '+width+' inicio',width);run.checks.push({screen:'estado',gauge,glass,geometry:g});
@@ -170,7 +170,7 @@ const screenshot=async(p,dir,name)=>p.screenshot({path:path.join(dir,name+'.png'
      assert.ok(shares.length>0,'Faltan porcentajes individuales de consumo');
      const total=shares.map(t=>parseFloat(t)).reduce((a,b)=>a+b,0);
      assert.ok(Math.abs(total-100)<=shares.length*.051,'Participación no suma 100%: '+total);
-    }else assert.ok(await p.locator('.wallet-mobile-empty-consumption').count()||await p.locator('.v1301-distribution p').count(),'Falta estado de consumo sin datos');
+    }else assert.equal(await p.locator('.v1301-distribution').count(),0,'Wallet móvil no incluye consumo');
     run.checks.push({screen:'consumo',shares,segments});
     /* Selección individual con carrusel restaurado, además de acceso por lista. */
     const row=p.locator('.wallet-mobile-select-card').first();

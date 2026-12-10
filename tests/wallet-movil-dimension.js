@@ -9,7 +9,7 @@ const OUT=path.join(__dirname,'..','test-results','auditoria','wallet-movil-dime
   process.env.THEME=theme;process.env.TOUCH='1';const {ctx,p}=await open(b,w,844);const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.evaluate(()=>window.__T.go('wallet'));await p.waitForSelector('.v266-gallery');await p.waitForTimeout(500);
   const g=await p.evaluate(()=>{const R=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {t:Math.round(r.top+scrollY),h:Math.round(r.height),w:Math.round(r.width),l:Math.round(r.left)}};
-   const vw=innerWidth;const face=R('.v68-wallet-face'),sum=R('.wallet-mobile-summary'),ctl=R('.v1244-state'),dots=R('.v266-dots'),act=document.querySelector('.v266-wallet-actions button>span').getBoundingClientRect();
+   const vw=innerWidth;const face=R('.v68-wallet-face'),sum=R('.wallet-mobile-summary'),ctl=R('.v1244-state:not(.v1244-percard)'),dots=R('.v266-dots'),act=document.querySelector('.v266-wallet-actions button>span').getBoundingClientRect();
    return {vw,face,sum,ctl,dots,circ:Math.round(act.width),circH:Math.round(act.height),ovX:document.documentElement.scrollWidth-vw,
     gapDotsSum:sum.t-(dots.t+dots.h),gapSumCtl:ctl.t-(sum.t+sum.h),
     clip:[...document.querySelectorAll('.v266-wallet *')].filter(e=>!e.closest('.vi-strip')&&e.children.length===0&&/(RD\$|US\$)\s?\d/.test(e.textContent)&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,14)),

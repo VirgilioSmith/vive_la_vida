@@ -198,7 +198,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await p.locator('#cardForm [name="name"]').inputValue(),await p.evaluate(()=>window.__T.dbg().cards[0].name));
     await closeForm();
     assert.equal(await p.locator('.v1244-cuthead > .wallet-cut-status').count(),1);
-    const glass=await p.locator('.v1244-state').evaluate(el=>{
+    const glass=await p.locator('.v1244-state:not(.v1244-percard)').evaluate(el=>{
      const css=getComputedStyle(el);
      return [css.backdropFilter||css.webkitBackdropFilter,css.borderTopLeftRadius];
     });
@@ -232,7 +232,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     });
     assert.equal(await faces.first().getAttribute('aria-label'),'Seleccionar Créditos generales');
     await noConsumptionHistory();
-    const consumption=p.locator('.v1301-distribution[data-v1301-kind="consumption"]'),state=p.locator('.v1244-state'),limits=state.locator('.v1301-limit-breakdown');
+    const consumption=p.locator('.v1301-distribution[data-v1301-kind="consumption"]'),state=p.locator('.v1244-state:not(.v1244-percard)'),limits=p.locator('.v1244-percard .v1301-limit-breakdown');
     assert.equal(await consumption.evaluate(el=>el.previousElementSibling.classList.contains('v371-card-return')),true,'Sin panel ni espacio reservado entre beneficios y consumo');
     assert.equal(await state.locator('h2').innerText(),'Estado del crédito');
     assert.equal(await p.locator('.v1301-distribution[data-v1301-kind="limits"]').count(),0);
@@ -240,7 +240,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await p.getByText('Límite por tarjeta',{exact:true}).count(),0);
     assert.equal(await limits.count(),1);
     assert.equal(await state.locator('.v1244-limits').count(),1);
-    assert.deepEqual(await state.evaluate(el=>[...el.children].map(c=>c.className)),['v266-panel-heading','wallet-mobile-tools','v1244-main','v1301-limit-breakdown']);   // el bloque de cortes vive ahora fuera del panel de estado
+    assert.deepEqual(await state.evaluate(el=>[...el.children].map(c=>c.className)),['v266-panel-heading','wallet-mobile-tools','v1244-main']);   // el detalle por tarjeta es una sección propia al final
     assert.ok(await p.locator('.v1244-cutbox').count()>=1,'El bloque de cortes sigue presente en Wallet');
     assert.deepEqual(await state.locator('.v1244-main').evaluate(el=>[...el.children].map(c=>c.classList.contains('v1244-gauge')?'gauge':c.className)),['gauge','v1244-limits']);
     if(await state.locator('.v1244-cutbox').count())assert.ok(await state.evaluate(el=>{const main=el.querySelector('.v1244-main').getBoundingClientRect(),rank=el.querySelector('.v1301-limit-breakdown').getBoundingClientRect(),cuts=el.querySelector('.v1244-cutbox').getBoundingClientRect();return main.bottom<=rank.top&&rank.bottom<=cuts.top&&el.scrollWidth<=el.clientWidth+1}),'Desglose después del límite y antes de los cortes, sin desbordamiento');

@@ -66,7 +66,6 @@ La CI (`.github/workflows/ci.yml`) ejecuta `tests/arranque.js` y las suites de W
 ## Gráficos financieros (datos reales, sin simulaciones)
 
 * **Wallet · Evolución del crédito utilizado:** serie del **saldo** de deuda por fecha (no consumos acumulados) con `v12CardHistorical` (compras, avances, pagos, reembolsos, intereses y comisiones, DOP/USD); US$ a la tasa vigente; fechas anteriores al inicio conocido no se dibujan. Su último punto = «Deuda utilizada». PC: bajo «Mis productos» y «Estado del crédito»; móvil: bajo «Estado del crédito». Prueba: `node tests/wallet-evolucion.js`.
-* **Analítica avanzada · Rendimiento financiero:** una superficie con Ingresos, Egresos, Neto y Saldo final (`monthlyTotals`), línea blanca y comparación punteada; sin historial comparable muestra «Sin referencia». Prueba: `node tests/rendimiento-financiero.js`.
 * **Escenarios extremos:** `node tests/escenarios-extremos.js` fuerza datos vacíos, negativos, enormes, sin tasa, fechas/importes inválidos y comprueba que ninguna página muestre «NaN/undefined».
 
 ## Ingresos anticipados · Bonificación y Doble sueldo
