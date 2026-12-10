@@ -11085,10 +11085,11 @@ document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('[data-act^="cred"]');if(!el)return;
  const act=el.dataset.act,id=el.dataset.id||'';
  switch(act){
-  case 'credUtilCur':case 'credUtilPer':{/* Mantiene el panel en la misma posición de la pantalla: render() reconstruye la página y la desplazaba. */
-   const pn=()=>document.querySelector('.vcr-util'),t0=pn()?.getBoundingClientRect().top;
+  case 'credUtilCur':case 'credUtilPer':{/* Solo se redibuja el panel (no toda la página): así no hay salto, parpadeo ni pérdida de posición. */
    if(act==='credUtilCur')ui.credUtilCur=VCR_UTIL_CUR.some(x=>x[0]===id)?id:'ALL';else ui.credUtilPer=VCR_UTIL_PER.some(x=>x[0]===id)?id:'3m';
-   render();const t1=pn()?.getBoundingClientRect().top;if(t0!==undefined&&t1!==undefined)window.scrollBy(0,t1-t0);break}
+   const pn=el.closest('.vcr-util');
+   if(pn){const keep=el.dataset.act,sy=window.scrollY;pn.outerHTML=vCrUtil(vCrModel(),pn.dataset.utilCard||'');window.scrollTo(window.scrollX,sy);document.querySelector(`.vcr-util [data-act="${keep}"][data-id="${id}"]`)?.focus({preventScroll:true})}else render();
+   break}
   case 'credPeriod':ui.credPeriod=VCR_PERIODS.some(p=>p[0]===id)?id:'all';render();break;
   case 'credAddEvent':vCrEventForm(id);break;
   case 'credEditHist':ui.credHistCard=id;vCrCardHistForm(id);break;
