@@ -24,6 +24,13 @@ async function checkPrimary(page,selector,color){
  assert.ok(background.includes(color),`Color de ${selector}: ${background}`);
 }
 
+async function checkAccent(page,selector,redColor){
+ const button=page.locator(selector);
+ await button.waitFor({state:'visible'});
+ const background=await button.evaluate(el=>getComputedStyle(el).background);
+ assert.ok(!background.includes(redColor),`El pago de tarjeta usa el acento de la persona, no el rojo de egreso: ${selector} ${background}`);
+}
+
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -61,9 +68,9 @@ async function checkPrimary(page,selector,color){
      await p.evaluate(()=>closeModal());
     }
     await openTransaction(p,'card_payment');
-    await checkPrimary(p,'.studio-next:visible',operations[1][2]);
+    await checkAccent(p,'.studio-next:visible',operations[1][2]);
     await p.locator('.studio-next:visible').click();
-    await checkPrimary(p,'.form-foot button[type=submit]:visible',operations[1][2]);
+    await checkAccent(p,'.form-foot button[type=submit]:visible',operations[1][2]);
     await p.evaluate(()=>closeModal());
     for(const type of ['payLoan','extraLoan']){
      await p.evaluate(type=>{

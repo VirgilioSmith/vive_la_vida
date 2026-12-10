@@ -50098,6 +50098,9 @@ html body #modal-root#modal-root :is(
  .modal:has(:is([data-mode=spend],[data-mode=service],[data-mode=cardpay],[data-special=loan],#personalPaymentForm,#recurringPaymentConfirmForm,#annualFeeForm)),
  .modal:has(:is(input[name=type],select[name=type] option:checked):is([value=expense],[value=card_charge],[value=card_payment],[value=loan_payment]))
 ){--vMov-operation:var(--operation-outflow);--v953-accent:var(--vMov-operation)}
+/* Pago de tarjeta: usa el acento elegido por la persona (no el rojo de egreso). */
+html body #modal-root#modal-root#modal-root .modal:has(:is(form.vop-cardpay,[data-mode=cardpay],:is(input[name=type],select[name=type] option:checked)[value=card_payment])){--vMov-operation:var(--vive-theme-color,#6d69f1);--v953-accent:var(--vMov-operation)}
+html body:not(.theme-dark):not(.theme-black) #modal-root#modal-root#modal-root .modal:has(:is(form.vop-cardpay,[data-mode=cardpay],:is(input[name=type],select[name=type] option:checked)[value=card_payment])){--vMov-operation:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 84%,#10123a);--v953-accent:var(--vMov-operation)}
 html body #modal-root#modal-root#modal-root .v749-layer[data-v749-mode]{
  --v749-accent:var(--vMov-operation)!important;
  --v749-accent-strong:var(--vMov-operation)!important;
@@ -50139,7 +50142,7 @@ html body #modal-root#modal-root#modal-root .modal:has(:is(
 }
 
 html body #modal-root#modal-root#modal-root form.studio-form[data-mode=cardpay]{
- --pay-accent:var(--operation-outflow);
+ --pay-accent:var(--vMov-operation,var(--vive-theme-color,#6d69f1));   /* acento de la persona, no el rojo de egreso */
 }
 html body #modal-root#modal-root#modal-root form.other-studio-form[data-special=loan]{
  --os-accent:var(--operation-outflow)!important;
