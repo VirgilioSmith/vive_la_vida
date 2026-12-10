@@ -10571,7 +10571,7 @@ function vExpensesPc(){
 }
 
 /* ===== Flujo (Movimientos → Flujo → Flujo | Ingresos | Egresos) · motor compartido ===== */
-function vFlowIncomeMonth(m){const t=monthlyTotals(Number(m.slice(0,4)),Number(m.slice(5,7)));const d=vExpMonth(m);return rnd(num(t.income)+d.pay)}
+function vFlowIncomeMonth(m){return vIncMonth(m).total}
 /* Flujo del mes (única fuente para Inicio, Explorar, Egresos y Flujo): egresos = vExpMonth (incluye retenciones de nómina) e ingresos con el mismo criterio; neto = ingresos − egresos. */
 function vMonthFlow(m){const income=vFlowIncomeMonth(m),expense=vExpMonth(m).total;return {income,expense,net:rnd(income-expense)}}
 function vFlowTabs(active){
@@ -11147,6 +11147,8 @@ function vIncMonth(m){
  const out={formal:0,informal:0,other:0,interest:0,benefits:0,total:0,txs:[]};
  for(const t of db.transactions||[]){if(!String(t.date||'').startsWith(m)||!['income','card_reward','bank_reward','personal_settlement'].includes(t.type))continue;
   const a=vIncAmount(t);if(a<=0)continue;const c=vIncClass(t);out[c]+=a;out.total+=a;out.txs.push({t,c,a})}
+ /* Ingreso bruto: lo cobrado en cuentas + las retenciones de nómina (AFP, SFS, ISR…), que Egresos cuenta como egreso; así Ingresos − Egresos = Neto en todas las vistas. */
+ const ded=num(vExpMonth(m).pay);if(ded>0){out.formal+=ded;out.total+=ded;out.deductions=rnd(ded)}
  for(const k of ['formal','informal','other','interest','benefits','total'])out[k]=rnd(out[k]);
  if(V_INC_MEMO.size>400)V_INC_MEMO.clear();V_INC_MEMO.set(key,out);return out;
 }

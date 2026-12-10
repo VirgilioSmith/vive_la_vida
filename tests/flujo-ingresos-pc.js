@@ -56,28 +56,28 @@ async function run(browser,{theme,palhex,width=1440,height=900,shot}){
  await p.locator('.vflow-tabs button',{hasText:'Ingresos'}).click();await p.waitForSelector('.vinc-kpi');
  ok(await p.locator('.vexp-seg .is-on').innerText()==='Año','el período se conserva al cambiar a Ingresos');
  k=await p.locator('.vinc-kpi strong').allInnerTexts();
- assert.equal(num(k[0]),191000,`[${tag}] Año: ingresos = 101,000 + 90,000: ${k[0]}`);
+ assert.equal(num(k[0]),210156,`[${tag}] Año: ingresos brutos = 101,000 + 90,000 cobrados + 19,156 de retenciones de nómina: ${k[0]}`);
  await p.locator('.vflow-tabs button',{hasText:'Egresos'}).click();await p.waitForSelector('.vexp-kpi');
  ok(await p.locator('.vexp-seg .is-on').innerText()==='Año','el período se conserva en Egresos');
  await p.locator('.vflow-tabs button',{hasText:'Ingresos'}).click();await p.locator('.vexp-seg button',{hasText:'Mes'}).click();
  // Ingresos · Resumen
  assert.deepEqual(await p.locator('.vinc-kpi>div>span:first-child').allInnerTexts(),['Ingresos del período','Trabajo formal','Trabajo informal · Joseo','Previsto / mes']);
  k=await p.locator('.vinc-kpi strong').allInnerTexts();
- assert.equal(num(k[0]),101000);assert.equal(num(k[1]),80000);assert.equal(num(k[2]),20000);
- ok(/79\.2% del total/.test(await p.locator('.vinc-k2').innerText()),'formal = 79.2% del total');
+ assert.equal(num(k[0]),110578);assert.equal(num(k[1]),89578);assert.equal(num(k[2]),20000);
+ ok(/81.0% del total/.test(await p.locator('.vinc-k2').innerText()),'formal = 81.0% del total');
  ok(/Proyección mensual/.test(await p.locator('.vinc-k4').innerText()),'Previsto / mes diferenciado de lo recibido');
  const pct=(await p.locator('.vinc-crow em').allInnerTexts()).reduce((n,x)=>n+num(x),0);ok(Math.abs(pct-100)<.3,'la composición suma 100%: '+pct);
- const comp=(await p.locator('.vinc-crow b').allInnerTexts()).reduce((n,x)=>n+num(x),0);assert.equal(comp,101000,`[${tag}] la composición reconcilia con el total`);
+ const comp=(await p.locator('.vinc-crow b').allInnerTexts()).reduce((n,x)=>n+num(x),0);assert.equal(comp,110578,`[${tag}] la composición reconcilia con el total`);
  ok(await p.locator('.vinc-seg').count()>=3,'la dona dibuja un segmento por origen (formal, informal, otros)');
  ok(await p.locator('.vinc-bottom .vinc-card').count()===3,'tres tarjetas inferiores');
  // gráfico: acumulado e interanual
  await p.locator('.vinc-evo .vexp-kind button',{hasText:'Acumulado'}).click();ok(await p.locator('.vinc-evo .vexp-kind .is-on').innerText()==='Acumulado','toggle Acumulado');
- ok(/RD\$190(\.0)?K/.test(await p.locator('.vinc-evo .vexp-bubt').textContent()),'acumulado formal+informal = 190K (otros 1K solo en composición): '+await p.locator('.vinc-evo .vexp-bubt').textContent());
+ ok(/RD\$209\.2K/.test(await p.locator('.vinc-evo .vexp-bubt').textContent()),'acumulado formal (con retenciones de nómina) + informal = 209.2K (otros 1K solo en composición): '+await p.locator('.vinc-evo .vexp-bubt').textContent());
  await p.locator('.vinc-evo .vexp-kind button',{hasText:'Interanual'}).click();ok(await p.locator('.vinc-prev').count()>=1,'Interanual compara con el año anterior');
  await p.locator('.vinc-evo .vexp-kind button',{hasText:'Mensual'}).click();
  // Histórico
  await p.locator('.vexp-seg button',{hasText:'Histórico'}).click();
- k=await p.locator('.vinc-kpi strong').allInnerTexts();assert.equal(num(k[0]),191000,`[${tag}] histórico = todo lo registrado`);
+ k=await p.locator('.vinc-kpi strong').allInnerTexts();assert.equal(num(k[0]),210156,`[${tag}] histórico = todo lo registrado (bruto, con retenciones de nómina)`);
  await p.locator('.vexp-seg button',{hasText:'Mes'}).click();
  // vista única: sin barra de pestañas secundaria; Resumen contiene todo
  ok(await p.locator('.vinc-tabs').count()===0,'Ingresos no tiene pestañas secundarias');
