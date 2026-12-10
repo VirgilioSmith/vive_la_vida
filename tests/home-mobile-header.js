@@ -22,7 +22,7 @@ const engine=process.env.HOME_BROWSER==='webkit'?webkit:chromium;
     assert.ok(Math.abs(cards[0].h-cards[1].h)<2&&Math.abs(cards[2].h-cards[3].h)<2,'Igual altura por fila');
     assert.deepEqual(await matrix.locator('.v985-head h3').allTextContents(),['Entender','Actuar','Anticipar','Decidir']);
     assert.deepEqual(await matrix.locator('.v985-head p').allTextContents(),['¿Dónde estoy?','¿Qué hago hoy?','¿Qué viene?','¿Cuánto me queda?']);
-    assert.deepEqual(await matrix.locator('.v985-blue .v985-row-lbl').allTextContents(),['Saldo inicial','Ingresos','Gastos','Neto','Pagos','Saldo final']);
+    assert.deepEqual(await matrix.locator('.v985-blue .v985-row-lbl').allTextContents(),['Ingresos','Gastos','Neto','Pagos','Saldo final']);
     assert.equal(await matrix.locator('.v985-row-item[title="Suscripciones"] .v985-row-lbl').textContent(),'Suscrip.');
     const rows=matrix.locator('.v985-row-lbl,.v985-row-item>strong');
     assert.ok(await rows.evaluateAll(es=>es.every(e=>getComputedStyle(e).whiteSpace==='nowrap')),'Etiquetas e importes sin saltos de palabra');

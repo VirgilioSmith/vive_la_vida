@@ -50356,3 +50356,12 @@ html body #modal-root .v923-horizon button{display:flex;align-items:center;justi
 html body #modal-root .v923-horizon button span{min-width:22px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 14%,transparent);color:var(--vx-accent-strong,#8e3b54)}
 html body #modal-root .v923-horizon button.is-on{background:var(--vx-accent-strong,#8e3b54);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 30%,transparent)}
 html body #modal-root .v923-horizon button.is-on span{background:rgba(255,255,255,.25);color:#fff}
+
+/* Movimientos · Por producto: tarjetas con el logo de su red (Visa/Mastercard) y cuentas, préstamos y certificados con el logo del banco, siempre sin fondo. */
+html body #app#app .v708-product-badge{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;width:48px;height:36px;min-width:48px;color:var(--vive-theme-color,#4f4aa8)}
+html body #app#app .v708-product-badge:has(.bank-photo-mark){width:44px;height:44px;min-width:44px}
+html body #app#app .v708-product-badge .bank-photo-mark{background:none!important;box-shadow:none!important;border-radius:0}
+html body #app#app .v708-product-badge .credit-network{color:#1a1f71!important;transform:none;font-size:20px;letter-spacing:-1.4px;line-height:1}
+html body #app#app .v708-product-badge .credit-network-mastercard b{display:none}
+html body #app#app .v708-product-badge .credit-network-mastercard .network-circles{transform:none}
+html body:is(.theme-black,.theme-dark) #app#app .v708-product-badge .credit-network-visa{color:#fff!important}
