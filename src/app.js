@@ -1154,8 +1154,6 @@ function v985SimplificationWidget(asKpi){
  const room=d&&d.balance!==null?d.balance:0;
  let budgetTxt=null;try{const bs=v290BudgetSnapshot(period);if(bs&&bs.allocated>0)budgetTxt=Math.round(bs.percent)+'% usado';}catch(e){}
  const mini=(ico,label,val,attrs,cls='')=>`<button type="button" class="v985-mini ${cls}" ${attrs} aria-label="${sanitize(label)}" title="${sanitize(label)}"><span class="v985-mini-ico">${v985Svg(V985_ICO[ico],22)}</span><strong>${sanitize(label)}</strong>${val===null?'':`<small>${typeof val==='string'?sanitize(val):money(val)}</small>`}</button>`;
- const compact=v=>Math.abs(v)>=1e6?'RD$'+(v/1e6).toLocaleString('es-DO',{maximumFractionDigits:2})+'M':money(v);
- const stat=(ico,label,val)=>`<div class="v985-stat"><span class="v985-stat-ico">${v985Svg(V985_ICO[ico],22)}</span><div><small>${sanitize(label)}</small><strong title="${sanitize(money(val))}">${compact(val)}</strong></div></div>`;
  const head=(id,title,question,action)=>`<header class="v985-head"><h3 id="v985-${id}">${title}</h3><button type="button" class="v985-go" ${action} aria-label="Abrir ${title}">${v985Svg(V985_ICO.chev,16)}</button><p>${question}</p></header>`;
  const row=(ico,label,val,attrs)=>{const shortLabel=({Transferencias:"Transf.",Suscripciones:"Suscrip."})[label]||label;return `<button type="button" class="v985-row-item" ${attrs} title="${sanitize(label)}" aria-label="${sanitize(label+" "+money(val))}"><span class="v985-row-ico" aria-hidden="true">${v985Svg(V985_ICO[ico],20)}</span><span class="v985-row-lbl">${sanitize(shortLabel)}</span><strong>${money(val)}</strong></button>`;};
  const dotted=Math.round(paidShare);
@@ -1164,7 +1162,7 @@ function v985SimplificationWidget(asKpi){
  <div class="v985-grid">
   <article class="v985-card v985-green" aria-labelledby="v985-understand">${head('understand','Entender','¿Dónde estoy?','data-act="navigate" data-id="patrimony"')}
    <div class="v985-body"><div class="v985-figure"><strong>${money(net)}</strong></div>${delta===null?'':`<span class="v985-delta ${delta<0?'down':'up'}">${delta>=0?'▲ ':'▼ '}${deltaTxt}</span>`}${spark}</div>
-   <div class="v985-stats">${stat('layers','Activos',assets)}${stat('layers','Pasivos',debt)}</div></article>
+   <div class="v985-list v985-list-pos">${row('layers','Activos',assets,'data-act="navigate" data-id="patrimony"')}${row('layers','Pasivos',debt,'data-act="navigate" data-id="patrimony"')}</div></article>
   <article class="v985-card v985-blue" aria-labelledby="v985-act">${head('act','Actuar','¿Qué hago hoy?','data-act="newTransaction"')}
    <div class="v985-list">${row('plusC','Ingresos',inc,'data-act="newTransaction" data-type="income"')}${row('minusC','Gastos',exp,'data-act="newTransaction" data-type="expense"')}${row('trend','Neto',netM,'data-act="navigate" data-id="analytics"')}${row('card','Pagos',rnd(paidM),'data-act="navigate" data-id="pressure"')}${row('bank','Saldo final',endM,'data-act="navigate" data-id="balance"')}</div></article>
   <article class="v985-card v985-orange" aria-labelledby="v985-anticipate">${head('anticipate','Anticipar','¿Qué viene?','data-act="navigate" data-id="pressure"')}
@@ -12690,12 +12688,19 @@ let v55DetailHtml=null;
      let cr=adv.querySelector('.fastx-credit');
      let info=null;
      try{
-      const src=f.elements.paymentSource?.value||'account',c=src==='card'?card(f.elements.cardId?.value):null,ccy=f.elements.currency?.value==='USD'?'USD':'DOP';
-      if(c){const st=cardStatus(c,ccy);if(num(st.limit)>0){const avail=Math.max(0,rnd(num(st.available))),amt=Math.max(0,rnd(num(f.elements.amount?.value)));info={before:avail,after:Math.max(0,rnd(avail-amt)),deficit:rnd(Math.max(0,amt-avail)),ccy}}}
+      /* Balance: tarjeta → saldo adeudado; cuenta o efectivo → saldo de la cuenta (en su moneda). Ingreso suma, gasto resta. */
+      const isSpend=!!f.elements.paymentSource,src=f.elements.paymentSource?.value||'account',amt=Math.max(0,rnd(num(f.elements.amount?.value)));
+      if(src==='card'){
+       const c=card(f.elements.cardId?.value),ccy=f.elements.currency?.value==='USD'?'USD':'DOP';
+       if(c){const st=cardStatus(c,ccy);if(num(st.limit)>0){const bal=rnd(num(st.balance));info={before:bal,after:rnd(bal+amt),deficit:rnd(Math.max(0,amt-num(st.available))),ccy}}}
+      }else{
+       const a=account(f.elements.accountId?.value);
+       if(a){const ccy=a.currency==='USD'?'USD':'DOP',bal=rnd(num(getAccountBalance(a)));info=isSpend?{before:bal,after:rnd(bal-amt),deficit:a.kind==='credit'?0:rnd(Math.max(0,amt-bal)),ccy}:{before:bal,after:rnd(bal+amt),deficit:0,ccy}}
+      }
      }catch(_){}
      if(!info){if(cr)cr.remove()}
      else{
-      if(!cr){cr=document.createElement('div');cr.className='fastx-credit';cr.innerHTML='<div class="fastx-sub">CRÉDITO DISPONIBLE</div><div class="fastx-credit-grid"><div><small>ANTES</small><strong data-k="b"></strong></div><div><small>DESPUÉS</small><strong data-k="a"></strong></div><div><small>DIFERENCIA</small><strong data-k="d"></strong></div><div data-k-wrap="x"><small>DÉFICIT</small><strong data-k="x"></strong></div></div>';(sub||cm).before(cr)}
+      if(!cr){cr=document.createElement('div');cr.className='fastx-credit';cr.innerHTML='<div class="fastx-sub">BALANCE</div><div class="fastx-credit-grid"><div><small>ANTES</small><strong data-k="b"></strong></div><div><small>DESPUÉS</small><strong data-k="a"></strong></div><div><small>DIFERENCIA</small><strong data-k="d"></strong></div><div data-k-wrap="x"><small>DÉFICIT</small><strong data-k="x"></strong></div></div>';(sub||cm).before(cr)}
       const put=(k,t)=>setText(cr.querySelector('[data-k="'+k+'"]'),t);
       const diff=rnd(info.after-info.before);
       put('b',money(info.before,info.ccy,2));put('a',money(info.after,info.ccy,2));put('d',(diff<0?'−':diff>0?'+':'')+money(Math.abs(diff),info.ccy,2));put('x',money(info.deficit,info.ccy,2));

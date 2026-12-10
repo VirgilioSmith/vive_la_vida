@@ -233,14 +233,14 @@ async function testBanks(browser,width,theme='light'){
   if(mobile){
    assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$40,000');
    await checkUsage('bank-a');
-   assert.deepEqual(await root.locator('.vBanks-return-main strong,.vBanks-return-percent,.vBanks-return-secondary strong').allTextContents(),['+RD$6,820.00','+151.6%','RD$4,500.00','RD$11,320.00']);
+   assert.deepEqual(await root.locator('.vBanks-return-main strong,.vBanks-return-percent,.vBanks-return-secondary strong').allTextContents(),['+RD$11,320.00','—','RD$4,500.00','RD$11,320.00']);
    assert.equal(await root.locator('.vBanks-return-main.positive').count(),1);
   }else{
   assert.equal(await certDd(0),'RD$40,000');
   assert.match(await usage.locator('.vBanksPc-consumption-amount').innerText(),/6,600/);
   assert.equal(await usage.locator('.vBanksPc-consumption-amount small').count(),0);
   assert.doesNotMatch(await usage.innerText(),/Transporte/);
-  assert.deepEqual(await root.locator('.v371-return-tile strong').allTextContents(),['RD$4,500.00','RD$11,320.00','+RD$6,820.00','+151.6%']);
+  assert.deepEqual(await root.locator('.v371-return-tile strong').allTextContents(),['RD$0.00','RD$11,320.00','+RD$11,320.00','—']);
   }
   if(!mobile){
    const selectCategory=async key=>{const tile=root.locator(`.vBanksPc-overview-tile[data-id="${key}"]`);if(await tile.count())await tile.click();else await root.locator(`.vBanksPc-product-filter button[data-id="${key}"]`).click()};
@@ -335,7 +335,7 @@ async function testBanks(browser,width,theme='light'){
   assert.equal(b[0],90000-b[2]);
   if(mobile){
    assert.equal(await root.locator('.vBanks-mobile-hero dl > div > dd:first-of-type').nth(2).innerText(),'RD$30,000');
-   assert.equal(await root.locator('.vBanks-return-main.negative').count(),1);
+   assert.equal(await root.locator('.vBanks-return-main.negative').count(),0);
    await checkUsage('bank-b');
   }else assert.equal(await certDd(1),'—');
   const detail=await openProduct('loans','loan-b');

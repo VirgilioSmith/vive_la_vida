@@ -28,7 +28,7 @@ const engine=process.env.HOME_BROWSER==='webkit'?webkit:chromium;
     assert.ok(await rows.evaluateAll(es=>es.every(e=>getComputedStyle(e).whiteSpace==='nowrap')),'Etiquetas e importes sin saltos de palabra');
     const questions=matrix.locator('.v985-head p');
     assert.ok(await questions.evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height<=parseFloat(getComputedStyle(e).lineHeight)+1)),'Preguntas en una sola línea');
-    const text=matrix.locator('.v985-figure>strong,.v985-stat strong,.v985-row-lbl,.v985-row-item>strong,.v985-mini strong');
+    const text=matrix.locator('.v985-figure>strong,.v985-row-lbl,.v985-row-item>strong,.v985-mini strong');
     const fits=elements=>elements.every(e=>e.scrollWidth<=e.clientWidth+1);
     assert.ok(await text.evaluateAll(fits),'Textos e importes completos');
     assert.equal(await p.locator('.vive-mobile-top .v146-mobile-date').count(),0);

@@ -545,9 +545,6 @@ body:is(.theme-dark,.theme-black) #app#app#app .v316-budget-orbit.over small{col
    Matriz Jobs · refinamiento: jerarquía, legibilidad y cristal
    ========================================================================== */
 /* Activos / Pasivos: columnas separadas, cifras compactas, sin tocarse */
-html body #app#app .v985-stats{gap:12px}
-html body #app#app .v985-stat{padding:0 4px}
-html body #app#app .v985-stat strong{font-size:clamp(13px,3.6vw,15px);overflow:hidden;text-overflow:ellipsis}
 /* Progreso de compromisos: etiqueta fuera de la barra, barra fina con acento */
 html body #app#app .v985-barwrap{display:grid;gap:5px;margin-top:6px}
 html body #app#app .v985-barhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--vg-ink-2,#3b4e69)}
