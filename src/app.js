@@ -4805,6 +4805,10 @@ function v14ChartSvg(rows,defs,dim){
 
 
 /* Patrimonio: comparación histórica verdadera, no una simulación. */
+/* Hasta tener un año completo previo (enero con cierre registrado) se compara contra el mes anterior. */
+function v23PatrimonyByYear(year=ui.year){
+ const y=Number(year)-1;return v14HistoricalAvailable(periodEnd(y,1));
+}
 function v23PatrimonyActualComparison(year=ui.year){
  const selected=Number(year),currentYear=Number(today().slice(0,4));
  const currentMonth=Number(today().slice(5,7));
@@ -4815,10 +4819,11 @@ function v23PatrimonyActualComparison(year=ui.year){
   if(y>currentYear||(y===currentYear&&m>currentMonth)||!v14HistoricalAvailable(cutoff))return null;
   return historicalPosition(cutoff).net;
  };
- const previous=labels.map((_,i)=>observed(selected-1,i+1));
  const current=labels.map((_,i)=>observed(selected,i+1));
+ const byYear=v23PatrimonyByYear(selected);
+ const previous=byYear?labels.map((_,i)=>observed(selected-1,i+1)):current.map((_,i)=>i?current[i-1]:observed(selected-1,12));
  return v14ChartSvg(labels,[
-  {name:String(selected-1)+' · año anterior',color:'#93a9c7',values:previous,width:3.1},
+  {name:byYear?String(selected-1)+' · año anterior':'Mes anterior',color:'#93a9c7',values:previous,width:3.1},
   {name:String(selected)+' · registrado',color:'var(--v876-trend-main,#6366ef)',values:current,width:3.8}
  ]);
 }
@@ -4989,9 +4994,10 @@ function v134WealthHistory(period,dim){
  const selectedYear=+period.slice(0,4);
  const labels=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
  const data=(year)=>labels.map((_,i)=>{const x=v134WealthMonth(year+'-'+String(i+1).padStart(2,'0'));return x.snapshot?.net??null});
+ const prevYear=data(selectedYear-1),cur=data(selectedYear),byYear=v23PatrimonyByYear(selectedYear);
  return v14ChartSvg(labels,[
-  {name:String(selectedYear-1)+' · histórico',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:data(selectedYear-1),width:2.6},
-  {name:String(selectedYear)+' · histórico',color:'var(--v424-accent-strong,#7b2d57)',values:data(selectedYear),width:3.7}
+  {name:byYear?String(selectedYear-1)+' · histórico':'Mes anterior',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:byYear?prevYear:cur.map((_,i)=>i?cur[i-1]:prevYear[11]),width:2.6},
+  {name:String(selectedYear)+' · histórico',color:'var(--v424-accent-strong,#7b2d57)',values:cur,width:3.7}
  ],dim);
 }
 /* V187: Patrimonio — un solo KPI principal y tres gráficos simultáneos. */
@@ -5040,7 +5046,7 @@ function v134WealthWorld(){
   ${vPatrimonyPositionHero(s,previous,cut)}
 
   <section class="v187-charts" aria-label="Tres gráficos del patrimonio">
-   <article class="v134-panel v187-chart-card v187-timeline"><header><div><span>01 / EVOLUCIÓN</span><h3>Tu patrimonio en el tiempo</h3><p>${year} frente a ${year-1} · cierres registrados</p></div><button type="button" class="v187-history-launch" data-act="v187History">${icon('chart')} Histórico ${icon('arrow')}</button></header><div class="v187-mini-chart" data-vpat="${p}">${v134WealthHistory(p)}</div><p class="v187-graph-foot">Sin valores futuros simulados</p></article>
+   <article class="v134-panel v187-chart-card v187-timeline"><header><div><span>01 / EVOLUCIÓN</span><h3>Tu patrimonio en el tiempo</h3><p>${v23PatrimonyByYear(year)?`${year} frente a ${year-1}`:`${year} frente al mes anterior`} · cierres registrados</p></div><button type="button" class="v187-history-launch" data-act="v187History">${icon('chart')} Histórico ${icon('arrow')}</button></header><div class="v187-mini-chart" data-vpat="${p}">${v134WealthHistory(p)}</div><p class="v187-graph-foot">Sin valores futuros simulados</p></article>
    <article class="v134-panel v187-chart-card v187-assets"><header><div><span>02 / ACTIVOS</span><h3>De dónde viene</h3><p>Composición al cierre elegido</p></div></header><div class="v187-chart-total">${val(s?.assets)}</div>${v187CompositionChart(assets,s?.assets||0,'assets')}</article>
    <article class="v134-panel v187-chart-card v187-liabilities"><header><div><span>03 / PASIVOS</span><h3>Dónde están las deudas</h3><p>Distribución de obligaciones</p></div></header><div class="v187-chart-total">${val(s?.liabilities)}</div>${v187CompositionChart(debts,s?.liabilities||0,'liabilities')}</article>
   </section>
@@ -6408,9 +6414,6 @@ function v1028EnhanceFastx(f,mode){
  const sym=()=>{if(zone&&badge)zone.dataset.sym=(badge.textContent.trim().split(/[\s·]+/)[0])||'RD$'};
  sym();if(badge)new MutationObserver(sym).observe(badge,{childList:true,characterData:true,subtree:true});
  const grid=f.querySelector('.fastx-category-grid');if(grid)new MutationObserver(paint).observe(grid,{childList:true,subtree:true});
- /* Canal de pago: dato secundario, pasa a «Opciones adicionales» para dejar fecha y nota a la vista. */
- const fold=f.querySelector('.fastx-fold-inner'),ch=f.querySelector('#flowChannel')?.closest('label');
- if(fold&&ch&&!fold.contains(ch))fold.prepend(ch);
  v1028UniversalPicker(f,mode);
 }
 /* Selector universal (cuentas, efectivo y tarjetas) con logo de institución: reemplaza la forma de pago + lista desplegable. */
@@ -6537,14 +6540,12 @@ function enhanceIncomeExpenseExpress(f,mode,editing=false){
  // Los impuestos, comisiones y controles operativos siguen visibles: no se ocultan datos financieros.
  const extrasVisible=document.createElement('section');extrasVisible.className='fastx-operational';append(extrasVisible,takeId('flowFeeDetails'));body.appendChild(extrasVisible);
  // Optional fields are collapsed by default, not discarded.
- const fold=document.createElement('details');fold.className='fastx-fold';fold.innerHTML='<summary><span>Opciones adicionales · etiquetas y estado</span><span>⌄</span></summary>';
- const foldInner=document.createElement('div');foldInner.className='fastx-fold-inner';fold.appendChild(foldInner);
- append(foldInner,take('tags'));append(foldInner,take('postingStatus'));
+ /* Etiquetas y estado salen de la vista; sus campos siguen en el formulario con su valor (Confirmado por defecto). */
+ append(hidden,take('tags'));append(hidden,take('postingStatus'));
  const liveReceipt=takeId('guidedReceipt');
  // Preserve any original fields added by future modules.
  for(const n of roots){if(used.has(n))continue;if(n.matches('.flow-hero,.flow-section-heading')){used.add(n);n.remove();continue}used.add(n);if(n.matches('input[type="hidden"]'))hidden.appendChild(n);else extrasVisible.appendChild(n)}
  if(!extrasVisible.children.length)extrasVisible.remove();
- if(foldInner.children.length)body.appendChild(fold);
  // Real receipt generated by the accounting engine; not a mock value.
  right.innerHTML=`<span class="fastx-receipt-head">TU OPERACIÓN · EN TIEMPO REAL</span><h3 class="fastx-receipt-title">${mode==='income'?'Vista del ingreso':'Resumen del gasto'}</h3><p class="fastx-receipt-sub">${mode==='income'?'El ingreso se acredita en la cuenta que selecciones.':'El movimiento afectará la cuenta o el saldo de la tarjeta seleccionada.'}</p><div class="fastx-value-card"><small>${mode==='income'?'IMPORTE QUE ENTRA':'IMPORTE DEL MOVIMIENTO'}</small><strong data-fast-value>RD$ 0.00</strong><span data-fast-target></span></div><div class="fastx-receipt-details" id="fastxReceiptDetails"></div><div class="fastx-right-spacer"></div><div class="fastx-notice">${icon('shield')} <span>${mode==='income'?'Se registra una entrada real de fondos. Las transferencias entre tus cuentas no generan ingresos.':'El gasto con tarjeta se reconoce una sola vez: al comprar, no al pagar la tarjeta.'}</span></div>`;
  append(right.querySelector('#fastxReceiptDetails'),liveReceipt);
@@ -12681,6 +12682,35 @@ let v55DetailHtml=null;
     const labs=adv.querySelectorAll('.v107-pill-metric small');
     setText(labs[0],'ANTES');setText(labs[1],'DESPUÉS');
     const nums=adv.querySelectorAll('.v107-pill-metric strong'),after=parseFloat((nums[1]?.textContent||'0').replace(/[^\d.]/g,''))||0;
+    /* Solo Web PC: «Crédito disponible» (antes, después, diferencia y déficit) sobre «Capacidad de endeudamiento»
+       (antes, después y diferencia en puntos porcentuales). DOP y USD se evalúan por separado, en centavos. */
+    {
+     const cm=adv.querySelector('.v107-pill-metrics');
+     let sub=adv.querySelector('.fastx-sub-cap');
+     if(cm&&!sub){sub=document.createElement('div');sub.className='fastx-sub fastx-sub-cap';sub.textContent='CAPACIDAD DE ENDEUDAMIENTO';cm.before(sub)}
+     let cr=adv.querySelector('.fastx-credit');
+     let info=null;
+     try{
+      const src=f.elements.paymentSource?.value||'account',c=src==='card'?card(f.elements.cardId?.value):null,ccy=f.elements.currency?.value==='USD'?'USD':'DOP';
+      if(c){const st=cardStatus(c,ccy);if(num(st.limit)>0){const avail=Math.max(0,rnd(num(st.available))),amt=Math.max(0,rnd(num(f.elements.amount?.value)));info={before:avail,after:Math.max(0,rnd(avail-amt)),deficit:rnd(Math.max(0,amt-avail)),ccy}}}
+     }catch(_){}
+     if(!info){if(cr)cr.remove()}
+     else{
+      if(!cr){cr=document.createElement('div');cr.className='fastx-credit';cr.innerHTML='<div class="fastx-sub">CRÉDITO DISPONIBLE</div><div class="fastx-credit-grid"><div><small>ANTES</small><strong data-k="b"></strong></div><div><small>DESPUÉS</small><strong data-k="a"></strong></div><div><small>DIFERENCIA</small><strong data-k="d"></strong></div><div data-k-wrap="x"><small>DÉFICIT</small><strong data-k="x"></strong></div></div>';(sub||cm).before(cr)}
+      const put=(k,t)=>setText(cr.querySelector('[data-k="'+k+'"]'),t);
+      const diff=rnd(info.after-info.before);
+      put('b',money(info.before,info.ccy,2));put('a',money(info.after,info.ccy,2));put('d',(diff<0?'−':diff>0?'+':'')+money(Math.abs(diff),info.ccy,2));put('x',money(info.deficit,info.ccy,2));
+      const w=cr.querySelector('[data-k-wrap="x"]');if(w.hidden!==!(info.deficit>0))w.hidden=!(info.deficit>0);
+     }
+     /* Capacidad: la tercera cifra pasa a ser la diferencia en puntos porcentuales. */
+     const av=adv.querySelector('.v107-pill-available');
+     if(av){
+      const n=adv.querySelectorAll('.v107-pill-metric strong'),pc=el=>parseFloat((el?.textContent||'').replace(/[^\d.\-]/g,''));
+      const b0=pc(n[0]),a0=pc(n[1]);
+      if(Number.isFinite(b0)&&Number.isFinite(a0)){const d=Math.round((a0-b0)*10)/10;setText(av.querySelector('small'),'DIFERENCIA');setText(av.querySelector('strong'),(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1)+' pp')}
+      else{setText(av.querySelector('small'),'DIFERENCIA');setText(av.querySelector('strong'),'—')}
+     }
+    }
     let bar=adv.querySelector('.fastx-impact-bar');
     if(!bar){bar=document.createElement('div');bar.className='fastx-impact-bar';bar.innerHTML='<i></i>';adv.append(bar)}
     const fill=bar.firstElementChild;const w=Math.max(2,Math.min(100,after)).toFixed(1)+'%';if(fill.style.width!==w)fill.style.width=w;
@@ -12689,6 +12719,7 @@ let v55DetailHtml=null;
    };
    const obsPulir=new MutationObserver(()=>{try{pulir()}catch(_){}obsPulir.takeRecords()});
    pulir();obsPulir.observe(slot,{childList:true,subtree:true,characterData:true});obsPulir.takeRecords();
+   for(const ev of ['input','change'])f.addEventListener(ev,()=>setTimeout(()=>{try{pulir()}catch(_){}obsPulir.takeRecords()},0));
   }
   f.classList.add('fastx-no-aside');f.closest('.modal')?.classList.add('fastx-single');
  }

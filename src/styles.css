@@ -50365,3 +50365,31 @@ html body #app#app .v708-product-badge .credit-network{color:#1a1f71!important;t
 html body #app#app .v708-product-badge .credit-network-mastercard b{display:none}
 html body #app#app .v708-product-badge .credit-network-mastercard .network-circles{transform:none}
 html body:is(.theme-black,.theme-dark) #app#app .v708-product-badge .credit-network-visa{color:#fff!important}
+/* Registro de gasto (solo Web PC): Crédito disponible sobre Capacidad de endeudamiento, en horizontal, sin bordes ni tarjetas propias, con el acento activo y sin scroll. */
+@media (min-width:791px){
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor{display:grid!important;grid-template-columns:168px minmax(0,1fr)!important;column-gap:14px;row-gap:2px;align-items:center}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor>.v107-pill-heading,
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor>.fastx-impact-bar,
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor>.v107-pill-note{grid-column:1/-1}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit{display:contents}
+ html body #modal-root#modal-root form.fastx-form .fastx-sub{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.08em;line-height:1.2;color:var(--vive-theme-color,#6d69f1)}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;align-items:end}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit-grid>div:not([hidden]){display:flex;flex-direction:column;gap:1px;min-width:0}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit-grid small{font-size:10px;letter-spacing:.06em;opacity:.7}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit-grid strong{font-size:16px;line-height:1.15;color:var(--vive-theme-color,#6d69f1);white-space:nowrap}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metric strong,
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-available strong{color:var(--vive-theme-color,#6d69f1)!important}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics:not(#vk-x){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0 16px!important;align-items:end!important;margin:0!important;padding:0!important}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics .v107-pill-arrow{display:none!important}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;min-width:0!important;padding:0!important;margin:0!important;text-align:left!important}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics small{font-size:10px!important;letter-spacing:.06em!important;opacity:.7}
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics strong{font-size:16px!important;line-height:1.15!important;white-space:nowrap}
+ html body #modal-root#modal-root form.fastx-form .fastx-head{padding:8px 30px 6px!important}
+ html body #modal-root#modal-root#modal-root#modal-root form.fastx-form .fastx-amount-zone{padding:6px 20px 6px!important}
+ html body #modal-root#modal-root#modal-root#modal-root form.fastx-form .fastx-amount-zone .field,
+ html body #modal-root#modal-root#modal-root#modal-root form.fastx-form .fastx-amount-zone .field input{min-height:38px!important;height:38px!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-head .v700-heading{padding:0 0 2px!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs{padding:3px!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs button{padding-top:6px!important;padding-bottom:6px!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-body{gap:10px!important;padding-top:10px!important}
+}
