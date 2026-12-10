@@ -4204,21 +4204,9 @@ function previousYearPoint(ref=today()){
 }
 function historicalPosition(date){
  const accounts=db.accounts.reduce((s,a)=>s+fx(getAccountBalance(a,date),a.currency),0);
- const cardDebt=db.cards.reduce((s,c)=>{
-  if((c.opened||today())>date)return s;
-  const current=['DOP','USD'].reduce((total,cur)=>{
-   const op=cur==='USD'?num(c.openingUSD):num(c.openingDOP);
-   const changes=db.transactions.filter(t=>t.cardId===c.id&&t.currency===cur&&t.date<=date).reduce((acc,t)=>{
-    if(t.type==='card_charge'||(t.type==='adjustment'&&!t.accountId)||t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='lent'||t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='borrowed')return acc+num(t.amount);
-    if(['card_payment','card_refund','card_reward'].includes(t.type)||t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed'||t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent')return acc-num(t.amount);
-    return acc;
-   },0);
-   return total+fx(Math.max(0,rnd(op+changes)),cur);
-  },0);
-  return s+current;
- },0);
+ const cardDebt=db.cards.reduce((s,c)=>s+['DOP','USD'].reduce((total,cur)=>total+fx(Math.max(0,v12CardHistorical(c,cur,date)),cur),0),0);   /* misma fórmula que el saldo a favor: incluye avances de efectivo */
  const loans=db.loans.reduce((s,l)=>{
-  const orig=plusMonths(l.firstDue||today(),-1);
+  const orig=l.originationDate||plusMonths(l.firstDue||today(),-1);
   if(orig>date)return s;
   const paid=db.transactions.filter(t=>t.loanId===l.id&&t.type==='loan_payment'&&t.date<=date).reduce((a,t)=>a+num(t.principal),0);
   return s+fx(Math.max(0,num(l.principal)-paid),l.currency);
