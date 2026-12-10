@@ -13,5 +13,10 @@ const num=s=>Number(String(s).replace(/[^\d.-]/g,''));
  const hub=await p.evaluate(()=>({inc:document.querySelector('.vx2-income .vx2-val').textContent,exp:document.querySelector('.vx2-expenses .vx2-val').textContent}));
  await first('expenses');const exp=await p.evaluate(()=>[...document.querySelectorAll('#page *')].find(e=>!e.children.length&&/^RD\$/.test(e.textContent.trim())).textContent);
  await first('income');const inc=await p.evaluate(()=>[...document.querySelectorAll('#page *')].find(e=>!e.children.length&&/^RD\$/.test(e.textContent.trim())).textContent);
+ /* Egresos idénticos en Inicio, Explorar, página Egresos y Flujo (misma fuente: vExpMonth, con retenciones de nómina). */
+ await first('overview');const inicio=await p.evaluate(()=>{const t=document.querySelector('main').innerText.replace(/\s*\n\s*/g,' ');return {eg:(t.match(/Egresos\s*(RD\$[\d,.]+)/)||[])[1],ne:(t.match(/Neto\s*(RD\$[\d,.]+)/)||[])[1],ing:(t.match(/Ingresos\s*(RD\$[\d,.]+)/)||[])[1]}});
+ await first('flow');const flujo=await p.evaluate(()=>[...document.querySelectorAll('.vflow-kpi strong')].map(e=>e.textContent));
+ assert.equal(num(inicio.eg),num(hub.exp),'Egresos de Inicio = Explorar');assert.equal(num(inicio.eg),num(flujo[1]),'Egresos de Inicio = Flujo');
+ assert.equal(num(inicio.ing)-num(inicio.eg),num(inicio.ne),'Inicio: Ingresos − Egresos = Neto (RD$0.00 de diferencia)');assert.equal(num(inicio.ne),num(flujo[2]),'Neto de Inicio = Flujo');
  assert.equal(num(hub.exp),num(exp),'Egresos de Explorar = página Egresos');assert.equal(num(hub.inc),num(inc),'Ingresos de Explorar = página Ingresos');
  console.log('OK: Explorar',hub,'Egresos',exp,'Ingresos',inc);await ctx.close();await b.close()})().catch(e=>{console.error(e.message);process.exit(1)});

@@ -1036,9 +1036,9 @@ function mobileBottomNavigation(){
 }
 
 function mobileMiniTrend(){
- const ref=dateObj(ui.month+'-01');const months=Array.from({length:5},(_,i)=>{let d=new Date(ref.getFullYear(),ref.getMonth()-(4-i),1),x=monthlyTotals(d.getFullYear(),d.getMonth()+1);return {m:d.toLocaleDateString('es-DO',{month:'short'}).replace('.',''),income:x.income,expense:x.expense}});
+ const ref=dateObj(ui.month+'-01');const months=Array.from({length:5},(_,i)=>{let d=new Date(ref.getFullYear(),ref.getMonth()-(4-i),1),x=vMonthFlow(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));return {m:d.toLocaleDateString('es-DO',{month:'short'}).replace('.',''),income:x.income,expense:x.expense}});
  const max=Math.max(1,...months.flatMap(m=>[m.income,m.expense]));
- const current=monthlyTotals(ref.getFullYear(),ref.getMonth()+1);
+ const current=vMonthFlow(ref.getFullYear()+'-'+String(ref.getMonth()+1).padStart(2,'0'));
  const monthName=ref.toLocaleDateString('es-DO',{month:'long',year:'numeric'});
  return `<div class="v348-trend-block"><div class="vive-mobile-mini-trend" role="img" aria-label="Comparación de ingresos y egresos de los últimos cinco meses">${months.map(m=>`<div class="vive-mobile-trend-group" title="${m.m}: Ingresos ${money(m.income)} · Egresos ${money(m.expense)}"><div class="vive-mobile-trend-bars"><span class="vive-mobile-trend-in" style="height:${Math.max(5,m.income/max*100)}%"></span><span class="vive-mobile-trend-out" style="height:${Math.max(5,m.expense/max*100)}%"></span></div><small>${m.m}</small></div>`).join('')}</div><div class="v348-trend-legend" aria-label="Resumen del mes seleccionado: ${sanitize(monthName)}"><span class="v348-trend-total"><i class="v348-trend-dot income" aria-hidden="true"></i><span>Ingresos</span><strong>${money(current.income)}</strong></span><span class="v348-trend-total"><i class="v348-trend-dot expense" aria-hidden="true"></i><span>Egresos</span><strong>${money(current.expense)}</strong></span></div></div>`;
 }
@@ -1126,7 +1126,7 @@ function v985SimplificationWidget(asKpi){
  // Actuar: movimientos del mes seleccionado
  const period=ui.month||today().slice(0,7);
  let inc=0,exp=0,trf=0,pay=0;
- try{const [y,mo]=period.split('-').map(Number),mt=monthlyTotals(y,mo);inc=mt.income;exp=mt.expense;
+ try{const [y,mo]=period.split('-').map(Number),mt=vMonthFlow(period);inc=mt.income;exp=mt.expense;
   for(const t of db.transactions){if(!String(t.date||'').startsWith(period))continue;
    if(t.type==='transfer')trf+=fx(num(t.amount),account(t.accountId)?.currency||t.currency||'DOP');
    else if(t.type==='card_payment'||t.type==='loan_payment')pay+=fx(num(t.amount),t.currency||'DOP');}}catch(e){}
@@ -1294,7 +1294,7 @@ function v1149Pct(){
  return k=>`<small class="v1149-pct" title="Participación en los compromisos pendientes del mes">${sum>0?(Math.round((by[k]||0)/sum*1000)/10).toFixed(1).replace(/\.0$/,''):'0'}%</small>`;
 }
 function mobileHome(){
- const m=monthStats(),liquid=totalLiquid(),closing=Number.isFinite(m.ending)?m.ending:liquid,debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
+ const m={...monthStats(),...vMonthFlow(v99Period(ui.month))},liquid=totalLiquid(),closing=Number.isFinite(m.ending)?m.ending:liquid,debt=totalCardDebt()+totalLoanDebt()+personalTotals().payable,net=liquid+totalCertificates()+personalTotals().receivable+totalCardCredit()-debt;
  // Exclusivamente obligaciones por pagar: nunca sumar préstamos por cobrar.
  const commitments=v99PendingForPeriod(ui.month).filter(o=>Number(o.amount)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||'')));
  const monthlyBurden=v89DebtCapacity().monthly;
@@ -10563,6 +10563,8 @@ function vExpensesPc(){
 
 /* ===== Flujo (Movimientos → Flujo → Flujo | Ingresos | Egresos) · motor compartido ===== */
 function vFlowIncomeMonth(m){const t=monthlyTotals(Number(m.slice(0,4)),Number(m.slice(5,7)));const d=vExpMonth(m);return rnd(num(t.income)+d.pay)}
+/* Flujo del mes (única fuente para Inicio, Explorar, Egresos y Flujo): egresos = vExpMonth (incluye retenciones de nómina) e ingresos con el mismo criterio; neto = ingresos − egresos. */
+function vMonthFlow(m){const income=vFlowIncomeMonth(m),expense=vExpMonth(m).total;return {income,expense,net:rnd(income-expense)}}
 function vFlowTabs(active){
  const tabs=[['flow','Flujo','analytics'],['income','Ingresos','up'],['expenses','Egresos','down'],['balance','Saldo final','landmark']];
  return `<nav class="vflow-tabs" aria-label="Flujo de dinero">${tabs.map(([id,l,g])=>`<button type="button" data-act="navigate" data-id="${id}" class="${active===id?'is-on':''}" ${active===id?'aria-current="page"':''}>${icon(g)}<span>${l}</span></button>`).join('')}</nav>`;
