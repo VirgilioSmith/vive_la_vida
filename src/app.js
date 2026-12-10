@@ -12684,7 +12684,7 @@ let v55DetailHtml=null;
     {
      const cm=adv.querySelector('.v107-pill-metrics');
      let sub=adv.querySelector('.fastx-sub-cap');
-     if(cm&&!sub){sub=document.createElement('div');sub.className='fastx-sub fastx-sub-cap';sub.textContent='CAPACIDAD DE ENDEUDAMIENTO';cm.before(sub)}
+     if(cm&&!sub){sub=document.createElement('div');sub.className='fastx-sub fastx-sub-cap';sub.textContent='ENDEUDAMIENTO';cm.before(sub)}
      let cr=adv.querySelector('.fastx-credit');
      let info=null;
      try{
@@ -13978,7 +13978,6 @@ const V105_WIDGETS=[
  {id:'applePayInbox',title:'Apple Pay · Por clasificar',hint:'Compras Wallet pendientes: asigna categoría y subcategoría desde Inicio'},
  {id:'capacity',title:'Capacidad de endeudamiento',hint:'Ingresos, cuotas y disponible'},
  {id:'commitments',title:'Compromisos',hint:'Tarjetas, préstamos y obligaciones'},
-  {id:'premiumCommitments',title:'Compromisos del mes',hint:'Programado, pagado y pendiente, con el total por tarjetas, préstamos y suscripciones'},
  {id:'net',title:'Neto del mes',hint:'Ingresos menos egresos'},
  {id:'patrimonyTrend',title:'Tendencia de patrimonio',hint:'Evolución real de activos menos obligaciones por mes'},
  {id:'budgetPulse',title:'Cumplimiento de presupuesto · Pulso',hint:'Utilización, ritmo mensual, disponible y categorías'},
@@ -13998,7 +13997,7 @@ const V317_FEATURE_GRAPHS=[...V316_ESSENTIAL_GRAPHS,...V317_NEW_GRAPHS,...V318_N
 const V332_PERSONALIZATION_AREAS=[
  {key:'position',title:'01 · TU POSICIÓN FINANCIERA',label:'Posición financiera',ids:['applePayInbox','simplification','premiumCredit','patrimonyTrend','capacity','net','accounts','banks','certificates']},
  {key:'budget',title:'02 · INGRESOS Y PRESUPUESTO',label:'Ingresos y presupuesto',ids:['budgetPulse','spendingFingerprint','chart','activity']},
- {key:'future',title:'03 · COMPROMISOS Y PROYECCIONES',label:'Compromisos y proyecciones',ids:['premiumCommitments','futureCalendar','cashPressure','futureFlow','futureBubbles','commitments','payments','loans']},
+ {key:'future',title:'03 · COMPROMISOS Y PROYECCIONES',label:'Compromisos y proyecciones',ids:['futureCalendar','cashPressure','futureFlow','futureBubbles','commitments','payments','loans']},
  {key:'other',title:'04 · RELACIONES Y OTROS MÓDULOS',label:'Relaciones',ids:['people']}
 ];
 function v332PersonalizationGroups(cfg){
@@ -14026,14 +14025,7 @@ function v105Config(){
  // V1129: el widget Salario anticipado se activa una sola vez.
  if(db.settings&&!db.settings.v1129Salary){db.settings.v1129Salary=true;db.settings.v105OverviewWidgets={order:cfg.order.slice(),visible:cfg.visible.slice()};}
  // «Utilización de tarjetas» se eliminó del Inicio: se retira de las configuraciones guardadas.
- const RETIRED=['creditUtil','futureWaterfall','salaryAdvance'];cfg.visible=cfg.visible.filter(id=>!RETIRED.includes(id));cfg.order=cfg.order.filter(id=>!RETIRED.includes(id));
- // V1128: «Compromisos del mes» se había quitado por error; se vuelve a mostrar una sola vez.
- if(db.settings&&!db.settings.v1128Commit){
-  db.settings.v1128Commit=true;
-  if(!cfg.visible.includes('premiumCommitments'))cfg.visible.push('premiumCommitments');
-  if(!cfg.order.includes('premiumCommitments'))cfg.order.push('premiumCommitments');
-  db.settings.v105OverviewWidgets={order:cfg.order.slice(),visible:cfg.visible.slice()};
- }
+ const RETIRED=['creditUtil','futureWaterfall','salaryAdvance','premiumCommitments'];cfg.visible=cfg.visible.filter(id=>!RETIRED.includes(id));cfg.order=cfg.order.filter(id=>!RETIRED.includes(id));
  // V1123: una sola vez, Apple Pay · Patrimonio · Capacidad · Compromisos primero y el resto en orden estratégico.
  if(db.settings&&!db.settings.v1123Order){
   const order=v316OrderDefaults(cfg.order);
