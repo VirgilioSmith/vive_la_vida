@@ -10848,7 +10848,7 @@ function vCrUtil(M,cardId){
  const curSeg=`<div class="vcr-seg vcr-util-cur" role="group" aria-label="Moneda">${VCR_UTIL_CUR.map(([id,l])=>`<button type="button" data-act="credUtilCur" data-id="${id}" aria-pressed="${cur===id}" class="${cur===id?'is-on':''}">${l}</button>`).join('')}</div>`;
  const perSeg=`<div class="vcr-util-per" role="group" aria-label="Período">${VCR_UTIL_PER.map(([id,l])=>`<button type="button" data-act="credUtilPer" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}">${l}</button>`).join('')}</div>`;
  return `<section class="vcr-panel vcr-util" aria-label="Utilización crediticia" data-util-card="${sanitize(cardId||'')}"><h2>Utilización crediticia</h2>
-  <div class="vcr-util-top"><div class="vcr-util-avg"><small>Utilización promedio</small><strong>${U.avg===null?'—':U.avg.toFixed(2)+'%'}</strong><span>${label}</span></div>${curSeg}</div>
+  <div class="vcr-util-top"><div class="vcr-util-avg"><small>Utilización actual</small><strong>${U.points.length?U.points[U.points.length-1].pct.toFixed(2)+'%':'—'}</strong><span>${U.avg===null?label:'Promedio '+U.avg.toFixed(2)+'% · '+label}</span></div>${curSeg}</div>
   ${perSeg}${vCrUtilChart(U.points,per)}</section>`;
 }
 function vCrFilter(M,sel){
@@ -11085,8 +11085,10 @@ document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('[data-act^="cred"]');if(!el)return;
  const act=el.dataset.act,id=el.dataset.id||'';
  switch(act){
-  case 'credUtilCur':ui.credUtilCur=VCR_UTIL_CUR.some(x=>x[0]===id)?id:'ALL';render();break;
-  case 'credUtilPer':ui.credUtilPer=VCR_UTIL_PER.some(x=>x[0]===id)?id:'3m';render();break;
+  case 'credUtilCur':case 'credUtilPer':{/* Mantiene el panel en la misma posición de la pantalla: render() reconstruye la página y la desplazaba. */
+   const pn=()=>document.querySelector('.vcr-util'),t0=pn()?.getBoundingClientRect().top;
+   if(act==='credUtilCur')ui.credUtilCur=VCR_UTIL_CUR.some(x=>x[0]===id)?id:'ALL';else ui.credUtilPer=VCR_UTIL_PER.some(x=>x[0]===id)?id:'3m';
+   render();const t1=pn()?.getBoundingClientRect().top;if(t0!==undefined&&t1!==undefined)window.scrollBy(0,t1-t0);break}
   case 'credPeriod':ui.credPeriod=VCR_PERIODS.some(p=>p[0]===id)?id:'all';render();break;
   case 'credAddEvent':vCrEventForm(id);break;
   case 'credEditHist':ui.credHistCard=id;vCrCardHistForm(id);break;
