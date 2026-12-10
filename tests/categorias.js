@@ -7,7 +7,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const b = await chromium.launch();
   for (const [w, h, t] of [[390, 844, '1'], [1440, 900, '']]) {
     process.env.TOUCH = t; const { p } = await open(b, w, h); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
-    const confirmar = async () => { for (let i = 0; i < 20; i++) { await wait(100); const ok = await p.evaluate(() => { const x = document.querySelector('.v1011-ok'); if (x) { x.click(); return true } return false }); if (ok) return true } return false };
+    const confirmar = async () => { for (let i = 0; i < 20; i++) { await wait(100); const ok = await p.evaluate(() => { const x = document.querySelector('.v1011-ok'); if (!x) return false; const r = x.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!x.contains(t)) return 'tapada'; x.click(); return true }); if (ok === 'tapada') return false; if (ok) return true } return false };
     await p.evaluate(() => window.__T.go('categories')); await wait(500);
     const l = await p.evaluate(() => ({ rows: document.querySelectorAll('#v920-list .v920-row').length, kpis: document.querySelectorAll('.v911-kpi,.v1170-kpi').length, seg: [...document.querySelectorAll('.v911-seg button,.v1170-seg button')].map(e => e.textContent).join(','), esp: Object.keys(window.__T.dbg().categoryEmoji || {}).length, n: window.__T.cats('gasto').length }));
     check('K1-' + w, 'Lista de categorías por tipo (Gastos/Ingresos) con tarjetas de resumen y una fila por categoría', l.rows === l.n && l.kpis === 2 && /^(Gastos,Ingresos|Ingresos,Gastos)$/.test(l.seg), JSON.stringify(l));
