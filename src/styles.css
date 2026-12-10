@@ -50356,5 +50356,3 @@ html body #modal-root .v923-horizon button{display:flex;align-items:center;justi
 html body #modal-root .v923-horizon button span{min-width:22px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 14%,transparent);color:var(--vx-accent-strong,#8e3b54)}
 html body #modal-root .v923-horizon button.is-on{background:var(--vx-accent-strong,#8e3b54);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 30%,transparent)}
 html body #modal-root .v923-horizon button.is-on span{background:rgba(255,255,255,.25);color:#fff}
-/* Actuar: puente de coherencia saldo inicial + cobrado − pagos = saldo final */
-.v985-bridge{margin:6px 2px 0;font-size:10.5px;line-height:1.3;opacity:.7;text-wrap:balance}

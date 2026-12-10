@@ -1113,10 +1113,6 @@ const V985_ICO={
  layers:'<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5L20.5 12M3.5 16l8.5 4.5L20.5 16"/>',
  chev:'<path d="m9 6 6 6-6 6"/>'
 };
-function v985Ring(pct,tone,label,small){
- const r=40,c=2*Math.PI*r,v=Math.max(0,Math.min(100,Number.isFinite(pct)?pct:0)),off=(c*(1-v/100)).toFixed(1);
- return `<div class="v985-ring v985-${tone}" role="img" aria-label="${sanitize(label)} ${Math.round(v)}%"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" class="v985-ring-bg"/><circle cx="50" cy="50" r="${r}" class="v985-ring-fg" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 50 50)"/></svg><div><strong>${Math.round(v)}%</strong><small>${sanitize(small)}</small></div></div>`;
-}
 // Single source of truth for the position in Inicio / Matriz Jobs and iOS widgets.
 function v985PatrimonyMetrics(){
  let liquid=null,debt=null,cert=null,recv=null;
@@ -1153,7 +1149,7 @@ function v985SimplificationWidget(asKpi){
  const pending=d?d.monthly:0,full=d&&d.basis==='remaining'?d.fullMonthly:0;
  let paidShare=full>0?100*(1-Math.min(1,pending/full)):0;
  try{const rc=v560ReconcileCommitments(v99Period(period));if(rc&&rc.total>0)paidShare=100*Math.min(1,rc.paid/rc.total)}catch(e){}
- const ratio=d&&Number.isFinite(d.ratio)?d.ratio:null,health=ratio===null?0:Math.max(0,Math.min(100,100-ratio));
+ const ratio=d&&Number.isFinite(d.ratio)?d.ratio:null;
  const room=d&&d.balance!==null?d.balance:0;
  let budgetTxt=null;try{const bs=v290BudgetSnapshot(period);if(bs&&bs.allocated>0)budgetTxt=Math.round(bs.percent)+'% usado';}catch(e){}
  const mini=(ico,label,val,attrs,cls='')=>`<button type="button" class="v985-mini ${cls}" ${attrs} aria-label="${sanitize(label)}" title="${sanitize(label)}"><span class="v985-mini-ico">${v985Svg(V985_ICO[ico],22)}</span><strong>${sanitize(label)}</strong>${val===null?'':`<small>${typeof val==='string'?sanitize(val):money(val)}</small>`}</button>`;
@@ -1166,15 +1162,15 @@ function v985SimplificationWidget(asKpi){
  <header class="v985-title"><h2>Matriz Jobs</h2><button type="button" class="v273-personalize-link" data-v273-open-personalization="1" aria-label="Personalizar estilo y secciones del Resumen"><span class="v309-personalize-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="8" height="8" rx="2"/><rect x="13.5" y="2.5" width="8" height="5.5" rx="1.6"/><rect x="2.5" y="13.5" width="8" height="8" rx="2"/><rect x="13.5" y="10.5" width="8" height="11" rx="2"/></svg></span>Personalizar</button></header>
  <div class="v985-grid">
   <article class="v985-card v985-green" aria-labelledby="v985-understand">${head('understand','Entender','¿Dónde estoy?','data-act="navigate" data-id="patrimony"')}
-   <div class="v985-body"><small class="v985-cap">Patrimonio neto</small><div class="v985-figure"><strong>${money(net)}</strong></div>${delta===null?'':`<span class="v985-delta ${delta<0?'down':'up'}">${delta>=0?'▲ ':'▼ '}${deltaTxt}</span>`}${spark}</div>
+   <div class="v985-body"><div class="v985-figure"><strong>${money(net)}</strong></div>${delta===null?'':`<span class="v985-delta ${delta<0?'down':'up'}">${delta>=0?'▲ ':'▼ '}${deltaTxt}</span>`}${spark}</div>
    <div class="v985-stats">${stat('layers','Activos',assets)}${stat('layers','Pasivos',debt)}</div></article>
   <article class="v985-card v985-blue" aria-labelledby="v985-act">${head('act','Actuar','¿Qué hago hoy?','data-act="newTransaction"')}
-   <div class="v985-list">${row('plusC','Ingresos',inc,'data-act="newTransaction" data-type="income"')}${row('minusC','Gastos',exp,'data-act="newTransaction" data-type="expense"')}${row('trend','Neto',netM,'data-act="navigate" data-id="analytics"')}${row('card','Pagos',outM,'data-act="navigate" data-id="pressure"')}${row('wallet','Saldo final',endM,'data-act="navigate" data-id="wallet"')}</div><p class="v985-bridge" title="Saldo inicial + cobrado − pagos = saldo final">Saldo inicial ${money(openM)} + cobrado ${money(cashM)} − pagos ${money(outM)} = ${money(endM)}</p></article>
+   <div class="v985-list">${row('wallet','Saldo inicial',openM,'data-act="navigate" data-id="balance"')}${row('plusC','Ingresos',inc,'data-act="newTransaction" data-type="income"')}${row('minusC','Gastos',exp,'data-act="newTransaction" data-type="expense"')}${row('trend','Neto',netM,'data-act="navigate" data-id="analytics"')}${row('card','Pagos',outM,'data-act="navigate" data-id="pressure"')}${row('bank','Saldo final',endM,'data-act="navigate" data-id="balance"')}</div></article>
   <article class="v985-card v985-orange" aria-labelledby="v985-anticipate">${head('anticipate','Anticipar','¿Qué viene?','data-act="navigate" data-id="pressure"')}
-   <div class="v985-body"><small class="v985-cap">Compromisos</small><div class="v985-figure"><strong>${money(pending)}</strong></div><div class="v985-barwrap"><div class="v985-barhead"><span>Pagado</span><b>${dotted}%</b></div><div class="v985-bar" role="img" aria-label="Compromisos pagados ${dotted}%"><i style="width:${Math.max(0,Math.min(100,dotted))}%"></i></div></div></div>
+   <div class="v985-body"><div class="v985-figure"><strong>${money(pending)}</strong></div><div class="v985-barwrap"><div class="v985-barhead"><span>Pagado</span><b>${dotted}%</b></div><div class="v985-bar" role="img" aria-label="Compromisos pagados ${dotted}%"><i style="width:${Math.max(0,Math.min(100,dotted))}%"></i></div></div></div>
    <div class="v985-list">${row('card','Tarjetas',sumKind('card'),'data-v1121-pay="card"')}${row('bank','Préstamos',sumKind('loan'),'data-v1121-pay="loan"')}${row('grid4','Suscripciones',sumKind('recurring'),'data-v1121-pay="recurring"')}${row('people','Personas',sumKind('personal'),'data-v1121-pay="personal"')}</div></article>
-  <article class="v985-card v985-purple" aria-labelledby="v985-decide">${head('decide','Decidir','¿Qué me conviene?','data-act="navigate" data-id="projection"')}
-   <div class="v985-body"><small class="v985-cap">Saldo tras pagos</small><div class="v985-figure"><strong>${money(room)}</strong></div><div class="v985-duo"><div><small class="v985-cap">Endeudamiento</small>${ratio===null?'':`<span class="v985-delta up v985-soft">${ratio.toLocaleString('es-DO',{maximumFractionDigits:1})}% usado</span>`}</div>${v985Ring(health,'purple','Capacidad libre de endeudamiento','libre')}</div></div>
+  <article class="v985-card v985-purple" aria-labelledby="v985-decide">${head('decide','Decidir','¿Cuánto me queda?','data-act="navigate" data-id="projection"')}
+   <div class="v985-body"><div class="v985-figure"><strong>${money(room)}</strong></div><div class="v985-duo"><div><small class="v985-cap">Endeudamiento</small>${ratio===null?'':`<span class="v985-delta up v985-soft">${ratio.toLocaleString('es-DO',{maximumFractionDigits:1})}% usado</span>`}</div></div></div>
    <div class="v985-minis v985-minis-3 v985-flat">${mini('target','Presupuesto',budgetTxt,'data-act="navigate" data-id="budget"')}${mini('pie','Análisis',null,'data-act="navigate" data-id="analytics"')}${mini('trend','Recuperación',null,'data-act="navigate" data-id="settings" data-v985-pane="security"')}</div></article>
  </div></section>`;
 }
