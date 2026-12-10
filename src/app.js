@@ -1824,7 +1824,7 @@ function v68Wallet(){
  <div class="v1244-main"><div class="v1244-gauge ${usage>=75?'is-high':usage>=50?'is-mid':''}" role="meter" aria-label="Porcentaje utilizado del límite" aria-valuemin="0" aria-valuemax="${Math.max(100,usage).toFixed(1)}" aria-valuenow="${usage.toFixed(1)}" style="--u:${Math.min(100,usage)}"><div><b>${usage.toFixed(1)}%</b><small>utilizado</small></div></div>
  <div class="v1244-limits"><small>LÍMITE TOTAL</small><strong>${global?money(totalLimit,'DOP',0):money(totalLimit)}</strong><div class="v1244-ccy"><span><i>RD$</i>${num(active.limitDOP).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span><span><i>US$</i>${num(active.limitUSD).toLocaleString('en-US',{minimumFractionDigits:global?0:2,maximumFractionDigits:global?0:2})}</span></div></div></div>
  ${dop.credit>0||usd.credit>0?`<div class="v1244-ccy" aria-label="Saldo a favor"><strong>Saldo a favor</strong>${dop.credit>0?`<span>${money(-dop.credit,'DOP',2)}</span>`:''}${usd.credit>0?`<span>${money(-usd.credit,'USD',2)}</span>`:''}</div>`:''}
-
+ ${global?v1301WalletLimitRows(cards):''}
 </section>
  <section class="v266-wallet-panel v1244-cutpanel" aria-label="Cortes pendientes">
  <div class="v1244-cutbox">${(()=>{const L=[[dop,'DOP','RD$'],[usd,'USD','US$']].map(([st,cc,sym])=>{const bill=num(st.billed),has=bill>.005&&!!st.nextDue;return {st,cc,sym,bill,has,late:has&&st.nextDue<today(),date:has?st.nextDue:''}});const act=L.filter(x=>x.has),lateL=act.filter(x=>x.late),isLate=lateL.length>0,cutStatus=vWalletCutStatus(dop.billed,usd.billed,act.map(x=>x.date).sort()[0]),title=global?(isLate?'CORTES ATRASADOS':'CORTES PENDIENTES'):(isLate?'CORTE ATRASADO':'CORTE PENDIENTE');
@@ -1833,8 +1833,7 @@ function v68Wallet(){
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global&&!isMobileViewport()?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
  ${isMobileViewport()?'':vCreditEvolution(global?cards:[active],{pc:false})}
- ${vCrEntry()}
- ${global?`<section class="v266-wallet-panel v1244-state v1244-percard" aria-label="Detalle por tarjeta"><div class="v266-panel-heading"><div><span class="wallet-section-kicker">DETALLE</span><h2>Detalle por tarjeta</h2></div></div>${v1301WalletLimitRows(cards)}</section>`:''}</section>`;
+ ${vCrEntry()}</section>`;
 }
 
 function v68WalletBenefits(cards){
@@ -7693,7 +7692,7 @@ function vWalletMobileSelectInPlace(rail,id,align){
   const emptyDisclosure=updatedState.querySelector(':scope > .wallet-mobile-tools');
   if(disclosure&&emptyDisclosure)emptyDisclosure.replaceWith(disclosure);
   currentState.replaceWith(updatedState);
-  const tail='.v1244-cutpanel,.v371-card-return,.v1301-distribution,.vce,.v266-wallet-note';
+  const tail='.v1244-cutpanel,.v371-card-return,.v1301-distribution,.vce,.v266-wallet-note,.vcr-entry,.v1244-percard';
   [...wallet.children].filter(el=>el.matches(tail)).forEach(el=>el.remove());
   [...fresh.children].filter(el=>el.matches(tail)).forEach(el=>wallet.appendChild(el));
  }
