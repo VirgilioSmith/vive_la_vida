@@ -4393,7 +4393,7 @@ function moneyRegister(mode="page"){
  const operationIcon={income:'r803-income',spend:'r803-spend',service:'r803-service',own:'r803-own',outgoing:'r803-outgoing',cardpay:'r803-cardpay'};
  const amountCashD=cashD?getAccountBalance(cashD):0,amountCashU=cashU?getAccountBalance(cashU):0;
  const actionTile=(mode)=>{const c=FLOW_CATALOG[mode];return `<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="${mode}"><span class="vr-operation-icon">${icon(operationIcon[mode])}</span><span class="vr-operation-copy"><strong>${c.name}</strong><small>${c.subtitle}</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`};
- const quickTile=`<button class="vr-operation" type="button" data-act="guidedFlow" data-mode="spend"><span class="vr-operation-icon">${icon(operationIcon.spend)}</span><span class="vr-operation-copy"><strong>Movimiento rápido</strong><small>Gasto, ingreso o transferencia en segundos</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`;
+ const quickTile=`<button class="vr-operation" type="button" data-v354-act="open" data-v355="fast"><span class="vr-operation-icon">${icon('users')}</span><span class="vr-operation-copy"><strong>Movimientos rápidos</strong><small>Compré para alguien · cuánto me dio</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`;
  const withQuick=isMobileViewport()&&rg==='receive';
  const vrGroupTiles=modes=>modes.map(actionTile).join('')+(withQuick?quickTile:'');
  const vrCount=rg==='other'?4:group.modes.length+(withQuick?1:0);

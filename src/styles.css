@@ -9462,7 +9462,7 @@ body.theme-black :is(.mobile-dock .dock-tab.active,.sidebar .rail-action.active,
 body.theme-black .v339-integrity{background:#0b0b0b!important;border-color:#292929!important}
 body.theme-black .v339-integrity summary{color:#f0f0f0!important}body.theme-black .v339-integrity-body{color:#bcbcbc!important}
 /* ==== v355-quick-movement-redesign ==== */
-/* V355 Movimiento rápido: una sola entrada en Más operaciones. El motor patrimonial V354 permanece intacto. */
+/* V355 Movimiento rápido: una sola entrada en Registrar. El motor patrimonial V354 permanece intacto. */
 #modal-root .v354-dialog:has(.v355-fast-form),#modal-root .v354-dialog:has(.v355-review-hero){--t-bg:#000;--t-surface:#0c0c0c;--t-input:#161616;--t-line:#2b2b2b;--t-ink:#fafafa;--t-muted:#a7a7a7}
 #modal-root .v354-dialog:has(.v355-fast-form) .v354-scroll,#modal-root .v354-dialog:has(.v355-review-hero) .v354-scroll{padding:16px;background:#000}
 #modal-root .v354-dialog:has(.v355-fast-form) .v354-progress,#modal-root .v354-dialog:has(.v355-review-hero) .v354-progress{padding:11px 13px;margin-bottom:13px;border-color:#303030;background:#0b0b0b}
@@ -10444,12 +10444,6 @@ body:not(.theme-black):not(.theme-dark) #modal-root .v787-product-picker .v787-p
 #modal-root .v795-operations-panel button{appearance:none;border:0!important;border-radius:14px!important;display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:61px;padding:10px 12px!important;background:transparent!important;color:var(--v749-ink)!important;cursor:pointer}
 #modal-root .v795-operations-panel button+button{border-top:1px solid var(--v749-line)!important;border-radius:0!important}
 #modal-root .v795-operations-panel button:hover,#modal-root .v795-operations-panel button:focus-visible{background:color-mix(in srgb,var(--v749-accent) 12%,var(--v749-panel))!important;outline:none}
-#modal-root .v795-menu-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:11px;color:var(--v749-accent);background:color-mix(in srgb,var(--v749-accent) 12%,transparent)}
-#modal-root .v795-menu-icon svg{width:20px;height:20px;stroke:currentColor}
-#modal-root .v795-menu-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-#modal-root .v795-menu-copy strong{font-size:14px;line-height:1.2;font-weight:700;color:var(--v749-ink)}
-#modal-root .v795-menu-copy small{font-size:12px;line-height:1.25;color:var(--v749-muted)}
-#modal-root .v795-menu-arrow{color:var(--v749-accent);font-size:24px;line-height:1}
 @keyframes v795-panel-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-height:720px){#modal-root .v749-layer[data-v749-stage="entry"] .v795-operations-rail{min-height:32px;margin-bottom:2px}#modal-root .v795-operations>summary{min-height:29px;padding:5px 10px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#modal-root .v795-operations *{animation:none!important;transition:none!important}}

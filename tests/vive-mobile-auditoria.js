@@ -12,7 +12,16 @@ const checks=[];
 function check(label,actual,expected=true){assert.deepEqual(actual,expected,label);checks.push(label);console.log('✓ '+label)}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function showQuick(p){await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='newTransaction';b.dataset.type='expense';document.body.append(b);b.click();b.remove()})}
-async function fastOpen(p){await p.evaluate(()=>{const b=document.createElement('button');b.dataset.v354Act='open';document.body.append(b);b.click();b.remove()})}
+/* Acceso real: Registrar → Recibir → «Movimientos rápidos» (único acceso; ya no existe «Más operaciones»). */
+async function fastOpen(p){
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='newTransaction';document.body.append(b);b.click();b.remove()});
+ await p.locator('.v235-register-dialog').waitFor();
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='registrationGroup';b.dataset.id='receive';document.body.append(b);b.click();b.remove()});
+ const tile=p.locator('.v235-register-dialog').getByRole('button',{name:/Movimientos rápidos/});
+ assert.equal(await tile.count(),1,'Un único acceso «Movimientos rápidos» en Registrar');
+ assert.equal(await p.locator('.v235-register-dialog').getByText(/Más operaciones/).count(),0,'Sin «Más operaciones»');
+ await tile.click();await p.locator('#v354-form').waitFor();
+}
 async function chooseNewContact(p,first,last){
  await p.locator('[data-v354-act=pickPerson]').click();
  check('Selector de contactos visible',await p.locator('#v354-person-search').count(),1);
@@ -49,8 +58,12 @@ async function thirdParty(p,purchase,received,mode,paidAmount,first,source='card
  console.log('REVISIÓN '+first+': '+JSON.stringify(reviewTitle));
  await shot(p,'confirmacion-'+first);
  if(received>purchase)check('Sobrante como dinero por devolver',reviewTitle.toLocaleLowerCase('es').includes('por devolver'),true);
+ const liquidDop=()=>p.evaluate(()=>{const T=window.__T,d=T.dbg();return Math.round(d.accounts.filter(a=>a.currency==='DOP').reduce((t,a)=>t+T.fn.getAccountBalance(a)*100,0))});
+ const antes=await liquidDop();
  await p.locator('[data-v354-act=confirm]').click();
  await sleep(300);
+ const esperado={AnaVive:500,PedroVive:350,MartaVive:0}[first];  /* recibido en cuenta DOP − pago a tarjeta; la compra con tarjeta o en USD no mueve cuentas DOP */
+ if(esperado!==undefined)check('Saldo en cuentas DOP tras el movimiento rápido '+first+' (±RD$0.00)',(await liquidDop())-antes,esperado*100);
  return p.evaluate(name=>{
   const d=window.__T.dbg(),rels=d.personalLoans.filter(l=>l.person===name+' Prueba'&&String(l.source||'').startsWith('third_party_'));
   const ids=new Set(rels.map(l=>l.id));
