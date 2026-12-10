@@ -36,8 +36,17 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     };
     const settle=async()=>{let last='',stable=0;for(let k=0;k<100&&stable<12;k++){const cur=await p.evaluate(()=>(document.querySelector('.v68-wallet')||document.body).innerText);stable=cur===last?stable+1:0;last=cur;await p.waitForTimeout(50)}}; // el panel se repinta tras elegir tarjeta: se espera a que el texto deje de cambiar
     const waitSelected=async id=>{try{await p.waitForFunction(id=>document.querySelector('.v68-wallet-gallery .v68-wallet-face.selected')?.dataset.id===id,id,{timeout:10000})}catch(e){console.log('Carrusel:',await p.locator('.v68-wallet-gallery').evaluate(el=>({scrollLeft:el.scrollLeft,width:el.clientWidth,scrollWidth:el.scrollWidth,selected:[...el.children].map(c=>({id:c.dataset.id,left:c.getBoundingClientRect().left,selected:c.classList.contains('selected')}))})));throw e}await settle();};
+    const assertCreditLayout=async global=>{
+     const wallet=p.locator('.v68-wallet');
+     assert.equal(await wallet.locator(':scope > .vcr-entry').count(),1,'Una sola entrada a Evolución crediticia');
+     assert.equal(await wallet.locator(':scope > .vcr-entry:last-child').count(),1,'Evolución crediticia siempre al final');
+     assert.ok(await wallet.locator(':scope > .vcr-entry').isVisible());
+     assert.equal(await wallet.locator(':scope > .v1244-state > .v1301-limit-breakdown').count(),global?1:0,'Desglose integrado solo en Créditos generales');
+     assert.equal(await wallet.locator(':scope > .v1244-percard').count(),0,'Sin panel de desglose independiente');
+    };
     await waitSelected(GLOBAL);
     await p.waitForTimeout(700);
+    await assertCreditLayout(true);
     assert.equal(await selected.getAttribute('data-id'),GLOBAL,'Apertura en Créditos generales (diseño aprobado)');
     assert.equal(await faces.count(),3);
     assert.equal(await faces.first().getAttribute('data-id'),GLOBAL);
@@ -80,6 +89,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     // Volver a una tarjeta real conserva sus acciones y su historial.
     await openTools();await p.locator('.v68-wallet-dots button').nth(2).click();
     await waitSelected(fixture.first);
+    await assertCreditLayout(false);
     assert.equal(await p.locator('.v266-activity').count(),0);
     assert.equal(await p.locator('.v266-wallet-actions button').count(),4);
     // Corte conserva el detalle del ciclo, bajo Wallet, y permite regresar.
@@ -105,6 +115,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await selected.getAttribute('data-id'),fixture.first);
     await openTools();await p.locator('.v68-wallet-dots button').first().click();
     await waitSelected(GLOBAL);
+    await assertCreditLayout(true);
     // El saldo cambia automáticamente al actualizar los datos de una tarjeta.
     await p.evaluate(()=>{const t=window.__T;t.dbg().cards[0].openingDOP+=10000;t.inv();t.go('wallet')});
     await p.getByRole('heading',{name:'Estado del crédito',exact:true}).waitFor();
@@ -232,7 +243,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     });
     assert.equal(await faces.first().getAttribute('aria-label'),'Seleccionar Créditos generales');
     await noConsumptionHistory();
-    const consumption=p.locator('.v1301-distribution[data-v1301-kind="consumption"]'),state=p.locator('.v1244-state:not(.v1244-percard)'),limits=p.locator('.v1244-percard .v1301-limit-breakdown');
+    const consumption=p.locator('.v1301-distribution[data-v1301-kind="consumption"]'),state=p.locator('.v1244-state'),limits=state.locator('.v1301-limit-breakdown');
     assert.equal(await consumption.evaluate(el=>el.previousElementSibling.classList.contains('v371-card-return')),true,'Sin panel ni espacio reservado entre beneficios y consumo');
     assert.equal(await state.locator('h2').innerText(),'Estado del crédito');
     assert.equal(await p.locator('.v1301-distribution[data-v1301-kind="limits"]').count(),0);
@@ -240,7 +251,7 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     assert.equal(await p.getByText('Límite por tarjeta',{exact:true}).count(),0);
     assert.equal(await limits.count(),1);
     assert.equal(await state.locator('.v1244-limits').count(),1);
-    assert.deepEqual(await state.evaluate(el=>[...el.children].map(c=>c.className)),['v266-panel-heading','wallet-mobile-tools','v1244-main']);   // el detalle por tarjeta es una sección propia al final
+    assert.deepEqual(await state.evaluate(el=>[...el.children].map(c=>c.className)),['v266-panel-heading','wallet-mobile-tools','v1244-main','v1301-limit-breakdown']);   // el desglose está integrado en Estado del crédito
     assert.ok(await p.locator('.v1244-cutbox').count()>=1,'El bloque de cortes sigue presente en Wallet');
     assert.deepEqual(await state.locator('.v1244-main').evaluate(el=>[...el.children].map(c=>c.classList.contains('v1244-gauge')?'gauge':c.className)),['gauge','v1244-limits']);
     if(await state.locator('.v1244-cutbox').count())assert.ok(await state.evaluate(el=>{const main=el.querySelector('.v1244-main').getBoundingClientRect(),rank=el.querySelector('.v1301-limit-breakdown').getBoundingClientRect(),cuts=el.querySelector('.v1244-cutbox').getBoundingClientRect();return main.bottom<=rank.top&&rank.bottom<=cuts.top&&el.scrollWidth<=el.clientWidth+1}),'Desglose después del límite y antes de los cortes, sin desbordamiento');
