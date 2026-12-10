@@ -352,6 +352,7 @@ const linkedBank=(p,bid)=>p.bankId===bid;
 const bankTx=(t,bid)=>[account(t.accountId),account(t.toAccountId),card(t.cardId),loan(t.loanId),certificate(t.certificateId)].some(p=>p&&p.bankId===bid);
 const ensureBanks=()=>{if(db.banks.some(b=>!b.archived))return true;toast('Primero registra una institución en el módulo Bancos.');ui.page='banks';render();return false};
 const persist=()=>{
+ window.__vsRev=(window.__vsRev||0)+1; // vista dividida PC: el panel inactivo se repinta cuando cambian los datos
  v99Invalidate();
  try{for(const t of db.transactions||[])if(t.reviewed!==true)t.reviewed=true}catch(_){}
  try{
@@ -7620,7 +7621,7 @@ function render(){
      const samePage=v238OldPage===ui.page;
      const rail=vRenderKeepChrome(shell,updated,':scope > .rail-sidebar',true);
      const header=samePage?vRenderKeepChrome(oldMain,newMain,':scope > .topbar'):null;
-     for(const node of [...shell.childNodes])if(node!==oldMain&&node!==rail)node.remove();
+     for(const node of [...shell.childNodes])if(node!==oldMain&&node!==rail&&!node.classList?.contains('vsplit-keep'))node.remove(); // vista dividida PC: el panel inactivo y el separador se conservan
      while(updated.firstChild!==newMain)shell.insertBefore(updated.firstChild,oldMain);
      while(newMain.nextSibling)shell.append(newMain.nextSibling);
      for(const name of oldMain.getAttributeNames())if(!newMain.hasAttribute(name))oldMain.removeAttribute(name);
@@ -7647,8 +7648,10 @@ function render(){
    const match=[...candidates].find(el=>v238Target.every(([key,value])=>el.getAttribute(key)===value));
    if(match && match.getClientRects().length)match.focus({preventScroll:true});
   }
-
+ try{window.__vsplitAfter?.()}catch(e){console.error('[split]',e)} // vista dividida PC: sincroniza el panel inactivo
  }
+/* Vista dividida PC: puente mínimo para src/split-view.js. Mismo objeto ui, mismo main() y mismas reglas; nada se duplica. */
+window.__vsplitCore=Object.freeze({ui,main:()=>main(),isMobile:()=>isMobileViewport(),reset:()=>v99ResetRenderCache(),newTx:type=>transactionForm({type}),assistant:()=>openRegisterAssistant(),icon:n=>icon(n),sanitize:x=>sanitize(x),paint:el=>{for(const f of [f04MarkMoney,vMesSelectores,vCePaint]){try{f(el)}catch(_){}}}});
 
 /* El render base permite recuperar el acceso si falla una extensión visual. */
 const f33CoreRender=render;

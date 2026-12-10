@@ -1,0 +1,88 @@
+/* Vista dividida (solo Web PC): estructura, independencia por panel, registro continuo acoplado,
+   persistencia, ausencia de desbordes y mismas cifras que la navegación convencional.
+   Uso: node tests/split-view.js   ·   ARRANQUE_BROWSER=webkit node tests/split-view.js */
+const pw=require('playwright');const assert=require('assert');const open=require('./harness');
+const eng=process.env.ARRANQUE_BROWSER||'chromium';
+const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).sort();
+(async()=>{
+ const b=await pw[eng].launch();let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
+ try{
+  const {p}=await open(b,1440,900);const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+  const mains=()=>p.evaluate(()=>[...document.querySelectorAll('#app>.shell>main')].map(m=>({side:m.dataset.vsSide,page:m.className.match(/world-([\w-]+)/)?.[1],active:!m.classList.contains('vsplit-pane'),w:Math.round(m.getBoundingClientRect().width),over:m.scrollWidth-m.clientWidth})));
+  await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(700);
+  ok(await p.locator('#app .top-actions .vsplit-btn').count()===1,'icono de pantalla dividida en el encabezado');
+
+  /* Cifras convencionales de referencia. */
+  const ref={};
+  for(const id of ['overview','register','banks','patrimony','credit']){await p.evaluate(id=>window.__T.go(id),id);await p.waitForTimeout(700);ref[id]=money(await p.locator('#app>.shell>main #page').innerText())}
+
+  await p.evaluate(()=>window.closeModal?.());
+  await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(600);
+  await p.click('.vsplit-btn');await p.waitForTimeout(250);
+  ok(await p.locator('.vsplit-menu [data-vs-open]').count()>=20,'selector con las secciones');
+  await p.fill('.vsplit-search','movi');ok(await p.locator('.vsplit-menu [data-vs-open]:visible').count()===1,'búsqueda de sección');
+  await p.keyboard.press('Enter');await p.waitForTimeout(900);
+  let m=await mains();
+  ok(m.length===2&&m.find(x=>x.side==='left').page==='overview'&&m.find(x=>x.side==='right').page==='register','Inicio a la izquierda y Movimientos a la derecha');
+  ok(m.every(x=>x.w>=520),'ancho mínimo funcional por panel');
+
+  /* Independencia: navegar en el panel activo no cambia el otro; un toque activa el otro panel. */
+  await p.evaluate(()=>window.__vsplit.openAt('right','banks'));await p.waitForTimeout(800);
+  m=await mains();ok(m.find(x=>x.side==='left').page==='overview'&&m.find(x=>x.side==='right').page==='banks','solo cambia el panel de destino');
+  await p.mouse.click(400,300);await p.waitForTimeout(300);await p.evaluate(()=>window.closeModal?.());
+  m=await mains();ok(m.find(x=>x.side==='left').active,'el toque activa el panel izquierdo');
+
+  /* Intercambiar, maximizar, distribución. */
+  await p.evaluate(()=>window.__vsplit.swap());await p.waitForTimeout(300);
+  m=await mains();ok(m.find(x=>x.side==='right').page==='overview'&&m.find(x=>x.side==='left').page==='banks','intercambio de paneles');
+  await p.evaluate(()=>window.__vsplit.maximize('left'));await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#app>.shell>main[data-vs-side=right]')).display==='none'),'maximizar oculta el otro panel');
+  await p.evaluate(()=>window.__vsplit.maximize('left'));
+  await p.evaluate(()=>window.__vsplit.ratio(60));await p.waitForTimeout(200);m=await mains();
+  ok(Math.abs(m.find(x=>x.side==='left').w-Math.round((1440-86-10)*.6))<=3,'distribución 60/40');
+  await p.evaluate(()=>window.__vsplit.ratio(50));await p.evaluate(()=>window.__vsplit.swap());
+
+  /* Mismas cifras que la navegación convencional (RD$0.00 y US$0.00 de diferencia). */
+  for(const id of Object.keys(ref)){
+   await p.evaluate(id=>window.__vsplit.openAt('right',id),id);await p.waitForTimeout(800);
+   const got=money(await p.locator('#app>.shell>main[data-vs-side=right] #page').innerText());
+   ok(JSON.stringify(got)===JSON.stringify(ref[id]),'cifras idénticas en panel: '+id);
+  }
+  /* Sin desbordes horizontales en ninguna sección a 50/50. */
+  const ids=await p.evaluate(()=>window.__vsplit.sections().filter(x=>x!=='vsRegister'));
+  for(const id of ids){await p.evaluate(id=>window.__vsplit.openAt('right',id),id);await p.waitForTimeout(450);m=await mains();ok(m.every(x=>x.over<=2),'sin desborde: '+id+' '+JSON.stringify(m))}
+
+  /* Registro continuo acoplado con Movimientos visible. */
+  await p.evaluate(()=>window.__vsplit.openAt('left','register'));await p.evaluate(()=>window.__vsplit.openAt('right','vsRegister'));await p.waitForTimeout(600);
+  const n0=await p.evaluate(()=>db.transactions.length);
+  await p.click('[data-vs-reg="expense"]');await p.waitForTimeout(800);
+  ok(await p.evaluate(()=>document.getElementById('modal-root').classList.contains('vsplit-docked')),'formulario acoplado al panel');
+  for(const amt of ['123.45','10.01']){
+   await p.fill('#modal-root input[name=amount]',amt);
+   await p.evaluate(()=>document.querySelector('#modal-root .fastx-cat[data-fast-category]')?.click());
+   await p.evaluate(()=>{const s=document.querySelector('#modal-root form [type=submit]');s.click();s.click()});/* doble clic: un solo registro */
+   await p.waitForTimeout(1400);
+  }
+  const added=await p.evaluate(n0=>db.transactions.slice(n0).map(t=>Math.round(Number(t.amount)*100)),n0);
+  ok(added.length===2&&added.reduce((a,b)=>a+b,0)===13346,'dos registros exactos al centavo, sin duplicados: '+JSON.stringify(added));
+  ok(await p.locator('#modal-root input[name=amount]').count()===1&&await p.inputValue('#modal-root input[name=amount]')==='','formulario listo para el siguiente registro');
+  ok(/Total\s*movimientos\s*136/.test(await p.locator('#app>.shell>main[data-vs-side=left]').innerText()),'Movimientos actualizado en el otro panel');
+  await p.keyboard.press('Escape');await p.waitForTimeout(300);
+
+  /* Persistencia del espacio de trabajo. */
+  await p.evaluate(()=>window.__vsplit.openAt('right','credit'));await p.waitForTimeout(600);
+  await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>window.__T.boot());await p.waitForTimeout(1500);
+  m=await mains();ok(m.length===2&&m.find(x=>x.side==='right')?.page==='credit','se recupera el espacio al volver');
+  ok(await p.locator('#modal-root form').count()===0,'no se restauran formularios financieros');
+  await p.evaluate(()=>window.__vsplit.disable());await p.waitForTimeout(300);
+  m=await mains();ok(m.length===1&&!await p.evaluate(()=>document.body.classList.contains('vsplit-on')),'cerrar vuelve a la navegación convencional');
+  ok(errs.length===0,'sin errores de página: '+errs.join(' | '));
+  await p.context().close();
+
+  /* Móvil intacto. */
+  process.env.TOUCH='1';const mob=await open(b,390,844);delete process.env.TOUCH;
+  await mob.p.evaluate(()=>window.__T.go('overview'));await mob.p.waitForTimeout(600);
+  ok(await mob.p.evaluate(()=>document.querySelectorAll('.vsplit-btn,.vsplit-pane,.vsplit-gutter,#vsplit-cq').length===0&&!document.body.className.includes('vsplit')),'móvil sin cambios');
+  console.log(`OK: ${n} comprobaciones de vista dividida (${eng})`);
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

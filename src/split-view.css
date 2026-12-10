@@ -1,0 +1,82 @@
+/* viver · Vista dividida (solo Web PC). Dos paneles con desplazamiento propio, separador discreto y el acento activo. */
+html body.vsplit-on{overflow:hidden!important}
+html body.vsplit-on #app>.shell{display:flex!important;height:100vh!important;min-height:0!important;overflow:hidden!important}
+html body.vsplit-on #app>.shell>main.main{
+ flex:0 0 auto!important;height:100vh!important;max-height:100vh!important;overflow-x:auto!important;overflow-y:auto!important;
+ margin:0!important;max-width:none!important;min-width:0!important;container:vspane/inline-size;overscroll-behavior:contain;
+}
+html body.vsplit-on #app>.shell>main.main[data-vs-side="left"]{order:1;margin-left:var(--vs-rail,86px)!important;width:calc((100vw - var(--vs-rail,86px) - 10px) * var(--vs-r,50) / 100)!important}
+html body.vsplit-on #app>.shell>main.main[data-vs-side="right"]{order:3;width:calc((100vw - var(--vs-rail,86px) - 10px) * (100 - var(--vs-r,50)) / 100)!important}
+html body.vsplit-on #app>.shell>.vsplit-gutter{order:2;flex:0 0 10px;height:100vh;cursor:col-resize;position:relative;touch-action:none;outline:0}
+html body.vsplit-on #app>.shell>.vsplit-gutter::after{content:"";position:absolute;left:4.5px;top:18%;bottom:18%;width:1px;border-radius:1px;background:color-mix(in srgb,currentColor 14%,transparent);transition:background .15s,width .15s,left .15s}
+html body.vsplit-on #app>.shell>.vsplit-gutter:is(:hover,:focus-visible)::after,html body.vsplit-dragging #app>.shell>.vsplit-gutter::after{left:3.5px;width:3px;background:var(--vive-theme-color,#6d69f1)}
+html body.vsplit-dragging{cursor:col-resize!important;user-select:none!important}
+html body.vsplit-dragging #app main{pointer-events:none}
+/* Maximizar: el otro panel y el separador se ocultan; el maximizado ocupa todo el ancho. */
+html body.vsplit-max-left #app>.shell>:is(main[data-vs-side="right"],.vsplit-gutter),
+html body.vsplit-max-right #app>.shell>:is(main[data-vs-side="left"],.vsplit-gutter){display:none!important}
+html body.vsplit-max-left #app>.shell>main[data-vs-side="left"],
+html body.vsplit-max-right #app>.shell>main[data-vs-side="right"]{width:calc(100vw - var(--vs-rail,86px))!important;margin-left:var(--vs-rail,86px)!important}
+/* Panel activo: una línea de acento mínima bajo el encabezado, sin bordes ni sombras. */
+html body.vsplit-on #app>.shell>main.main{box-shadow:inset 0 2px 0 transparent!important;transition:box-shadow .2s}
+html body.vsplit-on:not(.vsplit-max-left):not(.vsplit-max-right) #app>.shell>main.vsplit-active{box-shadow:inset 0 2px 0 var(--vive-theme-color,#6d69f1)!important}
+html body.vsplit-on #app>.shell>main.vsplit-pane:not(.vsplit-register){cursor:default}
+/* Botón de pantalla dividida en el encabezado. */
+html body #app .top-actions .vsplit-btn{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;cursor:pointer;opacity:.78}
+html body #app .top-actions .vsplit-btn svg{width:20px;height:20px}
+html body #app .top-actions .vsplit-btn:is(:hover,:focus-visible){opacity:1;background:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 12%,transparent);outline:0}
+html body #app .top-actions .vsplit-btn[aria-pressed="true"]{opacity:1;color:var(--vive-theme-color,#6d69f1)}
+/* Menú compacto. */
+.vsplit-menu{position:fixed;z-index:2147483300;display:grid;gap:10px;max-height:min(78vh,640px);overflow:auto;padding:12px;border-radius:16px;
+ background:var(--panel,#fff);color:#17203a;box-shadow:0 18px 50px rgba(17,24,39,.18);font-size:13px}
+.vsplit-menu button{font:inherit;color:inherit;cursor:pointer}
+.vsplit-menu-head{display:grid;gap:8px}
+.vsplit-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:11px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.vsplit-seg button,.vsplit-row button,.vsplit-ws button,.vsplit-save button{border:0;border-radius:9px;padding:7px 10px;background:transparent}
+.vsplit-seg button[aria-pressed="true"],.vsplit-row button[aria-pressed="true"]{background:var(--vive-theme-color,#6d69f1);color:#fff}
+.vsplit-search,.vsplit-save input{width:100%;min-width:0;border:0;border-radius:10px;padding:9px 11px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;outline:0}
+.vsplit-search:focus,.vsplit-save input:focus{box-shadow:inset 0 0 0 1.5px var(--vive-theme-color,#6d69f1)}
+.vsplit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.vsplit-list button{text-align:left;border:0;border-radius:9px;padding:8px 10px;background:transparent}
+.vsplit-list button:is(:hover,:focus-visible),.vsplit-row button:is(:hover,:focus-visible),.vsplit-ws button:is(:hover,:focus-visible),.vsplit-ctx button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 12%,transparent);outline:0}
+.vsplit-row{display:flex;flex-wrap:wrap;gap:4px}
+.vsplit-sub{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vive-theme-color,#6d69f1)}
+.vsplit-ws{display:flex;flex-wrap:wrap;gap:4px}
+.vsplit-ws-item{display:inline-flex;align-items:center;border-radius:9px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.vsplit-ws-del{padding:7px 8px!important;opacity:.6}
+.vsplit-save{display:flex;gap:6px}
+.vsplit-save button{background:var(--vive-theme-color,#6d69f1);color:#fff;white-space:nowrap}
+.vsplit-ctx{display:grid;gap:2px;width:210px;padding:6px}
+.vsplit-ctx button{text-align:left;border:0;border-radius:9px;padding:9px 11px;background:transparent}
+body:is(.theme-black,.theme-dark) .vsplit-menu{background:#111214;color:#eef0f4;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+/* Panel «Registrar». */
+html body.vsplit-on #app>.shell>main.vsplit-register{display:grid;place-items:center}
+.vsplit-register-home{display:grid;gap:14px;justify-items:center;text-align:center}
+.vsplit-register-home h2{margin:0;font-size:22px}
+.vsplit-register-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.vsplit-register-actions button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer;background:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 12%,transparent);color:inherit}
+.vsplit-register-actions button:first-child{background:var(--vive-theme-color,#6d69f1);color:#fff}
+.vsplit-register-actions svg{width:18px;height:18px}
+/* Formulario acoplado al panel «Registrar»: sin fondo oscurecido; el otro panel sigue visible y usable. */
+html body #modal-root#modal-root.vsplit-docked{position:static!important}
+html body #modal-root#modal-root.vsplit-docked>.modal-layer{
+ position:fixed!important;inset:auto!important;top:0!important;left:var(--vsd-l)!important;width:var(--vsd-w)!important;height:100vh!important;
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:10px!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow:auto!important;container:vspane/inline-size;
+}
+html body #modal-root#modal-root.vsplit-docked>.modal-layer>.modal{width:100%!important;max-width:100%!important;max-height:none!important;margin:0!important;transform:none!important}
+html body #modal-root#modal-root.vsplit-docked>.modal-layer>.modal .fastx-shell{height:auto!important;max-height:none!important}
+/* La confirmación animada de un registro queda dentro del panel «Registrar», sin velo sobre el otro panel. */
+html body.vsplit-has-reg .v156-feedback-layer{left:var(--vsd-l)!important;width:var(--vsd-w)!important;right:auto!important}
+html body.vsplit-has-reg .v156-feedback-layer .v156-feedback-veil{display:none!important}
+/* Impacto en el formulario acoplado: etiqueta arriba y cifras debajo cuando el panel es estrecho. */
+@container vspane (max-width:760px){
+ html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor{grid-template-columns:minmax(0,1fr)!important}
+ html body #modal-root#modal-root form.fastx-form .fastx-credit-grid strong,html body #modal-root#modal-root form.fastx-form #v80PurchaseAdvisor .v107-pill-metrics strong{font-size:14px!important}
+}
+/* Secciones con rejillas fijas de escritorio: en paneles estrechos se apilan (mismos componentes, sin escalar). */
+@container vspane (max-width:1000px){
+ html body #app#app#app#app main.vBanksPc-world:not(#vk-x):not(#vk-y) #page#page .vBanksPc-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;height:auto!important}
+ html body #app#app#app#app main.vBanksPc-world:not(#vk-x):not(#vk-y) #page#page .vBanksPc-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;width:auto!important}
+ html body #app#app#app#app main:not(#vk-x) .vflow-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
