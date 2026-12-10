@@ -1052,29 +1052,6 @@ function mobileBottomNavigation(){
  return `<nav class="vive-mobile-dock${vDockCompact||explore?' is-compact':''}${explore?' vx-explore-dock':''}${explore&&ui.exploreSearch?' is-searching':''}" data-current="${current}" aria-label="Navegación móvil">${items.map(([id,label,ic])=>`<button type="button" class="vive-mobile-dock-item ${current===id?'active':''}" data-act="navigate" data-id="${id}" ${current===id?'aria-current="page"':''} aria-label="${label}" title="${label}"><span class="vive-mobile-dock-icon">${icon(ic)}</span><span class="vive-mobile-dock-label">${label}</span></button>${id==='overview'?vDockCenter():''}`).join('')}${field}</nav><button type="button" class="v249-register-fab" data-act="newTransaction" aria-label="Registrar una operación" title="Registrar ingresos, egresos, transferencias y pagos"><span class="v249-fab-surface" aria-hidden="true">${icon('plus')}</span></button>`;
 }
 
-/* Dinero que realmente salió de las cuentas en un mes: gastos pagados con cuenta, pagos de tarjeta, cuotas de préstamo y abonos a personas.
-   Los consumos con tarjeta se cuentan como egreso al comprar (Egresos); aquí aparece el pago posterior, sin sumarlos dos veces. */
-function vPaidMonth(period){
- const out={expense:0,card:0,loan:0,loanInterest:0,personal:0};
- for(const t of db.transactions||[]){
-  if(String(t.date||'').slice(0,7)!==period)continue;
-  if(t.type==='expense')out.expense+=txDop(t);
-  else if(t.type==='card_payment')out.card+=txDop(t);
-  else if(t.type==='loan_payment'){out.loan+=txDop(t);out.loanInterest+=txDop(t,t.interest)}
-  else if(t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='borrowed')out.personal+=txDop(t);
- }
- for(const k of Object.keys(out))out[k]=rnd(out[k]);
- out.total=rnd(out.expense+out.card+out.loan+out.personal);
- return out;
-}
-function vPaidHistoryHtml(){
- const cur=v99Period(ui.month),rows=[0,1,2,3].map(i=>plusMonths(cur+'-01',-i).slice(0,7)).map(per=>({per,p:vPaidMonth(per),e:vMonthFlow(per).expense}));
- const max=Math.max(1,...rows.map(r=>r.p.total));
- const label=per=>new Date(per+'-01T00:00:00').toLocaleDateString('es-DO',{month:'short',year:'numeric'}).replace('.','');
- const item=(name,v,cls)=>`<span class="${cls}"><i></i><small>${name}</small><b>${money(v)}</b></span>`;
- const seg=(v,c)=>v>0?`<span class="${c}" style="width:${(100*v/max).toFixed(2)}%"></span>`:'';
- return `<div class="v36-paid" aria-label="Dinero pagado por mes"><h3>Lo pagado por mes</h3><p>Dinero que salió de tus cuentas: gastos, tarjetas, préstamos y personas.</p>${rows.map(r=>`<div class="v36-paid-row"><div class="v36-paid-head"><strong>${label(r.per)}</strong><b>${money(r.p.total)}</b></div><div class="v36-paid-bar" aria-hidden="true">${seg(r.p.expense,'s1')}${seg(r.p.card,'s2')}${seg(r.p.loan,'s3')}${seg(r.p.personal,'s4')}</div><div class="v36-paid-grid">${item('Gastos',r.p.expense,'s1')}${item('Tarjetas',r.p.card,'s2')}${item('Préstamos',r.p.loan,'s3')}${item('Personas',r.p.personal,'s4')}</div><small class="v36-paid-note">Egresos del mes (consumo): ${money(r.e)}${r.p.loanInterest>0?' · Intereses de préstamos: '+money(r.p.loanInterest):''}</small></div>`).join('')}</div>`;
-}
 function mobileMiniTrend(){
  const ref=dateObj(ui.month+'-01');const months=Array.from({length:5},(_,i)=>{let d=new Date(ref.getFullYear(),ref.getMonth()-(4-i),1),x=vMonthFlow(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));return {m:d.toLocaleDateString('es-DO',{month:'short'}).replace('.',''),income:x.income,expense:x.expense}});
  const max=Math.max(1,...months.flatMap(m=>[m.income,m.expense]));
@@ -1381,7 +1358,6 @@ function mobileHome(){
    <section data-v105-widget="chart" class="v105-mobile-extra" aria-label="Gráfico de ingresos y egresos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">EVOLUCIÓN</span><h2>Ingresos y egresos</h2></div></div>${mobileMiniTrend()}</section>
    <section data-v105-widget="people" class="v105-mobile-extra" aria-label="Compromisos entre personas"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RELACIONES</span><h2>Entre personas</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="personal">Ver relaciones ${icon('up')}</button></div><div class="v105-mobile-people"><span><small>Por cobrar</small><strong>${money(personalTotals().receivable)}</strong></span><span><small>Por devolver</small><strong>${money(personalTotals().payable)}</strong></span></div></section>
    ${v273OverviewExtraWidgets()}
-   <section data-v105-widget="net" class="vive-mobile-net-card v36-month-capsule" aria-label="Balance del mes"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RESUMEN MENSUAL</span><h2>Balance del mes</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="advanced">Ver análisis ${icon('up')}</button></div><div class="v36-month-columns"><span><small>Ingresos</small><strong class="v36-income">${money(m.income)}</strong></span><span><small>Egresos</small><strong class="v36-expense">${money(m.expense)}</strong></span></div><div class="v36-month-columns v36-month-closing"><span><small>Neto</small><strong class="vive-mobile-net-value ${m.net<0?'negative':''}" title="Ingresos menos egresos: ${money(m.net,'DOP',2)}">${money(m.net)}</strong></span><span><small>Saldo final</small><strong title="Cierre del mes en cuentas: ${money(closing,'DOP',2)} · Hoy en cuentas: ${money(liquid,'DOP',2)}">${money(closing)}</strong></span></div>${vPaidHistoryHtml()}</section>
   </div>`;
 }
 /* V243 · Contextual return, only when a module was opened from Explorar. */
@@ -14014,16 +13990,6 @@ function v316VisibleDefaults(ids){
  return ids.filter(id=>!hidden.has(id));
 }
 function v105Config(){
- const cfg=v105ConfigCore();
- /* Una sola vez: «Neto del mes» (Balance del mes con lo pagado por mes) va al final del Inicio. Solo cambia la presentación. */
- if(db.settings&&!db.settings.v1312NetLast){
-  db.settings.v1312NetLast=true;
-  cfg.order=cfg.order.filter(id=>id!=='net').concat('net');
-  db.settings.v105OverviewWidgets={order:cfg.order.slice(),visible:cfg.visible.slice()};
- }
- return cfg;
-}
-function v105ConfigCore(){
  const cfg=v105ConfigBase();
  // V1129: el widget Salario anticipado se activa una sola vez.
  if(db.settings&&!db.settings.v1129Salary){db.settings.v1129Salary=true;db.settings.v105OverviewWidgets={order:cfg.order.slice(),visible:cfg.visible.slice()};}

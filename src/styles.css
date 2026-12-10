@@ -50356,22 +50356,3 @@ html body #modal-root .v923-horizon button{display:flex;align-items:center;justi
 html body #modal-root .v923-horizon button span{min-width:22px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 14%,transparent);color:var(--vx-accent-strong,#8e3b54)}
 html body #modal-root .v923-horizon button.is-on{background:var(--vx-accent-strong,#8e3b54);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--vx-accent-strong,#8e3b54) 30%,transparent)}
 html body #modal-root .v923-horizon button.is-on span{background:rgba(255,255,255,.25);color:#fff}
-/* Balance del mes (móvil): lo pagado por mes — gastos, tarjetas, préstamos y personas */
-.v36-paid{margin-top:16px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--vive-theme-color,#6d69f1) 14%,transparent)}
-.v36-paid h3{margin:0;font-size:15px;font-weight:700}
-.v36-paid>p{margin:2px 0 10px;font-size:12px;opacity:.7}
-.v36-paid-row{padding:10px 12px;margin-top:8px;border-radius:16px;background:rgba(255,255,255,.62)}
-.v36-paid-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.v36-paid-head strong{font-size:13px;text-transform:capitalize}.v36-paid-head b{font-size:15px}
-.v36-paid-bar{display:flex;height:8px;margin:8px 0;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 10%,transparent)}
-.v36-paid .s1{--c:var(--vive-theme-color,#6d69f1)}
-.v36-paid .s2{--c:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 70%,#fff)}
-.v36-paid .s3{--c:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 45%,#fff)}
-.v36-paid .s4{--c:color-mix(in srgb,var(--vive-theme-color,#6d69f1) 25%,#fff)}
-.v36-paid-bar span{background:var(--c)}
-.v36-paid-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
-.v36-paid-grid span{display:grid;grid-template-columns:8px 1fr;column-gap:6px;align-items:center}
-.v36-paid-grid i{width:8px;height:8px;border-radius:50%;background:var(--c);grid-row:1/3}
-.v36-paid-grid small{font-size:11px;opacity:.7}.v36-paid-grid b{font-size:12.5px}
-.v36-paid-note{display:block;margin-top:6px;font-size:11px;opacity:.65}
-@media (prefers-color-scheme:dark){.v36-paid-row{background:rgba(255,255,255,.07)}}
