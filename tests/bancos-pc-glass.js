@@ -122,6 +122,13 @@ module.exports=async function bancosPcGlass(browser){
   assert.ok(await p.locator('.vBanks-mobile-hero').count()===1,'Bancos móvil conserva su hero');
   await p.screenshot({path:path.join(OUT,'bancos-movil-intacto.png')});await ctx.close()}
  delete process.env.TOUCH;
+ /* Logo real de una institución no bancaria: en las filas de producto debe ser una marca de tamaño fijo (antes llegó a 300-400 px y tapaba la fila). */
+ {const {ctx,p}=await open(browser,1440,900);
+  await p.evaluate(()=>{const T=window.__T,d=T.dbg(),c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d');g.fillStyle='#c4161c';g.beginPath();g.arc(150,150,150,0,7);g.fill();
+   const url=c.toDataURL('image/png');for(const b of d.banks)b.logo=url;const lb=d.banks.find(x=>x.id===d.loans[0].bankId);lb.kind='Entidad no bancaria';lb.name='Claro';T.inv();T.go('banks')});
+  await p.waitForSelector('.vBanksPc');await p.locator('#page button,#page article',{hasText:'Claro'}).first().click();await p.waitForTimeout(700);
+  const big=await p.evaluate(()=>[...document.querySelectorAll('.vBanksPc-product-mark')].map(e=>{const r=e.getBoundingClientRect();return Math.max(r.width,r.height)}).filter(v=>v>70));
+  assert.equal(big.length,0,'Los logos de las filas de producto no se agrandan: '+big.join(','));await ctx.close()}
  await dinamicoOtros(browser);
  console.log('Bancos PC Premium Liquid Glass validado con Playwright (Claro/Black, acentos, 5 resoluciones, Wallet PC y Bancos móvil intactos).');
 };

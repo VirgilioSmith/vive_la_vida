@@ -45808,6 +45808,8 @@ body.theme-dark .v1011-dialog,body.theme-black .v1011-dialog{background:#17181d;
   .v708-product-top>svg{height:15px;width:15px;color:var(--v708-muted)}
   .v708-product-badge{width:44px;height:34px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,#1d304f,#536a8e);color:white}
   .v708-product-badge svg{width:20px;height:20px}
+  .v708-product-badge:has(.bank-photo-mark){background:none;width:44px;height:44px;padding:0}
+  .v708-product-badge .bank-photo-mark{width:100%;height:100%;border-radius:12px;box-shadow:none}
   .v708-product-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--v708-line);padding-top:13px}
   .v708-product-bottom>span{display:flex;flex-direction:column;gap:6px;min-width:0}
   .v708-product-bottom small{font-size:12px;color:var(--v708-muted)}

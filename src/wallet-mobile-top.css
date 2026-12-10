@@ -480,3 +480,8 @@
 @media (max-width:790px){html body #app#app#app#app #page#page :is(.v1244-pill,.wallet-mobile-summary [aria-label="Abrir detalles"]){min-height:44px!important;height:auto!important}}
 /* Beneficios (móvil): margen lateral mínimo de 12 px incluso a 320 px */
 @media (max-width:790px){html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile{margin-inline:max(0px,calc(13px - 3.5vw))!important;width:auto!important}}
+/* Detalle de tarjeta: mismo ancho útil que Wallet (antes quedaba con ~37px de margen por lado). */
+@media (max-width:790px){
+  html body #app#app#app#app#app main #page#page#page:has(.v1190-card){padding-left:0!important;padding-right:0!important;padding-inline:0!important}
+  html body #app#app #page#page .v1190.v1190-card{width:calc(100% + 8px)!important;max-width:none!important;margin-left:-4px!important;margin-right:-4px!important}
+}
