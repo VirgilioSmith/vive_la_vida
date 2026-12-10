@@ -1,7 +1,7 @@
 /* Utilización crediticia (Evolución crediticia, solo Web móvil): recálculo independiente en centavos contra el modelo de la app,
    exclusión de saldos a favor, tasas históricas en «Todo», periodos y ausencia en PC. Chromium o WebKit (ARRANQUE_BROWSER). */
 const assert=require('assert');const {chromium,webkit}=require('playwright');
-process.env.EXTRA_T="um:(cur,per)=>vCrUtilModel(vCrModel(),cur,per)";
+process.env.EXTRA_T="um:(cur,per,card)=>vCrUtilModel(vCrModel(),cur,per,card)";
 const open=require('./harness.js');
 let n=0;const eq=(a,b,m)=>{assert.strictEqual(a,b,m+' · obtenido '+a+' esperado '+b);n++};const ok=(c,m)=>{assert.ok(c,m);n++};
 const C=x=>Math.round(x*100);
@@ -47,17 +47,31 @@ const C=x=>Math.round(x*100);
  const all=await p.evaluate(()=>window.__T.um('ALL','all'));ok(all.first&&all.first.startsWith(sc.y+'-01'),'Histórico: empieza en el primer registro ('+all.first+')');
  eq(all.points.length,Number(sc.td.slice(5,7)),'Histórico: un punto por mes desde el primer registro');
  /* Interfaz móvil */
- await p.evaluate(()=>window.__T.go('credit'));await p.waitForTimeout(900);
- const ui=()=>p.evaluate(()=>({avg:document.querySelector('.vcr-util-avg strong')?.textContent,cur:document.querySelector('.vcr-util-cur .is-on')?.textContent,per:document.querySelector('.vcr-util-per .is-on')?.textContent,over:document.documentElement.scrollWidth>innerWidth+1,first:document.querySelector('#page .vcr>*:nth-child(2)')?.className.includes('vcr-util')}));
- let s=await ui();eq(s.cur,'Todo','Seleccionado por defecto: Todo');eq(s.per,'3M','Período por defecto: 3M');ok(!s.over,'Sin desbordamiento horizontal');ok(s.first,'Utilización crediticia aparece antes del resto de Evolución crediticia');
+ await p.evaluate(()=>window.__T.go('wallet'));await p.waitForTimeout(900);
+ const ui=()=>p.evaluate(()=>({avg:document.querySelector('.vcr-util-avg strong')?.textContent,cur:document.querySelector('.vcr-util-cur .is-on')?.textContent,per:document.querySelector('.vcr-util-per .is-on')?.textContent,over:document.documentElement.scrollWidth>innerWidth+1,first:document.querySelector('.vcr-util')?.nextElementSibling?.className.includes('vcr-entry')}));
+ let s=await ui();eq(s.cur,'Todo','Seleccionado por defecto: Todo');eq(s.per,'3M','Período por defecto: 3M');ok(!s.over,'Sin desbordamiento horizontal');ok(s.first,'Utilización crediticia va en Wallet, justo antes de Evolución crediticia');
  await p.locator('.vcr-util [data-act="credUtilCur"][data-id="DOP"]').click();await p.waitForTimeout(300);s=await ui();eq(s.avg,(await p.evaluate(()=>window.__T.um('DOP','3m').avg)).toFixed(2)+'%','El promedio mostrado cambia con la moneda (DOP)');
  await p.locator('.vcr-util [data-act="credUtilPer"][data-id="6m"]').click();await p.waitForTimeout(300);s=await ui();eq(s.per,'6M','Selector de período 6M');
  ok(await p.locator('.vcr-util-plot path.vcr-line').count()===1,'Gráfico lineal con una serie');
  ok(await p.locator('.vcr-util .vcr-util-plot circle,.vcr-util .vcr-legend').count()===0,'Sin leyendas ni indicadores adicionales');
+ /* Tooltip: mouse y toque */
+ await p.locator('.vcr-util-plot').scrollIntoViewIfNeeded();const bx=await p.locator('.vcr-util-plot').boundingBox();
+ await p.mouse.move(bx.x+bx.width*0.6,bx.y+bx.height*0.5);await p.waitForTimeout(200);
+ const tt=await p.evaluate(()=>{const t=document.querySelector('.vcr-util-tip');return {hidden:t.hidden,txt:t.textContent}});
+ ok(!tt.hidden&&/\d+\.\d{2}%$/.test(tt.txt),'Tooltip visible al pasar el mouse: '+tt.txt);
+ const dd=await p.evaluate(()=>JSON.parse(document.querySelector('.vcr-util-plot').dataset.tip));ok(dd.length>1&&tt.txt.endsWith(dd.find(q=>tt.txt.includes(q[1].toFixed(2)+'%'))?.[1].toFixed(2)+'%'),'El valor del tooltip es el de un punto real del gráfico');
+ await p.mouse.move(5,5);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(150);
+ ok(await p.evaluate(()=>document.querySelector('.vcr-util-tip').hidden),'El tooltip se oculta al salir');
+ /* Por tarjeta */
+ await p.locator('.v68-wallet-gallery [data-act="v68WalletSelect"]:not([data-id="__vive_wallet_credit_global__"])').nth(0).click();await p.waitForTimeout(500);
+ const cid=await p.evaluate(()=>document.querySelector('.vcr-util')?.dataset.utilCard);ok(!!cid,'En cada tarjeta aparece su propia Utilización crediticia');
+ s=await ui();eq(s.avg,(await p.evaluate(c=>window.__T.um('DOP','6m',c).avg,cid)).toFixed(2)+'%','Promedio por tarjeta = recálculo del modelo');
+ eq(await p.locator('.vcr-entry').count(),0,'Evolución crediticia no aparece en la vista de tarjeta');
+ ok(!(await ui()).over,'Sin desbordamiento horizontal por tarjeta');
  /* PC: no aparece */
  await p.close();
  delete process.env.TOUCH;const pc=await open(b,1440,900);
- await pc.p.evaluate(()=>window.__T.go('credit'));await pc.p.waitForTimeout(900);eq(await pc.p.locator('.vcr-util').count(),0,'Web PC intacta: sin Utilización crediticia');
+ await pc.p.evaluate(()=>window.__T.go('wallet'));await pc.p.waitForTimeout(900);eq(await pc.p.locator('.vcr-util').count(),0,'Web PC intacta: sin Utilización crediticia');
  ok(errs.length===0,'Sin errores JS: '+errs.join('|'));
  await b.close();console.log('OK utilizacion-crediticia ('+(process.env.ARRANQUE_BROWSER||'chromium')+') — '+n+' comprobaciones');
 })().catch(e=>{console.error(e);process.exit(1)});
