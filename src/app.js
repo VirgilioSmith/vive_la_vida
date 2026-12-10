@@ -1142,8 +1142,8 @@ function v985SimplificationWidget(asKpi){
   spark=`<svg class="v985-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/></svg>`;}
  // Actuar: movimientos del mes seleccionado
  const period=ui.month||today().slice(0,7);
- let inc=0,exp=0,trf=0,pay=0,netM=0,endM=0;
- try{const [y,mo]=period.split('-').map(Number),mt=vMonthFlow(period);inc=mt.income;exp=mt.expense;netM=mt.net;endM=Number.isFinite(mt.ending)?mt.ending:totalLiquid();
+ let inc=0,exp=0,trf=0,pay=0,netM=0,endM=0,openM=0,cashM=0,outM=0;
+ try{const [y,mo]=period.split('-').map(Number),mt=vMonthFlow(period);inc=mt.income;exp=mt.expense;netM=mt.net;endM=Number.isFinite(mt.ending)?mt.ending:totalLiquid();{const ct=monthlyTotals(y,mo),pv=plusMonths(period+'-01',-1).slice(0,7),po=monthlyTotals(+pv.slice(0,4),+pv.slice(5,7));cashM=num(ct.cashIn);outM=num(ct.cashOut);openM=Number.isFinite(po.ending)?po.ending:0;if(Number.isFinite(ct.ending))endM=ct.ending}
   for(const t of db.transactions){if(!String(t.date||'').startsWith(period))continue;
    if(t.type==='transfer')trf+=fx(num(t.amount),account(t.accountId)?.currency||t.currency||'DOP');
    else if(t.type==='card_payment'||t.type==='loan_payment')pay+=fx(num(t.amount),t.currency||'DOP');}}catch(e){}
@@ -1169,7 +1169,7 @@ function v985SimplificationWidget(asKpi){
    <div class="v985-body"><small class="v985-cap">Patrimonio neto</small><div class="v985-figure"><strong>${money(net)}</strong></div>${delta===null?'':`<span class="v985-delta ${delta<0?'down':'up'}">${delta>=0?'▲ ':'▼ '}${deltaTxt}</span>`}${spark}</div>
    <div class="v985-stats">${stat('layers','Activos',assets)}${stat('layers','Pasivos',debt)}</div></article>
   <article class="v985-card v985-blue" aria-labelledby="v985-act">${head('act','Actuar','¿Qué hago hoy?','data-act="newTransaction"')}
-   <div class="v985-list">${row('plusC','Ingresos',inc,'data-act="newTransaction" data-type="income"')}${row('minusC','Gastos',exp,'data-act="newTransaction" data-type="expense"')}${row('trend','Neto',netM,'data-act="navigate" data-id="analytics"')}${row('wallet','Saldo final',endM,'data-act="navigate" data-id="wallet"')}${row('card','Pagos',pay,'data-act="navigate" data-id="pressure"')}</div></article>
+   <div class="v985-list">${row('plusC','Ingresos',inc,'data-act="newTransaction" data-type="income"')}${row('minusC','Gastos',exp,'data-act="newTransaction" data-type="expense"')}${row('trend','Neto',netM,'data-act="navigate" data-id="analytics"')}${row('card','Pagos',outM,'data-act="navigate" data-id="pressure"')}${row('wallet','Saldo final',endM,'data-act="navigate" data-id="wallet"')}</div><p class="v985-bridge" title="Saldo inicial + cobrado − pagos = saldo final">Saldo inicial ${money(openM)} + cobrado ${money(cashM)} − pagos ${money(outM)} = ${money(endM)}</p></article>
   <article class="v985-card v985-orange" aria-labelledby="v985-anticipate">${head('anticipate','Anticipar','¿Qué viene?','data-act="navigate" data-id="pressure"')}
    <div class="v985-body"><small class="v985-cap">Compromisos</small><div class="v985-figure"><strong>${money(pending)}</strong></div><div class="v985-barwrap"><div class="v985-barhead"><span>Pagado</span><b>${dotted}%</b></div><div class="v985-bar" role="img" aria-label="Compromisos pagados ${dotted}%"><i style="width:${Math.max(0,Math.min(100,dotted))}%"></i></div></div></div>
    <div class="v985-list">${row('card','Tarjetas',sumKind('card'),'data-v1121-pay="card"')}${row('bank','Préstamos',sumKind('loan'),'data-v1121-pay="loan"')}${row('grid4','Suscripciones',sumKind('recurring'),'data-v1121-pay="recurring"')}${row('people','Personas',sumKind('personal'),'data-v1121-pay="personal"')}</div></article>
