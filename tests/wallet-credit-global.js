@@ -38,9 +38,9 @@ const moneyText=s=>Number(s.replace(/[^\d.\-]/g,''));
     const waitSelected=async id=>{try{await p.waitForFunction(id=>document.querySelector('.v68-wallet-gallery .v68-wallet-face.selected')?.dataset.id===id,id,{timeout:10000})}catch(e){console.log('Carrusel:',await p.locator('.v68-wallet-gallery').evaluate(el=>({scrollLeft:el.scrollLeft,width:el.clientWidth,scrollWidth:el.scrollWidth,selected:[...el.children].map(c=>({id:c.dataset.id,left:c.getBoundingClientRect().left,selected:c.classList.contains('selected')}))})));throw e}await settle();};
     const assertCreditLayout=async global=>{
      const wallet=p.locator('.v68-wallet');
-     assert.equal(await wallet.locator(':scope > .vcr-entry').count(),1,'Una sola entrada a Evolución crediticia');
-     assert.equal(await wallet.locator(':scope > .vcr-entry:last-child').count(),1,'Evolución crediticia siempre al final');
-     assert.ok(await wallet.locator(':scope > .vcr-entry').isVisible());
+     assert.equal(await wallet.locator(':scope > .vcr-entry').count(),global?1:0,'Evolución crediticia solo en Créditos generales');
+     if(global){assert.equal(await wallet.locator(':scope > .vcr-entry:last-child').count(),1,'Evolución crediticia siempre al final');
+     assert.ok(await wallet.locator(':scope > .vcr-entry').isVisible());}
      assert.equal(await wallet.locator(':scope > .v1244-state > .v1301-limit-breakdown').count(),global?1:0,'Desglose integrado solo en Créditos generales');
      assert.equal(await wallet.locator(':scope > .v1244-percard').count(),0,'Sin panel de desglose independiente');
     };

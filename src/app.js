@@ -1833,7 +1833,7 @@ function v68Wallet(){
  ${v371CardReturnWidget(active,global?cards:null)}
  ${global&&!isMobileViewport()?v1301WalletDistribution(cards,v1301WalletConsumption(cards)):''}
  ${isMobileViewport()?'':vCreditEvolution(global?cards:[active],{pc:false})}
- ${vCrEntry()}</section>`;
+ ${global?vCrEntry():''}</section>`;
 }
 
 function v68WalletBenefits(cards){
