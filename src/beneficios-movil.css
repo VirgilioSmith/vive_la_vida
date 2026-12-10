@@ -39,3 +39,5 @@
  html body #app#app#app .vbm-card footer svg{width:14px;height:14px}
  html body #app#app#app .vbm-note{margin:2px 4px 0;font-size:11px;opacity:.65}
 }
+/* Texto secundario del resultado neto: blanco sobre el fondo de acento (otras reglas globales lo oscurecían). */
+html body #app#app#app .vbm-hero>p,html body #app#app#app .vbm-hero small,html body #app#app#app .vbm-hero .vbm-fee,html body #app#app#app .vbm-hero .vbm-kick{color:#fff!important}

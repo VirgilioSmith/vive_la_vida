@@ -1449,23 +1449,22 @@ document.addEventListener('click',e=>{
    Comparación = anualidad del año registrada, o contrato anual si aún no se cobró.
    No se agrega la anualidad a transacciones ni se valoran puntos / millas / perks. */
 function v371CardReturn(c){
+ v144Ready();
  const year=String(today()).slice(0,4), tx=(db.transactions||[]).filter(t=>t.cardId===c.id && String(t.date||'').startsWith(year));
  const configuredAmount=num(c.annualFeeAmount) || num(c.annualFeeDOP) || num(c.annualFeeUSD);
  const configuredCurrency=c.annualFeeCurrency || (num(c.annualFeeUSD)>0&&num(c.annualFeeDOP)<=0?'USD':'DOP');
- const feeRows=tx.filter(t=>['card_charge','expense'].includes(t.type) && (t.chargeKind==='annual_fee' || /anualidad|membres[ií]a/i.test(String(t.subcategory||''))));
+ /* Mismo criterio que el detalle de Beneficios: costo = cargos realmente pagados; la anualidad configurada es solo informativa. */
+ const costRows=v144AllCosts(c).filter(t=>v144CostPaid(t)&&String(v144CostPaidDate(t)||'').startsWith(year));
  const rewardRows=tx.filter(t=>['card_reward','bank_reward'].includes(t.type));
  const rate=num(db.settings?.fx);
- const needsFx=(configuredAmount>0&&configuredCurrency==='USD')||[...feeRows,...rewardRows].some(t=>t.currency==='USD'&&num(t.amount)>0);
+ const needsFx=(configuredAmount>0&&configuredCurrency==='USD')||[...costRows,...rewardRows].some(t=>t.currency==='USD'&&num(t.amount)>0);
  const missingRate=needsFx&&!(rate>0);
- const asDop=t=>num(t.amount)*(t.currency==='USD'?rate:1);
- const feeActual=rnd(feeRows.reduce((sum,t)=>sum+asDop(t),0));
  const configured=rnd(configuredAmount*(configuredCurrency==='USD'?rate:1));
- // Si ya hubo un cargo real este año, se utiliza ese importe como costo de referencia.
- const annual=feeActual>0?feeActual:configured;
- const benefit=rnd(rewardRows.reduce((sum,t)=>sum+asDop(t),0));
+ const annual=rnd(costRows.reduce((sum,t)=>sum+txDop(t),0));
+ const benefit=rnd(rewardRows.reduce((sum,t)=>sum+txDop(t),0));
  const net=rnd(benefit-annual);
  const roi=!missingRate&&annual>0?rnd(net/annual*100):null;
- return {year,annual,configured,hasConfigured:configuredAmount>0,benefit,net,roi,missingRate,feeConfirmed:feeActual>0,hasAnnual:configuredAmount>0||feeActual>0};
+ return {year,annual,configured,hasConfigured:configuredAmount>0,benefit,net,roi,missingRate,feeConfirmed:annual>0,hasAnnual:configuredAmount>0||annual>0};
 }
 function v371CardReturnWidget(c,consolidatedCards=null,bankView=false,walletPc=false){
  const compact=bankView||walletPc;
