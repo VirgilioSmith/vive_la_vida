@@ -3893,15 +3893,33 @@ const matrixAmount=(v)=>Math.abs(num(v))<0.005?'—':new Intl.NumberFormat('en-U
 // Keep the original formatter and arithmetic unchanged elsewhere in the application.
 
 const MON=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+/* Analítica avanzada usa la misma fuente que Egresos, Ingresos y Flujo: egresos = vExpMonth (incluye retenciones de nómina)
+   e ingresos = cobrado + esas retenciones (bruto), asignadas a la categoría del cobro. Así Ingresos − Egresos = Neto en todas las vistas. */
+function vAdvMonth(y,m){
+ const k=y+'-'+String(m).padStart(2,'0');
+ return v99Memo('advmonth:'+k,()=>{
+  const t=monthlyTotals(y,m),e=vExpMonth(k),incomeBy={...t.incomeBy},incomeSubBy={...t.incomeSubBy};
+  for(const r of v45PayrollHistoricalRows()){
+   if(r.kind!=='expense'||!String(r.date||'').startsWith(k))continue;
+   const tx=(db.transactions||[]).find(x=>x.id===r.id),cat=tx?.category||'Otros ingresos',v=fx(r.amount,r.currency);
+   incomeBy[cat]=(incomeBy[cat]||0)+v;if(tx?.subcategory)incomeSubBy[cat+'||'+tx.subcategory]=(incomeSubBy[cat+'||'+tx.subcategory]||0)+v;
+  }
+  const income=rnd(num(t.income)+num(e.pay));
+  return {...t,income,expense:e.total,net:rnd(income-e.total),incomeBy,incomeSubBy,expenseBy:e.by,expenseSubBy:e.sub};
+ });
+}
+const vAdvObserved=y=>y===nowYear()?nowMonth():y<nowYear()?12:0;
+/* Meses aún no ocurridos quedan en cero (nunca se suman movimientos con fecha futura). */
+const vAdvYear=y=>{const lim=vAdvObserved(y);return Array.from({length:12},(_,i)=>i<lim?vAdvMonth(y,i+1):{income:0,expense:0,net:0,ending:0,incomeBy:{},expenseBy:{},incomeSubBy:{},expenseSubBy:{}})};
 function annualKpis(){
- const year=ui.year,monthly=Array.from({length:12},(_,i)=>monthlyTotals(year,i+1)),lastYear=year===nowYear()?nowMonth():year<nowYear()?12:0;
+ const year=ui.year,monthly=vAdvYear(year),lastYear=vAdvObserved(year);
  const yearIncome=monthly.reduce((t,m)=>t+num(m.income),0),yearExpense=monthly.reduce((t,m)=>t+num(m.expense),0);
  return `<div class="matrix-report"><div class="section-title matrix-report-head"><div><span class="summary-tag">MATRIZ DE RESULTADOS / ${year}</span><h2>Ingresos y gastos, mes a mes</h2><p>Valores en <strong>RD$</strong> · Selecciona una categoría para consultar sus subcategorías</p></div><div class="hstack"><button class="btn sm ghost" data-act="prevYear" aria-label="Año anterior">←</button><span class="year-control">${year}</span><button class="btn sm ghost" data-act="nextYear" aria-label="Año siguiente">→</button><button class="btn sm soft" data-act="print">Imprimir / PDF</button></div></div>
  <div class="grid kpis matrix-top-kpis">${shellKpi('Ingresos',money(yearIncome),'Acumulado anual','up','positive')}${shellKpi('Egresos',money(yearExpense),'Acumulado anual','down')}${shellKpi('Neto',money(yearIncome-yearExpense),'Ingreso menos gasto','wallet',yearIncome>=yearExpense?'positive':'negative')}${shellKpi('Último saldo',money(lastYear?monthly[lastYear-1].ending:0),'Saldo al cierre','building')}</div></div>`;
 }
 function compactAnnualSummary(opts={}){
- const data=Array.from({length:12},(_,i)=>monthlyTotals(ui.year,i+1));
- const limit=ui.year===nowYear()?nowMonth():ui.year<nowYear()?12:0;
+ const data=vAdvYear(ui.year);
+ const limit=vAdvObserved(ui.year);
  const rows=[['Ingresos','income'],['Egresos','expense'],['Neto','net'],['Saldo final','ending']];
  const cell=(key,i)=>i>=limit?'<span class="quiet">—</span>':`<span title="${MON[i]} ${ui.year} · ${money(data[i][key])}">${opts.inAdvanced?v357AdvancedNumber(data[i][key]):matrixAmount(data[i][key])}</span>`;
  return `<section class="summary-glass compact-balance refined-balance matrix-fit ${opts.inAdvanced?'v19-flat-summary':''}"><div class="summary-panel-header"><div><span class="summary-tag">BALANCE ANUAL · ${ui.year}</span><h2><span class="v20-table-currency" title="Valores en pesos dominicanos" aria-label="Pesos dominicanos">RD$</span> Un año, cuatro cifras.</h2><p>Lectura mensual · valores en <b>RD$</b>; símbolo discreto junto a cada importe</p></div><div class="hstack">${opts.inAdvanced?'':'<button class="year-btn" data-act="prevYear" aria-label="Año anterior">‹</button>'}<strong class="year-label">${ui.year}</strong>${opts.inAdvanced?'':'<button class="year-btn" data-act="nextYear" aria-label="Año siguiente">›</button>'}${!opts.inAdvanced?`<button class="section-arrow" data-act="navigate" data-id="advanced" title="Desglose avanzado">${icon('arrow')}</button>`:''}</div></div>
@@ -3909,8 +3927,8 @@ function compactAnnualSummary(opts={}){
 }
 
 function annualSplitTables(){
- const y=ui.year,data=Array.from({length:12},(_,i)=>monthlyTotals(y,i+1)),hdr=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
- const cells=(values)=>{let total=values.reduce((a,b)=>a+num(b),0);return `${values.map(v=>`<td class="num" title="${money(num(v))}">${v357AdvancedNumber(v)}</td>`).join('')}<td class="num v12-total" title="${money(total)}">${v357AdvancedNumber(total)}</td><td class="num" title="${money(total/12)}">${v357AdvancedNumber(total/12)}</td>`};
+ const y=ui.year,data=vAdvYear(y),limit=vAdvObserved(y),hdr=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+ const cells=(values)=>{let total=values.reduce((a,b)=>a+num(b),0),avg=limit?total/limit:0;return `${values.map((v,i)=>i>=limit?'<td class="num"><span class="quiet">—</span></td>':`<td class="num" title="${money(num(v))}">${v357AdvancedNumber(v)}</td>`).join('')}<td class="num v12-total" title="${money(total)}">${v357AdvancedNumber(total)}</td><td class="num" title="${money(avg)}">${v357AdvancedNumber(avg)}</td>`};
  const table=(kind)=>{
   const key=kind==='income'?'incomeBy':'expenseBy',subKey=kind==='income'?'incomeSubBy':'expenseSubBy';
   const names=[...new Set(data.flatMap(m=>Object.keys(m[key]||{})))].filter(cat=>data.some(m=>num(m[key]?.[cat])!==0)).sort((a,b)=>data.reduce((s,m)=>s+num(m[key]?.[b]),0)-data.reduce((s,m)=>s+num(m[key]?.[a]),0));
@@ -5257,8 +5275,8 @@ function annualExpenseReading(monthly){
 
 let vAdvancedExpenseReading=null;
 function advanced(){
- const y=ui.year,monthly=Array.from({length:12},(_,i)=>monthlyTotals(y,i+1));
- const observed=y===nowYear()?nowMonth():y<nowYear()?12:0;
+ const y=ui.year,monthly=vAdvYear(y);
+ const observed=vAdvObserved(y);
  const valid=monthly.slice(0,observed);
  vAdvancedExpenseReading=annualExpenseReading(valid);
  const period=observed===12?'Enero–diciembre':observed>0?`Enero–${new Date(y,observed-1,1).toLocaleDateString('es-DO',{month:'long'})}`:'Sin meses cerrados';
@@ -5274,10 +5292,9 @@ function advanced(){
 
 function advancedCsv(){
  /* V1029 · Exportación anual en Excel con tres hojas: Resumen, Ingresos y Egresos (con subcategorías). */
- const year=ui.year,data=Array.from({length:12},(_,m)=>monthlyTotals(year,m+1)),now=new Date();
- const limit=year===now.getFullYear()?now.getMonth()+1:year<now.getFullYear()?12:0;
+ const year=ui.year,data=vAdvYear(year),limit=vAdvObserved(year);
  const head=['Concepto',...MON,'Total '+year,'Promedio mensual'];
- const line=(label,vals,{stock=false,bold=false,level=0}={})=>{const t=vals.reduce((a,b)=>a+(Number(b)||0),0);return {bold,cells:[(level?'    ↳ ':'')+label,...vals.map(v=>v===null?null:rnd(v)),stock?null:rnd(t),stock?null:rnd(t/12)]}};
+ const line=(label,vals,{stock=false,bold=false,level=0}={})=>{const t=vals.reduce((a,b)=>a+(Number(b)||0),0);return {bold,cells:[(level?'    ↳ ':'')+label,...vals.map(v=>v===null?null:rnd(v)),stock?null:rnd(t),stock||!limit?null:rnd(t/limit)]}};
  const monthsOf=(fn)=>data.map((x,m)=>m<limit?fn(x):0);
  const summary=[
   {title:'Resumen anual '+year+' · valores en RD$'},
