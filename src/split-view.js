@@ -78,22 +78,34 @@
     como @container sobre cada panel (ancho útil = ventana − barra lateral), para que cada sección se reorganice según
     el ancho real de su panel. Las reglas móviles (≤790 px) no se replican: el móvil usa su propio marcado. */
  let cqDone=false;
+ /* Medidas relativas a la ventana (vw): dentro de un panel se expresan respecto a su ventana equivalente
+    (--vsvw = 1 % de panel + barra lateral, la misma equivalencia que las condiciones @container), para que cifras y
+    títulos no desborden un panel estrecho en una ventana ancha. cqi no sirve: se resuelve contra el contenedor más
+    cercano, que puede ser uno interior y no vspane. */
+ const VW=/(-?\d*\.?\d+)vw\b/g;
+ const toPane=text=>String(text).replace(VW,'calc($1 * var(--vsvw,1vw))');
  function buildCQ(){
   if(cqDone)return;cqDone=true;
   const rail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vs-rail'))||86,out=[];
+  /* null: no aplica a escritorio (móvil o condición no reconocida); '': siempre en escritorio; texto: condición de contenedor. */
   const conv=text=>{
    const parts=String(text).toLowerCase().split(/\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x!=='screen'&&x!=='all'&&x!=='only screen');
    if(!parts.length)return null;const q=[];
    for(const part of parts){const m=part.match(/^\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)$/);if(!m)return null;
     const v=+m[2];if(m[1]==='max'&&v<=790)return null;if(m[1]==='min'&&v<=791)continue;
     q.push(`(${m[1]}-width:${Math.max(0,v-rail)}px)`)}
-   return q.length?q.join(' and '):null;
+   return q.join(' and ');
   };
-  const walk=rules=>{for(const r of rules){
-   if(r instanceof CSSMediaRule){if(r.media.length!==1)continue;const c=conv(r.media.mediaText);if(c)out.push(`@container vspane ${c}{${[...r.cssRules].map(x=>x.cssText).join('')}}`)}
-   else if(r.cssRules&&!(r instanceof CSSKeyframesRule)&&!(r instanceof CSSContainerRule))try{walk(r.cssRules)}catch(_){}
+  /* Las medidas en vw se convierten junto a su regla original (insertRule en la posición siguiente), así se respeta el orden de la cascada. */
+  const walk=(owner,buf)=>{const rules=owner.cssRules;for(let i=rules.length-1;i>=0;i--){const r=rules[i];
+   if(r instanceof CSSMediaRule){if(r.media.length!==1)continue;const c=conv(r.media.mediaText);if(c===null)continue;
+    if(c){buf.unshift(`@container vspane ${c}{${[...r.cssRules].map(x=>toPane(x.cssText)).join('')}}`)}else walk(r,buf)}
+   else if(r instanceof CSSStyleRule){if(!r.cssText.includes('vw'))continue;const d=[];
+    for(const k of r.style){const v=r.style.getPropertyValue(k);if(v.includes('vw'))d.push(`${k}:${toPane(v)}${r.style.getPropertyPriority(k)?'!important':''}`)}
+    if(d.length)try{owner.insertRule(`@container vspane (min-width:0px){${r.selectorText}{${d.join(';')}}}`,i+1)}catch(_){}}
+   else if(r.cssRules&&!(r instanceof CSSKeyframesRule)&&!(r instanceof CSSContainerRule))try{walk(r,buf)}catch(_){}
   }};
-  for(const sh of document.styleSheets){if(sh.ownerNode?.id==='vsplit-cq')continue;if(sh.media?.mediaText&&/max-width:\s*790/.test(sh.media.mediaText))continue;try{walk(sh.cssRules)}catch(_){}}
+  for(const sh of [...document.styleSheets]){if(sh.ownerNode?.id==='vsplit-cq')continue;if(sh.media?.mediaText&&/max-width:\s*790/.test(sh.media.mediaText))continue;const buf=[];try{walk(sh,buf)}catch(_){}out.push(...buf)}
   const st=document.createElement('style');st.id='vsplit-cq';st.textContent=out.join('\n');document.head.append(st);
  }
  /* Ancho mínimo funcional por panel: 520 px; la proporción pedida se respeta dentro de ese límite. */

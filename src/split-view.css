@@ -5,8 +5,8 @@ html body.vsplit-on #app>.shell>main.main{
  flex:0 0 auto!important;height:100vh!important;max-height:100vh!important;overflow-x:auto!important;overflow-y:auto!important;
  margin:0!important;max-width:none!important;min-width:0!important;container:vspane/inline-size;overscroll-behavior:contain;
 }
-html body.vsplit-on #app>.shell>main.main[data-vs-side="left"]{order:1;margin-left:var(--vs-rail,86px)!important;width:calc((100vw - var(--vs-rail,86px) - 10px) * var(--vs-r,50) / 100)!important}
-html body.vsplit-on #app>.shell>main.main[data-vs-side="right"]{order:3;width:calc((100vw - var(--vs-rail,86px) - 10px) * (100 - var(--vs-r,50)) / 100)!important}
+html body.vsplit-on #app>.shell>main.main[data-vs-side="left"]{order:1;margin-left:var(--vs-rail,86px)!important;width:calc((100vw - var(--vs-rail,86px) - 10px) * var(--vs-r,50) / 100)!important;--vsvw:calc(((100vw - var(--vs-rail,86px) - 10px) * var(--vs-r,50) / 100 + var(--vs-rail,86px)) / 100)}
+html body.vsplit-on #app>.shell>main.main[data-vs-side="right"]{order:3;width:calc((100vw - var(--vs-rail,86px) - 10px) * (100 - var(--vs-r,50)) / 100)!important;--vsvw:calc(((100vw - var(--vs-rail,86px) - 10px) * (100 - var(--vs-r,50)) / 100 + var(--vs-rail,86px)) / 100)}
 html body.vsplit-on #app>.shell>.vsplit-gutter{order:2;flex:0 0 10px;height:100vh;cursor:col-resize;position:relative;touch-action:none;outline:0}
 html body.vsplit-on #app>.shell>.vsplit-gutter::after{content:"";position:absolute;left:4.5px;top:18%;bottom:18%;width:1px;border-radius:1px;background:color-mix(in srgb,currentColor 14%,transparent);transition:background .15s,width .15s,left .15s}
 html body.vsplit-on #app>.shell>.vsplit-gutter:is(:hover,:focus-visible)::after,html body.vsplit-dragging #app>.shell>.vsplit-gutter::after{left:3.5px;width:3px;background:var(--vive-theme-color,#6d69f1)}
@@ -68,7 +68,7 @@ html body #modal-root#modal-root.vsplit-docked{position:static!important}
 html body #modal-root#modal-root.vsplit-docked>.modal-layer{
  position:fixed!important;inset:auto!important;top:0!important;left:var(--vsd-l)!important;width:var(--vsd-w)!important;height:100vh!important;
  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:10px!important;
- display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow:auto!important;container:vspane/inline-size;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow:auto!important;container:vspane/inline-size;--vsvw:calc((var(--vsd-w) + var(--vs-rail,86px)) / 100);
 }
 html body #modal-root#modal-root.vsplit-docked>.modal-layer>.modal{width:100%!important;max-width:100%!important;max-height:none!important;margin:0!important;transform:none!important}
 html body #modal-root#modal-root.vsplit-docked>.modal-layer>.modal .fastx-shell{height:auto!important;max-height:none!important}
@@ -86,6 +86,15 @@ html body.vsplit-has-reg .v156-feedback-layer .v156-feedback-veil{display:none!i
  html body #app#app#app#app main.vBanksPc-world:not(#vk-x):not(#vk-y) #page#page .vBanksPc-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;width:auto!important}
  html body #app#app#app#app main:not(#vk-x) .vflow-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+/* Tablas anuales (Categoría … Total, Prom.): en un panel la tabla se desplaza (desplazamiento horizontal propio); Total y Prom. dejan de ser columnas fijas
+   (su desfase de 115 px supone un ancho que el panel no tiene) y la columna Categoría lleva fondo opaco para no
+   superponerse a los meses (en la vista convencional la tabla cabe y no se nota). */
+html body.vsplit-on #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(.v12-table-scroller,.v198-auto-category-scroll,.v198-auto-matrix-scroll){overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important}
+html body.vsplit-on #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(table.v12-year-table,table.matrix-detail-table) :is(th,td):nth-last-child(-n+2){position:static!important}
+html body.vsplit-on #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(table.v12-year-table,table.matrix-detail-table) :is(th,td).v12-sticky{background:#fff!important}
+html body.vsplit-on #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(table.v12-year-table,table.matrix-detail-table) thead th.v12-sticky{z-index:6!important}
+html body.vsplit-on.theme-dark #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(table.v12-year-table,table.matrix-detail-table) :is(th,td).v12-sticky{background:#141b2b!important}
+html body.vsplit-on.theme-black #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) #page#page :is(table.v12-year-table,table.matrix-detail-table) :is(th,td).v12-sticky{background:#000!important}
 /* Paneles estrechos (≈520–760 px): se reorganizan los mismos componentes de escritorio, sin escalar ni ocultar datos.
    - Encabezado: el título no se parte letra a letra; las acciones bajan de línea cuando no caben.
    - Pestañas y filtros segmentados: una sola línea con desplazamiento horizontal propio.
@@ -112,6 +121,8 @@ html body.vsplit-has-reg .v156-feedback-layer .v156-feedback-veil{display:none!i
  html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v187-charts .v187-mini-chart .v14-chart-scroll{height:220px!important;min-height:220px!important}
  html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-main{flex:1 1 auto!important;min-width:0!important}
  html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-bbar{flex:0 0 112px!important;width:112px!important;min-width:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .compact-balance .refined-table-wrap{overflow-x:auto!important;max-width:100%!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .compact-balance .annual-table{min-width:980px!important}
  html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-hero .v1170-kpis.v1170-k3{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
  html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-hero .v1170-kpis.v1170-k3>.v1170-kpi{border-left:0!important;padding-left:0!important}
 }

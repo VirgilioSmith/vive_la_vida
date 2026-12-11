@@ -56,9 +56,15 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   for(const id of ids){await p.evaluate(id=>{window.closeModal?.();window.__vsplit.openAt('right',id)},id);await p.waitForTimeout(450);await p.evaluate(()=>window.closeModal?.());
    const r=await p.evaluate(()=>{const m=document.querySelector('#app>.shell>main[data-vs-side=right]'),R=m.getBoundingClientRect(),h=m.querySelector('.topbar .top-title');
     const lh=h?parseFloat(getComputedStyle(h).lineHeight)||parseFloat(getComputedStyle(h).fontSize)*1.2:0;
-    const out=[...m.querySelectorAll('*')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height||r.right<=R.right+1)return false;for(let a=el.parentElement;a&&a!==m;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o!=='visible')return false}return !el.closest('svg')}).map(el=>el.className).slice(0,3);
+    /* Fuera del panel sin contenedor desplazable, o recortado por un contenedor que no se desplaza (contenido inalcanzable;
+       se excluyen los encabezados ocultos visualmente de 1 px para lectores de pantalla). */
+    const out=[...m.querySelectorAll('*')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height||r.right<=R.right+1||el.closest('svg'))return false;for(let a=el.parentElement;a&&a!==m;a=a.parentElement){const c=getComputedStyle(a),o=c.overflowX;if(o==='auto'||o==='scroll')return false;if(/^table-(row|header|footer)/.test(c.display))continue;if(o!=='visible')return a.clientWidth>2&&r.right>a.getBoundingClientRect().right+1&&el.children.length===0&&!!el.textContent.trim()}return true}).map(el=>el.className||el.tagName).slice(0,3);
     return {w:Math.round(R.width),title:!h||h.getBoundingClientRect().height<=lh*1.6,out}});
    ok(r.w<560&&r.title&&!r.out.length,'panel estrecho legible: '+id+' '+JSON.stringify(r))}
+  /* Las medidas vw se resuelven contra el ancho del panel, no contra contenedores intermedios: la burbuja destacada no se encoge. */
+  await p.evaluate(()=>window.__vsplit.openAt('left','overview'));await p.waitForTimeout(450);
+  const bub=await p.evaluate(()=>[...document.querySelectorAll('#app>.shell>main[data-vs-side=left] .ff-executive-bubbles .ff-bubble')].map(e=>[e.classList.contains('featured'),Math.round(e.getBoundingClientRect().width)]));
+  ok(bub.length===3&&bub.find(x=>x[0])[1]>=Math.max(...bub.filter(x=>!x[0]).map(x=>x[1]))-2,'burbuja destacada proporcionada en el panel: '+JSON.stringify(bub));
   await p.evaluate(()=>window.__vsplit.ratio(50));
   /* Distribuciones que no caben (mínimo 520 px por panel) se muestran deshabilitadas. */
   await p.evaluate(()=>window.__vsplit.openAt('right','overview'));await p.waitForTimeout(500);
