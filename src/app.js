@@ -1318,7 +1318,7 @@ function mobileHome(){
   {kind:'recurring',label:'Suscripciones y servicios',icon:'cycle'},
   {kind:'personal',label:'Entre personas',icon:'wallet'}
  ];
- const v1149P=v1149Pct(),commitTotal=commitments.reduce((a,o)=>a+fx(o.amount,o.currency),0);
+ const v1149P=v1149Pct();
  const commitmentBreakdown=commitmentGroups.map(g=>{
    const items=commitments.filter(o=>o.kind===g.kind).sort((a,b)=>a.date.localeCompare(b.date));
    const subtotal=items.reduce((a,o)=>a+fx(o.amount,o.currency),0);
@@ -1327,9 +1327,10 @@ function mobileHome(){
      const state=days<0?'Vencido · revisar':days===0?'Hoy':days===1?'Mañana':`En ${days} días`;
      return `<div class="v36-commitment-detail"><div class="v36-commitment-detail-copy"><strong>${sanitize(o.name)}</strong><small class="${days<0?'v36-overdue':''}">${prettyDate(o.date)} · ${state}</small><button type="button" data-act="${o.action}" data-id="${o.ref}" ${o.ccy?`data-ccy="${o.ccy}"`:''}>Registrar pago ›</button></div><b title="${money(o.amount,o.currency,2)}">${money(o.amount,o.currency,2)}</b></div>`;
    }).join('');
-   const share=commitTotal>0?Math.round(subtotal/commitTotal*1000)/10:0;
-   return `<details class="v36-commitment-group v888-borderless-row vcm-row vcm-${g.kind}${items.length?'':' is-empty'}" style="--vcm-share:${share}%"><summary><span class="v36-commitment-ico">${icon(g.icon)}</span><span class="v36-commitment-name"><strong>${g.label}</strong><small>${items.length} pagos</small></span><b title="Suma de vencimientos registrados: ${money(subtotal,'DOP',2)}"><span class="v1149-amt">${money(subtotal)}${v1149P(g.kind)}</span></b><span class="v36-commitment-chevron">⌄</span><small class="v64-subdebt vcm-sub">${v64DueSummary(g.kind,v64Totals[g.kind])}</small><span class="vcm-bar" aria-hidden="true"><i></i></span></summary><div class="v36-commitment-items">${entries||'<p class="v36-commitment-empty">No tienes compromisos registrados de este tipo.</p>'}</div></details>`;
- }).join('');
+   const lateN=items.filter(o=>o.date<today()).length;
+   if(!items.length&&!(v64Totals[g.kind]>0))return '';
+   return {subtotal,html:`<details class="v36-commitment-group v888-borderless-row vcm-row${lateN?' has-late':''}"><summary><span class="v36-commitment-ico">${icon(g.icon)}</span><span class="v36-commitment-name"><strong>${g.label}</strong><small>${items.length} pagos${lateN?` · <em class="vcm-late">${lateN} vencidos</em>`:''}</small></span><b title="Suma de vencimientos registrados: ${money(subtotal,'DOP',2)}"><span class="v1149-amt">${money(subtotal)}${v1149P(g.kind)}</span></b><span class="v36-commitment-chevron">⌄</span><small class="v64-subdebt vcm-sub">${v64DueSummary(g.kind,v64Totals[g.kind])}</small></summary><div class="v36-commitment-items">${entries||'<p class="v36-commitment-empty">No tienes compromisos registrados de este tipo.</p>'}</div></details>`};
+ }).filter(Boolean).sort((a,b)=>b.subtotal-a.subtotal).map(x=>x.html).join('')||'<p class="v36-commitment-empty">No tienes obligaciones pendientes este mes.</p>';
 
  const late=commitments.filter(o=>o.date<today());
  const upcomingPayments=commitments.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
