@@ -16,6 +16,14 @@
   ['analytics','Analítica temporal'],['flow','Flujo'],['balance','Saldo final'],['benefits','Beneficios'],['antExpenses','Gastos hormiga'],
   ['loans','Préstamos'],['certificates','Certificados'],['settings','Configuración']
  ];
+ /* Grupos e iconos del selector (mismos iconos de la app). */
+ const GROUPS=[
+  ['Día a día',['overview','register','vsRegister','banks','accounts','cards']],
+  ['Compromisos y planificación',['pressure','recurring','budget','loans','personal','certificates','benefits']],
+  ['Análisis',['income','expenses','categories','advanced','analytics','flow','balance','antExpenses','patrimony','credit']],
+  ['Ajustes',['settings']]
+ ];
+ const ICON={overview:'home',register:'list',vsRegister:'plus',banks:'landmark',accounts:'wallet',cards:'card',pressure:'clock',recurring:'cycle',budget:'chart',loans:'receipt',personal:'users',certificates:'layers',benefits:'star',income:'up',expenses:'down',categories:'grid',advanced:'analytics',analytics:'history',flow:'map',balance:'money',antExpenses:'coffee',patrimony:'briefcase',credit:'shield',settings:'settings'};
  const PRESETS=[
   ['Registro rápido','register','vsRegister'],['Conciliación bancaria','banks','register'],['Control de liquidez','accounts','pressure'],
   ['Gestión crediticia','cards','credit'],['Planificación financiera','budget','expenses'],['Inteligencia financiera','advanced','analytics'],
@@ -253,30 +261,58 @@
   const r=btn.getBoundingClientRect();
   const target=S.on?sideOf(active()):'right';
   menu=document.createElement('div');menu.className='vsplit-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Pantalla dividida');
-  const list=SECTIONS.filter(([id])=>available(id));
   const ws=[...PRESETS.map(([n,l,rr])=>({name:n,left:l,right:rr,ratio:50,preset:true})),...S.workspaces];
-  menu.innerHTML=`<div class="vsplit-menu-head"><div class="vsplit-seg" role="group" aria-label="Panel de destino"><button type="button" data-vs-target="left" aria-pressed="${target==='left'}">Izquierda</button><button type="button" data-vs-target="right" aria-pressed="${target==='right'}">Derecha</button></div>
-   <input type="search" class="vsplit-search" placeholder="Buscar sección" aria-label="Buscar sección"></div>
-   <div class="vsplit-list" role="listbox">${list.map(([id,l])=>`<button type="button" role="option" data-vs-open="${id}">${sanitize(l)}</button>`).join('')}</div>
-   ${S.on?`<div class="vsplit-row" aria-label="Distribución">${RATIOS.map(v=>`<button type="button" data-vs-ratio="${v}" aria-pressed="${S.ratio===v}" ${fits(v)?'':'disabled title="Necesita una ventana más ancha (mínimo 520 px por panel)"'}>${v}/${100-v}</button>`).join('')}</div>
-   <div class="vsplit-row"><button type="button" data-vs-do="swap">Intercambiar</button><button type="button" data-vs-do="max">${S.max?'Restaurar':'Maximizar activo'}</button><button type="button" data-vs-do="close">Cerrar división</button></div>`:''}
+  /* Qué muestra hoy cada lado (vista previa en vivo). */
+  const pageOf=el=>!el?null:el===active()?ui.page:el.classList.contains('vsplit-register')?'vsRegister':S.other?.page;
+  const now={left:S.on?pageOf(at('left')):ui.page,right:S.on?pageOf(at('right')):null};
+  const tile=id=>`<span class="vsplit-ico">${icon(ICON[id]||'grid')}</span>`;
+  const side=sd=>`<button type="button" class="vsplit-stage-pane" data-vs-target="${sd}" aria-pressed="${target===sd}" style="flex:${sd==='left'?(S.on?S.ratio:50):(S.on?100-S.ratio:50)} 1 0">
+    <span class="vsplit-stage-side">${sd==='left'?'Izquierda':'Derecha'}</span>
+    <span class="vsplit-stage-now">${now[sd]?tile(now[sd])+`<b>${sanitize(label(now[sd]))}</b>`:'<b class="vsplit-stage-empty">Vacío</b>'}</span>
+    <span class="vsplit-stage-next" aria-hidden="true"></span>
+    <span class="vsplit-stage-hint">Se abrirá aquí</span></button>`;
+  const groups=GROUPS.map(([g,ids])=>{const items=ids.filter(available);return items.length?`<section class="vsplit-group"><h3>${g}</h3><div class="vsplit-list" role="listbox" aria-label="${g}">${items.map(id=>`<button type="button" role="option" data-vs-open="${id}" class="${id===now.left||id===now.right?'is-open':''}">${tile(id)}<span>${sanitize(label(id))}</span>${id===now.left?'<i title="Abierta a la izquierda">I</i>':id===now.right?'<i title="Abierta a la derecha">D</i>':''}</button>`).join('')}</div></section>`:''}).join('');
+  const mini=(l,rr)=>`<span class="vsplit-mini" aria-hidden="true"><span style="flex:${l} 1 0"></span><span style="flex:${rr} 1 0"></span></span>`;
+  menu.innerHTML=`<header class="vsplit-menu-head"><div><strong>Pantalla dividida</strong><small>Elige el lado y la sección; el otro panel se mantiene.</small></div>${S.on?`<button type="button" class="vsplit-close" data-vs-do="close" title="Volver a la navegación convencional">Cerrar división</button>`:''}</header>
+   <div class="vsplit-stage" role="group" aria-label="Panel de destino">${side('left')}<span class="vsplit-stage-gap" aria-hidden="true"></span>${side('right')}</div>
+   ${S.on?`<div class="vsplit-tools"><div class="vsplit-row" aria-label="Distribución">${RATIOS.map(v=>`<button type="button" data-vs-ratio="${v}" aria-pressed="${S.ratio===v}" title="${v}/${100-v}" ${fits(v)?'':'disabled title="Necesita una ventana más ancha (mínimo 520 px por panel)"'}>${mini(v,100-v)}<span>${v}/${100-v}</span></button>`).join('')}</div>
+   <div class="vsplit-acts"><button type="button" data-vs-do="swap">${icon('cycle')}Intercambiar</button><button type="button" data-vs-do="max">${icon('grid')}${S.max?'Restaurar':'Maximizar activo'}</button></div></div>`:''}
+   <label class="vsplit-find">${icon('search')}<input type="search" class="vsplit-search" placeholder="Buscar sección" aria-label="Buscar sección"></label>
+   <div class="vsplit-groups">${groups}<p class="vsplit-none" hidden>Sin resultados</p></div>
    <div class="vsplit-sub">Espacios de trabajo</div>
-   <div class="vsplit-ws">${ws.map((w,i)=>`<span class="vsplit-ws-item"><button type="button" data-vs-ws="${i}" title="${sanitize(label(w.left)+' + '+label(w.right))}">${sanitize(w.name)}</button>${w.preset?'':`<button type="button" class="vsplit-ws-del" data-vs-wsdel="${i-PRESETS.length}" aria-label="Eliminar ${sanitize(w.name)}">×</button>`}</span>`).join('')}</div>
-   <details class="vsplit-keys"><summary>Atajos de teclado · Alt+Shift+tecla</summary>${Object.keys(KEYS).map(a=>`<span class="vsplit-key"><span>${KEYS[a][1]}</span><button type="button" data-vs-key="${a}" aria-label="Cambiar atajo: ${KEYS[a][1]}">${keyName(keyOf(a))}</button></span>`).join('')}<button type="button" class="vsplit-key-reset" data-vs-keyreset="1">Restablecer atajos</button></details>
-   ${S.on?`<form class="vsplit-save"><input name="n" maxlength="40" placeholder="Nombre del espacio actual" aria-label="Nombre del espacio de trabajo"><button type="submit">Guardar</button></form>`:''}`;
+   <div class="vsplit-ws">${ws.map((w,i)=>`<span class="vsplit-ws-item"><button type="button" data-vs-ws="${i}" title="${sanitize(label(w.left)+' + '+label(w.right))}">${mini(w.ratio||50,100-(w.ratio||50))}<span><b>${sanitize(w.name)}</b><small>${sanitize(label(w.left))} · ${sanitize(label(w.right))}</small></span></button>${w.preset?'':`<button type="button" class="vsplit-ws-del" data-vs-wsdel="${i-PRESETS.length}" aria-label="Eliminar ${sanitize(w.name)}">×</button>`}</span>`).join('')}</div>
+   ${S.on?`<form class="vsplit-save"><input name="n" maxlength="40" placeholder="Guardar esta combinación como…" aria-label="Nombre del espacio de trabajo"><button type="submit">Guardar</button></form>`:''}
+   <details class="vsplit-keys"><summary>Atajos de teclado · Alt+Shift+tecla</summary>${Object.keys(KEYS).map(a=>`<span class="vsplit-key"><span>${KEYS[a][1]}</span><button type="button" data-vs-key="${a}" aria-label="Cambiar atajo: ${KEYS[a][1]}">${keyName(keyOf(a))}</button></span>`).join('')}<button type="button" class="vsplit-key-reset" data-vs-keyreset="1">Restablecer atajos</button></details>`;
   document.body.append(menu);
-  const w=Math.min(440,innerWidth-24);menu.style.width=w+'px';menu.style.top=Math.round(r.bottom+8)+'px';menu.style.left=Math.round(Math.max(12,Math.min(innerWidth-w-12,r.right-w)))+'px';
+  const w=Math.min(560,innerWidth-24);menu.style.width=w+'px';menu.style.top=Math.round(r.bottom+8)+'px';menu.style.left=Math.round(Math.max(12,Math.min(innerWidth-w-12,r.right-w)))+'px';
   menu.dataset.target=target;
   const q=menu.querySelector('.vsplit-search');q.focus({preventScroll:true});
-  q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');menu.querySelectorAll('[data-vs-open]').forEach(b=>{b.hidden=!!s&&!b.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(s)})});
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=menu.querySelector('[data-vs-open]:not([hidden])');if(b){e.preventDefault();b.click()}}});
+  const opts=()=>[...menu.querySelectorAll('[data-vs-open]:not([hidden])')];
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  q.addEventListener('input',()=>{const s=norm(q.value.trim());menu.querySelectorAll('[data-vs-open]').forEach(b=>{b.hidden=!!s&&!norm(b.textContent).includes(s)});
+   menu.querySelectorAll('.vsplit-group').forEach(g=>{g.hidden=!g.querySelector('[data-vs-open]:not([hidden])')});menu.querySelector('.vsplit-none').hidden=opts().length>0;preview(opts()[0]&&s?opts()[0]:null)});
+  /* Vista previa: al señalar una sección, el panel de destino muestra lo que se abrirá. */
+  const preview=b=>{const t=menu.querySelector(`.vsplit-stage-pane[data-vs-target="${menu.dataset.target}"]`);menu.querySelectorAll('.vsplit-stage-pane').forEach(x=>x.classList.toggle('is-next',!!b&&x===t));
+   if(t)t.querySelector('.vsplit-stage-next').innerHTML=b?`${b.querySelector('.vsplit-ico').outerHTML}<b>${sanitize(b.querySelector('span:not(.vsplit-ico)').textContent)}</b>`:''};
+  menu.addEventListener('pointerover',e=>{const b=e.target.closest?.('[data-vs-open]');if(b)preview(b)});
+  menu.addEventListener('pointerleave',()=>preview(null));
+  menu.addEventListener('focusin',e=>{const b=e.target.closest?.('[data-vs-open]');if(b)preview(b)});
+  /* Teclado: ↓ desde la búsqueda entra en la lista; flechas recorren las secciones visibles; Enter abre la primera coincidencia. */
+  menu.addEventListener('keydown',e=>{
+   const list=opts();if(!list.length)return;
+   if(e.target===q){if(e.key==='Enter'){e.preventDefault();list[0].click()}else if(e.key==='ArrowDown'){e.preventDefault();list[0].focus()}return}
+   const i=list.indexOf(document.activeElement);if(i<0)return;
+   const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key];if(!step)return;
+   e.preventDefault();const n=i+step;if(n<0){q.focus();return}list[Math.min(list.length-1,n)].focus();
+  });
   menu.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
-   if(b.dataset.vsTarget){menu.dataset.target=b.dataset.vsTarget;menu.querySelectorAll('[data-vs-target]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+   if(b.dataset.vsTarget){menu.dataset.target=b.dataset.vsTarget;menu.querySelectorAll('[data-vs-target]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));x.classList.remove('is-next')});q.focus({preventScroll:true});return}
    if(b.dataset.vsOpen){const t=menu.dataset.target;closeMenu();openAt(t,b.dataset.vsOpen);return}
    if(b.dataset.vsKey){capture=b.dataset.vsKey;b.textContent='Pulsa una tecla…';return}
    if(b.dataset.vsKeyreset){S.keys={};save();openMenu(btn);menu.querySelector('.vsplit-keys').open=true;return}
-   if(b.dataset.vsRatio){ratio(+b.dataset.vsRatio);menu.querySelectorAll('[data-vs-ratio]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+   if(b.dataset.vsRatio){const v=+b.dataset.vsRatio;ratio(v);menu.querySelectorAll('[data-vs-ratio]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const [pl,pr]=menu.querySelectorAll('.vsplit-stage-pane');pl.style.flex=`${v} 1 0`;pr.style.flex=`${100-v} 1 0`;return}
    if(b.dataset.vsDo==='swap'){swap();closeMenu();return}
    if(b.dataset.vsDo==='max'){maximize(S.max||sideOf(active()));closeMenu();return}
    if(b.dataset.vsDo==='close'){disable();closeMenu();return}
