@@ -125,3 +125,7 @@ html body.vsplit-has-reg .v156-feedback-layer .v156-feedback-veil{display:none!i
  html body #modal-root#modal-root#modal-root form.fastx-form .fastx-body:not(#vk-x):not(#vk-y){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
  html body #modal-root#modal-root#modal-root form.fastx-form .fastx-body:not(#vk-x):not(#vk-y)>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important}
 }
+/* Movimientos en panel: la tabla conserva su desplazamiento horizontal («Desliza para ver más columnas») en lugar de recortarse. */
+@container vspane (max-width:1000px){
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .table-wrap.ledger-scroll{overflow-x:auto!important}
+}

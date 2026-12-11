@@ -50381,3 +50381,6 @@ html body:is(.theme-black,.theme-dark) #app#app .v708-product-badge .credit-netw
  html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs button{padding-top:6px!important;padding-bottom:6px!important}
  html body #modal-root#modal-root form.fastx-form .fastx-body{gap:10px!important;padding-top:10px!important}
 }
+/* Editar movimiento: con una sola pestaña de modo («Egreso»/«Ingreso») el selector se ajusta a su contenido y no queda bajo el botón de cerrar. */
+html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs:has(>button:only-child){flex:0 0 auto!important;width:auto!important;max-width:max-content!important;margin-right:56px!important;grid-template-columns:auto!important}
+html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs>button:only-child{flex:0 0 auto!important}

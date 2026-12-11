@@ -96,6 +96,30 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   await p.evaluate(()=>window.__vsplit.ratio(50));
   await p.keyboard.press('Escape');await p.waitForTimeout(300);
 
+  /* Editar y eliminar desde el panel inactivo de Movimientos; el otro panel (Saldo final) coincide con la vista convencional. */
+  await p.evaluate(()=>{window.closeModal?.();window.__vsplit.openAt('left','register');window.__vsplit.openAt('right','balance')});await p.waitForTimeout(800);
+  const eid=await p.evaluate(()=>[...document.querySelectorAll('main[data-vs-side=left] [data-act=editTransaction]')].map(b=>b.dataset.id).find(i=>{const t=db.transactions.find(t=>t.id===i);return t&&['expense','card_charge'].includes(t.type)&&t.date<=new Date().toISOString().slice(0,10)}));
+  const amt0=await p.evaluate(id=>Number(db.transactions.find(t=>t.id===id).amount),eid);
+  await p.click(`main[data-vs-side=left] [data-act=editTransaction][data-id="${eid}"]`);await p.waitForTimeout(700);
+  await p.fill('#modal-root input[name=amount]',String(amt0+111.11));await p.evaluate(()=>document.querySelector('#modal-root form [type=submit]').click());await p.waitForTimeout(1300);
+  ok(await p.evaluate(([id,v])=>Math.round(Number(db.transactions.find(t=>t.id===id).amount)*100)===Math.round(v*100),[eid,amt0+111.11]),'edición desde el panel exacta al centavo');
+  await p.click(`main[data-vs-side=left] [data-act=deleteTransaction][data-id="${eid}"]`);await p.locator('[data-act=v54ConfirmPermanent]').click();await p.locator('.v1011-ok').click();await p.waitForTimeout(1300);
+  ok(await p.evaluate(id=>!db.transactions.some(t=>t.id===id),eid),'eliminación desde el panel');
+  const balPane=money(await p.locator('#app>.shell>main[data-vs-side=right] #page').innerText());
+  /* Transferencia DOP → USD desde el panel Registrar (59.61): 5,961 → 100, un solo registro con doble clic. */
+  await p.evaluate(()=>window.__vsplit.openAt('right','vsRegister'));await p.waitForTimeout(600);
+  await p.click('[data-vs-reg=""]');await p.waitForTimeout(700);
+  await p.locator('#modal-root [data-act=registrationGroup]',{hasText:'Mover'}).click();await p.waitForTimeout(300);
+  await p.locator('#modal-root [data-act=guidedFlow]',{hasText:'Entre mis cuentas'}).click();await p.waitForTimeout(700);
+  const n1=await p.evaluate(()=>db.transactions.length);
+  await p.evaluate(()=>{const d=db,f=document.querySelector('#modal-root form'),set=(n,v)=>{const e=f.elements[n];e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
+   set('accountId',d.accounts.find(a=>a.kind!=='cash'&&a.currency==='DOP').id);set('toAccountId',d.accounts.find(a=>a.kind!=='cash'&&a.currency==='USD').id);set('amount','5961');set('fxRate','59.61');
+   const c=[...f.querySelectorAll('button')].find(b=>/Confirmar operación/.test(b.textContent));c.click();c.click()});
+  await p.waitForTimeout(1500);
+  const tr=await p.evaluate(n=>db.transactions.slice(n),n1);
+  ok(tr.length===1&&tr[0].type==='transfer'&&Number(tr[0].amount)===5961&&Number(tr[0].targetAmount)===100&&Number(tr[0].fxRateSnapshot)===59.61,'transferencia DOP→USD exacta: '+JSON.stringify(tr.map(t=>[t.amount,t.targetAmount,t.fxRateSnapshot])));
+  await p.evaluate(()=>{window.closeModal?.();window.__vsplit.openAt('right','overview')});await p.waitForTimeout(400);
+
   /* Persistencia del espacio de trabajo. */
   await p.evaluate(()=>window.__vsplit.openAt('right','credit'));await p.waitForTimeout(600);
   await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>window.__T.boot());await p.waitForTimeout(1500);
