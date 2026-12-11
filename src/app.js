@@ -1349,7 +1349,7 @@ function mobileHome(){
    ${v105Config().visible.includes('applePayInbox')&&v5ApplePayPending().length?v7ApplePayMobileWidget():''}
    ${v105CapacityWidget(true)}
    <!-- V319: tarjeta resumen redundante eliminada; presupuesto sigue en su módulo. -->
-   <section data-v105-widget="commitments" class="vive-mobile-commitments vcm" aria-label="Desglose de compromisos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TUS OBLIGACIONES</span><h2>Compromisos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div><div class="vive-mobile-commitment-value" title="Total comprometido: ${money(monthlyBurden,'DOP',2)}">${money(monthlyBurden)}</div><div class="vive-mobile-commitment-foot">${v82CapacityBadge(monthlyBurden)}<span class="v82-late-pill${late.length?' has-late':''}">${late.length?late.length+' pago'+(late.length===1?'':'s')+' vencido'+(late.length===1?'':'s'):'Sin pagos vencidos'}</span></div><div class="v36-commitment-list" aria-label="Pagos desglosados por tipo">${commitmentBreakdown}</div></section>
+   <section data-v105-widget="commitments" class="vive-mobile-commitments vcm" aria-label="Desglose de compromisos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TUS OBLIGACIONES</span><h2>Compromisos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div><div class="vive-mobile-commitment-value" title="Total comprometido: ${money(monthlyBurden,'DOP',2)}">${money(monthlyBurden)}</div><div class="vive-mobile-commitment-foot"><span class="v82-late-pill${late.length?' has-late':''}">${late.length?late.length+' pago'+(late.length===1?'':'s')+' vencido'+(late.length===1?'':'s'):'Sin pagos vencidos'}</span></div><div class="v36-commitment-list" aria-label="Pagos desglosados por tipo">${commitmentBreakdown}</div></section>
    <section data-v105-widget="payments" class="vive-mobile-dues" aria-label="Próximos pagos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">TU CALENDARIO</span><h2>Próximos pagos</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="pressure">Ver todos ${icon('up')}</button></div>${paymentsHtml||'<p class="vive-mobile-empty-dues">No tienes pagos pendientes registrados.</p>'}</section>
    <section data-v105-widget="chart" class="v105-mobile-extra" aria-label="Gráfico de ingresos y egresos"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">EVOLUCIÓN</span><h2>Ingresos y egresos</h2></div></div>${mobileMiniTrend()}</section>
    <section data-v105-widget="people" class="v105-mobile-extra" aria-label="Compromisos entre personas"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">RELACIONES</span><h2>Entre personas</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="personal">Ver relaciones ${icon('up')}</button></div><div class="v105-mobile-people"><span><small>Por cobrar</small><strong>${money(personalTotals().receivable)}</strong></span><span><small>Por devolver</small><strong>${money(personalTotals().payable)}</strong></span></div></section>
@@ -17329,6 +17329,7 @@ function v309ExtraCharts(){
   <div class="v317-due-overview"><span>COMPROMETIDO PRÓXIMOS 30 DÍAS</span><strong>${displayMoney(v317DueTotal)}</strong><small>Incluye únicamente cargos calendarizados y pendientes conocidos.</small></div>
   <div class="v317-due-chart" role="group" aria-label="Vencimientos previstos por periodos: ${v317Buckets.map(d=>d.label+' '+displayMoney(d.total)).join(', ')}">${v317DueBars}</div>
   ${v317Upcoming?`<div class="v317-next-pays"><span class="v316-mini-eyebrow">PRÓXIMOS VENCIMIENTOS</span>${v317Upcoming}</div>`:'<p class="v315-empty">No se han registrado obligaciones futuras en este periodo.</p>'}
+  ${v318RadarCalendar()}
  </section>`;
  const v317Today=today();
  const v317Start=v119DateAfter(-27);
@@ -17452,6 +17453,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v361-pressure-day-dialog')){e.preventDefault();v361ClosePressureDay();}});
 
+/* Calendario diario de vencimientos (30 días): lo comparten el gráfico y el Radar de Inicio. */
+function v318CalendarDays(c){
+  const start=dateObj(today());
+  const events=(c.thirty.events||[]).filter(x=>x.type==='expense'&&x.amount>.005);
+  const daily=new Map();
+  for(const ev of events)daily.set(ev.date,(daily.get(ev.date)||0)+ev.amount);
+  const days=Array.from({length:30},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const iso=dateStr(d);return {date:iso,day:d.getDate(),amount:daily.get(iso)||0}});
+  const max=Math.max(1,...days.map(x=>x.amount));
+  const active=days.filter(x=>x.amount>0);
+  const total=active.reduce((s,x)=>s+x.amount,0);
+  const cells=days.map(d=>{const level=d.amount<=0?0:Math.max(1,Math.ceil(d.amount/max*4));return `<button type="button" class="v322-cal-cell level-${level}" data-v705-due-day="${d.date}" ${v318Tip(prettyDate(d.date),'Compromisos: '+money(d.amount,'DOP',2),'Tocar para ver obligaciones del día')} aria-label="Ver compromisos del ${sanitize(prettyDate(d.date))}; ${money(d.amount,'DOP',2)}"><span>${d.day}</span></button>`}).join('');
+  return {active,total,max,cells};
+}
 function v318ChartFrame(body){return `<div class="v318-chart-content">${body}</div>`}
 function v318Curve(values,width=600,height=175,pad=16,range=null){
  const finite=values.map(x=>Number.isFinite(x)?x:null);const known=finite.filter(x=>x!==null);
@@ -17500,15 +17514,7 @@ function v318Graph(id){const c=v318Context(),t=c.thirty,Y=c.year;
   return `<div class="v324-cost-design"><div class="v324-cost-top"><div class="v324-cost-text"><span class="v324-cost-eyebrow">COSTO DEL MAÑANA</span><div class="v324-cost-price"><strong>${v318Money(totalMonthly)}</strong><span>/ mes</span></div><p>Lo que ya está comprometido para tu próximo mes (suscripciones, servicios y pagos de deuda).</p></div><span class="v324-cost-calendar" aria-hidden="true">${icon('calendar')}</span></div><div class="v324-cost-three"><div class="v324-cost-metric"><span class="v324-cost-metric-icon">${icon('layers')}</span><div><strong>${recurringCount}</strong><small>Compromisos recurrentes</small></div></div><div class="v324-cost-metric"><span class="v324-cost-metric-icon">${icon('clock')}</span><div><strong>${pressure===null?'—':v318Pct(pressure)}</strong><small>Presión de deuda</small></div></div><div class="v324-cost-metric"><span class="v324-cost-metric-icon">${icon('calendar')}</span><div><strong>${v318Money(monthlyDue||totalMonthly)}</strong><small>Carga mensual futura</small></div></div></div></div>`;
  }
  if(id==='futureCalendar'){
-  const start=dateObj(today());
-  const events=(c.thirty.events||[]).filter(x=>x.type==='expense'&&x.amount>.005);
-  const daily=new Map();
-  for(const ev of events)daily.set(ev.date,(daily.get(ev.date)||0)+ev.amount);
-  const days=Array.from({length:30},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const iso=dateStr(d);return {date:iso,day:d.getDate(),amount:daily.get(iso)||0}});
-  const max=Math.max(1,...days.map(x=>x.amount));
-  const active=days.filter(x=>x.amount>0);
-  const total=active.reduce((s,x)=>s+x.amount,0);
-  const cells=days.map(d=>{const level=d.amount<=0?0:Math.max(1,Math.ceil(d.amount/max*4));return `<button type="button" class="v322-cal-cell level-${level}" data-v705-due-day="${d.date}" ${v318Tip(prettyDate(d.date),'Compromisos: '+money(d.amount,'DOP',2),'Tocar para ver obligaciones del día')} aria-label="Ver compromisos del ${sanitize(prettyDate(d.date))}; ${money(d.amount,'DOP',2)}"><span>${d.day}</span></button>`}).join('');
+  const {active,total,max,cells}=v318CalendarDays(c);
   return v318ChartFrame(v318SmallStats([['Días con vencimientos',`${active.length} / 30`],['Obligaciones',v318Money(total)]])+`<div class="v322-cal-grid">${cells}</div>${v705ScaleLegend(total>0?max:0)}`);
  }
  if(id==='futureFlow'){
@@ -17565,9 +17571,16 @@ const V328_CHART_KICKERS={
  cashPressure:'PRÓXIMOS PAGOS',
  spendingFingerprint:'HÁBITOS DE CONSUMO'
 };
+/* Radar y Calendario muestran el mismo total de 30 días: si ambos están activos, el calendario vive dentro del Radar. */
+function v318RadarCalendar(){
+ const visible=new Set(v105Config().visible);
+ if(!visible.has('futureCalendar')||!visible.has('cashPressure'))return '';
+ const {active,total,max,cells}=v318CalendarDays(v318Context());
+ return `<details class="vh-cal"><summary><span>Calendario diario</span><small>${active.length} de 30 días con vencimientos</small></summary><div class="v322-cal-grid">${cells}</div>${v705ScaleLegend(total>0?max:0)}</details>`;
+}
 function v318MobileCharts(){
  const visible=new Set(v105Config().visible);
- return V318_GRAPH_META.filter(([id])=>visible.has(id)).map(([id,title,hint])=>`<section class="v105-mobile-extra v273-overview-widget v318-mobile-card ${id==='futureCostKpi'?'v324-cost-card':''}" data-v105-widget="${id}" aria-label="${sanitize(title)}">${id==='futureCostKpi'?'':`<header class="v318-mobile-head"><span class="v328-chart-kicker">${sanitize(V328_CHART_KICKERS[id]||'ANÁLISIS FINANCIERO')}</span><h2>${sanitize(title)}</h2><small>${sanitize(hint)}</small></header>`}${v318Graph(id)}</section>`).join('');
+ return V318_GRAPH_META.filter(([id])=>visible.has(id)&&!(id==='futureCalendar'&&visible.has('cashPressure'))).map(([id,title,hint])=>`<section class="v105-mobile-extra v273-overview-widget v318-mobile-card ${id==='futureCostKpi'?'v324-cost-card':''}" data-v105-widget="${id}" aria-label="${sanitize(title)}">${id==='futureCostKpi'?'':`<header class="v318-mobile-head"><span class="v328-chart-kicker">${sanitize(V328_CHART_KICKERS[id]||'ANÁLISIS FINANCIERO')}</span><h2>${sanitize(title)}</h2><small>${sanitize(hint)}</small></header>`}${v318Graph(id)}</section>`).join('');
 }
 
 
