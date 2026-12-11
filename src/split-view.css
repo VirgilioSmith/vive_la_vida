@@ -28,12 +28,18 @@ html body #app .top-actions .vsplit-btn:is(:hover,:focus-visible){opacity:1;back
 html body #app .top-actions .vsplit-btn[aria-pressed="true"]{opacity:1;color:var(--vive-theme-color,#6d69f1)}
 /* Menú compacto. */
 .vsplit-menu{position:fixed;z-index:2147483300;display:grid;gap:10px;max-height:min(78vh,640px);overflow:auto;padding:12px;border-radius:16px;
- background:var(--panel,#fff);color:#17203a;box-shadow:0 18px 50px rgba(17,24,39,.18);font-size:13px}
+ background:#fff;color:#17203a;box-shadow:0 18px 50px rgba(17,24,39,.18);font-size:13px}
 .vsplit-menu button{font:inherit;color:inherit;cursor:pointer}
 .vsplit-menu-head{display:grid;gap:8px}
 .vsplit-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:11px;background:color-mix(in srgb,currentColor 6%,transparent)}
 .vsplit-seg button,.vsplit-row button,.vsplit-ws button,.vsplit-save button{border:0;border-radius:9px;padding:7px 10px;background:transparent}
 .vsplit-seg button[aria-pressed="true"],.vsplit-row button[aria-pressed="true"]{background:var(--vive-theme-color,#6d69f1);color:#fff}
+.vsplit-row button:disabled{opacity:.38;cursor:not-allowed}
+.vsplit-keys{margin-top:10px;font-size:12.5px}
+.vsplit-keys summary{cursor:pointer;font-weight:650;padding:4px 0}
+.vsplit-key{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0}
+.vsplit-key button{min-width:46px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:7px;padding:3px 8px;background:transparent;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:inherit}
+.vsplit-key-reset{margin-top:6px;border:0;background:transparent;color:var(--vive-theme-color,#6d69f1);font-weight:600;padding:4px 0;cursor:pointer}
 .vsplit-search,.vsplit-save input{width:100%;min-width:0;border:0;border-radius:10px;padding:9px 11px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;outline:0}
 .vsplit-search:focus,.vsplit-save input:focus{box-shadow:inset 0 0 0 1.5px var(--vive-theme-color,#6d69f1)}
 .vsplit-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
@@ -79,4 +85,43 @@ html body.vsplit-has-reg .v156-feedback-layer .v156-feedback-veil{display:none!i
  html body #app#app#app#app main.vBanksPc-world:not(#vk-x):not(#vk-y) #page#page .vBanksPc-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;height:auto!important}
  html body #app#app#app#app main.vBanksPc-world:not(#vk-x):not(#vk-y) #page#page .vBanksPc-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;width:auto!important}
  html body #app#app#app#app main:not(#vk-x) .vflow-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* Paneles estrechos (≈520–760 px): se reorganizan los mismos componentes de escritorio, sin escalar ni ocultar datos.
+   - Encabezado: el título no se parte letra a letra; las acciones bajan de línea cuando no caben.
+   - Pestañas y filtros segmentados: una sola línea con desplazamiento horizontal propio.
+   - Tarjetas principales con columnas laterales: se apilan. */
+@container vspane (max-width:760px){
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .topbar{flex-wrap:wrap!important;row-gap:10px!important;height:auto!important;min-height:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .topbar>.topbar-intro{flex:1 1 220px!important;min-width:0!important;max-width:100%!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .topbar .top-title{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;word-break:normal!important;overflow-wrap:normal!important;max-width:100%!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .topbar>.top-actions{flex:0 1 auto!important;margin-left:auto!important;flex-wrap:nowrap!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .top-actions .ff-header-new,html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .top-actions .vmes-txt{white-space:nowrap!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.module-switch-tabs,.v61-profile-switch,.v42-filters,.vexp-seg,.vexp-kind,.vcr-seg,.v1170-seg,.v443-nav-presets){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;max-width:100%!important;justify-content:flex-start!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.module-switch-tabs,.v61-profile-switch,.v42-filters,.vexp-seg,.vexp-kind,.vcr-seg,.v1170-seg,.v443-nav-presets)::-webkit-scrollbar{display:none}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.module-switch-tabs,.v61-profile-switch,.v42-filters,.vexp-seg,.vexp-kind,.vcr-seg,.v1170-seg,.v443-nav-presets)>*{flex:0 0 auto!important;white-space:nowrap!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.v1170-hero,.v1170-hero.v1170-hero-cat,.ant-hero,.v187-charts,.v291-budget-content){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-template-areas:none!important;max-height:none!important;height:auto!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.v187-charts,.v1170-hero,.ant-hero)>*{grid-column:auto!important;grid-row:auto!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.v1170-hero,.ant-hero)>*{min-width:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-grid{grid-template-columns:minmax(0,1fr)!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.vcr-kpis,.matrix-top-kpis,.movement-metrics,.analytic-hero-strip){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .vive-palettes-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .ledger-controls{display:flex!important;flex-wrap:wrap!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .ledger-controls>*{flex:1 1 140px!important;min-width:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v187-charts>.v187-chart-card{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v187-charts :is(.v187-mini-chart,.v187-composition){flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v187-charts .v187-mini-chart .v14-chart-scroll{height:220px!important;min-height:220px!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-main{flex:1 1 auto!important;min-width:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-bbar{flex:0 0 112px!important;width:112px!important;min-width:0!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-hero .v1170-kpis.v1170-k3{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-hero .v1170-kpis.v1170-k3>.v1170-kpi{border-left:0!important;padding-left:0!important}
+}
+/* Paneles muy estrechos (≈520–600 px): las rejillas de dos tarjetas de Ingresos pasan a una columna. */
+@container vspane (max-width:600px){
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) :is(.vinc-bottom,.vinc-comp){grid-template-columns:minmax(0,1fr)!important}
+ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .vinc-big{flex-wrap:wrap!important}
+}
+/* Formulario acoplado en un panel estrecho: «¿En qué gastaste?» y «¿Con qué pagaste?» uno debajo del otro. */
+@container vspane (max-width:640px){
+ html body #modal-root#modal-root#modal-root form.fastx-form .fastx-body:not(#vk-x):not(#vk-y){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
+ html body #modal-root#modal-root#modal-root form.fastx-form .fastx-body:not(#vk-x):not(#vk-y)>*{grid-column:auto!important;grid-row:auto!important;min-width:0!important}
 }

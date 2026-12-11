@@ -51,6 +51,29 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   /* Sin desbordes horizontales en ninguna sección a 50/50. */
   const ids=await p.evaluate(()=>window.__vsplit.sections().filter(x=>x!=='vsRegister'));
   for(const id of ids){await p.evaluate(id=>window.__vsplit.openAt('right',id),id);await p.waitForTimeout(450);m=await mains();ok(m.every(x=>x.over<=2),'sin desborde: '+id+' '+JSON.stringify(m))}
+  /* Fase 2 · panel estrecho (60/40 → ≈538 px): título en una línea y ningún bloque fuera del panel (salvo pestañas desplazables). */
+  await p.evaluate(()=>window.__vsplit.ratio(60));await p.waitForTimeout(250);
+  for(const id of ids){await p.evaluate(id=>{window.closeModal?.();window.__vsplit.openAt('right',id)},id);await p.waitForTimeout(450);await p.evaluate(()=>window.closeModal?.());
+   const r=await p.evaluate(()=>{const m=document.querySelector('#app>.shell>main[data-vs-side=right]'),R=m.getBoundingClientRect(),h=m.querySelector('.topbar .top-title');
+    const lh=h?parseFloat(getComputedStyle(h).lineHeight)||parseFloat(getComputedStyle(h).fontSize)*1.2:0;
+    const out=[...m.querySelectorAll('*')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height||r.right<=R.right+1)return false;for(let a=el.parentElement;a&&a!==m;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o!=='visible')return false}return !el.closest('svg')}).map(el=>el.className).slice(0,3);
+    return {w:Math.round(R.width),title:!h||h.getBoundingClientRect().height<=lh*1.6,out}});
+   ok(r.w<560&&r.title&&!r.out.length,'panel estrecho legible: '+id+' '+JSON.stringify(r))}
+  await p.evaluate(()=>window.__vsplit.ratio(50));
+  /* Distribuciones que no caben (mínimo 520 px por panel) se muestran deshabilitadas. */
+  await p.evaluate(()=>window.__vsplit.openAt('right','overview'));await p.waitForTimeout(500);
+  await p.click('.vsplit-btn');await p.waitForTimeout(200);
+  ok(await p.locator('.vsplit-menu [data-vs-ratio="30"]').isDisabled()&&await p.locator('.vsplit-menu [data-vs-ratio="70"]').isDisabled()&&!await p.locator('.vsplit-menu [data-vs-ratio="60"]').isDisabled(),'30/70 y 70/30 deshabilitadas a 1440 px');
+  /* Atajos configurables: Alt+Shift+S → Alt+Shift+D. */
+  await p.click('.vsplit-keys summary');await p.click('.vsplit-menu [data-vs-key="swap"]');await p.keyboard.press('KeyD');await p.waitForTimeout(150);
+  ok((await p.locator('.vsplit-menu [data-vs-key="swap"]').innerText()).trim()==='D','atajo reasignado en el menú');
+  await p.keyboard.press('Escape');
+  const before=(await mains()).find(x=>x.side==='left').page;
+  await p.keyboard.press('Alt+Shift+KeyD');await p.waitForTimeout(300);
+  ok((await mains()).find(x=>x.side==='right').page===before,'el atajo nuevo intercambia los paneles');
+  await p.keyboard.press('Alt+Shift+KeyX');await p.waitForTimeout(300);
+  ok((await mains()).find(x=>x.side==='right').page===before,'el atajo anterior queda libre');
+  await p.evaluate(()=>{window.__vsplit.state.keys={};window.__vsplit.swap()});await p.waitForTimeout(200);
 
   /* Registro continuo acoplado con Movimientos visible. */
   await p.evaluate(()=>window.__vsplit.openAt('left','register'));await p.evaluate(()=>window.__vsplit.openAt('right','vsRegister'));await p.waitForTimeout(600);
@@ -67,6 +90,10 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   ok(added.length===2&&added.reduce((a,b)=>a+b,0)===13346,'dos registros exactos al centavo, sin duplicados: '+JSON.stringify(added));
   ok(await p.locator('#modal-root input[name=amount]').count()===1&&await p.inputValue('#modal-root input[name=amount]')==='','formulario listo para el siguiente registro');
   ok(/Total\s*movimientos\s*136/.test(await p.locator('#app>.shell>main[data-vs-side=left]').innerText()),'Movimientos actualizado en el otro panel');
+  /* Formulario acoplado en panel estrecho: una sola columna. */
+  await p.evaluate(()=>window.__vsplit.ratio(60));await p.waitForTimeout(400);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#modal-root form .fastx-body')).gridTemplateColumns.split(' ').length===1),'formulario acoplado en una columna a 60/40');
+  await p.evaluate(()=>window.__vsplit.ratio(50));
   await p.keyboard.press('Escape');await p.waitForTimeout(300);
 
   /* Persistencia del espacio de trabajo. */

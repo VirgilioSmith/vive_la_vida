@@ -22,9 +22,12 @@
   ['Análisis de consumo','categories','register'],['Gestión de obligaciones','pressure','vsRegister']
  ];
  const RATIOS=[30,40,50,60,70];
- const S={on:false,ratio:50,max:null,other:null,workspaces:[],dock:false};
+ const KEYS={toggle:['KeyS','Activar o cerrar'],left:['ArrowLeft','Panel izquierdo'],right:['ArrowRight','Panel derecho'],swap:['KeyX','Intercambiar'],max:['KeyM','Maximizar'],reset:['Digit0','50/50'],reg:['KeyR','Registrar al lado']};
+ const S={on:false,ratio:50,max:null,other:null,workspaces:[],dock:false,keys:{}};
+ const keyOf=a=>S.keys[a]||KEYS[a][0];
+ const keyName=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c==='ArrowLeft'?'←':c==='ArrowRight'?'→':c;
  let restore=null,lastPage=null; /* espacio guardado: se aplica en el primer pintado (sin restaurar formularios) */
- let rev=-1,menu=null,ctx=null,regSig=null,regType=null;
+ let rev=-1,menu=null,ctx=null,regSig=null,regType=null,pend=0,capture=null;
  const desktop=()=>{try{return !C.isMobile()}catch(_){return innerWidth>790}};
  const label=id=>(SECTIONS.find(x=>x[0]===id)||[id,id])[1];
  const available=id=>SECTIONS.some(x=>x[0]===id);
@@ -33,8 +36,8 @@
  function snap(){const o={};for(const k of Object.keys(ui)){const v=ui[k];try{o[k]=v&&typeof v==='object'?structuredClone(v):v}catch(_){o[k]=v}}return o}
  function load(s){for(const k of Object.keys(ui))if(!(k in s))delete ui[k];Object.assign(ui,s)}
  function storable(s){if(!s)return null;if(s.vsRegister)return {vsRegister:true};const o={};for(const [k,v] of Object.entries(s)){if(v===null||['string','number','boolean'].includes(typeof v))o[k]=v}return o}
- function save(){try{const a=active();localStorage.setItem(KEY,JSON.stringify({on:S.on,ratio:S.ratio,max:S.max,workspaces:S.workspaces,other:storable(S.other),active:S.on&&a?{page:ui.page,side:sideOf(a)}:null}))}catch(_){}}
- try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){S.on=!!x.on;S.ratio=RATIOS.includes(x.ratio)||(x.ratio>=25&&x.ratio<=75)?x.ratio:50;S.max=x.max==='left'||x.max==='right'?x.max:null;S.workspaces=Array.isArray(x.workspaces)?x.workspaces.slice(0,20):[];restore={other:x.other||null,active:x.active||null}}}catch(_){}
+ function save(){try{const a=active();localStorage.setItem(KEY,JSON.stringify({on:S.on,ratio:S.ratio,max:S.max,workspaces:S.workspaces,keys:S.keys,other:storable(S.other),active:S.on&&a?{page:ui.page,side:sideOf(a)}:null}))}catch(_){}}
+ try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x){S.on=!!x.on;S.ratio=RATIOS.includes(x.ratio)||(x.ratio>=25&&x.ratio<=75)?x.ratio:50;S.max=x.max==='left'||x.max==='right'?x.max:null;S.workspaces=Array.isArray(x.workspaces)?x.workspaces.slice(0,20):[];if(x.keys&&typeof x.keys==='object')for(const [a,c] of Object.entries(x.keys))if(KEYS[a]&&/^(Key[A-Z]|Digit\d|Arrow(Left|Right))$/.test(c))S.keys[a]=c;restore={other:x.other||null,active:x.active||null}}}catch(_){}
 
  /* ---------- DOM ---------- */
  const shell=()=>document.querySelector('#app > .shell');
@@ -126,7 +129,7 @@
   document.querySelectorAll('#app main .top-actions .vsplit-btn').forEach(b=>{if(b.closest('.top-actions')!==host)b.remove()});
   if(host&&!host.querySelector('.vsplit-btn')){
    const b=document.createElement('button');b.type='button';b.className='vsplit-btn';b.dataset.vsMenu='1';
-   b.setAttribute('aria-label','Pantalla dividida');b.title='Pantalla dividida (Alt+Shift+S)';
+   b.setAttribute('aria-label','Pantalla dividida');b.title='Pantalla dividida (Alt+Shift+'+keyName(keyOf('toggle'))+')';
    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M12 4.5v15"/></svg>';
    const reg=host.querySelector('.ff-header-new');reg?host.insertBefore(b,reg):host.append(b);
   }
@@ -143,7 +146,9 @@
   if(S.on&&ui.page!==lastPage){lastPage=ui.page;save()}
   if(S.on){
    const r=window.__vsRev||0;
-   if(!pane()||!pane().childElementCount||r!==rev){rev=r;renderOther()}
+   /* Primero se pinta el panel activo; el inactivo se actualiza en el cuadro siguiente con los mismos datos. */
+   if(!pane()||!pane().childElementCount){rev=r;renderOther()}
+   else if(r!==rev){rev=r;if(!pend)pend=setTimeout(()=>{pend=0;if(S.on&&desktop()&&shell()){renderOther();chrome()}},0)}
   }
   chrome();
  }
@@ -229,7 +234,8 @@
  }).observe(modalRoot,{childList:true});
 
  /* ---------- Menú (selector de secciones, distribución, espacios) ---------- */
- function closeMenu(){menu?.remove();menu=null}
+ function closeMenu(){menu?.remove();menu=null;capture=null}
+ const fits=v=>{const avail=innerWidth-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vs-rail'))||86)-10;return Math.min(v,100-v)/100*avail>=520};
  function openMenu(btn){
   closeMenu();
   const r=btn.getBoundingClientRect();
@@ -240,10 +246,11 @@
   menu.innerHTML=`<div class="vsplit-menu-head"><div class="vsplit-seg" role="group" aria-label="Panel de destino"><button type="button" data-vs-target="left" aria-pressed="${target==='left'}">Izquierda</button><button type="button" data-vs-target="right" aria-pressed="${target==='right'}">Derecha</button></div>
    <input type="search" class="vsplit-search" placeholder="Buscar sección" aria-label="Buscar sección"></div>
    <div class="vsplit-list" role="listbox">${list.map(([id,l])=>`<button type="button" role="option" data-vs-open="${id}">${sanitize(l)}</button>`).join('')}</div>
-   ${S.on?`<div class="vsplit-row" aria-label="Distribución">${RATIOS.map(v=>`<button type="button" data-vs-ratio="${v}" aria-pressed="${S.ratio===v}">${v}/${100-v}</button>`).join('')}</div>
+   ${S.on?`<div class="vsplit-row" aria-label="Distribución">${RATIOS.map(v=>`<button type="button" data-vs-ratio="${v}" aria-pressed="${S.ratio===v}" ${fits(v)?'':'disabled title="Necesita una ventana más ancha (mínimo 520 px por panel)"'}>${v}/${100-v}</button>`).join('')}</div>
    <div class="vsplit-row"><button type="button" data-vs-do="swap">Intercambiar</button><button type="button" data-vs-do="max">${S.max?'Restaurar':'Maximizar activo'}</button><button type="button" data-vs-do="close">Cerrar división</button></div>`:''}
    <div class="vsplit-sub">Espacios de trabajo</div>
    <div class="vsplit-ws">${ws.map((w,i)=>`<span class="vsplit-ws-item"><button type="button" data-vs-ws="${i}" title="${sanitize(label(w.left)+' + '+label(w.right))}">${sanitize(w.name)}</button>${w.preset?'':`<button type="button" class="vsplit-ws-del" data-vs-wsdel="${i-PRESETS.length}" aria-label="Eliminar ${sanitize(w.name)}">×</button>`}</span>`).join('')}</div>
+   <details class="vsplit-keys"><summary>Atajos de teclado · Alt+Shift+tecla</summary>${Object.keys(KEYS).map(a=>`<span class="vsplit-key"><span>${KEYS[a][1]}</span><button type="button" data-vs-key="${a}" aria-label="Cambiar atajo: ${KEYS[a][1]}">${keyName(keyOf(a))}</button></span>`).join('')}<button type="button" class="vsplit-key-reset" data-vs-keyreset="1">Restablecer atajos</button></details>
    ${S.on?`<form class="vsplit-save"><input name="n" maxlength="40" placeholder="Nombre del espacio actual" aria-label="Nombre del espacio de trabajo"><button type="submit">Guardar</button></form>`:''}`;
   document.body.append(menu);
   const w=Math.min(440,innerWidth-24);menu.style.width=w+'px';menu.style.top=Math.round(r.bottom+8)+'px';menu.style.left=Math.round(Math.max(12,Math.min(innerWidth-w-12,r.right-w)))+'px';
@@ -255,6 +262,8 @@
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.vsTarget){menu.dataset.target=b.dataset.vsTarget;menu.querySelectorAll('[data-vs-target]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
    if(b.dataset.vsOpen){const t=menu.dataset.target;closeMenu();openAt(t,b.dataset.vsOpen);return}
+   if(b.dataset.vsKey){capture=b.dataset.vsKey;b.textContent='Pulsa una tecla…';return}
+   if(b.dataset.vsKeyreset){S.keys={};save();openMenu(btn);menu.querySelector('.vsplit-keys').open=true;return}
    if(b.dataset.vsRatio){ratio(+b.dataset.vsRatio);menu.querySelectorAll('[data-vs-ratio]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
    if(b.dataset.vsDo==='swap'){swap();closeMenu();return}
    if(b.dataset.vsDo==='max'){maximize(S.max||sideOf(active()));closeMenu();return}
@@ -316,12 +325,20 @@
   const r=e.target.closest?.('.ff-header-new');if(r){e.preventDefault();openCtx(e,'vsRegister')}
  });
  document.addEventListener('keydown',e=>{
+  if(capture&&menu){
+   /* Captura de un atajo nuevo: letra, dígito o flecha; sin duplicar el de otra acción. */
+   if(e.key==='Escape'){capture=null;openMenu(document.querySelector('[data-vs-menu]'));return}
+   if(/^(Key[A-Z]|Digit\d|Arrow(Left|Right))$/.test(e.code)){e.preventDefault();e.stopPropagation();
+    const a=capture;capture=null;for(const x of Object.keys(KEYS))if(x!==a&&keyOf(x)===e.code)S.keys[x]=keyOf(a);
+    S.keys[a]=e.code;for(const x of Object.keys(S.keys))if(S.keys[x]===KEYS[x][0])delete S.keys[x];
+    save();openMenu(document.querySelector('[data-vs-menu]'));menu.querySelector('.vsplit-keys').open=true}
+   return}
   if(e.key==='Escape'){if(menu){closeMenu();return}if(ctx){ctx.remove();ctx=null;return}}
   if(!desktop()||!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey)return;
-  const k=e.code;
-  const act={KeyS:()=>S.on?disable():enable(null,'right'),ArrowLeft:()=>{const l=at('left');if(l&&l!==active())activate(l)},ArrowRight:()=>{const r=at('right');if(r&&r!==active())activate(r)},
-   KeyX:swap,KeyM:()=>S.on&&maximize(S.max||sideOf(active())),Digit0:()=>{S.max=null;ratio(50)},KeyR:()=>openAt(S.on&&pane()?sideOf(pane()):'right','vsRegister')}[k];
-  if(act){e.preventDefault();act()}
+  const run={toggle:()=>S.on?disable():enable(null,'right'),left:()=>{const l=at('left');if(l&&l!==active())activate(l)},right:()=>{const r=at('right');if(r&&r!==active())activate(r)},
+   swap,max:()=>S.on&&maximize(S.max||sideOf(active())),reset:()=>{S.max=null;ratio(50)},reg:()=>openAt(S.on&&pane()?sideOf(pane()):'right','vsRegister')};
+  const a=Object.keys(KEYS).find(x=>keyOf(x)===e.code);
+  if(a){e.preventDefault();run[a]()}
  });
  /* Separador: arrastre y teclado. */
  document.addEventListener('pointerdown',e=>{
