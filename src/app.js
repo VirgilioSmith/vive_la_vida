@@ -18660,7 +18660,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const activeRecurring=()=>v339ActiveRecurring();
 
   // Image 4 is the exact visual/structural reference: two groups, 6 + 4 entries.
-  /* Explorar unificado: ocho herramientas de gestión con la estética de cristal de Buscar; el campo de búsqueda vive en la barra inferior. */
+  /* Explorar unificado: cifras del mes (Ingresos, Egresos, Neto, Saldo final) y herramientas de gestión, todas como tarjetas de cristal; el campo de búsqueda vive en la barra inferior. */
   mobileHub=function(){
     const plan=v290BudgetSnapshot(monthKey());
     const people=personalTotals();
@@ -18675,13 +18675,16 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const chip=(p,goodUp)=>p===null||Math.abs(p)<.05?'':`<span class="vx2-chip ${(p>=0)===goodUp?'is-good':'is-bad'}">${p>=0?'+':'−'}${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(Math.abs(p))}%</span>`;
     const ser=(snap.position?.series||[]).map(x=>x.net).filter(Number.isFinite).slice(-8);
     const spark=(()=>{if(ser.length<2)return '';const lo=Math.min(...ser),hi=Math.max(...ser),r=(hi-lo)||1;const pts=ser.map((v,i)=>[i/(ser.length-1)*100,40-((v-lo)/r)*34]);const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');return `<svg class="vx2-viz vx2-spark" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="${line} L100 44 L0 44Z" class="vx2-area"/><path d="${line}" class="vx2-line"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.2" class="vx2-dot"/></svg>`})();
+    /* Saldo final: mismo cierre que la página Saldo final (vBalanceEnd), comparado con el cierre del mes anterior. */
+    const endNow=vBalanceEnd(monthKey()),endPrev=vBalanceEnd(plusMonths(monthKey()+'-01',-1).slice(0,7));
     const budgetPct=plan.percent===null||!Number.isFinite(plan.percent)?null:Math.max(0,Math.min(100,plan.percent));
     const netChange=ser.length>=2?delta(ser[ser.length-1],ser[ser.length-2]):null;
     const card=({id,name,ic,val,unit,chipHtml,desc,viz})=>`<button type="button" class="vx2-card vx2-${id}" data-act="navigate" data-id="${id}" aria-label="Abrir ${esc(name)}. ${esc(val)}${unit?' '+esc(unit):''}"><span class="vx2-top">${ic?`<span class="vx2-ic" aria-hidden="true">${icon(ic)}</span>`:''}<strong>${esc(name)}</strong></span><span class="vx2-val">${esc(val)}${unit?`<small>${esc(unit)}</small>`:''}</span>${chipHtml||''}<span class="vx2-desc">${esc(desc)}</span>${viz||''}<span class="vx2-go" aria-hidden="true">${icon('arrow')}</span></button>`;
     const cards=[
       card({id:'income',name:'Ingresos',ic:'up',val:fmt(months[5].income),chipHtml:chip(delta(months[5].income,months[4].income),true),desc:'Entradas de dinero'}),
       card({id:'expenses',name:'Egresos',ic:'down',val:fmt(months[5].expense),chipHtml:chip(delta(months[5].expense,months[4].expense),false),desc:'Salidas de dinero'}),
-      card({id:'flow',name:'Flujo',ic:'trend',val:fmt(months[5].income-months[5].expense),chipHtml:chip(delta(months[5].income-months[5].expense,months[4].income-months[4].expense),true),desc:'Resultado neto del mes'}),
+      card({id:'flow',name:'Neto',ic:'analytics',val:fmt(months[5].income-months[5].expense),chipHtml:chip(delta(months[5].income-months[5].expense,months[4].income-months[4].expense),true),desc:'Ingresos − egresos'}),
+      card({id:'balance',name:'Saldo final',ic:'landmark',val:endNow===null?'—':fmt(endNow),chipHtml:endNow===null?'':chip(delta(endNow,endPrev),true),desc:'Cierre del mes'}),
       card({id:'budget',name:'Presupuesto',ic:'chart',val:budgetPct===null?'Sin presupuesto':v85Pct(plan.percent),unit:budgetPct===null?'':'Utilizado',desc:budgetPct===null?'Límites y ejecución':'Límites y ejecución',viz:budgetPct===null?'':`<span class="vx2-prog" aria-hidden="true"><i style="width:${budgetPct}%"></i></span>`}),
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),

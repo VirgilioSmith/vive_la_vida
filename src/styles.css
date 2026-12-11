@@ -50384,3 +50384,11 @@ html body:is(.theme-black,.theme-dark) #app#app .v708-product-badge .credit-netw
 /* Editar movimiento: con una sola pestaña de modo («Egreso»/«Ingreso») el selector se ajusta a su contenido y no queda bajo el botón de cerrar. */
 html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs:has(>button:only-child){flex:0 0 auto!important;width:auto!important;max-width:max-content!important;margin-right:56px!important;grid-template-columns:auto!important}
 html body #modal-root#modal-root form.fastx-form .fastx-mode-tabs>button:only-child{flex:0 0 auto!important}
+/* Capacidad de endeudamiento: la barra toma el color del estado (antes siempre roja, aun «Dentro de tus ingresos»). */
+html body .v105-capacity-widget.v105-capacity-ok .v105-capacity-meter>span{background:#14a06a!important}
+html body .v105-capacity-widget.v105-capacity-caution .v105-capacity-meter>span{background:#e3902b!important}
+html body .v105-capacity-widget.v105-capacity-over .v105-capacity-meter>span{background:#d94353!important}
+html body .v105-capacity-widget.v105-capacity-missing .v105-capacity-meter>span{background:#8592a6!important}
+html body:is(.theme-black,.theme-dark) .v105-capacity-widget.v105-capacity-ok .v105-capacity-meter>span{background:#5ee2be!important}
+html body:is(.theme-black,.theme-dark) .v105-capacity-widget.v105-capacity-caution .v105-capacity-meter>span{background:#ffb454!important}
+html body:is(.theme-black,.theme-dark) .v105-capacity-widget.v105-capacity-over .v105-capacity-meter>span{background:#ff5f73!important}
