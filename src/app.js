@@ -6486,7 +6486,7 @@ function v1028IncomeAdvisorMarkup(f){
  const newIncome=d.income+amt,after=newIncome>0?rnd(d.monthly/newIncome*100):null,before=d.ratio;
  const risk=after===null?'missing':after>100?'over':after>=80?'caution':'ok',avail=newIncome>0?rnd(newIncome-d.monthly):null;
  const label=avail===null?'Sin ingresos suficientes':avail<0?'Déficit previsto':'Disponible después del ingreso';
- return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${risk}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del ingreso"><div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div><div class="v107-pill-metrics"><div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${d.risk}">${v85Pct(before)}</strong></div><span class="v107-pill-arrow" aria-hidden="true">→</span><div class="v107-pill-metric"><small>DESPUÉS DEL INGRESO</small><strong class="v99-${risk}">${v85Pct(after)}</strong></div><div class="v107-pill-available ${avail!==null&&avail<0?'v107-pill-negative':''}"><small>${label}</small><strong>${avail===null?'—':money(Math.abs(avail))}</strong></div></div></section>`;
+ return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${risk}" data-debt-delta="0" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del ingreso"><div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div><div class="v107-pill-metrics"><div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${d.risk}">${v85Pct(before)}</strong></div><span class="v107-pill-arrow" aria-hidden="true">→</span><div class="v107-pill-metric"><small>DESPUÉS DEL INGRESO</small><strong class="v99-${risk}">${v85Pct(after)}</strong></div><div class="v107-pill-available ${avail!==null&&avail<0?'v107-pill-negative':''}"><small>${label}</small><strong>${avail===null?'—':money(Math.abs(avail))}</strong></div></div></section>`;
 }
 
 /* ------------- INGRESOS Y EGRESOS · REGISTRO EXPRESS -------------
@@ -12726,13 +12726,13 @@ let v55DetailHtml=null;
       put('b',money(info.before,info.ccy,2));put('a',money(info.after,info.ccy,2));put('d',(diff<0?'−':diff>0?'+':'')+money(Math.abs(diff),info.ccy,2));put('x',money(info.deficit,info.ccy,2));
       const w=cr.querySelector('[data-k-wrap="x"]');if(w.hidden!==!(info.deficit>0))w.hidden=!(info.deficit>0);
      }
-     /* Capacidad: la tercera cifra pasa a ser la diferencia en puntos porcentuales. */
+     /* Endeudamiento: ANTES y DESPUÉS en %; la DIFERENCIA en monto (RD$): cuánto suben los compromisos del mes con esta operación
+        (el mismo incremento que usa el asesor para el %; un ingreso o un pago ya comprometido no los aumenta). */
      const av=adv.querySelector('.v107-pill-available');
      if(av){
-      const n=adv.querySelectorAll('.v107-pill-metric strong'),pc=el=>parseFloat((el?.textContent||'').replace(/[^\d.\-]/g,''));
-      const b0=pc(n[0]),a0=pc(n[1]);
-      if(Number.isFinite(b0)&&Number.isFinite(a0)){const d=Math.round((a0-b0)*10)/10;setText(av.querySelector('small'),'DIFERENCIA');setText(av.querySelector('strong'),(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1)+' pp')}
-      else{setText(av.querySelector('small'),'DIFERENCIA');setText(av.querySelector('strong'),'—')}
+      const dd=Number(adv.dataset.debtDelta);
+      setText(av.querySelector('small'),'DIFERENCIA');
+      setText(av.querySelector('strong'),Number.isFinite(dd)?(dd>0.005?'+':'')+money(dd,'DOP',2):'—');
      }
     }
     let bar=adv.querySelector('.fastx-impact-bar');
@@ -13445,7 +13445,7 @@ function v90ExpenseImpact(a){
  const available=d.income>0?rnd(d.income-d.monthly):null;
  const remaining=available===null?null:rnd(available-incremental);
  const risk=after===null?'missing':after>100?'over':after>=80?'caution':'ok';
- return {d,cost,before,after,available,remaining,risk};
+ return {d,cost,incremental,before,after,available,remaining,risk};
 }
 
 function v80SummaryMarkup(a,compact=false){
@@ -13458,7 +13458,7 @@ function v80AdvisorMarkup(a){
  const limitMessage=lowCash?(a.sourceType==='card'?'El límite de la tarjeta no alcanza para este gasto.':'El saldo de la cuenta no alcanza para este gasto.') : '';
  const cashLabel=z.remaining===null?'Sin ingresos suficientes':z.remaining<0?'Déficit previsto':'Disponible después del pago';
  const cashValue=z.remaining===null?'—':money(Math.abs(z.remaining));
- return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${z.risk}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del gasto">
+ return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${z.risk}" data-debt-delta="${z.incremental}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del gasto">
  <div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div>
  <div class="v107-pill-metrics">
    <div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${z.d.risk}">${v85Pct(z.before)}</strong></div>
