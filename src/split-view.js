@@ -60,7 +60,8 @@
  function txSig(){try{const t=db.transactions||[];return t.length+'|'+(t[t.length-1]?.id||'')}catch(_){return ''}}
 
  function registerMarkup(){
-  return `<section class="vsplit-register-home" aria-label="Registrar"><h2>Registrar</h2><div class="vsplit-register-actions">
+  return `<div class="vsplit-register-bar"><button type="button" data-vs-menu="1" title="Abrir otra sección en este panel">${icon('grid')} Cambiar sección</button><button type="button" data-vs-exit="1" title="Cerrar la pantalla dividida">✕ Cerrar división</button></div>
+   <section class="vsplit-register-home" aria-label="Registrar"><h2>Registrar</h2><div class="vsplit-register-actions">
    <button type="button" data-vs-reg="expense">${icon('minus')} Gasto</button><button type="button" data-vs-reg="income">${icon('plus')} Ingreso</button><button type="button" data-vs-reg="">${icon('grid')} Otras operaciones</button></div></section>`;
  }
  /* Pinta el panel inactivo con su propio estado, reutilizando main() y las mismas reglas financieras. */
@@ -141,10 +142,14 @@
  function placeButton(){
   /* Un solo juego de acciones globales (Registrar, viver, período): el del panel derecho. Estilo en línea para vencer reglas heredadas. */
   const split=S.on&&desktop();
+  /* Panel anfitrión: el derecho (o el maximizado); si no tiene encabezado (panel «Registrar»), el otro. Así el icono nunca desaparece. */
+  const hasBar=el=>!!el?.querySelector('.topbar .top-actions');
+  let hm=split?(at(S.max==='left'?'left':'right')||active()):active();
+  if(split&&!hasBar(hm))hm=[active(),pane()].find(el=>el&&el!==hm&&hasBar(el))||hm;
   document.querySelectorAll('#app > .shell > main .topbar .top-actions').forEach(a=>{const m=a.closest('main');
-   if(split&&sideOf(m)==='left'&&S.max!=='left')a.style.setProperty('display','none','important');else a.style.removeProperty('display')});
+   if(split&&m!==hm)a.style.setProperty('display','none','important');else a.style.removeProperty('display')});
   document.querySelectorAll('.vsplit-btn').forEach(b=>{if(!b.closest('.top-actions'))b.remove()});
-  const host=(split?(at(S.max==='left'?'left':'right')||active()):active())?.querySelector('.top-actions');
+  const host=hm?.querySelector('.top-actions');
   if(!desktop()){document.querySelectorAll('.vsplit-btn').forEach(b=>b.remove());return}
   document.querySelectorAll('#app main .top-actions .vsplit-btn').forEach(b=>{if(b.closest('.top-actions')!==host)b.remove()});
   if(host&&!host.querySelector('.vsplit-btn')){
@@ -259,7 +264,8 @@
  function openMenu(btn){
   closeMenu();
   const r=btn.getBoundingClientRect();
-  const target=S.on?sideOf(active()):'right';
+  const regPane=btn.closest?.('main.vsplit-register');
+  const target=S.on?sideOf(regPane||active()):'right';
   menu=document.createElement('div');menu.className='vsplit-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Pantalla dividida');
   const ws=[...PRESETS.map(([n,l,rr])=>({name:n,left:l,right:rr,ratio:50,preset:true})),...S.workspaces];
   /* Qué muestra hoy cada lado (vista previa en vivo). */
@@ -355,6 +361,7 @@
  document.addEventListener('click',e=>{
   const t=e.target;
   const reg=t.closest?.('[data-vs-reg]');if(reg){openRegister(reg.dataset.vsReg);return}
+  if(t.closest?.('[data-vs-exit]')){disable();return}
   const mb=t.closest?.('[data-vs-menu]');if(mb){e.preventDefault();if(menu)closeMenu();else openMenu(mb);return}
   if(menu&&!t.closest?.('.vsplit-menu'))closeMenu();
   if(ctx&&!t.closest?.('.vsplit-ctx')){ctx.remove();ctx=null}

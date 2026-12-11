@@ -140,6 +140,13 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   ok(await p.locator('#modal-root form').count()===0,'no se restauran formularios financieros');
   await p.evaluate(()=>window.__vsplit.disable());await p.waitForTimeout(300);
   m=await mains();ok(m.length===1&&!await p.evaluate(()=>document.body.classList.contains('vsplit-on')),'cerrar vuelve a la navegación convencional');
+  /* Con «Registrar» a la derecha (sin encabezado propio) siempre hay salida: el icono pasa al otro panel y el panel tiene «Cerrar división». */
+  await p.evaluate(()=>{window.__vsplit.enable('overview','right');window.__vsplit.openAt('right','vsRegister')});await p.waitForTimeout(700);await p.evaluate(()=>window.closeModal?.());await p.waitForTimeout(300);
+  ok(await p.locator('.vsplit-btn:visible').count()===1,'icono de pantalla dividida visible con Registrar a la derecha');
+  await p.click('main.vsplit-register [data-vs-menu]');await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>document.querySelector('.vsplit-menu')?.dataset.target==='right'),'«Cambiar sección» apunta al panel Registrar');
+  await p.keyboard.press('Escape');await p.click('main.vsplit-register [data-vs-exit]');await p.waitForTimeout(400);
+  ok(!await p.evaluate(()=>document.body.classList.contains('vsplit-on')),'«Cerrar división» desde el panel Registrar');
   ok(errs.length===0,'sin errores de página: '+errs.join(' | '));
   await p.context().close();
 
