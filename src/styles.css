@@ -9586,7 +9586,6 @@ main.main.world-register > .module-switch-shell .module-switch-tab span{min-widt
 .v362-pressure-month{max-width:1450px!important;margin:0 auto!important;padding:clamp(3px,.75vw,10px)!important}
 .v362-pressure-month .v360-pressure-calendar{padding:clamp(9px,1.3vw,18px)!important;margin:0!important}
 .v362-pressure-toolbar{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin:0 0 8px}
-.v362-pressure-heading small{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--muted,#70809a)}
 .v362-pressure-heading h1{font-size:clamp(20px,2.2vw,30px);margin:3px 0!important;line-height:1.15}
 .v362-pressure-month-nav{display:flex;align-items:center;gap:10px;min-width:0}
 .v362-pressure-month-nav strong{font-size:clamp(14px,1.5vw,18px);text-align:center;min-width:145px}
@@ -50435,10 +50434,6 @@ html body #app#app#app .vcm .vcm-row .v36-commitment-detail>b{font-size:14px!imp
 
 /* Inicio móvil · componentes comunes: encabezado de tarjeta, cifra principal, etiquetas y acciones con el mismo lenguaje. */
 @media (max-width:790px){
-html body #app#app#app#app#app .vive-mobile-home :is(.vive-mobile-card-head,.v105-capacity-top,.v318-mobile-head){display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important;padding:0!important}
-html body #app#app#app#app#app .vive-mobile-home :is(.vive-mobile-eyebrow,.v105-capacity-top small,.v328-chart-kicker){display:block!important;font-size:11px!important;font-weight:600!important;letter-spacing:.09em!important;text-transform:uppercase!important;margin:0!important}
-html body #app#app#app#app#app .vive-mobile-home :is(.vive-mobile-card-head h2,.v105-capacity-top h2,.v318-mobile-head h2){font-size:17px!important;font-weight:600!important;letter-spacing:-.015em!important;line-height:1.25!important;color:var(--vh-ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;margin:3px 0 0!important}
-html body #app#app#app#app#app .vive-mobile-home :is(.v105-capacity-top p,.v318-mobile-head small){font-size:12.5px!important;font-weight:450!important;color:var(--vh-mute)!important;margin:4px 0 0!important;line-height:1.35!important}
 html body #app#app#app#app#app .vive-mobile-home .vive-mobile-view-all{flex:none!important;display:inline-flex!important;align-items:center!important;gap:4px!important;border:0!important;background:none!important;box-shadow:none!important;padding:4px 0!important;min-height:0!important;height:auto!important;border-radius:0!important;font-size:13px!important;font-weight:600!important;color:var(--vh-acc)!important;-webkit-text-fill-color:currentColor!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body #app#app#app#app#app .vive-mobile-home .vive-mobile-view-all svg{width:13px!important;height:13px!important;color:currentColor!important}
 html body #app#app#app#app#app .vive-mobile-home :is(.v105-capacity-info){border:0!important;box-shadow:none!important;background:var(--vh-chip)!important;color:var(--vh-mute)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -50481,4 +50476,10 @@ html body #app#app#app#app#app .vive-mobile-home :is(.v36-commitment-name strong
 html body #app#app#app#app#app .vive-mobile-home :is(.v1149-amt,.v36-commitment-detail>b){font-size:15px!important;font-weight:650!important}
 html body #app#app#app#app#app .vive-mobile-home :is(.v316-budget-money strong,.v317-heat-summary strong,.v105-capacity-rest strong,.v316-budget-orbit strong){font-size:20px!important;font-weight:700!important}
 html body #app#app#app#app#app .vive-mobile-home :is(.v105-capacity-rate strong){font-size:32px!important;font-weight:700!important}
+}
+/* Pantallas móviles (excepto Inicio): títulos de página y de sección con un mismo tamaño, en negrita. */
+@media (max-width:790px){
+html body #app#app#app#app#app main.main:not(.world-overview) h1{font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important}
+html body #app#app#app#app#app main.main:not(.world-overview) h2:not(.vcr-panel h2){font-size:17px!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1.25!important}
+html body #app#app#app#app#app main.main:not(.world-overview) :is(h3,.vcr-panel h2){font-size:15px!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.3!important}
 }
