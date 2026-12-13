@@ -1364,10 +1364,10 @@ let v8SearchDestination=null;
 let v243ExploreScrollY=0;
 function v243ExploreReturn(){
   if(v8SearchDestination===ui.page && isMobileViewport()){
-    return `<nav class="v243-explore-return" aria-label="Regresar a Explorar"><button type="button" data-v8-search-back="1" aria-label="Volver a los resultados de Explorar">${icon('arrow')}<span>Explorar</span></button><span aria-hidden="true">/</span><strong>${sanitize(({'cards':'Tarjetas','banks':'Bancos','accounts':'Cuentas','loans':'Préstamos','register':'Movimientos','recurring':'Suscripciones','budget':'Presupuestos','payments':'Compromisos','patrimony':'Patrimonio','income':'Ingresos','expenses':'Egresos','personal':'Entre personas'})[ui.page]||'Resultado')}</strong></nav>`;
+    return `<nav class="v243-explore-return" aria-label="Regresar a Explorar"><button type="button" data-v8-search-back="1" aria-label="Volver a los resultados de Explorar">${icon('arrow')}<span>Explorar</span></button><span aria-hidden="true">/</span><strong>${sanitize(({'cards':'Tarjetas','banks':'Bancos','accounts':'Cuentas','loans':'Préstamos','register':'Movimientos','recurring':'Suscripciones','budget':'Presupuestos','payments':'Compromisos','patrimony':'Patrimonio','horizon':'Horizonte financiero','income':'Ingresos','expenses':'Egresos','personal':'Entre personas'})[ui.page]||'Resultado')}</strong></nav>`;
   }
   if(!v243ExploreDestination || v243ExploreDestination!==ui.page || ui.page==='mobilehub')return '';
- return `<nav class="v243-explore-return" aria-label="Volver a Explorar"><button type="button" data-v243-explore-back="1" aria-label="Volver a Explorar">${icon('arrow')}<span>Explorar</span></button><span aria-hidden="true">/</span><strong>${sanitize(({'income':'Ingresos','expenses':'Egresos','budget':'Presupuestos','categories':'Categorías','payments':'Visión global','vision':'Visión global','recurring':'Suscripciones','personal':'Entre personas','patrimony':'Patrimonio','analytics':'Visión global','advanced':'Analítica avanzada','pressure':'Presión financiera'})[ui.page]||'Módulo')}</strong></nav>`;
+ return `<nav class="v243-explore-return" aria-label="Volver a Explorar"><button type="button" data-v243-explore-back="1" aria-label="Volver a Explorar">${icon('arrow')}<span>Explorar</span></button><span aria-hidden="true">/</span><strong>${sanitize(({'income':'Ingresos','expenses':'Egresos','budget':'Presupuestos','categories':'Categorías','payments':'Visión global','vision':'Visión global','recurring':'Suscripciones','personal':'Entre personas','patrimony':'Patrimonio','horizon':'Horizonte financiero','analytics':'Visión global','advanced':'Analítica avanzada','pressure':'Presión financiera'})[ui.page]||'Módulo')}</strong></nav>`;
 }
 /* V1278 · Galería «La vida que quiero»: 20 metas con su frase. Solo lectura; se muestra en Explorar. */
 
@@ -18868,7 +18868,6 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
     const delta=(cur,prev)=>Number.isFinite(cur)&&Number.isFinite(prev)&&Math.abs(prev)>.005?(cur-prev)/Math.abs(prev)*100:null;
     const chip=(p,goodUp)=>p===null||Math.abs(p)<.05?'':`<span class="vx2-chip ${(p>=0)===goodUp?'is-good':'is-bad'}">${p>=0?'+':'−'}${new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(Math.abs(p))}%</span>`;
     const ser=(snap.position?.series||[]).map(x=>x.net).filter(Number.isFinite).slice(-8);
-    const spark=(()=>{if(ser.length<2)return '';const lo=Math.min(...ser),hi=Math.max(...ser),r=(hi-lo)||1;const pts=ser.map((v,i)=>[i/(ser.length-1)*100,40-((v-lo)/r)*34]);const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');return `<svg class="vx2-viz vx2-spark" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="${line} L100 44 L0 44Z" class="vx2-area"/><path d="${line}" class="vx2-line"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.2" class="vx2-dot"/></svg>`})();
     /* Saldo final: mismo cierre que la página Saldo final (vBalanceEnd), comparado con el cierre del mes anterior. */
     const endNow=vBalanceEnd(monthKey()),endPrev=vBalanceEnd(plusMonths(monthKey()+'-01',-1).slice(0,7));
     const budgetPct=plan.percent===null||!Number.isFinite(plan.percent)?null:Math.max(0,Math.min(100,plan.percent));
@@ -18883,7 +18882,9 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
       card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
-      card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución',viz:spark})
+      card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución'}),
+      (()=>{const h=vHz('DOP'),t=[...h.totals.values()],cuts=t.reduce((n,x)=>n+x.cents,0),miss=t.reduce((n,x)=>n+x.missing,0);
+       return card({id:'horizon',name:'Horizonte',ic:'calendar',val:short(cuts/100),desc:miss>0?'Faltan '+short(miss/100):'Todo cubierto'})})()
     ];
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">

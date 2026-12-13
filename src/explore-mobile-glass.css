@@ -20,7 +20,6 @@ html body #app#app main.world-mobilehub #page#page .vx-head h1{line-height:36px!
 @media (max-width:790px){
  html body #app#app main.world-mobilehub #page#page .vx2-grid{grid-auto-rows:auto!important;align-content:start;gap:10px!important;min-height:0!important}
  html body #app#app main.world-mobilehub #page#page .vx2-card:not(#vk-x){min-height:116px!important;padding:14px!important}
- html body #app#app main.world-mobilehub #page#page .vx2-patrimony:not(#vk-x){grid-column:1/-1;min-height:96px!important}
  html body #app#app main.world-mobilehub #page#page .vx2-flow{background:linear-gradient(160deg,#e4f5f6,#f3fafa)}
  html body #app#app main.world-mobilehub #page#page .vx2-balance{background:linear-gradient(160deg,#e9ecfc,#f5f6fd)}
  html body #app#app main.world-mobilehub #page#page .vx2-budget{background:linear-gradient(160deg,#f0eafd,#f8f5fd)}
@@ -35,6 +34,7 @@ html body #app#app main.world-mobilehub #page#page .vx-head h1{line-height:36px!
  html body #app#app main.world-mobilehub #page#page .vx2-recurring .vx2-ic{background:rgba(24,150,95,.15);color:#13864f}
  html body #app#app main.world-mobilehub #page#page .vx2-personal .vx2-ic{background:rgba(222,128,28,.17);color:#c06a10}
  html body #app#app main.world-mobilehub #page#page .vx2-patrimony .vx2-ic{background:rgba(124,92,240,.16);color:#6a4de0}
- html body #app#app main.world-mobilehub #page#page .vx2-patrimony .vx2-spark{width:96px;height:38px}
+ html body #app#app main.world-mobilehub #page#page .vx2-horizon{background:linear-gradient(160deg,#e6eefc,#f3f7fd)}
+ html body #app#app main.world-mobilehub #page#page .vx2-horizon .vx2-ic{background:rgba(47,95,208,.15);color:#2f5fd0}
  html body:is(.theme-dark,.theme-black) #app#app main.world-mobilehub #page#page .vx2-card .vx2-ic{filter:brightness(1.35) saturate(1.1)}
 }

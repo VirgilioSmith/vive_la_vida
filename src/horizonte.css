@@ -78,3 +78,13 @@ body.theme-black .hz-side{background:#000;border-left-color:rgba(255,255,255,.12
 /* Black y Oscuro imponen color y fondo a td/th/strong con !important: el semáforo financiero prevalece. */
 html body #hz-panel .hz-side .hz-hero.is-short strong,html body #hz-panel .hz-side .hz-row.is-short>b,html body #hz-panel .hz-side .hz-row>b em{color:var(--vx-negative)!important}
 html body #hz-panel .hz-side .hz-hero.is-ok strong,html body #hz-panel .hz-side .hz-row.is-ok>b{color:var(--vx-positive)!important}
+/* Móvil (desde Explorar): una columna por mes, cifras que caben a 360 px. */
+@media (max-width:790px){
+html body #app #page .hz{gap:20px}
+html body #app #page .hz-head h3{font-size:24px!important}
+html body #app #page .hz-kpis{gap:14px;padding:16px 0}
+html body #app #page .hz-kpis div+div{padding-left:14px}
+html body #app #page .hz-kpis strong{font-size:clamp(20px,6.4vw,28px)}
+html body #app #page .hz-cols{grid-template-columns:1fr;gap:14px}
+html body #app #page .hz-col{padding:18px 16px 10px}
+}
