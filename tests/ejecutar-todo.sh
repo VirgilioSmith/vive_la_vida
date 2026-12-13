@@ -18,6 +18,7 @@ correr "flujos-ingresos (claro, Black y escritorio)" node tests/flujos-ingresos.
 correr "editar-movimientos" node tests/editar-movimientos.js
 correr "categorias" node tests/categorias.js
 correr "prestamos" node tests/prestamos.js
+for e in chromium webkit; do correr "horizonte [$e]" env ENGINE=$e node tests/horizonte.js; done
 for t in auth-sesion detalles suscripciones red-team-seguridad red-team-caos red-team-carga red-team-visual red-team-financiero; do correr "$t" node tests/$t.js; done
 for sd in 1 2 3; do SEED=$sd STEPS=400 W=390 correr "red-team-monkey semilla $sd (390 px)" node tests/red-team-monkey.js; done
 echo "FALLOS=$FALLOS" | tee -a "$OUT"; exit $FALLOS
