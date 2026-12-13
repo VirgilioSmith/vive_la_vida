@@ -1,4 +1,4 @@
-/* Horizonte financiero (PC) — conciliación al centavo con datos simulados: asignación única por vencimiento,
+/* Horizonte financiero (PC y móvil) — conciliación al centavo con datos simulados: asignación única por vencimiento,
    ingreso del mismo día no disponible, DOP y USD independientes, recálculo inmediato, matriz y panel.
    ENGINE=webkit para Safari. */
 const assert=require('assert');const pw=require('playwright');
@@ -10,7 +10,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const read=()=>p.evaluate(()=>{const pack=h=>({months:h.months,liquidity:h.liquidity,earlier:h.earlier,cash:h.cash,
   cells:Object.fromEntries([...h.cells].map(([d,c])=>[d,{cents:c.cents,missing:c.missing,n:c.items.length,est:c.estimated}])),
-  totals:Object.fromEntries(h.totals),byMonth:Object.fromEntries(h.byMonth),obl:h.obligations.map(o=>({key:o.key,cents:o.cents,covered:o.covered,missing:o.missing,effDue:o.effDue,deadline:o.deadline,alloc:o.alloc.map(a=>[a.lot.key,a.cents])})),
+  totals:Object.fromEntries(h.totals),byMonth:Object.fromEntries(h.byMonth),obl:h.obligations.map(o=>({key:o.key,cents:o.cents,covered:o.covered,missing:o.missing,due:o.due,effDue:o.effDue,deadline:o.deadline,alloc:o.alloc.map(a=>[a.lot.key,a.cents])})),
   lots:h.lots.map(l=>({key:l.key,cents:l.cents,remaining:l.remaining}))});
   const t=window.__T;t.inv();return {DOP:pack(t.hz('DOP')),USD:pack(t.hz('USD'))}});
  /* Escenario simulado: se reemplazan las colecciones del documento de prueba (nunca datos reales). */
@@ -60,17 +60,78 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  /* vista PC: pestaña, matriz, panel y Escape */
  await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(400);
  await p.locator('.universe-switch [data-id="horizon"]').click();await p.waitForTimeout(500);
- assert.strictEqual(await p.locator('.hz-col h4').count(),3,'una columna por mes con su encabezado');
+ assert.deepStrictEqual(await p.locator('[data-hz-ccy]').allInnerTexts(),['Todo','Pesos','Dólares']);
+ assert.strictEqual(await p.locator('[data-hz-ccy="all"]').getAttribute('aria-pressed'),'true');
+ assert.strictEqual(await p.locator('.hz-col h4').count(),6,'una columna por mes y moneda');
+ assert.deepStrictEqual(await p.locator('.hz-kpis strong').allInnerTexts(),['RD$9,500.00','RD$0.00','US$300.00','US$0.00']);
+ await p.locator('[data-hz-cell="2026-03-15"][data-hz-cell-ccy="USD"]').click();
+ assert.match(await p.locator('.hz-side').innerText(),/Pendiente del corte\s+US\$300\.00/);
+ await p.keyboard.press('Escape');
+ await p.locator('[data-hz-ccy="DOP"]').click();
  assert.strictEqual(await p.locator('.hz-col').nth(0).locator('tbody tr').count(),await p.locator('.hz-col').nth(2).locator('tbody tr').count(),'los días se alinean entre meses');
- assert.deepStrictEqual(await p.locator('.hz-kpis strong').allInnerTexts(),['RD$9,500','RD$0'],'próximos cortes y dinero adicional necesario (tras el pago y el ingreso previsto)');
+ assert.deepStrictEqual(await p.locator('.hz-kpis strong').allInnerTexts(),['RD$9,500.00','RD$0.00'],'próximos cortes y dinero adicional necesario (tras el pago y el ingreso previsto)');
  assert.ok(!/Tarjeta uno|Tarjeta dos/.test(await p.locator('.hz-cols').innerText()),'sin nombres de tarjetas en la matriz');
  assert.strictEqual(await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth<=1),true,'sin desbordamiento horizontal');
  await p.locator('[data-hz-cell="2026-03-15"]').click();await p.waitForTimeout(300);
  const panel=await p.locator('.hz-side').innerText();
- for(const s of ['Fecha de corte','Fecha límite de pago','Monto total','Liquidez asignable','Ingresos disponibles antes del vencimiento','Monto cubierto','Cobertura','Capital adicional','Fecha límite para obtenerlo','Ingresos por fuente'])assert.ok(panel.includes(s),'panel: '+s);
+ for(const s of ['Fecha de corte','Fecha límite de pago','Pendiente del corte','Liquidez asignable','Ingresos disponibles antes del vencimiento','Monto cubierto','Cobertura','Capital adicional','Fecha límite para obtenerlo','Ingresos por fuente'])assert.ok(panel.includes(s),'panel: '+s);
  await p.keyboard.press('Escape');await p.waitForTimeout(200);assert.strictEqual(await p.locator('#hz-panel').count(),0,'Escape cierra el panel');
  await p.locator('[data-hz-ccy="USD"]').click();await p.waitForTimeout(400);assert.ok((await p.locator('.hz-note').innerText()).includes('US$'),'cambio a US$');
  assert.strictEqual(await p.locator('.hz-col-kpi').count(),3,'un KPI por mes');
  assert.deepStrictEqual(errors,[],'sin errores de página');
+ await p.context().close();
+
+ process.env.FREEZE='2026-04-10T12:00:00';
+ process.env.TOUCH='1';
+ const {p:mobile}=await open(br,320,740);
+ const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+ const result=await mobile.evaluate(()=>{
+  const t=__T,db=t.dbg();
+  db.cards=[
+   {id:'month-end',name:'Fin de mes',cutDay:30,dueDay:31,opened:'2026-01-01'},
+   {id:'credit',name:'Saldo a favor',cutDay:15,dueDay:5,opened:'2026-01-01'},
+   {id:'recurring',name:'Suscripciones',cutDay:15,dueDay:25,opened:'2026-01-01'}
+  ];
+  const tx=(id,date,type,amount,cardId='month-end',extra={})=>({id,date,type,amount,cardId,currency:'DOP',...extra});
+  const duplicate=tx('feb','2026-02-28','card_charge',100.01);
+  const recurring=tx('rec','2026-04-12','card_charge',7.09,'recurring',{recurringId:'stream'});
+  db.accounts=[];db.incomeSchedules=[];db.loans=[];db.personalLoans=[];db.extraIncomes=[];db.statements=[];db.smart360={planned:[]};
+  db.recurring=[{id:'stream',nextDue:'2026-04-12',frequency:'quarterly',amount:7.09,source:'card:recurring',currency:'DOP'},
+   {id:'overdue',nextDue:'2026-03-15',frequency:'annual',amount:9,source:'card:recurring',currency:'DOP'}];
+  db.transactions=[
+   duplicate,{...duplicate},tx('mar-first','2026-03-01','card_charge',20.03),tx('mar-cut','2026-03-30','card_charge',35.04),
+   tx('post-cut','2026-03-31','card_charge',22.22),tx('payment','2026-03-31','card_payment',10.02),
+   tx('credit-note','2026-04-01','card_refund',1.01),tx('future-payment','2026-04-11','card_payment',500),
+   tx('apr-cut','2026-04-30','card_charge',3.03),tx('after-apr','2026-05-01','card_charge',40.04),
+   tx('prepaid','2026-04-02','card_payment',40.11,'credit'),tx('after-credit','2026-04-05','card_charge',4.04,'credit'),
+   tx('future-a','2026-04-14','card_charge',15.02,'credit'),tx('future-b','2026-05-14','card_charge',25.12,'credit'),
+   tx('usd','2026-03-30','card_charge',12.34,'month-end',{currency:'USD'}),
+   recurring,{...recurring}
+  ];
+  t.inv();const dop=t.hz('DOP'),usd=t.hz('USD');
+  t.go('mobilehub');
+  const pack=h=>Object.fromEntries(h.obligations.map(o=>[o.key,[o.cents,o.due,o.estimated]]));
+  return {DOP:pack(dop),USD:pack(usd)};
+ });
+ assert.deepStrictEqual(result.DOP,{
+  'card:month-end:2026-02-28':[8898,'2026-03-31',false],
+  'card:month-end:2026-03-30':[5507,'2026-03-31',false],
+  'card:recurring:2026-04-15':[709,'2026-04-25',true],
+  'card:month-end:2026-04-30':[2525,'2026-05-31',true],
+  'card:credit:2026-05-15':[407,'2026-06-05',true],
+  'card:month-end:2026-05-30':[4004,'2026-05-31',true]
+ },'cortes sin mezclar, pagos y devolución al centavo, saldo a favor aplicado una sola vez y proyecciones sin duplicar');
+ assert.deepStrictEqual(result.USD,{'card:month-end:2026-03-30':[1234,'2026-03-31',false]},'las monedas son independientes');
+ await mobile.locator('.vx2-horizon').tap();
+ assert.deepStrictEqual(await mobile.locator('[data-hz-currency]').evaluateAll(rows=>rows.map(x=>x.dataset.hzCurrency)),['DOP','USD']);
+ await mobile.locator('[data-hz-cell="2026-02-28"]').tap();
+ assert.match(await mobile.locator('.hz-side').innerText(),/Pendiente del corte\s+RD\$88\.98/);
+ await mobile.locator('.hz-side [data-hz-close]').tap();
+ await mobile.locator('[data-hz-ccy="USD"]').tap();
+ assert.strictEqual(await mobile.locator('[data-hz-currency]').count(),1);
+ await mobile.locator('[data-hz-cell="2026-03-30"][data-hz-cell-ccy="USD"]').tap();
+ assert.match(await mobile.locator('.hz-side').innerText(),/Pendiente del corte\s+US\$12\.34/);
+ assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'móvil sin desbordamiento');
+ assert.deepStrictEqual(mobileErrors,[],'sin errores de página en móvil');
  await br.close();console.log('OK: Horizonte financiero · '+engine);
 })().catch(e=>{console.error(e);process.exit(1)});

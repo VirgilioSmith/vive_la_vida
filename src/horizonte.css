@@ -4,7 +4,12 @@ html body #app #page .hz{display:flex;flex-direction:column;gap:28px;width:100%;
 html body #app #page .hz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 html body #app #page .hz-section{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--vx-text-3)!important}
 html body #app#app #page .hz-head h3{margin:0!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important;color:var(--vx-text)!important}
-html body #app #page .hz-head-side{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-head-side{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-currency{display:grid;gap:16px;min-width:0}
+html body #app #page .hz-currency>h4{margin:0;font-size:16px;color:var(--vx-text)}
+html body #app #page .hz-earlier h5{margin:0 0 6px;font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-earlier ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:0 18px}
+html body #app #page .hz-earlier button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 0;text-align:left;border:0;border-bottom:1px solid var(--vx-hairline);background:transparent;color:var(--vx-text);font:inherit;cursor:pointer}
 html body #app #page .hz .vcr-seg button:not(#vk-x):not(#vk-y){background:transparent!important;color:var(--vx-text-2)!important}
 html body #app #page .hz .vcr-seg button.is-on:not(#vk-x):not(#vk-y){background:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important}
 html body #app #page .hz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:22px 0;border-top:1px solid var(--vx-hairline);border-bottom:1px solid var(--vx-hairline)}
@@ -48,7 +53,7 @@ html body #app #page .hz-legend{display:flex;align-items:center;gap:10px 22px;fl
 html body #app #page .hz-legend b{margin-right:6px;font-weight:600;font-variant-numeric:tabular-nums}
 html body #app #page .hz-dot{display:inline-block;width:5px;height:5px;margin:0 4px 1px 0;border-radius:50%;background:var(--vx-accent);vertical-align:middle}
 html body #app #page .hz-note{margin:0;font-size:12px;line-height:1.55;color:var(--vx-text-3)}
-@media (max-width:1100px){html body #app #page .hz-cols{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media (max-width:1100px){html body #app #page .hz-cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}}
 /* Panel contextual lateral */
 .hz-overlay{position:fixed;inset:0;z-index:2147481000;display:flex;justify-content:flex-end}
 .hz-backdrop{position:absolute;inset:0;background:rgba(10,14,24,.28)}
@@ -84,7 +89,7 @@ html body #app #page .hz{gap:20px}
 html body #app #page .hz-head h3{font-size:24px!important}
 html body #app #page .hz-kpis{gap:14px;padding:16px 0}
 html body #app #page .hz-kpis div+div{padding-left:14px}
-html body #app #page .hz-kpis strong{font-size:clamp(20px,6.4vw,28px)}
+html body #app #page .hz-kpis strong{font-size:clamp(18px,5.6vw,28px);overflow-wrap:anywhere}
 html body #app #page .hz-cols{grid-template-columns:1fr;gap:14px}
 html body #app #page .hz-col{padding:18px 16px 10px}
 }

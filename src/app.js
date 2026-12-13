@@ -549,9 +549,15 @@ for(let t of v115CardTransactions(c.id,ccy)){
 events.sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='charge'?-1:1));let remaining=[],credit=0;let lc=lastCut(c.cutDay);let statementAtCut=0;let running=0;
 for(const e of events){if(e.date>today())continue;if(e.type==='charge'){let v=rnd(e.amount);running=rnd(running+v);if(credit>0){let x=Math.min(v,credit);v=rnd(v-x);credit=rnd(credit-x)}if(v>0)remaining.push({date:e.date,cut:e.cut||cutFor(e.date,c.cutDay),rem:v})}else{let v=rnd(e.amount);running=rnd(running-v);for(let item of remaining){if(!v)break;if(item.date>e.date)continue;let x=Math.min(item.rem,v);item.rem=rnd(item.rem-x);v=rnd(v-x)}if(v>0)credit=rnd(credit+v)}}
 const asOf=events.filter(e=>e.date<=lc||(e.id==='opening-billed'&&e.cut<=lc)).reduce((s,e)=>s+(e.type==='charge'?e.amount:-e.amount),0);statementAtCut=Math.max(0,rnd(asOf));
-let billed=0,unbilled=0,overdue=0,dueMap={};for(const item of remaining){if(item.rem<=.001)continue;let due=cardDue(item.cut,c.dueDay);if(item.cut<=lc){billed+=item.rem;dueMap[due]=(dueMap[due]||0)+item.rem;if(due<today())overdue+=item.rem}else unbilled+=item.rem}
+let billed=0,unbilled=0,overdue=0,dueMap={};const pendingCentsByCut=new Map();
+for(const item of remaining){
+ if(item.rem<=.001)continue;
+ pendingCentsByCut.set(item.cut,(pendingCentsByCut.get(item.cut)||0)+Math.round(item.rem*100));
+ const due=cardDue(item.cut,c.dueDay);
+ if(item.cut<=lc){billed+=item.rem;dueMap[due]=(dueMap[due]||0)+item.rem;if(due<today())overdue+=item.rem}else unbilled+=item.rem;
+}
 const nextDue=Object.keys(dueMap).sort()[0]||null;let limit=ccy==='USD'?num(c.limitUSD):num(c.limitDOP),overdraft=ccy==='USD'?num(c.overdraftUSD):num(c.overdraftDOP),balance=rnd(billed+unbilled-credit),debt=Math.max(0,balance);let statements=db.statements.filter(s=>s.cardId===c.id&&s.currency===ccy).sort((a,b)=>b.cutDate.localeCompare(a.cutDate));let official=statements.find(s=>s.cutDate===lc)||null;let asOfOfficial=official?num(official.amount):null;let paidAfter=official?v115CardTransactions(c.id,ccy).filter(t=>t.date>lc&&t.date<=today()&&(['card_payment','card_reward','card_refund'].includes(t.type)||((t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed')||(t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent'))||(t.type==='adjustment'&&!t.accountId&&num(t.amount)<0))).reduce((s,t)=>s+(t.type==='adjustment'?-num(t.amount):num(t.amount)),0):0;
-return {debt,balance,billed:rnd(Math.max(0,billed)),unbilled:rnd(Math.max(0,unbilled)),overdue:rnd(overdue),limit,overdraft,overdraftUsed:rnd(Math.min(overdraft,Math.max(0,debt-limit))),excess:rnd(Math.max(0,debt-limit-overdraft)),available:rnd(Math.max(0,limit-balance)),availableWithOverdraft:rnd(Math.max(0,limit+overdraft-balance)),util:limit?100*debt/limit:0,cut:lc,nextCut:nextCut(c.cutDay),nextDue,statementAtCut,official,officialAmount:asOfOfficial,officialRemaining:official?Math.max(0,rnd(asOfOfficial-paidAfter)):null,credit:rnd(credit),dueMap,minimum:Math.max(0,rnd(billed*num(c.minPct||5)/100)),automatic:true,cycleLedger:v169CardCycleLedger(c,ccy)};}
+return {debt,balance,billed:rnd(Math.max(0,billed)),unbilled:rnd(Math.max(0,unbilled)),overdue:rnd(overdue),limit,overdraft,overdraftUsed:rnd(Math.min(overdraft,Math.max(0,debt-limit))),excess:rnd(Math.max(0,debt-limit-overdraft)),available:rnd(Math.max(0,limit-balance)),availableWithOverdraft:rnd(Math.max(0,limit+overdraft-balance)),util:limit?100*debt/limit:0,cut:lc,nextCut:nextCut(c.cutDay),nextDue,statementAtCut,official,officialAmount:asOfOfficial,officialRemaining:official?Math.max(0,rnd(asOfOfficial-paidAfter)):null,credit:rnd(credit),dueMap,pendingCentsByCut,minimum:Math.max(0,rnd(billed*num(c.minPct||5)/100)),automatic:true,cycleLedger:v169CardCycleLedger(c,ccy)};}
 function v102MonthlyTotalsRaw(year,month,transactions=db.transactions,includeEnding=true){const start=year==null?null:periodStart(year,month),end=year==null?null:periodEnd(year,month);let income=0,expense=0,incomeBy={},expenseBy={},incomeSubBy={},expenseSubBy={},cashIn=0,cashOut=0,cardPay=0,principal=0,interest=0;
 for(const t of transactions){if(start&&(t.date<start||t.date>end))continue;const fx=(n,c)=>num(n)*(c==='USD'?num(t.fxRateSnapshot||db.settings.fx):1);let v=fx(t.amount,t.currency||'DOP');if(['expense','card_payment'].includes(t.type)){let fee=fx(num(t.paymentTax)+num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP');if(fee>0){expense+=fee;cashOut+=fee;expenseBy['Impuestos y comisiones']=(expenseBy['Impuestos y comisiones']||0)+fee;for(const [name,val] of [['Impuesto bancario',fx(num(t.paymentTax),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')],[t.paymentSpeed==='instant'?'LBTR':'Otros cargos bancarios',fx(num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')]])if(val>0)expenseSubBy['Impuestos y comisiones||'+name]=(expenseSubBy['Impuestos y comisiones||'+name]||0)+val;}}if(['income','card_reward','bank_reward'].includes(t.type)){income+=v;if(['income','bank_reward'].includes(t.type))cashIn+=v;incomeBy[t.category||'Otros ingresos']=(incomeBy[t.category||'Otros ingresos']||0)+v;if(t.subcategory){let key=(t.category||'Otros ingresos')+'||'+t.subcategory;incomeSubBy[key]=(incomeSubBy[key]||0)+v}}
 if(t.type==='expense'||t.type==='card_charge'||t.type==='card_refund'){let delta=t.type==='card_refund'?-v:v;expense+=delta;expenseBy[t.category||'Otros gastos']=(expenseBy[t.category||'Otros gastos']||0)+delta;if(t.subcategory){let key=(t.category||'Otros gastos')+'||'+t.subcategory;expenseSubBy[key]=(expenseSubBy[key]||0)+delta};if(t.type==='expense')cashOut+=delta}
@@ -14290,12 +14296,15 @@ function vHzRaw(ccy){
  const addObligation=o=>{if(!(o.cents>0)||seen.has(o.key))return;seen.add(o.key);o.effDue=o.due<now?now:o.due;obligations.push(o)};
  // Suscripciones: ocurrencias pendientes, conciliadas ±4 días con cargos ya registrados.
  const recurringByCard=new Map(),recurringCash=[];
+ const recurringCardTransactions=new Set(v1303CardTransactions().filter(t=>t.recurringId&&(t.currency||'DOP')===ccy));
  for(const r of db.recurring||[]){
   if(r.active===false||r.archived||!okDate(r.nextDue)||(r.currency||'DOP')!==ccy||!(num(r.amount)>0))continue;
   const dates=[];let due=String(r.nextDue);
   for(let n=0;n<650&&okDate(due)&&due<=endCut;n++){dates.push(due);const next=v96NextRecurringDate(due,r.frequency,r.billingDay||dateObj(r.nextDue).getDate());if(!next||next<=due)break;due=next}
-  const done=new Set();
+  const done=new Set(),matchedTransactions=new Set();
   for(const periods of [v339RecurringPaymentsIndex().get(r.id)].filter(Boolean))for(const list of periods.values())for(const t of list){
+   if((t.currency||'DOP')!==ccy||(t.type==='card_charge'&&!recurringCardTransactions.has(t))||(t.id&&matchedTransactions.has(t.id)))continue;
+   if(t.id)matchedTransactions.add(t.id);
    const hit=dates.filter(d=>!done.has(d)&&Math.abs(diffDays(t.date,d))<=4).sort((a,b)=>Math.abs(diffDays(t.date,a))-Math.abs(diffDays(t.date,b)))[0];if(hit)done.add(hit);
   }
   const [type,ref]=String(r.source||'').split(':'),c=type==='card'?cards.find(x=>x.id===ref):null;
@@ -14304,16 +14313,29 @@ function vHzRaw(ccy){
    else recurringCash.push({key:'recurring:'+r.id+':'+d,kind:'recurring',name:r.name||'Suscripción',due:d,cents:cents(r.amount),estimated:true});
   }
  }
- // Tarjetas: el mismo pendiente por vencimiento que Compromisos (cardStatus) y cortes futuros estimados.
+ // El libro conserva el corte de origen de cada cargo, incluso si dos cortes tienen el mismo vencimiento.
  for(const c of cards){
   const cutDay=c.cutDay,dueDay=c.dueDay;
   let st;try{st=cardStatus(c,ccy)}catch(err){console.warn('Horizonte: tarjeta omitida',c.id,err);continue}
-  for(const [due,amount] of Object.entries(st.dueMap||{})){if(!(amount>.005))continue;const cut=lastCutAt(addDays(due,-1),cutDay);addObligation({key:'card:'+c.id+':'+cut,kind:'card',cardId:c.id,name:c.name||'Tarjeta',cut,due,cents:cents(amount),estimated:false})}
-  const future=new Map(),put=(cut,v)=>future.set(cut,(future.get(cut)||0)+v),next=st.nextCut;
-  put(next,cents(st.unbilled));
-  for(const t of v115CardTransactions(c.id,ccy))if(okDate(t.date)&&t.date>now&&['card_charge','card_advance'].includes(t.type))put(cutFor(t.date,cutDay),cents(t.amount));
-  for(const x of recurringByCard.get(c.id)||[]){const cut=cutFor(x.date,cutDay);put(cut<=st.cut?next:cut,x.amount)}
-  for(const [cut,v] of future)if(cut<=endCut)addObligation({key:'card:'+c.id+':'+cut,kind:'card',cardId:c.id,name:c.name||'Tarjeta',cut,due:cardDue(cut,dueDay),cents:v,estimated:true});
+  const addCut=(cut,amount,estimated)=>addObligation({key:'card:'+c.id+':'+cut,kind:'card',cardId:c.id,name:c.name||'Tarjeta',cut,due:cardDue(cut,dueDay),cents:amount,estimated});
+  const future=new Map(),put=(cut,value)=>{if(cut<=endCut)future.set(cut,(future.get(cut)||0)+value)};
+  for(const [cut,amount] of st.pendingCentsByCut){
+   if(cut<=st.cut)addCut(cut,amount,false);
+   else put(cut,amount);
+  }
+  for(const t of v115CardTransactions(c.id,ccy)){
+   if(t.date>now&&['card_charge','card_advance'].includes(t.type))put(cutFor(t.date,cutDay),cents(t.amount));
+  }
+  for(const x of recurringByCard.get(c.id)||[]){
+   const cut=cutFor(x.date,cutDay);
+   if(x.date>=now&&cut>st.cut)put(cut,x.amount);
+  }
+  let credit=cents(st.credit);
+  for(const [cut,amount] of [...future].sort(([a],[b])=>a.localeCompare(b))){
+   const used=Math.min(credit,amount);
+   credit-=used;
+   addCut(cut,amount-used,true);
+  }
  }
  const horizonEnd=[endCut,...obligations.map(o=>o.due)].sort().at(-1);
  // Compromisos en efectivo: préstamos, deudas entre personas, suscripciones por cuenta,
@@ -14371,10 +14393,11 @@ function vHzRaw(ccy){
  }
  const months=[];for(let p=now.slice(0,7);p<=lastMonth;p=monthAdd(p,1))months.push(p);
  const cells=new Map(),totals=new Map(months.map(p=>[p,{cents:0,missing:0}]));
- for(const o of obligations){if(o.kind!=='card'||!totals.has(ym(o.cut)))continue;
+ for(const o of obligations){if(o.kind!=='card')continue;
   const cell=cells.get(o.cut)||{date:o.cut,items:[],cents:0,missing:0,estimated:false};
   cell.items.push(o);cell.cents+=o.cents;cell.missing+=o.missing;cell.estimated=cell.estimated||o.estimated;cells.set(o.cut,cell);
-  const t=totals.get(ym(o.cut));t.cents+=o.cents;t.missing+=o.missing;
+  const t=totals.get(ym(o.cut));
+  if(t){t.cents+=o.cents;t.missing+=o.missing;}
  }
  const byMonth=new Map(months.map(p=>[p,{pay:0,income:0,missing:0}]));
  for(const o of obligations){const m=byMonth.get(ym(o.effDue));if(m){m.pay+=o.cents;m.missing+=o.missing}}
@@ -14384,45 +14407,57 @@ function vHzRaw(ccy){
   earlier:{count:earlier.length,cents:earlier.reduce((t,o)=>t+o.cents,0),missing:earlier.reduce((t,o)=>t+o.missing,0)},
   cash:{count:others.length,cents:others.reduce((t,o)=>t+o.cents,0),missing:others.reduce((t,o)=>t+o.missing,0)}};
 }
-/* Horizonte financiero · vista PC: matriz días × meses (corte | faltante) y panel contextual. */
-let vHzCurrency='DOP',vHzLastFocus=null;
+/* Horizonte financiero · matriz de cortes y panel contextual por moneda. */
+let vHzCurrency='all',vHzLastFocus=null;
+const vHzCurrencies={all:'Todo',DOP:'Pesos',USD:'Dólares'};
 const vHzMoney=(c,ccy)=>money(c/100,ccy,2);
 const vHzMonth=p=>new Date(+p.slice(0,4),+p.slice(5,7)-1,1).toLocaleDateString('es-DO',{month:'short',year:'numeric'}).replace(/^./,x=>x.toUpperCase()).replace(/\.?\s(de\s)?/,'. ');
 function vHorizonPage(){
- const h=vHz(vHzCurrency),rows=[...new Set([...h.cells.keys()].map(d=>+d.slice(8,10)))].sort((a,b)=>a-b);
- const all=[...h.cells.values(),...h.totals.values(),...[...h.byMonth.values()].map(m=>({cents:m.pay+m.income,missing:m.missing}))],digits=all.some(x=>x.cents%100||x.missing%100)?2:0,n=c=>v115Formatter(digits).format(c/100);
+ const currencies=vHzCurrency==='all'?['DOP','USD']:[vHzCurrency];
+ return `<div class="hz" data-hz-root>
+  <header class="hz-head"><div><p class="hz-section">Proyección inteligente de cortes</p><h3>Cortes y liquidez</h3></div><div class="hz-head-side"><span>Próximos 90 días</span><div class="vcr-seg" role="group" aria-label="Moneda">${Object.entries(vHzCurrencies).map(([c,label])=>`<button type="button" data-hz-ccy="${c}" class="${vHzCurrency===c?'is-on':''}" aria-pressed="${vHzCurrency===c}">${label}</button>`).join('')}</div></div></header>
+  ${currencies.map(ccy=>vHzCurrencySection(vHz(ccy))).join('')}
+ </div>`;
+}
+function vHzCurrencySection(h){
+ const current=[...h.cells.values()].filter(c=>h.totals.has(c.date.slice(0,7)));
+ const rows=[...new Set(current.map(c=>+c.date.slice(8,10)))].sort((a,b)=>a-b);
+ const earlier=[...h.cells.values()].filter(c=>c.date<h.months[0]+'-01').sort((a,b)=>a.date.localeCompare(b.date));
+ const n=c=>v115Formatter(2).format(c/100),fmt=c=>vHzMoney(c,h.ccy);
  const totals=[...h.totals.values()],cuts=totals.reduce((t,x)=>t+x.cents,0),missing=totals.reduce((t,x)=>t+x.missing,0);
  const projected=h.incomes.filter(x=>!x.confirmed).reduce((t,x)=>t+x.cents,0),confirmed=h.incomes.filter(x=>x.confirmed).reduce((t,x)=>t+x.cents,0);
  const short=v=>v>0?'is-short':'is-ok';
+ const cutButton=(cell,label)=>`<button type="button" data-hz-cell="${cell.date}" data-hz-cell-ccy="${h.ccy}" title="${fmt(cell.cents)}" aria-label="Corte del ${sanitize(prettyDate(cell.date))}: ${fmt(cell.cents)} pendientes, faltante ${fmt(cell.missing)}${cell.estimated?', estimado':''}">${label}</button>`;
  // Cada mes es una columna editorial: KPI arriba y sus cortes debajo; los días se alinean entre columnas.
  const column=p=>{
   const m=h.byMonth.get(p),t=h.totals.get(p),cover=m.pay?Math.floor((m.pay-m.missing)/m.pay*100):100;
   const body=rows.map(day=>{const d=p+'-'+String(day).padStart(2,'0'),cell=h.cells.get(d);
    if(!cell)return `<tr><th scope="row">${day}</th><td class="hz-none">—</td><td class="hz-none">—</td></tr>`;
-   return `<tr><th scope="row">${day}</th><td class="hz-amt${cell.estimated?' is-est':''}"><button type="button" data-hz-cell="${d}" title="${sanitize(vHzMoney(cell.cents,h.ccy))}" aria-label="Corte del ${sanitize(prettyDate(d))}: ${sanitize(vHzMoney(cell.cents,h.ccy))}, faltante ${sanitize(vHzMoney(cell.missing,h.ccy))}${cell.estimated?', estimado':''}">${n(cell.cents)}</button></td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
+   return `<tr><th scope="row">${day}</th><td class="hz-amt${cell.estimated?' is-est':''}">${cutButton(cell,n(cell.cents))}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
   return `<section class="hz-col" aria-label="${sanitize(vHzMonth(p))}">
    <header><h4>${vHzMonth(p)}</h4><span>${cover}% cubierto</span></header>
-   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${money(m.pay/100,h.ccy,digits)}</dd></div><div><dt>Ingresos</dt><dd>${money(m.income/100,h.ccy,digits)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(m.missing)}">${money(m.missing/100,h.ccy,digits)}</dd></div></dl>
+   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(m.pay)}</dd></div><div><dt>Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(m.missing)}">${fmt(m.missing)}</dd></div></dl>
    <i class="hz-bar" aria-hidden="true"><b style="width:${cover}%"></b></i>
    <table class="hz-grid"><thead><tr><th scope="col">Día</th><th scope="col">Corte</th><th scope="col">Faltante</th></tr></thead>
     <tbody>${body||`<tr><td class="hz-empty" colspan="3">Sin cortes</td></tr>`}</tbody>
     <tfoot><tr><th scope="row">Total</th><td class="hz-amt">${n(t.cents)}</td><td class="hz-miss ${short(t.missing)}">${n(t.missing)}</td></tr></tfoot></table>
   </section>`;
  };
- return `<div class="hz" data-hz-root>
-  <header class="hz-head"><div><p class="hz-section">Proyección inteligente de cortes</p><h3>Cortes y liquidez</h3></div><div class="hz-head-side"><span>Próximos 90 días</span><div class="vcr-seg" role="group" aria-label="Moneda">${['DOP','USD'].map(c=>`<button type="button" data-hz-ccy="${c}" class="${h.ccy===c?'is-on':''}" aria-pressed="${h.ccy===c}">${c==='DOP'?'RD$':'US$'}</button>`).join('')}</div></div></header>
-  <div class="hz-kpis"><div><span>Próximos cortes</span><strong>${money(cuts/100,h.ccy,digits)}</strong></div><div><span>Dinero adicional necesario</span><strong class="${short(missing)}">${money(missing/100,h.ccy,digits)}</strong></div></div>
-  ${rows.length?'':`<p class="hz-empty">No hay cortes de tarjeta en ${h.ccy==='USD'?'dólares':'pesos'} en los próximos 90 días.</p>`}
+ return `<section class="hz-currency" data-hz-currency="${h.ccy}" aria-labelledby="hz-${h.ccy}">
+  <h4 id="hz-${h.ccy}">${vHzCurrencies[h.ccy]}</h4>
+  <div class="hz-kpis"><div><span>Próximos cortes</span><strong>${fmt(cuts)}</strong></div><div><span>Dinero adicional necesario</span><strong class="${short(missing)}">${fmt(missing)}</strong></div></div>
+  ${earlier.length?`<section class="hz-earlier"><h5>Cortes anteriores pendientes</h5><ul>${earlier.map(cell=>`<li>${cutButton(cell,`<span>${prettyDate(cell.date)}</span><b>${fmt(cell.cents)}</b>`)}</li>`).join('')}</ul></section>`:''}
+  ${rows.length?'':`<p class="hz-empty">No hay cortes pendientes en ${h.ccy==='USD'?'dólares':'pesos'} en los próximos 90 días.</p>`}
   <div class="hz-cols">${h.months.map(column).join('')}</div>
   <footer class="hz-foot"><div class="hz-legend"><span><b class="is-ok">0</b> Cubierto</span><span><span class="hz-dot" aria-hidden="true"></span> Corte estimado</span><span><b class="is-short">${n(missing)}</b> Dinero por conseguir</span></div>
-  <p class="hz-note">${h.ccy==='USD'?'US$':'RD$'} · Agrupación por fecha de corte; cobertura calculada hasta la fecha límite de pago. «A pagar» incluye todo lo que vence en el mes. Liquidez asignable hoy ${vHzMoney(h.liquidity,h.ccy)} · ingresos confirmados ${vHzMoney(confirmed,h.ccy)} · proyectados ${vHzMoney(projected,h.ccy)}${h.cash.count?` · además, ${h.cash.count} ${h.cash.count===1?'compromiso':'compromisos'} en efectivo por ${vHzMoney(h.cash.cents,h.ccy)} consumen liquidez por fecha de vencimiento${h.cash.missing?` (faltante ${vHzMoney(h.cash.missing,h.ccy)})`:''}`:''}${h.earlier.count?` · ${h.earlier.count} ${h.earlier.count===1?'corte anterior pendiente':'cortes anteriores pendientes'} por ${vHzMoney(h.earlier.cents,h.ccy)} se atienden primero${h.earlier.missing?` (faltante ${vHzMoney(h.earlier.missing,h.ccy)})`:''}`:''}.</p></footer>
- </div>`;
+  <p class="hz-note">${h.ccy==='USD'?'US$':'RD$'} · Cada corte muestra lo pendiente después de aplicar pagos y abonos registrados. «A pagar» agrupa lo que vence en el mes. Liquidez asignable hoy ${fmt(h.liquidity)} · ingresos confirmados ${fmt(confirmed)} · proyectados ${fmt(projected)}${h.cash.count?` · compromisos en efectivo por ${fmt(h.cash.cents)}${h.cash.missing?` (faltante ${fmt(h.cash.missing)})`:''}`:''}.</p></footer>
+ </section>`;
 }
 function vHzClose(){document.getElementById('hz-panel')?.remove();vHzLastFocus?.focus?.();vHzLastFocus=null}
-function vHzOpen(date){
- const h=vHz(vHzCurrency),cell=h.cells.get(date);if(!cell)return;
+function vHzOpen(date,ccy){
+ const cell=vHz(ccy).cells.get(date);if(!cell)return;
  document.getElementById('hz-panel')?.remove();
- const items=cell.items,ccy=h.ccy,sum=f=>items.reduce((t,o)=>t+f(o),0);
+ const items=cell.items,sum=f=>items.reduce((t,o)=>t+f(o),0);
  const liq=sum(o=>o.alloc.filter(a=>a.lot.kind==='liquidity').reduce((t,a)=>t+a.cents,0)),covered=sum(o=>o.covered);
  const sources=new Map();for(const o of items)for(const a of o.alloc)if(a.lot.kind!=='liquidity'){const s=sources.get(a.lot.key)||{lot:a.lot,cents:0};s.cents+=a.cents;sources.set(a.lot.key,s)}
  const income=[...sources.values()].reduce((t,s)=>t+s.cents,0),pct=cell.cents?Math.floor(covered/cell.cents*1000)/10:100;
@@ -14431,12 +14466,12 @@ function vHzOpen(date){
  const kinds={payroll:'Nómina',extra:'Ingreso adicional',planned:'Previsión',receivable:'Cuenta por cobrar',income:'Ingreso registrado'};
  const el=document.createElement('div');el.id='hz-panel';el.className='hz-overlay';
  el.innerHTML=`<div class="hz-backdrop" data-hz-close></div><aside class="hz-side" role="dialog" aria-modal="true" aria-labelledby="hz-title">
-  <header><div><small>${cell.estimated?'Corte estimado':'Corte confirmado'}</small><h2 id="hz-title">${prettyDate(date)}</h2></div><button type="button" data-hz-close aria-label="Cerrar detalle">×</button></header>
+  <header><div><small>${cell.estimated?'Corte estimado':'Corte cerrado'} · ${vHzCurrencies[ccy]}</small><h2 id="hz-title">${prettyDate(date)}</h2></div><button type="button" data-hz-close aria-label="Cerrar detalle">×</button></header>
   <div class="hz-hero ${cell.missing>0?'is-short':'is-ok'}"><span>Capital adicional necesario</span><strong>${vHzMoney(cell.missing,ccy)}</strong><small>${cell.missing>0?`Obtenerlo a más tardar el ${prettyDate(deadline)}`:'Cubierto con liquidez e ingresos previos al vencimiento'}</small></div>
   <div class="hz-rows">
    ${row('Fecha de corte',prettyDate(date))}
    ${row(dues.length>1?'Fechas límite de pago':'Fecha límite de pago',dues.map(prettyDate).join(' · '))}
-   ${row('Monto total',vHzMoney(cell.cents,ccy))}
+   ${row('Pendiente del corte',vHzMoney(cell.cents,ccy))}
    ${row('Liquidez asignable',vHzMoney(liq,ccy))}
    ${row('Ingresos disponibles antes del vencimiento',vHzMoney(income,ccy))}
    ${row('Monto cubierto',vHzMoney(covered,ccy))}
@@ -14445,15 +14480,15 @@ function vHzOpen(date){
    ${row('Fecha límite para obtenerlo',cell.missing>0?prettyDate(deadline):'—')}
   </div>
   <section><h3>Ingresos por fuente</h3>${sources.size?[...sources.values()].sort((a,b)=>a.lot.date.localeCompare(b.lot.date)).map(s=>`<div class="hz-row"><span>${sanitize(s.lot.name)}<small>${kinds[s.lot.kind]||'Ingreso'} · ${prettyDate(s.lot.date)} · ${s.lot.confirmed?'confirmado':'proyectado'}</small></span><b>${vHzMoney(s.cents,ccy)}</b></div>`).join(''):'<p class="hz-muted">Ningún ingreso posterior a hoy llega antes del vencimiento sin estar ya comprometido.</p>'}</section>
-  ${items.length>1?`<section><h3>Obligaciones de este corte</h3>${items.map(o=>`<div class="hz-row"><span>${sanitize(o.name)}<small>Vence ${prettyDate(o.due)} · ${o.estimated?'estimado':'confirmado'}</small></span><b>${vHzMoney(o.cents,ccy)}${o.missing>0?`<em>faltan ${vHzMoney(o.missing,ccy)}</em>`:''}</b></div>`).join('')}</section>`:''}
+  ${items.length>1?`<section><h3>Obligaciones de este corte</h3>${items.map(o=>`<div class="hz-row"><span>${sanitize(o.name)}<small>Vence ${prettyDate(o.due)} · ${o.estimated?'estimado':'cerrado'}</small></span><b>${vHzMoney(o.cents,ccy)}${o.missing>0?`<em>faltan ${vHzMoney(o.missing,ccy)}</em>`:''}</b></div>`).join('')}</section>`:''}
   <p class="hz-muted">La liquidez y cada ingreso se asignan una sola vez, primero a lo que vence antes. Un ingreso del mismo día del vencimiento no se considera disponible.</p>
  </aside>`;
  document.body.appendChild(el);el.querySelector('header button')?.focus();
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-hz-close]')){e.preventDefault();vHzClose();return}
- const c=e.target.closest('[data-hz-ccy]');if(c){vHzCurrency=c.dataset.hzCcy;render();return}
- const b=e.target.closest('[data-hz-cell]');if(b){e.preventDefault();vHzLastFocus=b;vHzOpen(b.dataset.hzCell)}
+ const c=e.target.closest('[data-hz-ccy]');if(c){vHzCurrency=c.dataset.hzCcy;render();document.querySelector('[data-hz-ccy][aria-pressed="true"]')?.focus({preventScroll:true});return}
+ const b=e.target.closest('[data-hz-cell]');if(b){e.preventDefault();vHzLastFocus=b;vHzOpen(b.dataset.hzCell,b.dataset.hzCellCcy)}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('hz-panel')){e.preventDefault();vHzClose()}});
 function v119BaselineRaw(horizon=30){
@@ -18891,7 +18926,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
       card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
       card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución'}),
       (()=>{const h=vHz('DOP'),t=[...h.totals.values()],cuts=t.reduce((n,x)=>n+x.cents,0),miss=t.reduce((n,x)=>n+x.missing,0);
-       return card({id:'horizon',name:'Horizonte',ic:'calendar',val:short(cuts/100),desc:miss>0?'Faltan '+short(miss/100):'Todo cubierto'})})()
+       return card({id:'horizon',name:'Horizonte',ic:'calendar',val:short(cuts/100),desc:miss>0?'Faltan '+short(miss/100):'Cubierto en RD$'})})()
     ];
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">
