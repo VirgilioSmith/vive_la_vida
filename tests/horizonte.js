@@ -10,7 +10,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const read=()=>p.evaluate(()=>{const pack=h=>({months:h.months,liquidity:h.liquidity,earlier:h.earlier,cash:h.cash,
   cells:Object.fromEntries([...h.cells].map(([d,c])=>[d,{cents:c.cents,missing:c.missing,n:c.items.length,est:c.estimated}])),
-  totals:Object.fromEntries(h.totals),obl:h.obligations.map(o=>({key:o.key,cents:o.cents,covered:o.covered,missing:o.missing,effDue:o.effDue,deadline:o.deadline,alloc:o.alloc.map(a=>[a.lot.key,a.cents])})),
+  totals:Object.fromEntries(h.totals),byMonth:Object.fromEntries(h.byMonth),obl:h.obligations.map(o=>({key:o.key,cents:o.cents,covered:o.covered,missing:o.missing,effDue:o.effDue,deadline:o.deadline,alloc:o.alloc.map(a=>[a.lot.key,a.cents])})),
   lots:h.lots.map(l=>({key:l.key,cents:l.cents,remaining:l.remaining}))});
   const t=window.__T;t.inv();return {DOP:pack(t.hz('DOP')),USD:pack(t.hz('USD'))}});
  /* Escenario simulado: se reemplazan las colecciones del documento de prueba (nunca datos reales). */
@@ -24,7 +24,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
   for(const k of ['loans','recurring','personalLoans','extraIncomes'])db[k]=[];db.smart360={...(db.smart360||{}),planned:[]};
   window.__T.inv();});
  let r=await read(),d=r.DOP;
- assert.deepStrictEqual(d.months,['2026-03','2026-04','2026-05','2026-06','2026-07','2026-08'],'seis meses desde el actual');
+ assert.deepStrictEqual(d.months,['2026-03','2026-04','2026-05'],'próximos 90 días: mes actual y dos siguientes');
  assert.strictEqual(d.liquidity,400000,'liquidez = cuentas corrientes en RD$, sin ahorro ni USD');
  const by=k=>d.obl.find(o=>o.key===k);
  // 1) corte vencido (15 feb, vence 5 mar) se atiende hoy con liquidez
@@ -39,6 +39,8 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  assert.deepStrictEqual(d.cells['2026-03-15'],{cents:1000000,missing:100000,n:2,est:true},'celda agrupada');
  assert.deepStrictEqual(d.totals['2026-03'],{cents:1000000,missing:100000},'total de marzo');
  assert.deepStrictEqual(d.earlier,{count:1,cents:300000,missing:0},'corte anterior pendiente fuera de la matriz');
+ // KPI por mes: lo que vence, los ingresos que entran y el faltante de lo que vence
+ assert.deepStrictEqual(d.byMonth,{'2026-03':{pay:500000,income:1100000,missing:100000},'2026-04':{pay:800000,income:600000,missing:0},'2026-05':{pay:150000,income:600000,missing:0}},'KPI mensuales');
  // conciliación: cada obligación = cubierto + faltante; ningún lote entrega más de lo que tiene
  for(const cur of ['DOP','USD']){const h=r[cur];
   for(const o of h.obl)assert.strictEqual(o.covered+o.missing,o.cents,cur+': cubierto + faltante = monto ('+o.key+')');
@@ -58,7 +60,8 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  /* vista PC: pestaña, matriz, panel y Escape */
  await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(400);
  await p.locator('.universe-switch [data-id="horizon"]').click();await p.waitForTimeout(500);
- assert.strictEqual(await p.locator('table.hz-grid thead th[colspan="2"]').count(),6,'un encabezado por mes');
+ assert.strictEqual(await p.locator('table.hz-grid thead th[colspan="2"]').count(),3,'un encabezado por mes');
+ assert.deepStrictEqual(await p.locator('.hz-kpis strong').allInnerTexts(),['RD$9,500','RD$0'],'próximos cortes y dinero adicional necesario (tras el pago y el ingreso previsto)');
  assert.ok(!/Tarjeta uno|Tarjeta dos/.test(await p.locator('.hz-grid').innerText()),'sin nombres de tarjetas en la matriz');
  assert.strictEqual(await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth<=1),true,'sin desbordamiento horizontal');
  await p.locator('[data-hz-cell="2026-03-15"]').click();await p.waitForTimeout(300);
@@ -66,6 +69,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  for(const s of ['Fecha de corte','Fecha límite de pago','Monto total','Liquidez asignable','Ingresos disponibles antes del vencimiento','Monto cubierto','Cobertura','Capital adicional','Fecha límite para obtenerlo','Ingresos por fuente'])assert.ok(panel.includes(s),'panel: '+s);
  await p.keyboard.press('Escape');await p.waitForTimeout(200);assert.strictEqual(await p.locator('#hz-panel').count(),0,'Escape cierra el panel');
  await p.locator('[data-hz-ccy="USD"]').click();await p.waitForTimeout(400);assert.ok((await p.locator('.hz-note').innerText()).includes('US$'),'cambio a US$');
+ assert.strictEqual(await p.locator('.hz-month').count(),3,'un KPI por mes');
  assert.deepStrictEqual(errors,[],'sin errores de página');
  await br.close();console.log('OK: Horizonte financiero · '+engine);
 })().catch(e=>{console.error(e);process.exit(1)});
