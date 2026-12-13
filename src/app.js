@@ -14384,30 +14384,31 @@ const vHzMonth=p=>new Date(+p.slice(0,4),+p.slice(5,7)-1,1).toLocaleDateString('
 function vHorizonPage(){
  const h=vHz(vHzCurrency),rows=[...new Set([...h.cells.keys()].map(d=>+d.slice(8,10)))].sort((a,b)=>a-b);
  const all=[...h.cells.values(),...h.totals.values(),...[...h.byMonth.values()].map(m=>({cents:m.pay+m.income,missing:m.missing}))],digits=all.some(x=>x.cents%100||x.missing%100)?2:0,n=c=>v115Formatter(digits).format(c/100);
- const pair=(amount,missing,attrs='',est=false)=>`<td class="hz-amt${est?' is-est':''}">${attrs?`<button type="button" ${attrs}>${n(amount)}</button>`:n(amount)}</td><td class="hz-miss"><span class="${missing>0?'is-short':'is-ok'}">${n(missing)}</span></td>`;
- const body=rows.map(day=>`<tr><th scope="row">${day}</th>${h.months.map(p=>{
-  const d=p+'-'+String(day).padStart(2,'0'),cell=h.cells.get(d);
-  if(!cell)return '<td class="hz-amt hz-none">—</td><td class="hz-miss hz-none">—</td>';
-  return pair(cell.cents,cell.missing,`data-hz-cell="${d}" title="${sanitize(vHzMoney(cell.cents,h.ccy))}" aria-label="Corte del ${sanitize(prettyDate(d))}: ${sanitize(vHzMoney(cell.cents,h.ccy))}, faltante ${sanitize(vHzMoney(cell.missing,h.ccy))}${cell.estimated?', estimado':''}"`,cell.estimated);
- }).join('')}</tr>`).join('');
  const totals=[...h.totals.values()],cuts=totals.reduce((t,x)=>t+x.cents,0),missing=totals.reduce((t,x)=>t+x.missing,0);
  const projected=h.incomes.filter(x=>!x.confirmed).reduce((t,x)=>t+x.cents,0),confirmed=h.incomes.filter(x=>x.confirmed).reduce((t,x)=>t+x.cents,0);
- const empty=!rows.length?`<tr><td class="hz-empty" colspan="${1+h.months.length*2}">No hay cortes de tarjeta en ${h.ccy==='USD'?'dólares':'pesos'} en los próximos 90 días.</td></tr>`:'';
+ const short=v=>v>0?'is-short':'is-ok';
+ // Cada mes es una columna editorial: KPI arriba y sus cortes debajo; los días se alinean entre columnas.
+ const column=p=>{
+  const m=h.byMonth.get(p),t=h.totals.get(p),cover=m.pay?Math.floor((m.pay-m.missing)/m.pay*100):100;
+  const body=rows.map(day=>{const d=p+'-'+String(day).padStart(2,'0'),cell=h.cells.get(d);
+   if(!cell)return `<tr><th scope="row">${day}</th><td class="hz-none">—</td><td class="hz-none">—</td></tr>`;
+   return `<tr><th scope="row">${day}</th><td class="hz-amt${cell.estimated?' is-est':''}"><button type="button" data-hz-cell="${d}" title="${sanitize(vHzMoney(cell.cents,h.ccy))}" aria-label="Corte del ${sanitize(prettyDate(d))}: ${sanitize(vHzMoney(cell.cents,h.ccy))}, faltante ${sanitize(vHzMoney(cell.missing,h.ccy))}${cell.estimated?', estimado':''}">${n(cell.cents)}</button></td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
+  return `<section class="hz-col" aria-label="${sanitize(vHzMonth(p))}">
+   <header><h4>${vHzMonth(p)}</h4><span>${cover}% cubierto</span></header>
+   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${money(m.pay/100,h.ccy,digits)}</dd></div><div><dt>Ingresos</dt><dd>${money(m.income/100,h.ccy,digits)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(m.missing)}">${money(m.missing/100,h.ccy,digits)}</dd></div></dl>
+   <i class="hz-bar" aria-hidden="true"><b style="width:${cover}%"></b></i>
+   <table class="hz-grid"><thead><tr><th scope="col">Día</th><th scope="col">Corte</th><th scope="col">Faltante</th></tr></thead>
+    <tbody>${body||`<tr><td class="hz-empty" colspan="3">Sin cortes</td></tr>`}</tbody>
+    <tfoot><tr><th scope="row">Total</th><td class="hz-amt">${n(t.cents)}</td><td class="hz-miss ${short(t.missing)}">${n(t.missing)}</td></tr></tfoot></table>
+  </section>`;
+ };
  return `<div class="hz" data-hz-root>
-  <h2 class="hz-section">Proyección inteligente de cortes</h2>
-  <section class="hz-card" aria-labelledby="hz-card-title">
-   <header class="hz-head"><h3 id="hz-card-title">Cortes y liquidez</h3><div class="hz-head-side"><span>Próximos 90 días</span><div class="vcr-seg" role="group" aria-label="Moneda">${['DOP','USD'].map(c=>`<button type="button" data-hz-ccy="${c}" class="${h.ccy===c?'is-on':''}" aria-pressed="${h.ccy===c}">${c==='DOP'?'RD$':'US$'}</button>`).join('')}</div></div></header>
-   <div class="hz-kpis"><div><span>Próximos cortes</span><strong>${money(cuts/100,h.ccy,digits)}</strong></div><div><span>Dinero adicional necesario</span><strong class="${missing>0?'is-short':'is-ok'}">${money(missing/100,h.ccy,digits)}</strong></div></div>
-   <div class="hz-months">${h.months.map(p=>{const m=h.byMonth.get(p);return `<article class="hz-month"><h4>${vHzMonth(p)}</h4><dl><div><dt>A pagar</dt><dd>${money(m.pay/100,h.ccy,digits)}</dd></div><div><dt>Ingresos</dt><dd class="is-ok">${money(m.income/100,h.ccy,digits)}</dd></div><div><dt>Dinero faltante</dt><dd class="${m.missing>0?'is-short':'is-ok'}">${money(m.missing/100,h.ccy,digits)}</dd></div></dl></article>`}).join('')}</div>
-   <div class="hz-scroll"><table class="hz-grid">
-    <thead><tr><th scope="col" rowspan="2" class="hz-day">Día</th>${h.months.map(p=>`<th scope="colgroup" colspan="2">${vHzMonth(p)}</th>`).join('')}</tr>
-    <tr class="hz-sub">${h.months.map(()=>'<th scope="col">Corte</th><th scope="col">Faltante</th>').join('')}</tr></thead>
-    <tbody>${body}${empty}</tbody>
-    <tfoot><tr><th scope="row">Total</th>${totals.map(t=>`<td class="hz-amt">${n(t.cents)}</td><td class="hz-miss"><b class="${t.missing>0?'is-short':'is-ok'}">${n(t.missing)}</b></td>`).join('')}</tr></tfoot>
-   </table></div>
-   <div class="hz-legend"><span><b class="is-ok">0</b> Cubierto</span><span><span class="hz-dot" aria-hidden="true"></span> Corte estimado</span><span><b class="is-short">${n(missing)}</b> Dinero por conseguir</span></div>
-   <p class="hz-note">${h.ccy==='USD'?'US$':'RD$'} · Agrupación por fecha de corte; cobertura calculada hasta la fecha límite de pago. Liquidez asignable hoy ${vHzMoney(h.liquidity,h.ccy)} · ingresos confirmados ${vHzMoney(confirmed,h.ccy)} · proyectados ${vHzMoney(projected,h.ccy)}${h.cash.count?` · además, ${h.cash.count} ${h.cash.count===1?'compromiso':'compromisos'} en efectivo por ${vHzMoney(h.cash.cents,h.ccy)} consumen liquidez por fecha de vencimiento${h.cash.missing?` (faltante ${vHzMoney(h.cash.missing,h.ccy)})`:''}`:''}${h.earlier.count?` · ${h.earlier.count} ${h.earlier.count===1?'corte anterior pendiente':'cortes anteriores pendientes'} por ${vHzMoney(h.earlier.cents,h.ccy)} se atienden primero${h.earlier.missing?` (faltante ${vHzMoney(h.earlier.missing,h.ccy)})`:''}`:''}.</p>
-  </section>
+  <header class="hz-head"><div><p class="hz-section">Proyección inteligente de cortes</p><h3>Cortes y liquidez</h3></div><div class="hz-head-side"><span>Próximos 90 días</span><div class="vcr-seg" role="group" aria-label="Moneda">${['DOP','USD'].map(c=>`<button type="button" data-hz-ccy="${c}" class="${h.ccy===c?'is-on':''}" aria-pressed="${h.ccy===c}">${c==='DOP'?'RD$':'US$'}</button>`).join('')}</div></div></header>
+  <div class="hz-kpis"><div><span>Próximos cortes</span><strong>${money(cuts/100,h.ccy,digits)}</strong></div><div><span>Dinero adicional necesario</span><strong class="${short(missing)}">${money(missing/100,h.ccy,digits)}</strong></div></div>
+  ${rows.length?'':`<p class="hz-empty">No hay cortes de tarjeta en ${h.ccy==='USD'?'dólares':'pesos'} en los próximos 90 días.</p>`}
+  <div class="hz-cols">${h.months.map(column).join('')}</div>
+  <footer class="hz-foot"><div class="hz-legend"><span><b class="is-ok">0</b> Cubierto</span><span><span class="hz-dot" aria-hidden="true"></span> Corte estimado</span><span><b class="is-short">${n(missing)}</b> Dinero por conseguir</span></div>
+  <p class="hz-note">${h.ccy==='USD'?'US$':'RD$'} · Agrupación por fecha de corte; cobertura calculada hasta la fecha límite de pago. «A pagar» incluye todo lo que vence en el mes. Liquidez asignable hoy ${vHzMoney(h.liquidity,h.ccy)} · ingresos confirmados ${vHzMoney(confirmed,h.ccy)} · proyectados ${vHzMoney(projected,h.ccy)}${h.cash.count?` · además, ${h.cash.count} ${h.cash.count===1?'compromiso':'compromisos'} en efectivo por ${vHzMoney(h.cash.cents,h.ccy)} consumen liquidez por fecha de vencimiento${h.cash.missing?` (faltante ${vHzMoney(h.cash.missing,h.ccy)})`:''}`:''}${h.earlier.count?` · ${h.earlier.count} ${h.earlier.count===1?'corte anterior pendiente':'cortes anteriores pendientes'} por ${vHzMoney(h.earlier.cents,h.ccy)} se atienden primero${h.earlier.missing?` (faltante ${vHzMoney(h.earlier.missing,h.ccy)})`:''}`:''}.</p></footer>
  </div>`;
 }
 function vHzClose(){document.getElementById('hz-panel')?.remove();vHzLastFocus?.focus?.();vHzLastFocus=null}

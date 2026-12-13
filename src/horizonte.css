@@ -1,44 +1,54 @@
-/* Horizonte financiero · «Cortes y liquidez» (tokens --vx-*; Claro, Oscuro y Black; acento elegido). */
-html body #app #page .hz{display:flex;flex-direction:column;gap:12px;width:100%;max-width:980px;min-width:0;padding-bottom:calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text)}
-html body #app #page .hz-section{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--vx-text-2)!important}
-html body #app #page .hz-card{display:flex;flex-direction:column;gap:18px;padding:20px 22px 18px;border-radius:16px;background:var(--vx-glass-1);border:1px solid var(--vx-edge);box-shadow:var(--vx-shadow-1,none)}
-html body #app #page .hz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-html body #app #page .hz-head h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--vx-text)!important}
-html body #app #page .hz-head-side{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:18px;border-bottom:1px solid var(--vx-hairline)}
-html body #app #page .hz-kpis div{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* Horizonte financiero · diseño editorial premium: meses en columnas, KPI arriba y cortes debajo.
+   Tokens --vx-* (Claro, Oscuro y Black; acento elegido). Líneas finas, sin fondos de color. */
+html body #app #page .hz{display:flex;flex-direction:column;gap:28px;width:100%;max-width:1180px;min-width:0;padding-bottom:calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text)}
+html body #app #page .hz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+html body #app #page .hz-section{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--vx-text-3)!important}
+html body #app#app #page .hz-head h3{margin:0!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important;color:var(--vx-text)!important}
+html body #app #page .hz-head-side{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz .vcr-seg button:not(#vk-x):not(#vk-y){background:transparent!important;color:var(--vx-text-2)!important}
+html body #app #page .hz .vcr-seg button.is-on:not(#vk-x):not(#vk-y){background:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important}
+html body #app #page .hz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:22px 0;border-top:1px solid var(--vx-hairline);border-bottom:1px solid var(--vx-hairline)}
+html body #app #page .hz-kpis div{display:flex;flex-direction:column;gap:6px;min-width:0}
+html body #app #page .hz-kpis div+div{padding-left:24px;border-left:1px solid var(--vx-hairline)}
 html body #app #page .hz-kpis span{font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-kpis strong{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--vx-text)!important}
-html body #app #page .hz-kpis strong.is-short{color:var(--vx-negative)!important}
-html body #app #page .hz-kpis strong.is-ok{color:var(--vx-positive)!important}
-html body #app #page .hz-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
-html body #app #page table.hz-grid{width:100%;min-width:640px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.2;margin:0;background:transparent!important}
-html body #app #page .hz-grid :is(th,td){padding:9px 0 9px 8px;border:0;background:transparent!important;white-space:nowrap;text-align:right;font-weight:500;color:var(--vx-text)!important}
-html body #app #page .hz-grid .hz-day,html body #app #page .hz-grid th[scope=row]{width:64px;padding-left:0;text-align:left;font-weight:700;color:var(--vx-text)!important}
-html body #app #page .hz-grid thead th{padding-top:4px;padding-bottom:8px;font-size:13px;font-weight:700;text-align:center;text-transform:none;letter-spacing:0}
-html body #app #page .hz-grid thead tr:first-child th[colspan]{border-bottom:1px solid var(--vx-hairline)}
-html body #app #page .hz-grid .hz-sub th{padding-top:8px;font-size:11px;font-weight:500;text-align:right;color:var(--vx-text-2)!important;border-bottom:1px solid var(--vx-hairline)}
-html body #app #page .hz-grid tbody tr{border-bottom:1px solid color-mix(in srgb,var(--vx-hairline) 60%,transparent)}
-html body #app #page .hz-grid .hz-amt button{all:unset;cursor:pointer;border-radius:6px;padding:3px 4px;margin:-3px -4px;color:var(--vx-text)}
-html body #app #page .hz-grid .hz-amt button:hover{background:var(--vx-hover)}
+html body #app #page .hz-kpis strong{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--vx-text)!important}
+html body #app #page :is(.hz-kpis strong,.hz-col-kpi dd,.hz-grid td,.hz-legend b).is-short{color:var(--vx-negative)!important}
+html body #app #page :is(.hz-kpis strong,.hz-col-kpi dd,.hz-legend b).is-ok{color:var(--vx-positive)!important}
+html body #app #page .hz-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+html body #app #page .hz-col{display:flex;flex-direction:column;gap:16px;min-width:0;padding:22px 22px 14px;border-radius:18px;border:1px solid var(--vx-hairline);background:transparent}
+html body #app #page .hz-col>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+html body #app #page .hz-col h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--vx-text)!important}
+html body #app #page .hz-col>header span{font-size:12px;color:var(--vx-text-3);font-variant-numeric:tabular-nums}
+html body #app #page .hz-col-kpi{display:flex;flex-direction:column;gap:8px;margin:0}
+html body #app #page .hz-col-kpi div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+html body #app #page .hz-col-kpi dt{font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-col-kpi dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--vx-text)!important}
+html body #app #page .hz-col-kpi .hz-col-gap{margin-top:4px;padding-top:12px;border-top:1px solid var(--vx-hairline)}
+html body #app #page .hz-col-kpi .hz-col-gap dd{font-size:24px;font-weight:700;letter-spacing:-.02em}
+html body #app #page .hz-bar{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--vx-negative) 35%,transparent);overflow:hidden}
+html body #app #page .hz-bar b{display:block;height:100%;border-radius:3px;background:var(--vx-accent)}
+html body #app #page table.hz-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.2;margin:0;background:transparent!important}
+html body #app #page .hz-grid :is(thead,tbody,tfoot,tr,th,td){background:transparent!important}
+html body #app #page .hz-grid :is(th,td){padding:11px 0;border:0;white-space:nowrap;text-align:right;vertical-align:middle;font-weight:500;color:var(--vx-text)!important}
+html body #app #page .hz-grid :is(th,td):first-child{width:44px;text-align:left}
+html body #app #page .hz-grid thead th{padding-top:0;padding-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vx-text-3)!important;border-bottom:1px solid var(--vx-hairline)}
+html body #app #page .hz-grid tbody th{font-weight:600;color:var(--vx-text-2)!important}
+html body #app #page .hz-grid tbody tr+tr{border-top:1px solid color-mix(in srgb,var(--vx-hairline) 55%,transparent)}
+html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y){all:unset;cursor:pointer;border-radius:6px;padding:3px 5px;margin:-3px -5px;font-weight:600;background:transparent!important;color:var(--vx-text)!important;border:0!important;box-shadow:none!important}
+html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y):hover{background:var(--vx-hover)!important}
 html body #app #page .hz-grid .hz-amt button:focus-visible{outline:2px solid var(--vx-accent);outline-offset:1px}
 html body #app #page .hz-grid .hz-amt.is-est button::before{content:'';display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:var(--vx-accent);vertical-align:middle}
-html body #app #page .hz-grid .hz-miss span{display:inline-block;min-width:72px;box-sizing:border-box;padding:6px 8px;border-radius:6px;text-align:right}
-html body #app #page .hz-grid .hz-miss span.is-ok{color:var(--vx-positive)!important;background:color-mix(in srgb,var(--vx-positive) 9%,transparent)}
-html body #app #page .hz-grid .hz-miss span.is-short{color:var(--vx-negative)!important;background:color-mix(in srgb,var(--vx-negative) 10%,transparent)}
-html body #app #page .hz-grid .hz-miss b{font-weight:700;padding-right:8px}
+html body #app #page .hz-grid td.hz-miss.is-ok{color:color-mix(in srgb,var(--vx-positive) 75%,var(--vx-text-3))!important}
+html body #app #page .hz-grid td.hz-miss.is-short{font-weight:700}
 html body #app #page .hz-grid td.hz-none{color:var(--vx-text-3)!important}
-html body #app #page .hz-grid td.hz-miss.hz-none{padding-right:8px}
-html body #app #page .hz-grid tfoot :is(th,td){padding-top:14px;font-weight:700}
-html body #app #page .hz-grid :is(b,span).is-ok{color:var(--vx-positive)!important}
-html body #app #page .hz-grid :is(b,span).is-short{color:var(--vx-negative)!important}
-html body #app #page .hz-empty{text-align:center!important;padding:28px 0!important;color:var(--vx-text-2)!important;white-space:normal!important}
-html body #app #page .hz-legend{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-grid tfoot :is(th,td){padding-top:12px;font-weight:700;border-top:1px solid var(--vx-hairline)}
+html body #app #page .hz-empty{margin:0;text-align:center!important;padding:20px 0!important;color:var(--vx-text-2)!important;white-space:normal!important}
+html body #app #page .hz-foot{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid var(--vx-hairline)}
+html body #app #page .hz-legend{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-size:13px;color:var(--vx-text-2)}
 html body #app #page .hz-legend b{margin-right:6px;font-weight:600;font-variant-numeric:tabular-nums}
-html body #app #page .hz-legend b.is-ok{color:var(--vx-positive)!important}
-html body #app #page .hz-legend b.is-short{color:var(--vx-negative)!important}
 html body #app #page .hz-dot{display:inline-block;width:5px;height:5px;margin:0 4px 1px 0;border-radius:50%;background:var(--vx-accent);vertical-align:middle}
-html body #app #page .hz-note{margin:0;font-size:12px;line-height:1.5;color:var(--vx-text-2)}
+html body #app #page .hz-note{margin:0;font-size:12px;line-height:1.55;color:var(--vx-text-3)}
+@media (max-width:1100px){html body #app #page .hz-cols{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 /* Panel contextual lateral */
 .hz-overlay{position:fixed;inset:0;z-index:2147481000;display:flex;justify-content:flex-end}
 .hz-backdrop{position:absolute;inset:0;background:rgba(10,14,24,.28)}
@@ -68,20 +78,3 @@ body.theme-black .hz-side{background:#000;border-left-color:rgba(255,255,255,.12
 /* Black y Oscuro imponen color y fondo a td/th/strong con !important: el semáforo financiero prevalece. */
 html body #hz-panel .hz-side .hz-hero.is-short strong,html body #hz-panel .hz-side .hz-row.is-short>b,html body #hz-panel .hz-side .hz-row>b em{color:var(--vx-negative)!important}
 html body #hz-panel .hz-side .hz-hero.is-ok strong,html body #hz-panel .hz-side .hz-row.is-ok>b{color:var(--vx-positive)!important}
-html body #app #page .hz-grid :is(thead,tbody,tfoot,tr){background:transparent!important}
-html body #app #page .hz-grid :is(th,td){vertical-align:middle}
-html body #app #page .hz .vcr-seg button:not(#vk-x):not(#vk-y){background:transparent!important;color:var(--vx-text-2)!important}
-html body #app #page .hz .vcr-seg button.is-on:not(#vk-x):not(#vk-y){background:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important}
-html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y){background:transparent!important;color:var(--vx-text)!important;border:0!important;box-shadow:none!important}
-html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y):hover{background:var(--vx-hover)!important}
-/* KPI por mes: lo que vence, lo que entra y lo que falta */
-html body #app #page .hz-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-html body #app #page .hz-month{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;background:var(--vx-glass-2);border:1px solid var(--vx-hairline)}
-html body #app #page .hz-month h4{margin:0;font-size:13px;font-weight:700;color:var(--vx-text)!important}
-html body #app #page .hz-month dl{display:flex;flex-direction:column;gap:6px;margin:0}
-html body #app #page .hz-month dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-html body #app #page .hz-month dt{font-size:12px;color:var(--vx-text-2)}
-html body #app #page .hz-month dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--vx-text)!important}
-html body #app #page .hz-month dd.is-ok{color:var(--vx-positive)!important}
-html body #app #page .hz-month dd.is-short{color:var(--vx-negative)!important}
-html body #app #page .hz-month dl div:last-child{padding-top:6px;border-top:1px solid var(--vx-hairline)}
