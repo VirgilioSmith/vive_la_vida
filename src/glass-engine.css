@@ -911,7 +911,7 @@ html body #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-send svg{width
 .vx-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .vx-head p{margin:2px 0 0;font-size:15px;opacity:.7}
 /* Mientras se busca: los botones flotantes ceden la pantalla a los resultados */
-.vive-mobile-dock.vx-explore-dock.is-searching~:is(.v249-register-fab,.v708-movements-fab){display:none!important}
+.vive-mobile-dock.vx-explore-dock~:is(.v249-register-fab,.v708-movements-fab){display:none!important}
 html body #app#app#app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field{background:color-mix(in srgb,#fff 94%,transparent)!important;background-image:none!important}
 html body.theme-black #app#app#app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field,html body.theme-dark #app#app#app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field{background:rgba(24,24,32,.96)!important;background-image:none!important}
 html body #app#app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-field input{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;border-radius:0!important}
