@@ -14315,7 +14315,7 @@ function vHz(ccy='DOP'){return v99Memo('hz:'+today()+':'+ccy,()=>vHzRaw(ccy))}
 function vHzRaw(ccy){
  const now=today(),cents=v=>Math.round(Math.max(0,num(v))*100),ym=d=>String(d).slice(0,7),okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));
  const monthAdd=(p,n)=>{const y=+p.slice(0,4),m=+p.slice(5,7)-1+n;return new Date(y,m,1).getFullYear()+'-'+String(new Date(y,m,1).getMonth()+1).padStart(2,'0')};
- const cards=(db.cards||[]).filter(c=>!c.archived),obligations=[],incomes=[],seen=new Set();
+ const cards=(db.cards||[]),obligations=[],incomes=[],receivedIncomes=[],seen=new Set();
  const lastMonth=monthAdd(now.slice(0,7),2),endCut=v99End(lastMonth);
  const addObligation=o=>{if(!(o.cents>0)||seen.has(o.key))return;seen.add(o.key);o.effDue=o.due<now?now:o.due;obligations.push(o)};
  // Suscripciones: ocurrencias pendientes, conciliadas ±4 días con cargos ya registrados.
@@ -14331,7 +14331,7 @@ function vHzRaw(ccy){
    if(t.id)matchedTransactions.add(t.id);
    const hit=dates.filter(d=>!done.has(d)&&Math.abs(diffDays(t.date,d))<=4).sort((a,b)=>Math.abs(diffDays(t.date,a))-Math.abs(diffDays(t.date,b)))[0];if(hit)done.add(hit);
   }
-  const [type,ref]=String(r.source||'').split(':'),c=type==='card'?cards.find(x=>x.id===ref):null;
+  const [type]=String(r.source||'').split(':');
   for(const d of dates){if(done.has(d))continue;
    if(type!=='card')recurringCash.push({key:'recurring:'+r.id+':'+d,kind:'recurring',name:r.name||'Suscripción',due:d,cents:cents(r.amount),estimated:true});
   }
@@ -14381,10 +14381,19 @@ function vHzRaw(ccy){
   if(l.direction==='lent'&&l.dueDate>=now&&l.dueDate<=horizonEnd)incomes.push({key:'receivable:'+l.id,kind:'receivable',name:'Por cobrar · '+(l.person||'Préstamo personal'),date:l.dueDate,cents:b,confirmed:false});
  }
  const pool=new Set((db.accounts||[]).filter(a=>!a.archived&&a.kind!=='savings'&&(a.currency||'DOP')===ccy).map(a=>a.id));
+ const txSeen=new Set();
  for(const t of db.transactions||[]){
-  if(!okDate(t.date)||t.date<=now||t.date>horizonEnd||!pool.has(t.accountId))continue;
-  if(['income','bank_reward'].includes(t.type))incomes.push({key:'tx:'+t.id,kind:'income',name:t.note||t.category||'Ingreso registrado',date:t.date,cents:cents(t.amount),confirmed:true});
-  if(t.type==='expense')cash.push({key:'tx:'+t.id,kind:'expense',name:t.note||t.category||'Gasto registrado',due:t.date,cents:cents(num(t.amount)+num(t.paymentTax)+num(t.paymentFee)),estimated:false});
+  if(!okDate(t.date)||t.date>horizonEnd||(t.currency||'DOP')!==ccy)continue;
+  if(t.id&&txSeen.has(t.id))continue;if(t.id)txSeen.add(t.id);
+  if(['income','bank_reward'].includes(t.type)){
+   const v=cents(t.amount);if(v&&t.date>=now.slice(0,7)+'-01'){
+    const item={key:'tx:'+t.id,kind:'income',name:t.note||t.category||'Ingreso registrado',date:t.date,cents:v,confirmed:true};
+    receivedIncomes.push(item);
+    // Lo ya recibido está en el saldo de hoy: no volver a asignarlo.
+    if(t.date>now&&pool.has(t.accountId))incomes.push(item);
+   }
+  }
+  if(t.date>now&&pool.has(t.accountId)&&t.type==='expense')cash.push({key:'tx:'+t.id,kind:'expense',name:t.note||t.category||'Gasto registrado',due:t.date,cents:cents(num(t.amount)+num(t.paymentTax)+num(t.paymentFee)),estimated:false});
  }
  // Ingresos proyectados: nómina neta, bonificaciones y doble sueldo, previsiones manuales.
  const linked=new Set((db.transactions||[]).map(t=>t.scheduleKey).filter(Boolean));
@@ -14392,18 +14401,26 @@ function vHzRaw(ccy){
   if(s.active===false||num(s.grossMonthly)<=0||!okDate(s.nextDue)||(s.currency||'DOP')!==ccy)continue;
   let d=String(s.nextDue),n=0;
   while(d<=horizonEnd&&n++<520){
-   if(d>=now&&!linked.has(`income:${s.id}:${d}`)){try{const v=cents(v40Payroll(s,d).net);if(v)incomes.push({key:`income:${s.id}:${d}`,kind:'payroll',name:s.name||'Nómina',date:d,cents:v,confirmed:false})}catch(err){console.warn('Horizonte: nómina sin cálculo',s.id,err)}}
+   if(d>=now){try{
+    // Misma ocurrencia y saldo neto pendiente que usa el módulo Ingresos.
+    const key=`income:${s.id}:${d}`,state=v40IncomeOccurrence(s,d);
+    const v=cents(state.parts.length?state.remaining:linked.has(key)?0:state.remaining);
+    if(v)incomes.push({key,kind:'payroll',name:s.name||'Nómina',date:d,cents:v,confirmed:false})
+   }catch(err){console.warn('Horizonte: nómina sin cálculo',s.id,err)}}
    const next=v40IncomeNext(d,s.frequency||'monthly');if(!next||next<=d)break;d=next;
   }
  }
- for(const p of vXiPending(now,horizonEnd))if((p.currency||'DOP')===ccy){const v=cents(p.net);if(v)incomes.push({key:'extra:'+p.id,kind:'extra',name:VXI_KINDS[p.kind].label+(p.employer?' · '+p.employer:''),date:p.expectedDate,cents:v,confirmed:false})}
+ for(const p of vXiPending(now,horizonEnd))if((p.currency||'DOP')===ccy&&!linked.has('extra:'+p.id)){const v=cents(p.net);if(v)incomes.push({key:'extra:'+p.id,kind:'extra',name:VXI_KINDS[p.kind].label+(p.employer?' · '+p.employer:''),date:p.expectedDate,cents:v,confirmed:false})}
  try{for(const plan of db.smart360?.planned||[]){
   if(!['income','expense'].includes(plan.kind)||(plan.currency||'DOP')!==ccy||!okDate(plan.date))continue;const v=cents(plan.amount);if(!v)continue;
   let d=String(plan.date),n=0;
   while(d<=horizonEnd&&n++<18){
    if(d>=now){
     const list=plan.kind==='income'?incomes:cash,field=plan.kind==='income'?'date':'due';
-    if(!list.some(x=>x[field]===d&&Math.abs(x.cents-v)<=2))list.push(plan.kind==='income'?{key:`plan:${plan.id}:${d}`,kind:'planned',name:plan.name||'Previsión manual',date:d,cents:v,confirmed:false}:{key:`plan:${plan.id}:${d}`,kind:'planned',name:plan.name||'Previsión manual',due:d,cents:v,estimated:true});
+    const key=`plan:${plan.id}:${d}`;
+    // Igual fecha e importe no identifican dos ingresos de fuentes diferentes.
+    const duplicate=plan.kind==='income'?linked.has(key)||list.some(x=>x.key===key):list.some(x=>x[field]===d&&Math.abs(x.cents-v)<=2);
+    if(!duplicate)list.push(plan.kind==='income'?{key:`plan:${plan.id}:${d}`,kind:'planned',name:plan.name||'Previsión manual',date:d,cents:v,confirmed:false}:{key:`plan:${plan.id}:${d}`,kind:'planned',name:plan.name||'Previsión manual',due:d,cents:v,estimated:true});
    }
    if(plan.frequency!=='monthly')break;const next=plusMonths(d,1);if(!next||next<=d)break;d=next;
   }
@@ -14432,8 +14449,11 @@ function vHzRaw(ccy){
  }
  const byMonth=new Map(months.map(p=>[p,{pay:0,income:0,missing:0}]));
  for(const o of obligations){const m=byMonth.get(ym(o.effDue));if(m){m.pay+=o.cents;m.missing+=o.missing}}
- for(const x of inc){const m=byMonth.get(ym(x.date));if(m)m.income+=x.cents}
- return {ccy,today:now,months,cells,totals,byMonth,obligations,incomes:inc,lots,liquidity};
+ // KPI mensual = ingresos registrados del mes + cobros pendientes, sin cuentas por
+ // cobrar (devolución de capital) ni duplicar movimientos futuros ya registrados.
+ const monthlyIncomes=[...receivedIncomes,...inc.filter(x=>x.kind!=='receivable'&&x.kind!=='income')];
+ for(const x of monthlyIncomes){const m=byMonth.get(ym(x.date));if(m)m.income+=x.cents}
+ return {ccy,today:now,months,cells,totals,byMonth,obligations,incomes:inc,monthlyIncomes,lots,liquidity};
 }
 /* Horizonte financiero · agenda por vencimiento con el corte de origen en el detalle. */
 let vHzCurrency='all',vHzLastFocus=null;
@@ -14449,7 +14469,8 @@ function vHzDisplayModel(selection=vHzCurrency){
  for(const h of models){
   const factor=selection==='all'&&h.ccy==='USD'?rate:1,convert=n=>Math.round(n*factor);
   liquidity+=convert(h.liquidity);
-  for(const source of h.incomes){const x={...source,cents:convert(source.cents)};incomes.push(x);const m=byMonth.get(x.date.slice(0,7));if(m)m.income+=x.cents}
+  for(const source of h.incomes)incomes.push({...source,cents:convert(source.cents)});
+  for(const source of h.monthlyIncomes){const m=byMonth.get(source.date.slice(0,7));if(m)m.income+=convert(source.cents)}
   for(const source of h.obligations){
    const cents=convert(source.cents),covered=convert(source.covered),missing=cents-covered;
    let allocated=0,origin=0;
@@ -14478,6 +14499,7 @@ function vHorizonPage(){
  const digits=2,n=c=>v115Formatter(digits).format(c/100);
  const totals=[...h.totals.values()],cuts=totals.reduce((t,x)=>t+x.cents,0),missing=totals.reduce((t,x)=>t+x.missing,0);
  const income=h.incomes.reduce((t,x)=>t+x.cents,0);
+ const cardRows=(db.cards||[]).map(c=>{const items=h.obligations.filter(o=>o.kind==='card'&&o.cardId===c.id),amount=items.reduce((n,o)=>n+o.cents,0),dates=[...new Set(items.map(o=>o.due))].sort();return {c,amount,dates}}).sort((a,b)=>b.amount-a.amount||String(a.c.name||'').localeCompare(String(b.c.name||'')));
  const short=v=>v>0?'is-short':'is-ok';
  const fmt=c=>`<span data-hz-money="${h.ccy}">${vHzMoney(c,h.ccy)}</span>`;
  const paymentButton=(cell,label)=>`<button type="button" data-hz-cell="${cell.date}" title="${sanitize(vHzMoney(cell.cents,h.ccy))}" aria-label="Vencimiento del ${sanitize(prettyDate(cell.date))}: ${sanitize(vHzMoney(cell.cents,h.ccy))}, faltante ${sanitize(vHzMoney(cell.missing,h.ccy))}">${label}</button>`;
@@ -14489,7 +14511,7 @@ function vHorizonPage(){
    return `<tr><th scope="row">${day}</th><td class="hz-amt">${paymentButton(cell,`<span data-hz-money="${h.ccy}">${n(cell.cents)}</span>`)}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
   return `<section class="hz-col" aria-label="${sanitize(vHzMonth(p))}">
    <header><h4>${vHzMonth(p)}</h4><span>${cover}% cubierto</span></header>
-   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(t.cents)}</dd></div><div><dt>Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(t.missing)}">${fmt(t.missing)}</dd></div></dl>
+   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(t.cents)}</dd></div><div><dt title="Ingresos registrados del mes más cobros programados pendientes, sin duplicarlos">Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(t.missing)}">${fmt(t.missing)}</dd></div></dl>
    <i class="hz-bar" aria-hidden="true"><b style="width:${cover}%"></b></i>
    <table class="hz-grid"><thead><tr><th scope="col">Día</th><th scope="col">Pago</th><th scope="col">Faltante</th></tr></thead>
     <tbody>${body||`<tr><td class="hz-empty" colspan="3">Sin pagos</td></tr>`}</tbody>
@@ -14502,8 +14524,9 @@ function vHorizonPage(){
   ${earlier.length?`<details class="hz-earlier"><summary>Vencimientos pendientes de meses anteriores</summary><table class="hz-grid"><tbody>${earlier.map(cell=>`<tr><th scope="row">${prettyDate(cell.date)}</th><td class="hz-amt">${paymentButton(cell,fmt(cell.cents))}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`).join('')}</tbody></table></details>`:''}
   ${rows.length?'':`<p class="hz-empty">No hay pagos de tarjeta en los próximos 90 días.</p>`}
   <div class="hz-cols">${h.months.map(column).join('')}</div>
+  ${cardRows.length?`<details class="hz-earlier" data-hz-cards><summary>Todas las tarjetas · ${cardRows.length}</summary><table class="hz-grid"><thead><tr><th scope="col">Tarjeta</th><th scope="col">Próximo vencimiento pendiente</th><th scope="col">Pagos registrados pendientes</th></tr></thead><tbody>${cardRows.map(({c,amount,dates})=>`<tr data-hz-card="${sanitize(c.id)}"><th scope="row">${sanitize(c.name||'Tarjeta')}${c.archived?' · Archivada':''}</th><td>${dates.length?prettyDate(dates[0]):'Sin pagos'}</td><td class="hz-amt">${fmt(amount)}</td></tr>`).join('')}</tbody></table></details>`:''}
   <footer class="hz-foot"><div class="hz-legend"><span><b class="is-ok">0</b> Cubierto</span><span><b class="is-short">${n(missing)}</b> Dinero por conseguir</span></div>
-  <p class="hz-note">Cada importe corresponde a su vencimiento real y a los movimientos registrados. Liquidez asignable hoy ${vHzMoney(h.liquidity,h.ccy)} · ingresos contemplados ${vHzMoney(income,h.ccy)}${h.cash.count?` · compromisos en efectivo por ${vHzMoney(h.cash.cents,h.ccy)}`:""}${h.earlier.count?` · vencimientos anteriores pendientes por ${vHzMoney(h.earlier.cents,h.ccy)}`:""}.</p></footer>
+  <p class="hz-note">Cada importe corresponde a su vencimiento real y a los movimientos registrados. Liquidez asignable hoy ${vHzMoney(h.liquidity,h.ccy)} · cobros asignables contemplados ${vHzMoney(income,h.ccy)}${h.cash.count?` · compromisos en efectivo por ${vHzMoney(h.cash.cents,h.ccy)}`:""}${h.earlier.count?` · vencimientos anteriores pendientes por ${vHzMoney(h.earlier.cents,h.ccy)}`:""}.</p></footer>
  </div>`;
 }
 function vHzClose(){document.getElementById('hz-panel')?.remove();vHzLastFocus?.focus?.({preventScroll:true});vHzLastFocus=null}
