@@ -105,6 +105,10 @@ jobs:
         with: { node-version: 22 }
       - name: Preparar Playwright y Chromium
         run: npm i --no-save playwright@1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Horizonte financiero por vencimiento (PC y móvil)
+        run: node tests/horizonte.js
+        env:
+          ENGINE: ${{ matrix.browser }}
       - name: Auditar conciliación de cuentas
         run: node tests/conciliacion-saldos.js
         env:

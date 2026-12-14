@@ -5,53 +5,47 @@ html body #app #page .hz-head{display:flex;align-items:flex-end;justify-content:
 html body #app #page .hz-section{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--vx-text-3)!important}
 html body #app#app #page .hz-head h3{margin:0!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important;color:var(--vx-text)!important}
 html body #app #page .hz-head-side{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-currency{display:grid;gap:16px;min-width:0}
-html body #app #page .hz-currency>h4{margin:0;font-size:16px;color:var(--vx-text)}
-html body #app #page .hz-earlier h5{margin:0 0 6px;font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-earlier ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:0 18px}
-html body #app #page .hz-earlier button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:6px 0;text-align:left;border:0;border-bottom:1px solid var(--vx-hairline);background:transparent;color:var(--vx-text);font:inherit;cursor:pointer}
+html body #app #page .hz-earlier summary{padding:10px 0;font-size:13px;color:var(--vx-text-2);cursor:pointer}
+html body #app #page .hz-earlier table.hz-grid{margin-top:8px}
 html body #app #page .hz .vcr-seg button:not(#vk-x):not(#vk-y){background:transparent!important;color:var(--vx-text-2)!important}
 html body #app #page .hz .vcr-seg button.is-on:not(#vk-x):not(#vk-y){background:var(--vx-accent-strong)!important;color:var(--vx-on-accent)!important}
-html body #app #page .hz-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:22px 0;border-top:1px solid var(--vx-hairline);border-bottom:1px solid var(--vx-hairline)}
+html body #app #page .hz-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:18px 0;border-top:1px solid var(--vx-hairline);border-bottom:1px solid var(--vx-hairline)}
 html body #app #page .hz-kpis div{display:flex;flex-direction:column;gap:6px;min-width:0}
 html body #app #page .hz-kpis div+div{padding-left:24px;border-left:1px solid var(--vx-hairline)}
-html body #app #page .hz-kpis span{font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-kpis strong{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--vx-text)!important}
-html body #app #page :is(.hz-kpis strong,.hz-col-kpi dd,.hz-grid td,.hz-legend b).is-short{color:var(--vx-negative)!important}
-html body #app #page :is(.hz-kpis strong,.hz-col-kpi dd,.hz-legend b).is-ok{color:var(--vx-positive)!important}
+html body #app #page .hz-kpis div>span:first-child{font-size:13px;color:var(--vx-text-2)}
+html body #app #page .hz-amounts{display:flex;justify-content:flex-end;align-items:baseline;gap:3px 8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+html body #app #page .hz-amounts [data-hz-money]{white-space:nowrap}
+html body #app #page .hz-kpis .hz-amounts{justify-content:flex-start;gap:6px 12px;font-size:clamp(18px,2.05vw,28px);font-weight:700;letter-spacing:-.025em;line-height:1.1}
+html body #app #page .hz .is-short{color:var(--vx-negative)!important}
+html body #app #page .hz .is-ok{color:var(--vx-positive)!important}
 html body #app #page .hz-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 html body #app #page .hz-col{display:flex;flex-direction:column;gap:16px;min-width:0;padding:22px 22px 14px;border-radius:18px;border:1px solid var(--vx-hairline);background:transparent}
 html body #app #page .hz-col>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 html body #app #page .hz-col h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--vx-text)!important}
-html body #app #page .hz-col>header span{font-size:12px;color:var(--vx-text-3);font-variant-numeric:tabular-nums}
 html body #app #page .hz-col-kpi{display:flex;flex-direction:column;gap:8px;margin:0}
 html body #app #page .hz-col-kpi div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 html body #app #page .hz-col-kpi dt{font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-col-kpi dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--vx-text)!important}
+html body #app #page .hz-col-kpi dd{margin:0;font-size:14px;font-weight:600;min-width:0;color:var(--vx-text)!important}
 html body #app #page .hz-col-kpi .hz-col-gap{margin-top:4px;padding-top:12px;border-top:1px solid var(--vx-hairline)}
-html body #app #page .hz-col-kpi .hz-col-gap dd{font-size:24px;font-weight:700;letter-spacing:-.02em}
-html body #app #page .hz-bar{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--vx-negative) 35%,transparent);overflow:hidden}
-html body #app #page .hz-bar b{display:block;height:100%;border-radius:3px;background:var(--vx-accent)}
+html body #app #page .hz-col-kpi .hz-col-gap dd{font-size:17px;font-weight:700;letter-spacing:-.02em}
 html body #app #page table.hz-grid{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;line-height:1.2;margin:0;background:transparent!important}
 html body #app #page .hz-grid :is(thead,tbody,tfoot,tr,th,td){background:transparent!important}
 html body #app #page .hz-grid :is(th,td){padding:11px 0;border:0;white-space:nowrap;text-align:right;vertical-align:middle;font-weight:500;color:var(--vx-text)!important}
-html body #app #page .hz-grid :is(th,td):first-child{width:44px;text-align:left}
+html body #app #page .hz-grid :is(th,td):first-child{width:52px;text-align:left}
+html body #app #page .hz-grid :is(th,td):nth-child(2){padding-inline-end:8px}
+html body #app #page .hz-earlier .hz-grid :is(th,td):first-child{width:34%;white-space:normal}
 html body #app #page .hz-grid thead th{padding-top:0;padding-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vx-text-3)!important;border-bottom:1px solid var(--vx-hairline)}
 html body #app #page .hz-grid tbody th{font-weight:600;color:var(--vx-text-2)!important}
+html body #app #page .hz-overdue{display:block;font-size:10px;font-weight:500;color:var(--vx-negative)}
 html body #app #page .hz-grid tbody tr+tr{border-top:1px solid color-mix(in srgb,var(--vx-hairline) 55%,transparent)}
-html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y){all:unset;cursor:pointer;border-radius:6px;padding:3px 5px;margin:-3px -5px;font-weight:600;background:transparent!important;color:var(--vx-text)!important;border:0!important;box-shadow:none!important}
+html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y){all:unset;display:grid;align-content:center;min-height:36px;width:100%;cursor:pointer;border-radius:6px;text-align:right;font-weight:650;background:transparent!important;color:var(--vx-text)!important;border:0!important;box-shadow:none!important}
 html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y):hover{background:var(--vx-hover)!important}
 html body #app #page .hz-grid .hz-amt button:focus-visible{outline:2px solid var(--vx-accent);outline-offset:1px}
-html body #app #page .hz-grid .hz-amt.is-est button::before{content:'';display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:var(--vx-accent);vertical-align:middle}
-html body #app #page .hz-grid td.hz-miss.is-ok{color:color-mix(in srgb,var(--vx-positive) 75%,var(--vx-text-3))!important}
-html body #app #page .hz-grid td.hz-miss.is-short{font-weight:700}
-html body #app #page .hz-grid td.hz-none{color:var(--vx-text-3)!important}
+html body #app #page .hz-estimate{margin-top:4px;color:var(--vx-text-2);font-weight:500}
+html body #app #page .hz-estimate small{font-size:10px;color:var(--vx-text-3)}
 html body #app #page .hz-grid tfoot :is(th,td){padding-top:12px;font-weight:700;border-top:1px solid var(--vx-hairline)}
 html body #app #page .hz-empty{margin:0;text-align:center!important;padding:20px 0!important;color:var(--vx-text-2)!important;white-space:normal!important}
 html body #app #page .hz-foot{display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid var(--vx-hairline)}
-html body #app #page .hz-legend{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-size:13px;color:var(--vx-text-2)}
-html body #app #page .hz-legend b{margin-right:6px;font-weight:600;font-variant-numeric:tabular-nums}
-html body #app #page .hz-dot{display:inline-block;width:5px;height:5px;margin:0 4px 1px 0;border-radius:50%;background:var(--vx-accent);vertical-align:middle}
 html body #app #page .hz-note{margin:0;font-size:12px;line-height:1.55;color:var(--vx-text-3)}
 @media (max-width:1100px){html body #app #page .hz-cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}}
 /* Panel contextual lateral */
@@ -64,32 +58,26 @@ body.theme-black .hz-side{background:#000;border-left-color:rgba(255,255,255,.12
 .hz-side header small{font-size:12px;font-weight:600;color:var(--vx-accent-text,var(--vx-accent))}
 .hz-side h2{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em}
 .hz-side header button{width:32px;height:32px;border-radius:50%;border:1px solid var(--vx-hairline,rgba(0,0,0,.1));background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
-.hz-hero{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:var(--vx-glass-2,rgba(0,0,0,.03))}
-.hz-hero span,.hz-hero small{font-size:12px;color:var(--vx-text-2)}
-.hz-hero strong{font-size:26px;font-weight:700;letter-spacing:-.02em}
-.hz-hero.is-short strong{color:var(--vx-negative)}
-.hz-hero.is-ok strong{color:var(--vx-positive)}
-.hz-rows,.hz-side section{display:flex;flex-direction:column}
-.hz-side h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--vx-text-2)}
+.hz-payment-detail{display:flex;flex-direction:column}
+.hz-payment-detail h3{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--vx-text)}
+.hz-payment-detail h4,.hz-payment-detail summary{margin:12px 0 4px;font-size:13px;color:var(--vx-text-2)}
+.hz-payment-detail summary{cursor:pointer}
+.hz-payment-item{margin-top:8px;padding:4px 10px;border:1px solid var(--vx-hairline);border-radius:12px}
 .hz-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid var(--vx-hairline,rgba(0,0,0,.08));font-size:13px}
 .hz-row:first-child{border-top:0}
 .hz-row>span{display:flex;flex-direction:column;gap:2px;color:var(--vx-text-2);min-width:0}
 .hz-row>span small{font-size:11px;color:var(--vx-text-3)}
 .hz-row>b{display:flex;flex-direction:column;align-items:flex-end;font-weight:600;color:var(--vx-text);white-space:nowrap}
-.hz-row>b em{font-style:normal;font-size:11px;font-weight:600;color:var(--vx-negative)}
-.hz-row.is-short>b{color:var(--vx-negative)}
-.hz-row.is-ok>b{color:var(--vx-positive)}
 .hz-muted{margin:0;font-size:12px;line-height:1.45;color:var(--vx-text-3)}
-/* Black y Oscuro imponen color y fondo a td/th/strong con !important: el semáforo financiero prevalece. */
-html body #hz-panel .hz-side .hz-hero.is-short strong,html body #hz-panel .hz-side .hz-row.is-short>b,html body #hz-panel .hz-side .hz-row>b em{color:var(--vx-negative)!important}
-html body #hz-panel .hz-side .hz-hero.is-ok strong,html body #hz-panel .hz-side .hz-row.is-ok>b{color:var(--vx-positive)!important}
 /* Móvil (desde Explorar): una columna por mes, cifras que caben a 360 px. */
 @media (max-width:790px){
 html body #app #page .hz{gap:20px}
 html body #app #page .hz-head h3{font-size:24px!important}
-html body #app #page .hz-kpis{gap:14px;padding:16px 0}
-html body #app #page .hz-kpis div+div{padding-left:14px}
-html body #app #page .hz-kpis strong{font-size:clamp(18px,5.6vw,28px);overflow-wrap:anywhere}
+html body #app #page .hz-kpis{grid-template-columns:1fr;gap:9px;padding:12px 0}
+html body #app #page .hz-kpis div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+html body #app #page .hz-kpis div+div{padding:0;border:0}
+html body #app #page .hz-kpis .hz-amounts{justify-content:flex-end;font-size:clamp(14px,4vw,19px)}
 html body #app #page .hz-cols{grid-template-columns:1fr;gap:14px}
 html body #app #page .hz-col{padding:18px 16px 10px}
+html body #app #page .hz-grid .hz-amt button:not(#vk-x):not(#vk-y){min-height:44px}
 }
