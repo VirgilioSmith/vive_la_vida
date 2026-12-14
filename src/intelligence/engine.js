@@ -816,6 +816,46 @@
    if(extraNet>0&&prevExtraNet>0)out.push(fact('xi-yoy','Ingresos extraordinarios netos '+year+': '+fmt(extraNet)+' ('+(extraNet>=prevExtraNet?'+':'−')+fmtP(Math.abs(extraNet-prevExtraNet)/prevExtraNet*100,1)+' frente a '+(year-1)+')','Bonificaciones y doble sueldo recibidos, comparados con el año anterior.',[[String(year),fmt(extraNet)],[String(year-1),fmt(prevExtraNet)]]));
    return out;
   }
+  /* Horizonte financiero: anticipa (primer vencimiento sin cobertura), explica la presión de cada mes,
+     detecta concentración de cortes y declara cuánto de lo proyectado es estimado. Escenarios, nunca movimientos. */
+  if(page==='horizon'){
+   const {months,gap,peak,earlier,liquidity,cardPay,cashPay,missing,estimatedShare}=scope;if(!Array.isArray(months)||!months.length)return [];
+   const d=s=>String(s).split('-').reverse().join('/'),ml=ym=>monthName(ym)+' '+String(ym).slice(0,4),out=[];
+   const what={card:'el pago de',loan:'la cuota de',recurring:'el cargo recurrente',personal:'el pago a',expense:'el gasto programado'};
+   if(gap){
+    const m=(v,c=gap.ccy)=>c==='USD'?'US$'+Math.abs(num(v)).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}):fmt(v,2);
+    const when=gap.days<=0?'hoy':gap.days===1?'mañana':'en '+gap.days+' días';
+    out.push(fact('hz-first-gap','El '+d(gap.date)+' ('+when+') no alcanza para '+(what[gap.kind]||'')+' '+gap.name+' en '+gap.ccy+': faltarían '+m(gap.missing),
+     'Cada moneda se cubre con su propia liquidez. En '+gap.ccy+' tienes '+m(gap.available)+' entre saldo de hoy e ingresos previstos antes de esa fecha, y se destinan primero a los vencimientos anteriores; este es el primero que queda descubierto.',
+     [['Vence',d(gap.date)],['Importe',m(gap.amount)],['Cubierto',m(gap.amount-gap.missing)],['Faltante',m(gap.missing)]],gap.days<=7?'critical':'attention'));
+    if(gap.alt)out.push(fact('hz-fx','Alternativa: cubrirlo desde tu saldo en '+gap.alt.ccy+' (≈ '+m(gap.alt.equiv,gap.alt.ccy)+')',
+     'Después de reservar todos tus vencimientos en '+gap.alt.ccy+' del período te quedan '+m(gap.alt.free,gap.alt.ccy)+' libres. Al tipo de cambio configurado ('+num(gap.alt.rate).toLocaleString('es-DO')+') bastan para el faltante. Es un escenario: no se ejecuta ninguna conversión ni pago.',
+     [['Faltante',m(gap.missing)],['Equivalente',m(gap.alt.equiv,gap.alt.ccy)],['Libre en '+gap.alt.ccy,m(gap.alt.free,gap.alt.ccy)]],'opportunity'));
+    else if(gap.days>=14){const weeks=Math.ceil(gap.days/7),weekly=gap.missing/weeks;
+     out.push(fact('hz-plan','Alternativa: apartar '+m(weekly)+' por semana durante '+weeks+' semanas cubriría ese vencimiento',
+      'Escenario calculado, no un movimiento: reparte el faltante del '+d(gap.date)+' entre las semanas que quedan. Otra opción es adelantar un cobro o renegociar la fecha de pago.',
+      [['Faltante',m(gap.missing)],['Semanas disponibles',String(weeks)],['Por semana',m(weekly)]],'opportunity'));}
+   }
+   const worst=[...months].sort((a,b)=>b.missing-a.missing)[0];
+   if(worst&&worst.missing>.005){const cov=worst.pay>0?100*(worst.pay-worst.missing)/worst.pay:0;
+    out.push(fact('hz-month','Pagos de '+ml(worst.ym)+': faltan '+fmt(worst.missing,2)+' ('+fmtP(cov,0)+' cubierto)',
+     worst.usdMissing>0&&worst.usdMissing*Math.max(1,num(scope.rate))>=worst.missing*.99?'Todo el faltante corresponde a tarjetas en USD (US$'+num(worst.usdMissing).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2})+'): tu liquidez en dólares no alcanza, aunque el saldo en pesos sí puede tener margen.':
+     worst.income<worst.pay?'Los ingresos previstos del mes ('+fmt(worst.income,2)+') no alcanzan lo que vence en tarjetas ('+fmt(worst.pay,2)+'), y la liquidez acumulada no compensa la diferencia.':'Aunque los ingresos del mes superan los pagos, llegan después de los vencimientos o ya los consumen compromisos anteriores.',
+     [['A pagar',fmt(worst.pay,2)],['Ingresos del mes',fmt(worst.income,2)],['Faltante',fmt(worst.missing,2)]],'attention'));}
+   else if(cardPay>0)out.push(fact('hz-covered','Tus pagos de tarjeta de los próximos 90 días están cubiertos',
+     'La liquidez de hoy y los ingresos previstos alcanzan cada vencimiento en su fecha, después de cuotas y recurrentes.',
+     [['Pagos de tarjeta',fmt(cardPay,2)],['Otros compromisos',fmt(cashPay,2)],['Liquidez hoy',fmt(liquidity,2)]],'recognition'));
+   if(peak&&peak.share>=40&&months.length>1)out.push(fact('hz-peak','El '+d(peak.date)+' concentra el '+fmtP(peak.share,0)+' de tus pagos de tarjeta del período',
+     'Varios cortes coinciden en la misma fecha de pago. Concentrar vencimientos aumenta la presión de ese día aunque el total del mes sea manejable.',
+     [['Ese día',fmt(peak.amount,2)],['Total tarjetas 90 días',fmt(cardPay,2)]],'info'));
+   if(earlier&&earlier.amount>.005)out.push(fact('hz-earlier',(earlier.count===1?'Un vencimiento':earlier.count+' vencimientos')+' de meses anteriores siguen pendientes por '+fmt(earlier.amount,2),
+     'Se cubren antes que todo lo demás y reducen el dinero disponible para los próximos cortes.',
+     [['Pendiente',fmt(earlier.amount,2)],['Sin cobertura',fmt(earlier.missing,2)]],'attention'));
+   if(estimatedShare>=15)out.push(fact('hz-confidence',fmtP(estimatedShare,0)+' de lo proyectado es estimado',
+     'Incluye recurrentes y cortes aún abiertos; la cifra final puede variar con tus próximos consumos y cobros.',
+     [['Parte estimada',fmtP(estimatedShare,0)],['Faltante total',fmt(missing,2)]],'info'));
+   return out;
+  }
   if(!Number.isFinite(income))return [];
   if(page==='flow'){
    if(!Number.isFinite(expense))return [];

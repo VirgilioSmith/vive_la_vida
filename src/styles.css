@@ -30663,7 +30663,6 @@ html body.theme-black #app .v252-personal .v253-person-metric{border-color:rgba(
  --v443-nav-idle-hover-alpha:.60;
  --v443-nav-active-alpha:.94;
  --v443-nav-active-shadow-alpha:.10;
- --v443-nav-meter:'suave';
 }
 body:not(.theme-black):not(.theme-dark) :is(
  .universe-switch,
@@ -30771,27 +30770,6 @@ body.theme-dark :is(
  background:rgba(249,252,255,.14)!important;
  box-shadow:0 5px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
-.v443-nav-settings{padding:22px;border-radius:23px;background:linear-gradient(140deg,rgba(255,255,255,.84),rgba(244,248,255,.72));border:1px solid rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(40,67,116,.05);margin-top:14px}
-.v443-nav-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.v443-nav-kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:#7b8faa;display:block;margin-bottom:8px}
-.v443-nav-head h3{margin:0 0 7px;font-size:18px;letter-spacing:-.03em;color:#203652}
-.v443-nav-head p{margin:0;color:#7588a3;font-size:12px;line-height:1.6;max-width:690px}
-.v443-nav-meter{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:10px 12px;border-radius:14px;background:#edf4ff;border:1px solid #dbe7f7;font-size:12px;font-weight:700;color:#35567f;text-transform:capitalize}
-.v443-nav-preview{margin:17px 0 14px;padding:15px;border-radius:20px;background:linear-gradient(135deg,rgba(223,233,248,.55),rgba(241,245,252,.9));border:1px solid rgba(221,232,245,.92)}
-.v443-nav-preview-bar{display:flex;gap:8px;align-items:center;padding:7px;border-radius:18px;max-width:fit-content;background:rgba(255,255,255,var(--v443-nav-shell-alpha));border:1px solid rgba(255,255,255,var(--v443-nav-shell-border-alpha));backdrop-filter:blur(var(--v443-nav-shell-blur)) saturate(var(--v443-nav-shell-sat));-webkit-backdrop-filter:blur(var(--v443-nav-shell-blur)) saturate(var(--v443-nav-shell-sat));box-shadow:inset 0 1px 0 rgba(255,255,255,var(--v443-nav-shell-inner-alpha)),0 8px 26px rgba(57,91,147,var(--v443-nav-shell-shadow-alpha))}
-.v443-nav-pill{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:14px;color:#5d7695;font-size:12px;font-weight:700;white-space:nowrap}
-.v443-nav-pill svg{width:16px;height:16px}
-.v443-nav-pill.active{background:rgba(255,255,255,var(--v443-nav-active-alpha));box-shadow:0 4px 14px rgba(57,91,147,var(--v443-nav-active-shadow-alpha)),inset 0 1px 0 rgba(255,255,255,.96);color:#274e8a}
-.v443-nav-range-label{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#7488a2;margin:0 0 9px}
-#v443-nav-slider{width:100%;appearance:none;height:8px;border-radius:999px;background:linear-gradient(90deg,#5976ca 0%,#7e8ef0 var(--v443-slider-progress,18%),#d8e4f5 var(--v443-slider-progress,18%),#d8e4f5 100%);outline:none}
-#v443-nav-slider::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #d8e4f5;box-shadow:0 6px 14px rgba(37,69,118,.16)}
-#v443-nav-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #d8e4f5;box-shadow:0 6px 14px rgba(37,69,118,.16)}
-.v443-nav-extremes,.v443-nav-presets{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.v443-nav-extremes{font-size:12px;color:#8a9ab0;margin-top:8px}
-.v443-nav-presets{margin-top:14px}
-.v443-nav-presets button{border:1px solid #dbe6f5;background:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;color:#46627f;box-shadow:none}
-.v443-nav-presets button:hover{background:#f4f8ff}
-@media(max-width:790px){.v443-nav-head{flex-direction:column}.v443-nav-preview-bar{max-width:100%;overflow:auto}.v443-nav-pill{padding:11px 13px;font-size:12px}}
 /* ==== v444-native-separated-navigation ==== */
 /* Exclusivo de escritorio: a 0 no existe carcasa, borde ni desenfoque.
    La selección sigue visible y usa el color de acento actual. */
@@ -30837,10 +30815,6 @@ body.theme-dark :is(
   background:var(--v424-accent-strong,var(--vive-theme-color,#665fe7))!important;
   color:#fff!important;
  }
-}
-/* The native iOS dock is independent, and web navigation slider never styles it. */
-@media(max-width:790px){
- #app .v443-nav-settings{display:none!important}
 }
 @media(min-width:791px){
  #app .v250-dock-settings{display:none!important}
@@ -31010,28 +30984,6 @@ html body:is(.theme-black,.theme-dark) #app :is(
   box-shadow:inset 0 1px 0 rgba(255,255,255,var(--v443-nav-shell-inner-alpha,0)),0 8px 28px rgba(0,0,0,var(--v443-nav-shell-shadow-alpha,0))!important;
  }
 }
-/* La vista previa representa realmente la intensidad, sin banda opaca residual al 0%. */
-html body .v443-nav-settings .v443-nav-preview{
- background:rgba(220,232,249,var(--v443-nav-preview-alpha,.09))!important;
- background-image:none!important;
- border-color:rgba(185,205,233,var(--v443-nav-preview-border-alpha,.04))!important;
- transition:background .15s,border-color .15s!important;
-}
-html body .v443-nav-settings .v443-nav-preview-bar{
- background:rgba(255,255,255,var(--v443-nav-shell-alpha,0))!important;
- background-image:none!important;
- border-color:rgba(255,255,255,var(--v443-nav-shell-border-alpha,0))!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,var(--v443-nav-shell-inner-alpha,0)),0 8px 26px rgba(57,91,147,var(--v443-nav-shell-shadow-alpha,0))!important;
-}
-html body .v443-nav-settings .v443-nav-pill:not(.active){background:rgba(255,255,255,var(--v443-nav-pill-idle-alpha,.02))!important}
-html body .v443-nav-settings .v443-nav-pill.active{
- background:var(--v424-accent-strong,var(--vive-theme-color,#665fe7))!important;
- color:white!important;
- box-shadow:0 5px 15px color-mix(in srgb,var(--vive-theme-color,#665fe7) 20%,transparent)!important;
-}
-html body .v443-nav-settings .v443-nav-pill.active svg{color:white!important;stroke:currentColor!important}
-html body .v443-nav-settings #v443-nav-slider{accent-color:var(--vive-theme-color,#665fe7)}
-html body .v443-nav-settings .v443-nav-presets button:focus-visible{outline:2px solid var(--vive-theme-color,#665fe7);outline-offset:2px}
 /* ==== v500-confirm-review-polish ==== */
 /* V500 · refinamiento visual del paso Revisar y confirmar + limpieza del preview de pago */
 #modal-root .v349-review-screen{
@@ -44123,8 +44075,7 @@ body{overflow-x:clip}
 /* 3 · Contenedores (Container Queries) ------------------------------------ */
 html body #app .ff-dashboard .v152-position-reference,
 html body #app .theme-settings.panel,
-html body #app .v431-explore .v431-tile,
-html body #app .v443-nav-settings{container-type:inline-size}
+html body #app .v431-explore .v431-tile{container-type:inline-size}
 html body #app .ff-dashboard .v152-position-reference{container-name:rx-position}
 html body #app .theme-settings.panel{container-name:rx-theme}
 
@@ -44149,10 +44100,6 @@ html body #app .theme-settings.panel{container-name:rx-theme}
  html body #app .theme-settings.panel .theme-choice-row{flex:1 1 100%!important;width:100%!important;min-width:0!important}
  html body #app .theme-settings.panel .theme-choice{flex:1 1 0!important;min-width:0!important}
 }
-/* Configuración · vista previa de menú: se desplaza dentro de su caja. */
-html body #app .v443-nav-preview{max-width:100%;min-width:0}
-html body #app .v443-nav-preview-bar{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain;scrollbar-width:none}
-html body #app .v443-nav-preview-bar>*{flex:0 0 auto}
 
 /* Explorar · comparativa "vs. mes anterior": se ajusta en lugar de cortarse. */
 html body #app .v431-explore .v431-tile-body{min-width:0!important}

@@ -17009,21 +17009,11 @@ function v443NavLevel(raw){
  const n=Number(raw);
  return Number.isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):18;
 }
-function v443NavTone(n){
- if(n<=8)return 'apagada';
- if(n<=28)return 'suave';
- if(n<=58)return 'media';
- if(n<=82)return 'marcada';
- return 'alta';
-}
 function v443NavApply(raw){
  const n=v443NavLevel(raw),ratio=n/100,style=document.documentElement.style;
  if(style.getPropertyValue('--v443-nav-level')===String(n))return n;
  document.documentElement.dataset.v443NavIntensity=n===0?'off':n<=28?'soft':n<=58?'medium':'strong';
  style.setProperty('--v443-nav-level',String(n));
- style.setProperty('--v443-nav-preview-alpha',(0.09+0.32*ratio).toFixed(3));
- style.setProperty('--v443-nav-preview-border-alpha',(0.04+0.70*ratio).toFixed(3));
- style.setProperty('--v443-nav-pill-idle-alpha',(0.02+0.16*ratio).toFixed(3));
  style.setProperty('--v443-nav-shell-alpha',(0.40*ratio).toFixed(3));
  style.setProperty('--v443-nav-shell-border-alpha',(0.75*ratio).toFixed(3));
  style.setProperty('--v443-nav-shell-inner-alpha',(0.68*ratio).toFixed(3));
@@ -17035,56 +17025,8 @@ function v443NavApply(raw){
  style.setProperty('--v443-nav-idle-hover-alpha',(0.08+0.58*ratio).toFixed(3));
  style.setProperty('--v443-nav-active-alpha',(0.86+0.11*ratio).toFixed(3));
  style.setProperty('--v443-nav-active-shadow-alpha',(0.05+0.10*ratio).toFixed(3));
- document.documentElement.style.setProperty('--v443-nav-meter',`"${v443NavTone(n)}"`);
  return n;
 }
-function v443NavPanel(){
- const value=v443NavLevel(db.settings.webNavGlassLevel ?? 0), tone=v443NavTone(value);
- return `<section class="v443-nav-settings panel" aria-labelledby="v443-nav-title">
-  <div class="v443-nav-head"><div><span class="v443-nav-kicker">NAVEGACIÓN WEB</span><h3 id="v443-nav-title">Intensidad de barras superiores</h3><p>Controla por separado la presencia visual de las cápsulas horizontales. En bajo nivel casi desaparece la barra y destaca sobre todo el botón activo.</p></div><output id="v443-nav-value" for="v443-nav-slider" class="v443-nav-meter">${tone}</output></div>
-  <div class="v443-nav-preview" aria-hidden="true"><div class="v443-nav-preview-bar"><span class="v443-nav-pill active">${icon('home')} Resumen</span><span class="v443-nav-pill">${icon('chart')} Analítica avanzada</span><span class="v443-nav-pill">${icon('card')} Patrimonio</span><span class="v443-nav-pill">${icon('calendar')} Suscripciones</span></div></div>
-  <label class="v443-nav-range-label" for="v443-nav-slider"><span>Solo resalta el activo</span><span>Barra más visible</span></label>
-  <input id="v443-nav-slider" type="range" min="0" max="100" step="1" value="${value}" aria-label="Intensidad de barras de navegación web" aria-valuetext="${tone}" style="--v443-slider-progress:${value}%">
-  <div class="v443-nav-extremes"><span>0% · casi apagada</span><span>100% · presencia alta</span></div>
-  <div class="v443-nav-presets" role="group" aria-label="Niveles sugeridos"><button type="button" data-v443-nav-preset="0">Apagada</button><button type="button" data-v443-nav-preset="18">Suave</button><button type="button" data-v443-nav-preset="45">Media</button><button type="button" data-v443-nav-preset="72">Marcada</button></div>
- </section>`;
-}
-document.addEventListener('input',event=>{
- const slider=event.target;
- if(slider?.id!=='v443-nav-slider')return;
- const n=v443NavApply(slider.value), tone=v443NavTone(n);
- slider.style.setProperty('--v443-slider-progress',n+'%');
- slider.setAttribute('aria-valuetext',tone);
- const output=document.getElementById('v443-nav-value'); if(output) output.textContent=tone;
-});
-document.addEventListener('click',event=>{
- const btn=event.target.closest('[data-v443-nav-preset]');
- if(!btn)return;
- const slider=document.getElementById('v443-nav-slider'); if(!slider)return;
- slider.value=btn.dataset.v443NavPreset;
- const n=v443NavApply(slider.value), tone=v443NavTone(n);
- slider.style.setProperty('--v443-slider-progress',n+'%');
- slider.setAttribute('aria-valuetext',tone);
- const output=document.getElementById('v443-nav-value'); if(output) output.textContent=tone;
- const prev=v443NavLevel(db.settings.webNavGlassLevel ?? 0);
- if(n!==prev){db.settings.webNavGlassLevel=n; if(!persist()){db.settings.webNavGlassLevel=prev; v443NavApply(prev); slider.value=String(prev); slider.style.setProperty('--v443-slider-progress',prev+'%'); if(output)output.textContent=v443NavTone(prev); toast('No se pudo guardar la intensidad de navegación.');}}
-});
-document.addEventListener('change',event=>{
- const slider=event.target;
- if(slider?.id!=='v443-nav-slider')return;
- const prev=v443NavLevel(db.settings.webNavGlassLevel ?? 0);
- const next=v443NavLevel(slider.value);
- if(next===prev)return;
- db.settings.webNavGlassLevel=next;
- if(!persist()){
-  db.settings.webNavGlassLevel=prev;
-  slider.value=String(prev); slider.style.setProperty('--v443-slider-progress',prev+'%');
-  slider.setAttribute('aria-valuetext',v443NavTone(prev));
-  const output=document.getElementById('v443-nav-value'); if(output) output.textContent=v443NavTone(prev);
-  v443NavApply(prev);
-  toast('No se pudo guardar la intensidad de navegación.');
- }
-});
 
 
 
@@ -17400,7 +17342,7 @@ function v300AppearancePane(){
  ['original','Nube original','#d9e7fa','#f4f6fd','La atmósfera original'],['glacier','Glaciar','#bceaf0','#dbf5e8','Azul hielo y agua marina'],['sunset','Atardecer','#f1cadd','#f8c4cd','Rosa suave y arena']
 ].map(([key,name,a,b,desc])=>`<button type="button" class="vive-palette-choice v15-bg-choice ${((s.backgroundChoice||'original')===key)?'selected':''}" data-act="backgroundTheme" data-id="${key}" aria-pressed="${(s.backgroundChoice||'original')===key}"><span class="v15-bg-art" style="background:linear-gradient(135deg,${a},${b})"><i class="v15-bg-rail"></i><i class="v15-bg-card"></i><i class="v15-bg-card small"></i></span><strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>
 <div class="vive-custom-palette"><div><strong>Personalizado</strong></div><label for="viveBackgroundColor">Color</label><input type="color" id="viveBackgroundColor" value="${/^#[0-9a-f]{6}$/i.test(s.backgroundHex||'')?s.backgroundHex:'#9db8ef'}" aria-label="Color personalizado del fondo"><button class="btn sm soft" type="button" data-act="backgroundCustom">Aplicar fondo</button></div></div>
-${isMobileViewport()?'':`<div class="settings-group-title" id="v176-setting-04"><div><h3>Barras superiores</h3></div></div>${v443NavPanel()}`}</div>`;
+</div>`;
 }
 
 
@@ -21890,6 +21832,35 @@ function vIntelPersonal(){
  const sum=a=>a.reduce((v,l)=>v+fx(num(personalBalance(l)),l.currency||'DOP'),0),late=lent.filter(l=>l.dueDate&&l.dueDate<today());
  return {page:'personal',period:today().slice(0,7),count:all.length,lent:lent.length,lentTotal:sum(lent),owed:owed.length,owedTotal:sum(owed),late:late.length,lateTotal:sum(late)};
 }
+/* Horizonte financiero para el motor Intelligence existente: el mismo modelo que pinta la página
+   (vencimientos reales, ingresos previstos y liquidez de hoy, en equivalente RD$). Sin cálculos paralelos. */
+function vIntelHorizon(){
+ if(ui.page!=='horizon')return null;
+ const h=vHzDisplayModel('all')||vHzDisplayModel('DOP');if(!h)return null;
+ const u=c=>c/100,days=d=>diffDays(d,h.today),first=h.months[0]+'-01';
+ const usdCards=vHz('USD').obligations.filter(o=>o.kind==='card');
+ const months=h.months.map(ym=>{const m=h.byMonth.get(ym),usd=usdCards.filter(o=>o.due.slice(0,7)===ym).reduce((t,o)=>t+o.missing,0);return {ym,pay:u(m.pay),income:u(m.income),missing:u(m.missing),usdMissing:u(usd)}});
+ // Cada moneda se cubre con su propia liquidez: el primer faltante se busca por moneda y,
+ // si la otra moneda tiene dinero libre (ya reservado todo lo demás), se ofrece como alternativa.
+ const rate=num(db.settings.fx),per=['DOP','USD'].map(c=>{const m=vHz(c);return {c,m,g:m.obligations.filter(o=>o.effDue>=m.today&&o.missing>0).sort((a,b)=>a.effDue.localeCompare(b.effDue))[0]}});
+ const hit=per.filter(x=>x.g).sort((a,b)=>a.g.effDue.localeCompare(b.g.effDue))[0];
+ let gap=null;
+ if(hit){const {c,m,g}=hit,o=per.find(x=>x.c!==c),free=o.m.lots.filter(l=>l.date<=g.effDue).reduce((t,l)=>t+Math.max(0,l.remaining),0);
+  const equiv=rate>0?(c==='USD'?g.missing*rate:g.missing/rate):0;
+  gap={date:g.effDue,name:g.name,kind:g.kind,ccy:c,amount:u(g.cents),missing:u(g.missing),days:days(g.effDue),
+   available:u(m.liquidity+m.incomes.filter(x=>x.date<g.effDue).reduce((t,x)=>t+x.cents,0)),
+   alt:rate>0&&free>=equiv&&equiv>0?{ccy:o.c,free:u(free),equiv:u(equiv),rate}:null};}
+ const cards=h.obligations.filter(o=>o.kind==='card'&&o.due>=first),cardPay=cards.reduce((t,o)=>t+o.cents,0);
+ const byDue=new Map();for(const o of cards)byDue.set(o.due,(byDue.get(o.due)||0)+o.cents);
+ const peak=[...byDue].sort((a,b)=>b[1]-a[1])[0];
+ const all=h.obligations.filter(o=>o.due>=first),allPay=all.reduce((t,o)=>t+o.cents,0),est=all.filter(o=>o.estimated).reduce((t,o)=>t+o.cents,0);
+ return {page:'horizon',period:h.today.slice(0,7),today:h.today,rate,liquidity:u(h.liquidity),months,
+  cardPay:u(cardPay),cashPay:u(h.cash.cents),income:u(h.incomes.filter(x=>x.date>=h.today).reduce((t,x)=>t+x.cents,0)),
+  missing:months.reduce((t,m)=>t+m.missing,0),earlier:{amount:u(h.earlier.cents),missing:u(h.earlier.missing),count:h.earlier.count},
+  gap,
+  peak:peak&&cardPay>0?{date:peak[0],amount:u(peak[1]),share:100*peak[1]/cardPay}:null,
+  estimatedShare:allPay>0?100*est/allPay:0};
+}
 /* Ingresos extraordinarios (Bonificación y Doble sueldo) para el motor Intelligence existente: solo cifras reales de db.extraIncomes y movimientos. */
 function vIntelIncomeExtra(){
  if(ui.page!=='income')return null;
@@ -21904,11 +21875,11 @@ function vIntelIncomeExtra(){
   bonusIsr:H.rows.bonus.isr,bonusGross:H.rows.bonus.gross,bonusRate:H.rows.bonus.rate,extraNet:rnd(H.rows.bonus.net+H.rows.christmas.net),prevExtraNet:rnd(P.rows.bonus.net+P.rows.christmas.net),
   receivedCount:recv.length,diffNet:rnd(recv.reduce((s,p)=>s+fx(num(p.received.diffNet),p.currency),0)),debt:rnd(debt)};
 }
-window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal()||vIntelIncomeExtra(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal()||vIntelIncomeExtra()||vIntelHorizon(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
  render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
-const vIntelPages=new Set(['overview','mobilehub','register','expenses','categories','income','banks','accounts','wallet','cards','loans','patrimony','certificates','recurring','payments','pressure','budget','personal','benefits','kpis','advanced','analytics','annual','flow','balance','projection','vision','transactions']);
+const vIntelPages=new Set(['horizon','overview','mobilehub','register','expenses','categories','income','banks','accounts','wallet','cards','loans','patrimony','certificates','recurring','payments','pressure','budget','personal','benefits','kpis','advanced','analytics','annual','flow','balance','projection','vision','transactions']);
 let vIntelLoading=null,vIntelMountPending=false;
 function vIntelEnsure(){
  if(window.ViveIntelligence&&window.ViveIntelUI)return Promise.resolve();
@@ -21919,7 +21890,7 @@ function vIntelEnsure(){
   el.async=false; // Concurrent downloads, ordered execution for the existing dependencies.
   el.src='./src/intelligence/'+file;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);
  });
- const files=['engine.js?v=22','stats.js?v=2','strategy.js?v=9','discovery.js?v=12','ui.js?v=41'];
+ const files=['engine.js?v=23','stats.js?v=2','strategy.js?v=9','discovery.js?v=12','ui.js?v=42'];
  vIntelLoading=Promise.all(files.map(load)).catch(()=>null);
  return vIntelLoading;
 }
@@ -24803,9 +24774,6 @@ window.__v866Runners.v865=run;
  let raf=0;
  const queue=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;force();})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});else queue();
- document.addEventListener('input',e=>{if(e.target?.id==='v443-nav-slider')queue()},true);
- document.addEventListener('change',e=>{if(e.target?.id==='v443-nav-slider')queue()},true);
- document.addEventListener('click',e=>{if(e.target?.closest('[data-v443-nav-preset]'))queue()},true);
  const host=document.getElementById('app');
  if(host)new MutationObserver(queue).observe(host,{subtree:true,childList:true});
 })();

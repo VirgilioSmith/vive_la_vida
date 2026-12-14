@@ -8,7 +8,7 @@
  /* página de la app → etiquetas de módulo que la hacen relevante */
  const MAP={overview:['overview'],mobilehub:['overview'],mobilesearch:['overview'],register:['register'],expenses:['register'],balance:['register','accounts'],categories:['register'],income:['income'],
   banks:['banks','accounts'],accounts:['accounts','banks'],wallet:['cards','wallet'],cards:['cards','wallet'],loans:['loans'],patrimony:['patrimony'],
-  certificates:['patrimony'],recurring:['recurring'],payments:['pressure','recurring'],pressure:['pressure'],budget:['budget'],personal:['personal'],benefits:['cards'],kpis:['overview'],advanced:['analytics','income'],analytics:['analytics','income'],annual:['analytics','income'],flow:['analytics','income'],projection:['patrimony'],vision:['patrimony'],transactions:['register']};
+  certificates:['patrimony'],recurring:['recurring'],payments:['pressure','recurring'],pressure:['pressure'],horizon:['horizon','pressure'],budget:['budget'],personal:['personal'],benefits:['cards'],kpis:['overview'],advanced:['analytics','income'],analytics:['analytics','income'],annual:['analytics','income'],flow:['analytics','income'],projection:['patrimony'],vision:['patrimony'],transactions:['register']};
  const ICON={critical:'!',attention:'!',opportunity:'↗',info:'i',recognition:'✓'};
  const GROUPS=[['critical','Crítico'],['attention','Requiere atención'],['opportunity','Oportunidades'],['info','Informativo'],['recognition','Reconocimiento']];
  const spark='<svg class="vi-spark" viewBox="0 0 24 24" aria-hidden="true"><path class="vi-spark-a" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><circle class="vi-spark-b" cx="19" cy="17" r="1.6"/><circle class="vi-spark-c" cx="5.5" cy="18" r="1.1"/></svg>';
@@ -95,7 +95,7 @@
     Los hallazgos transversales (aparecen en ≥ 5 módulos, como «pagos vencidos») se rebajan fuera de Inicio para que no repitan el mismo mensaje en todas partes. */
  const PRI={critical:3,attention:2,opportunity:1.6,info:1,recognition:1.2};
  const STRATEGIC=new Set(['overview','mobilehub','mobilesearch','kpis']);
- const AFF={wallet:['credit'],cards:['credit'],benefits:['credit'],loans:['credit','financial'],recurring:['pattern'],pressure:['risk','prediction'],payments:['risk','prediction'],patrimony:['financial','prediction'],certificates:['financial'],register:['pattern','financial'],expenses:['pattern','financial'],categories:['pattern','financial'],banks:['financial'],accounts:['financial'],budget:['financial','prediction'],income:['financial','prediction'],personal:['risk']};
+ const AFF={wallet:['credit'],cards:['credit'],benefits:['credit'],loans:['credit','financial'],recurring:['pattern'],pressure:['risk','prediction'],horizon:['risk','prediction'],payments:['risk','prediction'],patrimony:['financial','prediction'],certificates:['financial'],register:['pattern','financial'],expenses:['pattern','financial'],categories:['pattern','financial'],banks:['financial'],accounts:['financial'],budget:['financial','prediction'],income:['financial','prediction'],personal:['risk']};
  /* Vencimientos vistos desde cada página: tarjetas en Wallet, préstamos en Préstamos, recurrentes en Suscripciones */
  const KIND={wallet:['card'],cards:['card'],benefits:['card'],loans:['loan'],recurring:['recurring'],payments:['recurring','card','loan']};
  const WORD={card:['de tarjeta','de tarjeta'],loan:['de préstamo','de préstamo'],recurring:['recurrente','recurrentes']};

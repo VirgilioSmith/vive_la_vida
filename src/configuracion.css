@@ -94,7 +94,6 @@ html body #app#app#app .v242-ios-settings .cfg-menu button{width:100%;min-height
 html body #app#app#app .v242-ios-settings .cfg-menu button.danger{color:#c23a4f}
 html body #app#app#app .v242-ios-settings .cfg-menu button:hover{background:rgba(120,126,150,.1)}
 /* Apariencia: sin vista previa ni textos largos */
-html body #app#app#app .v242-ios-settings .v443-nav-preview,html body #app#app#app .v242-ios-settings .v443-nav-extremes,html body #app#app#app .v242-ios-settings .v443-nav-head p,html body #app#app#app .v242-ios-settings .v443-nav-kicker,html body #app#app#app .v242-ios-settings .v443-nav-range-label{display:none!important}
 /* Financiera: pestañas de una línea */
 @media (max-width:790px){html body #app#app#app .v242-ios-settings .v975-tab small{display:none!important}}
 html body #app#app#app .v242-ios-settings .f34-fx-panel p,html body #app#app#app .v242-ios-settings .f34-fx-panel .form-note{font-size:12px!important;opacity:.7}
