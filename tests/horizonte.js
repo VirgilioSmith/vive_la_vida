@@ -129,7 +129,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  },'cortes sin mezclar, pagos y devolución al centavo, saldo a favor aplicado una sola vez y proyecciones sin duplicar');
  assert.deepStrictEqual(result.USD,{'card:month-end:2026-03-30':[1234,'2026-03-31',false]},'las monedas son independientes');
  await mobile.locator('.vx2-horizon').tap();
- await mobile.locator('.hz-earlier summary').tap();
+ await mobile.locator('.hz-earlier:not([data-hz-cards]) summary').tap();
  const march=mobile.locator('[data-hz-cell="2026-03-31"]');
  assert.deepStrictEqual(await march.locator('[data-hz-money]').allInnerTexts(),['RD$884.45']);
  await march.tap();
@@ -137,7 +137,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  await mobile.locator('.hz-side [data-hz-close]').tap();
  await mobile.locator('[data-hz-ccy="USD"]').tap();
  assert.strictEqual(await mobile.locator('[data-hz-money="DOP"]').count(),0);
- await mobile.locator('.hz-earlier summary').tap();
+ await mobile.locator('.hz-earlier:not([data-hz-cards]) summary').tap();
  await march.tap();
  assert.match(await mobile.locator('.hz-side').innerText(),/Monto a pagar\s+US\$12\.34/);
  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'móvil sin desbordamiento');
@@ -227,5 +227,29 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
   assert.equal(months[0].missing,0,'diciembre no tiene faltante de tarjeta');
   assert.equal(months[1].missing,currency==='USD'?0:800000,'el excedente de diciembre reduce el faltante de enero');
  }
- await br.close();console.log('OK: Horizonte financiero · '+engine);
+ // Nómina parcial: el depósito real cuenta en el ingreso mensual, pero no dos veces en liquidez.
+ const incomeCheck=await december.evaluate(()=>{
+  const t=__T,db=t.dbg();
+  db.accounts=[{id:'salary-account',name:'Nómina',kind:'checking',currency:'DOP',opening:0,opened:'2026-01-01'}];
+  db.incomeSchedules=[{id:'salary',name:'Salario',kind:'informal',active:true,grossMonthly:20000,frequency:'semi_monthly',nextDue:'2026-12-15',currency:'DOP',accountId:'salary-account'}];
+  db.transactions.push(
+   {id:'partial-pay',type:'income',amount:2000,date:'2026-12-12',currency:'DOP',accountId:'salary-account',incomeScheduleId:'salary',incomeOccurrenceDate:'2026-12-15',incomeOccurrenceExpected:10000,incomeOccurrenceCompleted:false,scheduleKey:'income:salary:2026-12-15:part:1'},
+   {id:'received-bonus',type:'income',amount:4000,date:'2026-12-11',currency:'DOP',accountId:'salary-account',extraIncomeId:'bonus'},
+   {id:'archived-charge',type:'card_charge',amount:123.45,date:'2026-12-10',currency:'DOP',cardId:'archived'}
+  );
+  db.extraIncomes=[{id:'bonus',kind:'bonus',currency:'DOP',net:4000,expectedDate:'2026-12-20'}];
+  db.smart360.planned=[];
+  db.cards.push({id:'zero',name:'Sin deuda',cutDay:26,dueDay:14,opened:'2026-11-01'},{id:'archived',name:'Archivada pendiente',archived:true,cutDay:26,dueDay:14,opened:'2026-11-01'});
+  t.inv();const h=t.hz('DOP');
+  return {income:h.byMonth.get('2026-12').income,liquidity:h.liquidity,
+   decSources:h.incomes.filter(x=>x.date.startsWith('2026-12')).map(x=>[x.key,x.cents]),
+   archived:h.obligations.find(o=>o.cardId==='archived')?.cents};
+ });
+ assert.deepStrictEqual(incomeCheck,{income:2400000,liquidity:600000,decSources:[['income:salary:2026-12-15',800000],['income:salary:2026-12-31',1000000]],archived:12345},'ingreso mensual completo; nómina neta pendiente y depósitos reales sin duplicarlos');
+ await december.locator('[data-hz-ccy="DOP"]').click();
+ await december.locator('[data-hz-cards] summary').click();
+ assert.equal(await december.locator('[data-hz-card]').count(),3,'todas las tarjetas, incluso sin deuda');
+ assert.match(await december.locator('[data-hz-card="zero"]').innerText(),/Sin pagos/);
+ assert.match(await december.locator('[data-hz-card="archived"]').innerText(),/123\.45/);
+  await br.close();console.log('OK: Horizonte financiero · '+engine);
 })().catch(e=>{console.error(e);process.exit(1)});
