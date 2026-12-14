@@ -1,6 +1,6 @@
 /* Horizonte financiero · diseño editorial premium: meses en columnas, KPI arriba y cortes debajo.
    Tokens --vx-* (Claro, Oscuro y Black; acento elegido). Líneas finas, sin fondos de color. */
-html body #app #page .hz{display:flex;flex-direction:column;gap:28px;width:100%;max-width:1180px;min-width:0;padding-bottom:calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text)}
+html body #app #page .hz{display:flex;flex-direction:column;gap:28px;width:100%;min-width:0;padding-bottom:calc(var(--vx-dock-clear,112px) + 8px);color:var(--vx-text)}
 html body #app #page .hz-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 html body #app #page .hz-section{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--vx-text-3)!important}
 html body #app#app #page .hz-head h3{margin:0!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important;color:var(--vx-text)!important}
