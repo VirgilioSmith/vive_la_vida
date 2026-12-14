@@ -50413,6 +50413,11 @@ html body #app#app#app#app#app .vive-mobile-home :is(.v105-capacity-rate,.v105-c
 html body #app#app#app#app#app .vive-mobile-home .v105-capacity-rate strong{font-size:30px!important;font-weight:700!important;letter-spacing:-.03em!important;-webkit-text-fill-color:currentColor!important;background:none!important}
 html body #app#app#app#app#app .vive-mobile-home .v105-capacity-rest strong{font-size:20px!important;line-height:1.15!important;margin:6px 0 4px!important;display:block!important}
 html body #app#app#app#app#app .vive-mobile-home .v105-capacity-rest span{display:none!important}
+/* Capacidad · el saldo del mes se lee por color: déficit en rojo y superávit en verde, siempre con texto blanco. */
+html body #app#app#app#app#app#app .v105-capacity-rest:is(.is-deficit,.is-surplus){background:#c0392b!important;background-image:none!important;border-color:transparent!important}
+html body #app#app#app#app#app#app .v105-capacity-rest.is-surplus{background:#0f7a4a!important}
+html body #app#app#app#app#app#app .v105-capacity-rest:is(.is-deficit,.is-surplus) :is(small,strong,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app .v105-capacity-rest:is(.is-deficit,.is-surplus) span{opacity:.86}
 html body #app#app#app#app#app .vive-mobile-home .v105-capacity-details>summary{color:var(--vh-acc)!important;font-size:13px!important;font-weight:600!important}
 }
 /* Escala tipográfica de Inicio móvil (9 estilos): 11/600 etiqueta · 12/500 apoyo · 12/650 énfasis · 13/600 acción · 15/600 fila · 15/650 importe de fila · 17/600 título · 20/700 cifra · 32/700 cifra principal. */

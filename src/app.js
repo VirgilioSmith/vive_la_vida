@@ -1072,6 +1072,28 @@ function vDockCenter(){
  }
  return `<button type="button" class="vive-mobile-dock-center vdc-${m.tone}" data-vdc-checklist="1" aria-haspopup="dialog" aria-label="${sanitize(accessibleTitle+'. '+(privacyMode?'':m.text||''))}"><span class="vdc-ico">${icon(m.icon)}</span><span class="vdc-text"><strong>${sanitize(title)}</strong><small>Tu agenda financiera</small></span><span class="vdc-chev">${icon('arrow')}</span></button>`;
 }
+/* Explorar · el campo sugiere qué buscar con tus datos reales (1–2 palabras, sin cortes):
+   próximos vencimientos, la categoría de mayor gasto del mes y tu banco principal. Rota solo en Explorar, con el campo vacío y la app visible. */
+function vxExploreHints(){return v99Memo('xhints:'+today(),()=>{
+ const out=[],add=raw=>{let w=String(raw||'').replace(/\s·\s.*$/,'').trim().split(/\s+/).filter(Boolean);if(!w.length)return;let t=w.slice(0,2).join(' ');if(t.length>14)t=w[0];if(t.length>14||out.some(x=>x.toLowerCase()===t.toLowerCase()))return;out.push(t)};
+ try{const up=upcoming().filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));for(const k of ['card','loan','recurring']){const x=up.find(y=>y.kind===k);if(x)add(x.name)}}catch(_){}
+ try{const d=new Date(today()+'T00:00:00'),t=monthlyTotals(d.getFullYear(),d.getMonth()+1),top=Object.entries(t.expenseBy||{}).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>0)add(top[0])}catch(_){}
+ try{const n=b=>['accounts','cards','loans','certificates'].reduce((s,k)=>s+(db[k]||[]).filter(x=>x.bankId===b.id&&!x.archived).length,0);const b=(db.banks||[]).filter(x=>!x.archived).sort((a,b)=>n(b)-n(a))[0];if(b&&n(b))add(b.name)}catch(_){}
+ return out.length?out:['Explora'];
+})}
+let vxHintTimer=0,vxHintIndex=0,vxHintCtx=null;
+/* Ajuste real al ancho del campo: si no cabe, la primera palabra; si tampoco, se omite. */
+function vxFitHint(el,t){
+ try{const cs=getComputedStyle(el),room=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(room>0))return t;
+  vxHintCtx=vxHintCtx||document.createElement('canvas').getContext('2d');vxHintCtx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  for(const c of [t,t.split(' ')[0]])if(vxHintCtx.measureText(c).width<=room)return c;return null}catch(_){return t}
+}
+function vxHintTick(){
+ const el=document.getElementById('v154-mobile-search-input');
+ if(!el||ui.page!=='mobilehub'){clearInterval(vxHintTimer);vxHintTimer=0;return}
+ if(document.hidden||el.value||document.activeElement===el)return;
+ const h=vxExploreHints();if(h.length<2)return;for(let n=0;n<h.length;n++){vxHintIndex=(vxHintIndex+1)%h.length;const fit=vxFitHint(el,h[vxHintIndex]);if(fit){el.placeholder=fit;return}}
+}
 function mobileBottomNavigation(){
  if((window.scrollY||0)<24)vDockCompact=false;
  // Cada producto bancario pertenece al espacio Bancos; no debe marcar Explorar por error.
@@ -1079,7 +1101,10 @@ function mobileBottomNavigation(){
  const current=ui.page==='cards'||ui.page==='credit'?'wallet':bankingPages.includes(ui.page)?'banks':(['overview','wallet','mobilehub'].includes(ui.page)?ui.page:'mobilehub');
  const items=[['overview','Inicio','home'],['wallet','Wallet','card'],['banks','Bancos','landmark'],['mobilehub','Explorar','grid'],['mobilesearch','Buscar','search']];
  const explore=ui.page==='mobilehub'; // Explorar: la barra se transforma en Inicio · centro estratégico · Buscar (o campo de búsqueda)
- const field=explore?`<label class="vx-dock-field" data-vx-field="1">${icon('search')}<input type="search" id="v154-mobile-search-input" placeholder="Explora" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Explora tus finanzas" aria-controls="v154-mobile-search-results" value="${sanitize(ui.v154MobileSearchQuery||'')}"><button type="button" class="vx-dock-send" data-vx-submit="1" aria-label="Buscar o preguntar a viver Intelligence">${icon('arrow')}</button></label>`:'';
+ const hints=explore?vxExploreHints():[],vxHint=hints.length?hints[vxHintIndex%hints.length]:'Explora';
+ if(explore&&!vxHintTimer&&hints.length>1)vxHintTimer=setInterval(vxHintTick,4000);
+ if(explore)requestAnimationFrame(()=>{const el=document.getElementById('v154-mobile-search-input');if(el&&!el.value){const fit=vxFitHint(el,el.placeholder);if(fit&&fit!==el.placeholder)el.placeholder=fit;else if(!fit)el.placeholder='Explora'}});
+ const field=explore?`<label class="vx-dock-field" data-vx-field="1">${icon('search')}<input type="search" id="v154-mobile-search-input" placeholder="${sanitize(vxHint)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Explora tus finanzas" aria-controls="v154-mobile-search-results" value="${sanitize(ui.v154MobileSearchQuery||'')}"><button type="button" class="vx-dock-send" data-vx-submit="1" aria-label="Buscar o preguntar a viver Intelligence">${icon('arrow')}</button></label>`:'';
  return `<nav class="vive-mobile-dock${vDockCompact||explore?' is-compact':''}${explore?' vx-explore-dock':''}${explore&&ui.exploreSearch?' is-searching':''}" data-current="${current}" aria-label="Navegación móvil">${items.map(([id,label,ic])=>`<button type="button" class="vive-mobile-dock-item ${current===id?'active':''}" data-act="navigate" data-id="${id}" ${current===id?'aria-current="page"':''} aria-label="${label}" title="${label}"><span class="vive-mobile-dock-icon">${icon(ic)}</span><span class="vive-mobile-dock-label">${label}</span></button>${id==='overview'?vDockCenter():''}`).join('')}${field}</nav><button type="button" class="v249-register-fab" data-act="newTransaction" aria-label="Registrar una operación" title="Registrar ingresos, egresos, transferencias y pagos"><span class="v249-fab-surface" aria-hidden="true">${icon('plus')}</span></button>`;
 }
 
@@ -1345,7 +1370,7 @@ function mobileHome(){
  const commitmentGroups=[
   {kind:'card',label:'Tarjetas de crédito',icon:'card'},
   {kind:'loan',label:'Préstamos bancarios',icon:'receipt'},
-  {kind:'recurring',label:'Suscripciones y servicios',icon:'cycle'},
+  {kind:'recurring',label:'Suscripciones',icon:'cycle'},
   {kind:'personal',label:'Entre personas',icon:'wallet'}
  ];
  const v1149P=v1149Pct();
@@ -2873,7 +2898,7 @@ function payments(){
   const overdueValue=rnd(overdue.reduce((sum,x)=>sum+v99MoneyInDop(x.amount,x.currency),0));
   const ratioText=cap.ratio===null?'No disponible':v85Pct(cap.ratio);
   const monthLabel=sanitize(dateObj(period+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'}));
-  const kindInfo={card:['Tarjetas de crédito','card'],loan:['Préstamos bancarios','receipt'],recurring:['Suscripciones y servicios','calendar'],personal:['Entre personas','wallet']};
+  const kindInfo={card:['Tarjetas de crédito','card'],loan:['Préstamos bancarios','receipt'],recurring:['Suscripciones','calendar'],personal:['Entre personas','wallet']};
   // V286: cuatro KPI derivados de la MISMA agenda, sin inventar importes ni duplicar deuda.
   const v286Types=[
    {kind:'card',title:'Tarjetas',icon:'card',none:'cards'},
@@ -14131,7 +14156,7 @@ function v105CapacityWidget(isMobile=false){
  const shortDesc=d.balance===null?'No es posible calcular el disponible':d.balance<0?'Déficit previsto':'Disponible después de pagos';
  return `<section data-v105-widget="capacity" class="v105-capacity-widget v105-capacity-${d.risk} ${d.risk==='over'?'v105-capacity-over':''} ${isMobile?'v105-capacity-mobile':'ff-tile'}" aria-label="Capacidad de endeudamiento">
   <div class="v105-capacity-top"><div><small>CONTROL DEL MES · ${sanitize(d.period)}</small><h2>Capacidad de endeudamiento</h2><p>¿Qué parte de mis ingresos debo pagar?</p></div><button type="button" class="v105-capacity-info" data-v85-action="capacity" aria-label="Ver explicación de la capacidad">${icon('arrow')}</button></div>
-  <div class="v105-capacity-grid"><div class="v105-capacity-rate"><small>Ingresos comprometidos</small><strong>${v85Pct(d.ratio)}</strong><span>${state}</span></div><div class="v105-capacity-rest"><small>${shortDesc}</small><strong>${avail}</strong><span>${d.basis==='remaining'?'Por cobrar + disponible: '+money(d.income)+' · Pendiente: '+money(d.monthly):'Ingresos: '+money(d.income)+' · Pagos: '+money(d.monthly)}</span></div></div>
+  <div class="v105-capacity-grid"><div class="v105-capacity-rate"><small>Ingresos comprometidos</small><strong>${v85Pct(d.ratio)}</strong><span>${state}</span></div><div class="v105-capacity-rest${d.balance===null?'':d.balance<0?' is-deficit':' is-surplus'}"><small>${shortDesc}</small><strong>${avail}</strong><span>${d.basis==='remaining'?'Por cobrar + disponible: '+money(d.income)+' · Pendiente: '+money(d.monthly):'Ingresos: '+money(d.income)+' · Pagos: '+money(d.monthly)}</span></div></div>
   <div class="v105-capacity-meter" aria-hidden="true"><span style="width:${d.ratio===null?0:Math.max(0,Math.min(100,d.ratio))}%"></span></div>
   <details class="v105-capacity-details"><summary>Ver el desglose de este mes ${icon('arrow')}</summary>${v89CapacityExplanation(d)}</details>
  </section>`;
@@ -15701,7 +15726,7 @@ document.addEventListener('click',e=>{
  const send=e.target.closest?.('[data-vx-submit]');if(!send)return;
  e.preventDefault();e.stopImmediatePropagation();
  const input=document.getElementById('v154-mobile-search-input');if(!input)return;
- if(!input.value.trim()){input.blur();return}
+ if(!input.value.trim()){const h=input.placeholder;if(h&&h!=='Explora'){input.value=h;v154SearchResultsUpdate();try{input.focus({preventScroll:true})}catch(_){input.focus()}return}input.blur();return}
  v154SearchSubmit(input);
 },true);
 document.addEventListener('keydown',e=>{
