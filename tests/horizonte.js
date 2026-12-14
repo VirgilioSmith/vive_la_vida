@@ -189,5 +189,43 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  assert.match(decPanel,/Fecha límite de pago\s+26 dic de 2026/);
  assert.match(decPanel,/Corte del 0?6 dic de 2026/);
  assert.match(decPanel,/Corte del 22 dic de 2026/);
+ // Diciembre pagado: el dinero que entra el 15 y 30 se arrastra a enero.
+ await december.keyboard.press('Escape');
+ await december.evaluate(()=>{
+  const db=__T.dbg();
+  db.cards=[{id:'carry',name:'Tarjeta',cutDay:26,dueDay:14,opened:'2026-11-01'}];
+  db.transactions=[
+   {id:'old-charge',cardId:'carry',date:'2026-11-25',amount:5000,type:'card_charge',currency:'DOP'},
+   {id:'paid',cardId:'carry',date:'2026-12-10',amount:5000,type:'card_payment',currency:'DOP'},
+   {id:'new-charge',cardId:'carry',date:'2026-12-10',amount:30000,type:'card_charge',currency:'DOP'}
+  ];
+  db.accounts=[];db.incomeSchedules=[];db.loans=[];db.personalLoans=[];db.extraIncomes=[];db.statements=[];db.recurring=[];db.smart360={planned:[]};__T.inv();
+ });
+ const janBefore=await december.evaluate(()=>__T.hz('DOP').cells.get('2027-01-14').missing);
+ assert.equal(janBefore,3000000,'sin ingresos, enero requiere RD$30,000');
+ await december.evaluate(()=>{
+  const db=__T.dbg();
+  db.smart360.planned=[
+   {id:'pay-15',kind:'income',name:'Quincena 15',amount:10000,currency:'DOP',date:'2026-12-15'},
+   {id:'pay-30',kind:'income',name:'Quincena 30',amount:15000,currency:'DOP',date:'2026-12-30'},
+   {id:'cash-only',kind:'expense',name:'Compromiso efectivo',amount:3000,currency:'DOP',date:'2026-12-20'}
+  ];__T.inv();
+ });
+ const carry=await december.evaluate(()=>{const h=__T.hz('DOP'),c=h.cells.get('2027-01-14');return {payment:c.billed+c.projected,missing:c.missing,alloc:c.items[0].alloc.map(a=>[a.lot.key,a.cents]),dec:h.totals.get('2026-12')}});
+ assert.deepStrictEqual(carry,{payment:3000000,missing:800000,alloc:[['plan:pay-15:2026-12-15',700000],['plan:pay-30:2026-12-30',1500000]],dec:{billed:0,projected:0,missing:0}},'ingresos de diciembre cubren enero, descontando otros compromisos, sin reducir deuda antes de registrar pago');
+ for(const currency of ['DOP','USD','all']){
+  await december.locator('[data-hz-ccy="'+currency+'"]').click();
+  const months=await december.locator('.hz-col').evaluateAll(cols=>cols.map(col=>{
+   const amount=s=>Math.round(Number(s.replace(/[^0-9.]/g,''))*100);
+   const dd=col.querySelectorAll('.hz-col-kpi dd'),total=col.querySelectorAll('tfoot td');
+   const rows=[...col.querySelectorAll('tbody tr')].filter(row=>row.querySelector('.hz-amt'));
+   return {pay:amount(dd[0].textContent),missing:amount(dd[2].textContent),total:amount(total[0].textContent),totalMissing:amount(total[1].textContent),
+    sum:rows.reduce((n,row)=>n+amount(row.querySelector('.hz-amt').textContent),0),sumMissing:rows.reduce((n,row)=>n+amount(row.querySelector('.hz-miss').textContent),0)};
+  }));
+  for(const m of months){assert.equal(m.pay,m.total,currency+': KPI a pagar = total');assert.equal(m.missing,m.totalMissing,currency+': KPI faltante = total');assert.equal(m.total,m.sum,currency+': total = suma días');assert.equal(m.totalMissing,m.sumMissing,currency+': faltante = suma días')}
+  assert.equal(months[0].pay,0,'diciembre no tiene pagos de tarjeta');
+  assert.equal(months[0].missing,0,'diciembre no tiene faltante de tarjeta');
+  assert.equal(months[1].missing,currency==='USD'?0:800000,'el excedente de diciembre reduce el faltante de enero');
+ }
  await br.close();console.log('OK: Horizonte financiero · '+engine);
 })().catch(e=>{console.error(e);process.exit(1)});

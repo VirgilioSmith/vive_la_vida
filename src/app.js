@@ -14455,8 +14455,9 @@ function vHzDisplayModel(selection=vHzCurrency){
    let allocated=0,origin=0;
    const alloc=source.alloc.map(a=>{origin+=a.cents;const next=convert(origin),amount=next-allocated;allocated=next;return {lot:a.lot,cents:amount}});
    const o={...source,cents,covered,missing,alloc};obligations.push(o);
-   const m=byMonth.get(o.effDue.slice(0,7));if(m){m.pay+=cents;m.missing+=missing}
+   // Los demás compromisos consumen liquidez, pero no son pagos de tarjeta de la matriz.
    if(o.kind!=='card')continue;
+   const m=byMonth.get(o.due.slice(0,7));if(m){m.pay+=cents;m.missing+=missing}
    const cell=cells.get(o.due)||{date:o.due,cents:0,missing:0,items:[]};
    cell.cents+=cents;cell.missing+=missing;
    const same=cell.items.find(x=>x.key===o.key);
@@ -14482,13 +14483,13 @@ function vHorizonPage(){
  const paymentButton=(cell,label)=>`<button type="button" data-hz-cell="${cell.date}" title="${sanitize(vHzMoney(cell.cents,h.ccy))}" aria-label="Vencimiento del ${sanitize(prettyDate(cell.date))}: ${sanitize(vHzMoney(cell.cents,h.ccy))}, faltante ${sanitize(vHzMoney(cell.missing,h.ccy))}">${label}</button>`;
  // Cada mes es una columna editorial: KPI arriba y sus cortes debajo; los días se alinean entre columnas.
  const column=p=>{
-  const m=h.byMonth.get(p),t=h.totals.get(p),cover=m.pay?Math.floor((m.pay-m.missing)/m.pay*100):100;
+  const m=h.byMonth.get(p),t=h.totals.get(p),cover=t.cents?Math.floor((t.cents-t.missing)/t.cents*100):100;
   const body=rows.map(day=>{const d=p+'-'+String(day).padStart(2,'0'),cell=h.cells.get(d);
    if(!cell)return `<tr><th scope="row">${day}</th><td class="hz-none">—</td><td class="hz-none">—</td></tr>`;
    return `<tr><th scope="row">${day}</th><td class="hz-amt">${paymentButton(cell,`<span data-hz-money="${h.ccy}">${n(cell.cents)}</span>`)}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
   return `<section class="hz-col" aria-label="${sanitize(vHzMonth(p))}">
    <header><h4>${vHzMonth(p)}</h4><span>${cover}% cubierto</span></header>
-   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(m.pay)}</dd></div><div><dt>Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(m.missing)}">${fmt(m.missing)}</dd></div></dl>
+   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(t.cents)}</dd></div><div><dt>Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(t.missing)}">${fmt(t.missing)}</dd></div></dl>
    <i class="hz-bar" aria-hidden="true"><b style="width:${cover}%"></b></i>
    <table class="hz-grid"><thead><tr><th scope="col">Día</th><th scope="col">Pago</th><th scope="col">Faltante</th></tr></thead>
     <tbody>${body||`<tr><td class="hz-empty" colspan="3">Sin pagos</td></tr>`}</tbody>
