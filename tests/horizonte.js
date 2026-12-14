@@ -15,6 +15,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
   const t=window.__T;t.inv();return {DOP:pack(t.hz('DOP')),USD:pack(t.hz('USD'))}});
  /* Escenario simulado: se reemplazan las colecciones del documento de prueba (nunca datos reales). */
  await p.evaluate(()=>{const db=window.__T.dbg();
+  db.settings.fx=60;
   db.accounts=[{id:'a1',name:'Corriente',kind:'checking',currency:'DOP',opening:4000,opened:'2026-01-01'},{id:'a2',name:'Dólares',kind:'checking',currency:'USD',opening:500,opened:'2026-01-01'},{id:'a3',name:'Ahorro',kind:'savings',currency:'DOP',opening:99999,opened:'2026-01-01'}];
   db.cards=[{id:'c1',name:'Tarjeta uno',cutDay:15,dueDay:5,opened:'2026-01-01',limitDOP:100000,limitUSD:2000},{id:'c2',name:'Tarjeta dos',cutDay:15,dueDay:25,opened:'2026-01-01',limitDOP:50000}];
   const tx=(id,date,type,amount,extra)=>Object.assign({id,date,type,amount,currency:'DOP',category:'Prueba',created:'2026-01-01T00:00:00Z'},extra);
@@ -62,22 +63,22 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  /* vista PC: pestaña, matriz, panel y Escape */
  await p.evaluate(()=>window.__T.go('overview'));await p.waitForTimeout(400);
  await p.locator('.universe-switch [data-id="horizon"]').click();await p.waitForTimeout(500);
- assert.deepStrictEqual(await p.locator('[data-hz-ccy]').allInnerTexts(),['Todo','Pesos','Dólares']);
+ assert.deepStrictEqual(await p.locator('[data-hz-ccy]').allInnerTexts(),['Todo','DOP','USD']);
  assert.strictEqual(await p.locator('[data-hz-ccy="all"]').getAttribute('aria-pressed'),'true');
  assert.strictEqual(await p.locator('.hz-col h4').count(),3,'una matriz compartida por ambas monedas');
- assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$3,000.00','US$0.00','RD$9,500.00','US$300.00','RD$1,000.00','US$0.00']);
+ assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$30,500.00','RD$1,000.00']);
  const april=p.locator('[data-hz-cell="2026-04-05"]');
- assert.deepStrictEqual(await april.locator('[data-hz-money]').allInnerTexts(),['RD$8,000.00','US$300.00']);
+ assert.deepStrictEqual(await april.locator('[data-hz-money]').allInnerTexts(),['26,000.00']);
  await april.click();
- assert.match(await p.locator('.hz-side').innerText(),/Pago estimado\s+US\$300\.00/);
+ assert.match(await p.locator('.hz-side').innerText(),/Monto a pagar\s+RD\$26,000\.00/);
  await p.keyboard.press('Escape');
  await p.locator('[data-hz-ccy="DOP"]').click();
- assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$3,000.00','RD$9,500.00','RD$1,000.00'],'facturado y estimado por separado');
+ assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$12,500.00','RD$1,000.00'],'facturado y estimado por separado');
  assert.ok(!/Tarjeta uno|Tarjeta dos/.test(await p.locator('.hz-cols').innerText()),'sin nombres de tarjetas en la matriz');
  assert.strictEqual(await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth<=1),true,'sin desbordamiento horizontal');
  await p.locator('[data-hz-cell="2026-04-05"]').click();
  const panel=await p.locator('.hz-side').innerText();
- for(const s of ['Corte del','Fecha límite de pago','Pendiente facturado','Cargos registrados del ciclo','Monto cubierto','Faltante previsto','Liquidez e ingresos asignados'])assert.ok(panel.includes(s),'panel: '+s);
+ for(const s of ['Corte del','Fecha límite de pago','Monto a pagar','Monto cubierto','Capital adicional','Ingresos por fuente'])assert.ok(panel.includes(s),'panel: '+s);
  await p.keyboard.press('Escape');await p.waitForTimeout(200);assert.strictEqual(await p.locator('#hz-panel').count(),0,'Escape cierra el panel');
  await p.locator('[data-hz-ccy="USD"]').click();
  assert.strictEqual(await p.locator('[data-hz-money="DOP"]').count(),0,'filtro exclusivo de dólares');
@@ -90,7 +91,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  const {p:mobile}=await open(br,320,740);
  const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
  const result=await mobile.evaluate(()=>{
-  const t=__T,db=t.dbg();
+  const t=__T,db=t.dbg();db.settings.fx=60;
   db.cards=[
    {id:'month-end',name:'Fin de mes',cutDay:30,dueDay:31,opened:'2026-01-01'},
    {id:'credit',name:'Saldo a favor',cutDay:15,dueDay:5,opened:'2026-01-01'},
@@ -101,7 +102,8 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
   const recurring=tx('rec','2026-04-12','card_charge',7.09,'recurring',{recurringId:'stream'});
   db.accounts=[];db.incomeSchedules=[];db.loans=[];db.personalLoans=[];db.extraIncomes=[];db.statements=[];db.smart360={planned:[]};
   db.recurring=[{id:'stream',nextDue:'2026-04-12',frequency:'quarterly',amount:7.09,source:'card:recurring',currency:'DOP'},
-   {id:'overdue',nextDue:'2026-03-15',frequency:'annual',amount:9,source:'card:recurring',currency:'DOP'}];
+   {id:'overdue',nextDue:'2026-03-15',frequency:'annual',amount:9,source:'card:recurring',currency:'DOP'},
+   {id:'not-registered',nextDue:'2026-05-12',frequency:'monthly',amount:999,source:'card:recurring',currency:'DOP'}];
   db.transactions=[
    duplicate,{...duplicate},tx('mar-first','2026-03-01','card_charge',20.03),tx('mar-cut','2026-03-30','card_charge',35.04),
    tx('post-cut','2026-03-31','card_charge',22.22),tx('payment','2026-03-31','card_payment',10.02),
@@ -129,15 +131,15 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  await mobile.locator('.vx2-horizon').tap();
  await mobile.locator('.hz-earlier summary').tap();
  const march=mobile.locator('[data-hz-cell="2026-03-31"]');
- assert.deepStrictEqual(await march.locator('[data-hz-money]').allInnerTexts(),['RD$144.05','US$12.34']);
+ assert.deepStrictEqual(await march.locator('[data-hz-money]').allInnerTexts(),['RD$884.45']);
  await march.tap();
- assert.match(await mobile.locator('.hz-side').innerText(),/Tarjetas y cortes[\s\S]+RD\$88\.98[\s\S]+RD\$55\.07/);
+ assert.match(await mobile.locator('.hz-side').innerText(),/Tarjetas y cortes[\s\S]+RD\$88\.98[\s\S]+RD\$795\.47/);
  await mobile.locator('.hz-side [data-hz-close]').tap();
  await mobile.locator('[data-hz-ccy="USD"]').tap();
  assert.strictEqual(await mobile.locator('[data-hz-money="DOP"]').count(),0);
  await mobile.locator('.hz-earlier summary').tap();
  await march.tap();
- assert.match(await mobile.locator('.hz-side').innerText(),/Pendiente facturado\s+US\$12\.34/);
+ assert.match(await mobile.locator('.hz-side').innerText(),/Monto a pagar\s+US\$12\.34/);
  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'móvil sin desbordamiento');
  assert.deepStrictEqual(mobileErrors,[],'sin errores de página en móvil');
  await mobile.context().close();
@@ -146,7 +148,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  process.env.FREEZE='2026-12-14T12:00:00';
  const {p:december}=await open(br,390,844);
  const decemberResult=await december.evaluate(()=>{
-  const t=__T,db=t.dbg();
+  const t=__T,db=t.dbg();db.settings.fx=60;
   db.cards=[
    {id:'due-26',name:'Vence el 26',cutDay:6,dueDay:26,opened:'2026-11-01'},
    {id:'cut-26',name:'Corta el 26',cutDay:26,dueDay:14,opened:'2026-11-01'},
@@ -179,13 +181,13 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  assert.deepStrictEqual(decemberResult.closedDop,Object.fromEntries(Object.entries(decemberResult.cardDueMap).map(([date,amount])=>[date,Math.round(amount*100)])));
  await december.locator('.vx2-horizon').tap();
  const due26=december.locator('[data-hz-cell="2026-12-26"]');
- assert.deepStrictEqual(await due26.locator('[data-hz-money]').allInnerTexts(),['RD$17,000.42','US$37.05','RD$15.79']);
+ assert.deepStrictEqual(await due26.locator('[data-hz-money]').allInnerTexts(),['19,239.21']);
  assert.ok(!(await due26.innerText()).includes('122,000'));
+ assert.ok(!/estimad/i.test(await december.locator('[data-hz-root]').innerText()));
  await due26.tap();
  const decPanel=await december.locator('.hz-side').innerText();
  assert.match(decPanel,/Fecha límite de pago\s+26 dic de 2026/);
- assert.match(decPanel,/Corte del 0?6 dic de 2026 · cerrado/);
- assert.match(decPanel,/Pagos y créditos aplicados\s+RD\$3,000\.06/);
- assert.match(decPanel,/Corte del 22 dic de 2026 · estimado/);
+ assert.match(decPanel,/Corte del 0?6 dic de 2026/);
+ assert.match(decPanel,/Corte del 22 dic de 2026/);
  await br.close();console.log('OK: Horizonte financiero · '+engine);
 })().catch(e=>{console.error(e);process.exit(1)});
