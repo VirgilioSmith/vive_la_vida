@@ -2255,7 +2255,7 @@ function vBanksProducts(groups,bankId,f,mobile){
    ];
    const tiles=rows.map(([key,label,glyph,metric,valueHtml,value])=>{
     const count=groups[key].length;
-    const body=count?(metric?`<small>${metric}</small><strong>${valueHtml}</strong>`:`<strong class="is-line">${valueHtml}</strong>`):`<strong class="is-line is-muted">Sin productos registrados</strong>`;
+    const body=count?(metric?`<small>${metric}</small><strong>${valueHtml}</strong>`:`<strong class="is-line">${valueHtml}</strong>`):`<span class="vBanksPc-overview-empty">Sin registros</span>`;
     return `<button type="button" class="vBanksPc-overview-tile vBanksPc-tile-${key}${value<0?' is-negative':''}" data-act="banksPcProducts" data-id="${key}" aria-label="Ver ${label.toLowerCase()}: ${count} ${count===1?'producto':'productos'}">
       <span class="vBanksPc-overview-top"><span class="vBanksPc-overview-icon">${icon(glyph)}</span><span class="vBanksPc-overview-name">${label}<small>${count} ${count===1?'producto':'productos'}</small></span></span>
       <span class="vBanksPc-overview-metric">${body}</span>${icon('arrow')}

@@ -70,7 +70,7 @@
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mockup .vBanksPc-overview-metric strong{font-size:clamp(20px,1.7vw,28px)!important;font-weight:700!important;letter-spacing:-.03em!important;line-height:1.1!important;white-space:nowrap!important;color:var(--bg-ink)!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mockup .vBanksPc-overview-metric strong em{font-style:normal!important;font-weight:600!important;font-size:.62em!important;color:var(--bg-muted)!important}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mockup .vBanksPc-overview-metric strong.is-line{font-size:clamp(15px,1.15vw,19px)!important;font-weight:700!important;white-space:normal!important}
- html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mockup .vBanksPc-overview-metric strong.is-muted{color:var(--bg-acc)!important;font-weight:600!important}
+ html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-metric .vBanksPc-overview-empty{display:block;font-size:13px!important;font-weight:500!important;line-height:1.3!important;letter-spacing:0!important;color:var(--vx-text-3,#7b8798)!important;white-space:nowrap}
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-mockup .vBanksPc-overview-tile>svg{width:18px!important;height:18px!important;color:var(--bg-ink)!important}
  /* Beneficios y retorno · Retorno neto, Retorno %, Anualidad, Beneficios */
  html body #app#app#app main.vBanksPc-world #page#page .vBanksPc-insights .v371-return-values{display:grid!important;grid-template-columns:1.25fr 1fr!important;gap:6px 0!important;border:0!important;padding-top:4px!important}
