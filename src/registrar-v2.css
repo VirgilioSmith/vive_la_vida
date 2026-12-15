@@ -1,0 +1,61 @@
+/* Registrar · diseño unificado v2
+   Una sola piel para todos los formularios que abre Registrar (móvil y PC): superficies blancas limpias,
+   bordes finos, radios iguales, importe protagonista sin manchas difuminadas, segmentos tipo píldora y
+   botones principales en píldora. Conserva el color de cada operación (ingreso, egreso, transferencia)
+   y no cambia campos, lógica ni textos. Se carga al final para prevalecer sobre las capas anteriores. */
+
+#modal-root{--rg2-r:18px;--rg2-r-sm:14px;--rg2-line:var(--vx-hairline,rgba(30,50,80,.1));--rg2-surface:#fff;--rg2-soft:#f4f6fa;--rg2-ink:var(--vx-text,#0f2038);--rg2-mute:var(--vx-text-2,#3b4e69)}
+body:is(.theme-black,.theme-dark) #modal-root{--rg2-line:rgba(255,255,255,.1);--rg2-surface:#111114;--rg2-soft:#1a1a1f;--rg2-ink:#f4f6fb;--rg2-mute:#a9b0bf}
+
+/* ---------- Movimiento (Gasto · Ingreso · Transferencia), móvil ---------- */
+@media(max-width:790px){
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-amount:after{display:none!important;content:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount{
+  background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;
+  border-top:3px solid var(--vMov-operation,var(--vx-accent))!important;border-radius:var(--rg2-r)!important;box-shadow:none!important;padding:14px 18px 12px!important;min-height:0!important;height:auto!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount label{font-size:12px!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--rg2-mute)!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen :is(.v749-impact,.v749-fieldline,.v749-confirm-rows,.v749-illustrated){
+  background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount :is(input,.vMov-amount-line)::placeholder{font-size:inherit!important;font-weight:700!important;color:var(--rg2-mute)!important;opacity:.55!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount .vMov-amount-line,html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount .vMov-amount-line input#v749Amount{font-size:clamp(32px,9.5vw,42px)!important;font-weight:800!important;letter-spacing:-.02em!important;line-height:1.1!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage=entry] .v749-screen .v749-fieldline{min-height:58px!important;height:auto!important;padding-top:10px!important;padding-bottom:10px!important}
+ /* Segmento: carril suave y opción activa elevada */
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-segment{gap:4px!important;padding:4px!important;background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:16px!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-segment button{min-height:46px!important;height:auto!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--rg2-mute)!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-segment button[aria-pressed=true]{background:var(--rg2-surface)!important;color:var(--vMov-operation,var(--vx-accent))!important;box-shadow:0 1px 3px rgba(20,30,60,.12)!important}
+ /* Accesos rápidos de categoría */
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-quick button{border-radius:16px!important;border:1px solid var(--rg2-line)!important;background:var(--rg2-surface)!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-quick button[aria-pressed=true]{border-color:var(--vMov-operation,var(--vx-accent))!important;background:color-mix(in srgb,var(--vMov-operation,var(--vx-accent)) 9%,var(--rg2-surface))!important}
+ /* Botón principal en píldora */
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-foot button.v749-primary{min-height:54px!important;border-radius:999px!important;font-size:16px!important;font-weight:700!important;box-shadow:none!important}
+
+ /* ---------- Movimiento rápido ---------- */
+ html body #modal-root#modal-root#modal-root#modal-root .vQuick-mobile .v354-foot button{min-height:52px!important;border-radius:999px!important;font-weight:700!important}
+ html body #modal-root#modal-root#modal-root#modal-root .vQuick-mobile .v354-foot .primary{background:var(--vx-accent-strong)!important;border-color:var(--vx-accent-strong)!important;color:var(--vx-on-accent,#fff)!important}
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .vQuick-mobile .v354-foot button:not(.primary){background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;color:var(--rg2-ink)!important}
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-fast-form :is(input,select){border-radius:var(--rg2-r-sm)!important;border:1px solid var(--rg2-line)!important;min-height:46px!important}
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog :is(.v355-person,.v355-sums>*,.v355-result,.vQuick-origin,.v355-extra,.v355-compact-note){border-radius:var(--rg2-r)!important;border-color:var(--rg2-line)!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-top h2{font-size:22px!important;font-weight:800!important;letter-spacing:-.01em}
+}
+
+/* ---------- Tema oscuro: superficies legibles (antes quedaban tarjetas blancas con texto blanco) ---------- */
+@media(max-width:790px){
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v749-layer[data-v749-stage] .v749-screen .v749-amount .vMov-amount-line{color:var(--rg2-ink)!important}
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog :is(.v354-person-trigger,.v355-result,.vQuick-line){background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;color:var(--rg2-ink)!important;box-shadow:none!important}
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog :is(.v354-person-trigger,.v355-result,.vQuick-line) :is(strong,b,span,h2,h3,p){color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog :is(.v354-person-trigger,.v355-result,.vQuick-line) small{color:var(--rg2-mute)!important;-webkit-text-fill-color:var(--rg2-mute)!important}
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-impact-head,html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-impact-head *{color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
+ html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-top h2{color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
+}
+
+/* ---------- Anualidad y seguros (móvil y PC) ---------- */
+html body #modal-root#modal-root#modal-root#modal-root .modal[data-v204-form="annualFeeForm"] .v1290-intro{background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+html body #modal-root#modal-root#modal-root#modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total{background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+/* Modo informativo: no es un egreso, el botón usa el acento y no el rojo de salida de dinero. */
+html body #modal-root#modal-root#modal-root#modal-root .modal:has(#annualFeeForm[data-mode=info]){--vMov-operation:var(--vx-accent-strong);--v953-accent:var(--vx-accent-strong)}
+html body #modal-root#modal-root#modal-root#modal-root .modal #annualFeeForm[data-mode=info] .form-foot button[type=submit]{background:var(--vx-accent-strong)!important;border-color:var(--vx-accent-strong)!important;color:var(--vx-on-accent,#fff)!important}
+
+/* ---------- Pie de todos los formularios de Registrar en PC: botones en píldora ---------- */
+@media(min-width:791px){
+ html body #modal-root#modal-root#modal-root#modal-root .modal :is(.form-foot,.v749-foot) button{border-radius:999px!important;min-height:44px!important;font-weight:700!important}
+}
