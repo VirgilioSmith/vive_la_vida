@@ -7,6 +7,9 @@
 #modal-root{--rg2-r:18px;--rg2-r-sm:14px;--rg2-line:var(--vx-hairline,rgba(30,50,80,.1));--rg2-surface:#fff;--rg2-soft:#f4f6fa;--rg2-ink:var(--vx-text,#0f2038);--rg2-mute:var(--vx-text-2,#3b4e69)}
 body:is(.theme-black,.theme-dark) #modal-root{--rg2-line:rgba(255,255,255,.1);--rg2-surface:#111114;--rg2-soft:#1a1a1f;--rg2-ink:#f4f6fb;--rg2-mute:#a9b0bf}
 
+/* El rojo de salida de dinero pasa al acento de la app: Gasto, Anualidad, Préstamo y demás usan un solo color; ingreso (verde) y transferencia (azul) se conservan. */
+html body #modal-root#modal-root#modal-root#modal-root,html body #modal-root#modal-root#modal-root#modal-root .modal{--operation-outflow:var(--vx-accent-strong,#4f4cad)}
+
 /* ---------- Movimiento (Gasto · Ingreso · Transferencia), móvil ---------- */
 @media(max-width:790px){
  html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-amount:after{display:none!important;content:none!important}
