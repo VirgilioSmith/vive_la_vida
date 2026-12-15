@@ -99,3 +99,11 @@ html body #modal-root#modal-root#modal-root#modal-root .other-studio-form .form-
  html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-fieldline:has(#v749FxRate) label{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal!important;line-height:1.3!important}
  html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-fieldline #v749FxRate{flex:0 0 110px!important;width:110px!important;min-width:0!important;text-align:right!important}
 }
+
+@media(min-width:791px){
+/* Franja de identidad de los formularios (✧ Anualidad real…): símbolo y texto en fila, superficie suave */
+html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 14px!important;background:var(--rg2-soft)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity .v378-form-symbol{flex:none!important;width:32px!important;height:32px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:var(--rg2-surface)!important;color:var(--vMov-operation,var(--vx-accent))!important;font-size:16px!important}
+html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity strong{display:block!important;font-size:14px!important;color:var(--rg2-ink)!important}
+html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity small{display:block!important;margin-top:2px!important;font-size:12px!important;color:var(--rg2-mute)!important}
+}
