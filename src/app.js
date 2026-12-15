@@ -4203,7 +4203,7 @@ function openRegisterAssistant(){
  const root=document.getElementById('modal-root');if(!root)return;
  const reopening=Boolean(root.querySelector('.v235-register-dialog'));
  if(!reopening&&document.activeElement instanceof HTMLElement)window.v843RegistrarReturnFocus=document.activeElement;
- root.innerHTML=`<div class="modal-layer v235-register-layer" data-backdrop="true"><section class="modal v235-register-dialog" data-component="RegistrarShell" role="dialog" aria-modal="true" aria-label="Registrar: elegir operación"><div class="v235-register-close"><span>REGISTRAR</span><button type="button" class="close" data-act="closeModal" aria-label="Cerrar asistente">×</button></div>${inboxEntry()}${moneyRegister('assistant')}</section></div>`;
+ root.innerHTML=`<div class="modal-layer v235-register-layer" data-backdrop="true"><section class="modal v235-register-dialog" data-component="RegistrarShell" role="dialog" aria-modal="true" aria-label="Registrar: elegir operación"><div class="v235-register-close"><span>REGISTRAR</span><button type="button" class="close" data-act="closeModal" aria-label="Cerrar asistente">×</button></div>${moneyRegister('assistant')}</section></div>`;
  queueMicrotask(()=>{
   const target=reopening?root.querySelector('.vr-switch.selected'):root.querySelector('.v235-register-close .close');
   target?.focus({preventScroll:true});
