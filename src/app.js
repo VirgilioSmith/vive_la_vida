@@ -27,7 +27,7 @@ const CATALOG={
     'Mascotas':['Alimento','Veterinario','Accesorios'],
     'Regalos y donaciones':['Regalos','Donaciones','Celebraciones'],
     'Suscripciones':['Streaming','Música','Almacenamiento en nube','Aplicaciones','Membresías'],
-    'Deudas e intereses':['Intereses de préstamo','Intereses de tarjeta','Comisiones de deuda','Mora'],
+    'Deudas e intereses':['Intereses de préstamo','Intereses de tarjeta','Seguro de préstamo','Comisiones de deuda','Mora'],
     'Impuestos y comisiones':['Impuestos','Comisión bancaria','Cargos por servicio','Impuesto de tarjeta'],
     'Negocio':['Publicidad','Inventario','Logística','Herramientas','Operaciones'],
     'Otros gastos':['Imprevistos','Misceláneos']
@@ -94,7 +94,7 @@ function v922MovementHeading(t){
 function v922MovementProduct(t){
  return [card(t.cardId)?.name,account(t.accountId)?.name,account(t.toAccountId)?.name,loan(t.loanId)?.name,certificate(t.certificateId)?.name,personalLoan(t.personalLoanId)?.person].filter(Boolean).join(' → ')||'Sin producto asociado';
 }
-const TRANSL={personal_issue:'Entrega / recepción de préstamo personal',personal_settlement:'Abono de préstamo personal',bank_reward:'Cashback en cuenta',income:'Ingreso',expense:'Gasto',card_charge:'Consumo tarjeta',card_refund:'Devolución tarjeta',card_payment:'Pago tarjeta',transfer:'Transferencia',loan_payment:'Pago préstamo',adjustment:'Ajuste de saldo',card_reward:'Cashback de tarjeta',certificate_funding:'Constitución de certificado',certificate_redemption:'Rescate de capital',card_advance:'Avance de efectivo'};
+const TRANSL={loan_disbursement:'Desembolso de préstamo',personal_issue:'Entrega / recepción de préstamo personal',personal_settlement:'Abono de préstamo personal',bank_reward:'Cashback en cuenta',income:'Ingreso',expense:'Gasto',card_charge:'Consumo tarjeta',card_refund:'Devolución tarjeta',card_payment:'Pago tarjeta',transfer:'Transferencia',loan_payment:'Pago préstamo',adjustment:'Ajuste de saldo',card_reward:'Cashback de tarjeta',certificate_funding:'Constitución de certificado',certificate_redemption:'Rescate de capital',card_advance:'Avance de efectivo'};
 const ICONS={movement:'<path d="M4 8h14m-3-3 3 3-3 3M20 16H6m3-3-3 3 3 3"/>',search:'<circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.8 4.8"/>',money:'<rect x="3" y="6" width="18" height="12" rx="2.8"/><circle cx="12" cy="12" r="2.4"/><path d="M6 9.5h.01M18 14.5h.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',home:'<rect x="3" y="10" width="18" height="11" rx="2"/><path d="m2 11 10-8 10 8"/>',wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18"/><path d="M16 15h3"/>',card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',building:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 16h6"/>',cycle:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 2M4 15l2 2a7 7 0 0 0 12-2"/>',analytics:'<path d="M3 19h18M5 16l4-5 4 3 6-9"/><path d="M16 5h3v3"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4 12H2m20 0h-2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/>',upload:'<path d="M12 21V8m-5 5 5-5 5 5M4 5V3h16v2"/>',check:'<path d="m4 12 5 5L20 6"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',up:'<path d="m4 14 6-6 4 4 6-6"/>',down:'<path d="m4 8 6 6 4-4 6 6"/>',shield:'<path d="m12 2 9 4v6c0 6-4 9-9 10-5-1-9-4-9-10V6l9-4Z"/>',receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M8 8h8m-8 4h8"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',chart:'<path d="M4 20V12m6 8V5m6 15v-8m4 8V9"/>',trash:'<path d="M4 7h16m-14 0 1 14h10l1-14M9 7V4h6v3"/>'};
 ICONS.cashAdvance='<rect x="3" y="9" width="18" height="12" rx="2.5"/><path d="M3 13h18"/><path d="M12 9V2m-4 4 4-4 4 4"/>';
 ICONS.landmark='<path d="M3 9 12 3l9 6"/><path d="M4 9h16M4 21h16M6 11v8m4-8v8m4-8v8m4-8v8"/>';
@@ -207,13 +207,14 @@ function loanDetail(l){
   let body=tab==='vision'?loanVision(l,b)+loanConditions(l):tab==='amort'?loanAmortView(l,b):tab==='payments'?loanPaymentHistory(l,b):loanSimulator(l,b);
   const pct=num(l.principal)>0?Math.max(0,Math.min(100,a.paidPrincipal/num(l.principal)*100)):0,dis=a.settled||l.archived?'disabled':'';
   const stat=(k,v,sub)=>`<div class="vbd-stat"><small>${k}</small><strong>${v}</strong>${sub?`<em>${sub}</em>`:''}</div>`;
-  const late=status==='Cuota vencida';
+  const late=status==='Cuota vencida',acquisition=l.loanKind==='consumption'?loanOrigination(l.id):null;
    return `<section class="loan-workspace vbd vbd-loan" id="loan-workspace">
     <div class="vbd-top"><button type="button" class="vbd-back" data-act="closeLoanDetails">${icon('arrow')}<span>Volver a mi cartera</span></button>
      <div class="vbd-top-actions"><button type="button" class="vbd-btn is-primary" data-act="payLoan" data-id="${l.id}" ${dis}><span>Registrar cuota</span></button><button type="button" class="vbd-btn" data-act="extraLoan" data-id="${l.id}" ${dis}><span>Abono extraordinario</span></button>
       <details class="vbd-menu"><summary aria-label="Más acciones">···</summary><div><button type="button" data-act="editLoan" data-id="${l.id}">Editar ficha</button><button type="button" data-act="productArchive" data-kind="loan" data-id="${l.id}">${l.archived?'Reactivar':'Cancelar'}</button></div></details></div></div>
     <div class="vbd-loan-hero">
-     <article class="vbd-face"><span class="vbd-kicker">${sanitize(bankOf(l))} · ${sanitize(l.currency)}<em class="vbd-chip${late?' is-late':a.settled?' is-done':''}">${status}</em></span><h2>${sanitize(l.name)}</h2><p>Capital original ${money(l.principal,l.currency,2)} · ${num(l.rate).toFixed(2)}% anual · ${v49LoanPeriodCount(l)} ${v49LoanPeriodsPerMonth(l)===2?'quincenas':'cuotas mensuales'}${l.originationDate?' · desde '+prettyDate(l.originationDate):''}</p>
+     <article class="vbd-face"><span class="vbd-kicker">${sanitize(bankOf(l))} · ${sanitize(l.currency)}<em class="vbd-chip${late?' is-late':a.settled?' is-done':''}">${status}</em></span><h2>${sanitize(l.name)}</h2><p>${LOAN_KIND_LABELS[l.loanKind||'normal']} · Capital original ${money(l.principal,l.currency,2)} · ${num(l.rate).toFixed(2)}% anual · ${v49LoanPeriodCount(l)} ${v49LoanPeriodsPerMonth(l)===2?'quincenas':'cuotas mensuales'}${l.originationDate?' · desde '+prettyDate(l.originationDate):''}</p>
+      ${acquisition?`<p>${sanitize(acquisition.category)} · ${sanitize(acquisition.subcategory)} · ${prettyDate(acquisition.date)}</p>`:''}
       <div class="vbd-loan-bal"><div class="vbd-ring" role="progressbar" aria-label="Capital amortizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(1)}" style="--p:${pct.toFixed(2)}"><div><b>${pct.toFixed(1)}%</b><small>pagado</small></div></div><div class="vbd-amt"><small>SALDO PENDIENTE</small><strong>${money(a.balance,l.currency,2)}</strong><span>Capital reducido ${money(a.paidPrincipal,l.currency)}</span></div></div></article>
      <div class="vbd-statgrid">${stat('PRÓXIMO VENCIMIENTO',next,a.settled?'':whenTxt(a.next))}${stat('CUOTA CONTRACTUAL',money(loanStatus(l).installment,l.currency,2))}${stat('CUOTAS',a.periods+' <i>/ '+v49LoanPeriodCount(l)+'</i>','registradas / pactadas')}${stat('INTERESES Y CARGOS A LA FECHA',money(a.interest+a.insurance+a.fees+a.estimatedHistoricInterest+a.estimatedHistoricInsurance+a.estimatedHistoricFees,l.currency,2),'Confirmados '+money(a.interest,l.currency,2))}${stat('INTERESES FUTUROS ESTIMADOS',money(l.archived?0:b.baseline.interest,l.currency,2))}${stat('ABONOS EXTRAORDINARIOS',money(a.extras,l.currency,2),'Reducen capital')}</div></div>
     <nav class="vbd-tabs" role="tablist" aria-label="Detalle de préstamo">${tabs.map(([key,title])=>`<button type="button" role="tab" id="loan-tab-${key}" aria-controls="loan-tabpanel" aria-selected="${key===tab}" tabindex="${key===tab?0:-1}" class="loan-tab vbd-tab ${key===tab?'on':''}" data-act="loanTab" data-id="${key}">${title}</button>`).join('')}</nav>
@@ -284,7 +285,7 @@ function financeSnapshot(type,recordId,rules,results){
 }
 /* Antigüedad: desde cuándo tienes el producto (fecha de adquisición opcional; préstamos y certificados usan su fecha de inicio si no la indicas). */
 function validAcquiredOn(v){const t=String(v||'').trim();if(!t)return '';const m=t.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);if(!m||+m[2]<1||+m[2]>12)throw Error('El mes y año de adquisición no son válidos.');const ym=m[1]+'-'+m[2];if(ym>today().slice(0,7))throw Error('El mes de adquisición no puede ser futuro.');return ym}
-function acquiredOnOf(item,kind){if(!item||item.kind==='cash')return '';return item.acquiredOn||(kind==='loan'?(item.originationDate||''):kind==='certificate'?(item.startDate||''):'')}
+function acquiredOnOf(item,kind){if(!item||item.kind==='cash')return '';return (kind==='loan'?item.financedOn:'')||item.acquiredOn||(kind==='loan'?(item.originationDate||''):kind==='certificate'?(item.startDate||''):'')}
 function antiguedadTexto(item,kind){const d=String(acquiredOnOf(item,kind)||'').slice(0,7);if(!d)return '';const a=window.FinanzasReglas?.antiguedad(d,today());return a?a.texto:''}
 function antiguedadRow(item,kind){const t=antiguedadTexto(item,kind);return t?`<div class="mini-row v1400-antiguedad"><span>Antigüedad</span><strong>${sanitize(t)}</strong></div>`:`<div class="mini-row v1400-antiguedad"><span>Antigüedad</span><strong class="tiny muted">Sin mes de adquisición</strong></div>`}
 const sanitize=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -415,7 +416,7 @@ const personalTotals=()=>({receivable:db.personalLoans.filter(l=>l.direction==='
 const whenTxt=s=>{let n=diffDays(s,today());return n<0?`Vencido hace ${-n} día${n===-1?'':'s'}`:n===0?'Vence hoy':(n===1?'Falta 1 día':`Faltan ${n} días`)};
 const v102AccountBalanceRaw=(a,asOf=today(),movements=v115AccountTransactions(a.id))=>{let bal=a.opened<=asOf?num(a.opening):0;for(const t of movements){if(t.date>asOf)continue;const amt=num(t.amount),src=num(t.sourceAmount||t.amount);if(['income','bank_reward'].includes(t.type)&&t.accountId===a.id)bal+=amt;
 if(t.type==='expense'&&t.accountId===a.id)bal-=amt+num(t.paymentTax)+num(t.paymentFee);
-if(t.type==='adjustment'&&t.accountId===a.id)bal+=amt;
+if(['adjustment','loan_disbursement'].includes(t.type)&&t.accountId===a.id)bal+=amt;
  if(t.type==='certificate_funding'&&t.accountId===a.id)bal-=amt;
  if(t.type==='certificate_redemption'&&t.accountId===a.id)bal+=amt;
  if(t.type==='card_advance'&&t.toAccountId===a.id)bal+=num(t.advanceNet);
@@ -582,10 +583,25 @@ const dueMap=Object.fromEntries(Object.entries(dueCents).map(([due,cents])=>[due
 billed/=100;unbilled/=100;overdue/=100;credit/=100;
 const nextDue=Object.keys(dueMap).sort()[0]||null;let limit=ccy==='USD'?num(c.limitUSD):num(c.limitDOP),overdraft=ccy==='USD'?num(c.overdraftUSD):num(c.overdraftDOP),balance=rnd(billed+unbilled-credit),debt=Math.max(0,balance);let statements=db.statements.filter(s=>s.cardId===c.id&&s.currency===ccy).sort((a,b)=>b.cutDate.localeCompare(a.cutDate));let official=statements.find(s=>s.cutDate===lc)||null;let asOfOfficial=official?num(official.amount):null;let paidAfter=official?v115CardTransactions(c.id,ccy).filter(t=>t.date>lc&&t.date<=today()&&(['card_payment','card_reward','card_refund'].includes(t.type)||((t.type==='personal_issue'&&personalLoan(t.personalLoanId)?.direction==='borrowed')||(t.type==='personal_settlement'&&personalLoan(t.personalLoanId)?.direction==='lent'))||(t.type==='adjustment'&&!t.accountId&&num(t.amount)<0))).reduce((s,t)=>s+(t.type==='adjustment'?-num(t.amount):num(t.amount)),0):0;
 return {debt,balance,billed:rnd(Math.max(0,billed)),unbilled:rnd(Math.max(0,unbilled)),overdue:rnd(overdue),limit,overdraft,overdraftUsed:rnd(Math.min(overdraft,Math.max(0,debt-limit))),excess:rnd(Math.max(0,debt-limit-overdraft)),available:rnd(Math.max(0,limit-balance)),availableWithOverdraft:rnd(Math.max(0,limit+overdraft-balance)),util:limit?100*debt/limit:0,cut:lc,nextCut:nextCut(c.cutDay),nextDue,statementAtCut,official,officialAmount:asOfOfficial,officialRemaining:official?Math.max(0,rnd(asOfOfficial-paidAfter)):null,credit:rnd(credit),dueMap,pendingCentsByCut,chargedCentsByCut,minimum:Math.max(0,rnd(billed*num(c.minPct||5)/100)),automatic:true,cycleLedger:v169CardCycleLedger(c,ccy)};}
+function loanPaymentCosts(t){
+ return [
+  {label:'Intereses',subcategory:'Intereses de préstamo',amount:num(t.interest)},
+  {label:'Seguros',subcategory:'Seguro de préstamo',amount:num(t.insurance)},
+  {label:'Comisiones',subcategory:'Comisiones de deuda',amount:num(t.fee)}
+ ].filter(part=>part.amount>0);
+}
 function v102MonthlyTotalsRaw(year,month,transactions=db.transactions,includeEnding=true){const start=year==null?null:periodStart(year,month),end=year==null?null:periodEnd(year,month);let income=0,expense=0,incomeBy={},expenseBy={},incomeSubBy={},expenseSubBy={},cashIn=0,cashOut=0,cardPay=0,principal=0,interest=0;
 for(const t of transactions){if(start&&(t.date<start||t.date>end))continue;const fx=(n,c)=>num(n)*(c==='USD'?num(t.fxRateSnapshot||db.settings.fx):1);let v=fx(t.amount,t.currency||'DOP');if(['expense','card_payment'].includes(t.type)){let fee=fx(num(t.paymentTax)+num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP');if(fee>0){expense+=fee;cashOut+=fee;expenseBy['Impuestos y comisiones']=(expenseBy['Impuestos y comisiones']||0)+fee;for(const [name,val] of [['Impuesto bancario',fx(num(t.paymentTax),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')],[t.paymentSpeed==='instant'?'LBTR':'Otros cargos bancarios',fx(num(t.paymentFee),t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency||'DOP')]])if(val>0)expenseSubBy['Impuestos y comisiones||'+name]=(expenseSubBy['Impuestos y comisiones||'+name]||0)+val;}}if(['income','card_reward','bank_reward'].includes(t.type)){income+=v;if(['income','bank_reward'].includes(t.type))cashIn+=v;incomeBy[t.category||'Otros ingresos']=(incomeBy[t.category||'Otros ingresos']||0)+v;if(t.subcategory){let key=(t.category||'Otros ingresos')+'||'+t.subcategory;incomeSubBy[key]=(incomeSubBy[key]||0)+v}}
-if(t.type==='expense'||t.type==='card_charge'||t.type==='card_refund'){let delta=t.type==='card_refund'?-v:v;expense+=delta;expenseBy[t.category||'Otros gastos']=(expenseBy[t.category||'Otros gastos']||0)+delta;if(t.subcategory){let key=(t.category||'Otros gastos')+'||'+t.subcategory;expenseSubBy[key]=(expenseSubBy[key]||0)+delta};if(t.type==='expense')cashOut+=delta}
-if(t.type==='loan_payment'){let amount=fx(t.interest||0,t.currency||'DOP')+fx(t.fee||0,t.currency||'DOP')+fx(t.insurance||0,t.currency||'DOP');expense+=amount;expenseBy['Deudas e intereses']=(expenseBy['Deudas e intereses']||0)+amount;interest+=amount;const ccy=t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency;const taxCost=fx(num(t.paymentTax)+num(t.paymentFee),ccy);if(taxCost){expense+=taxCost;expenseBy['Impuestos y comisiones']=(expenseBy['Impuestos y comisiones']||0)+taxCost;for(const [sub,cost] of [['Impuesto bancario',fx(num(t.paymentTax),ccy)],['Otros cargos bancarios',fx(num(t.paymentFee),ccy)]])if(cost>0)expenseSubBy['Impuestos y comisiones||'+sub]=(expenseSubBy['Impuestos y comisiones||'+sub]||0)+cost;}cashOut+=fx(t.sourceAmount||t.amount,account(t.accountId)?.currency||t.currency)+taxCost}
+if(t.type==='expense'||t.type==='card_charge'||t.type==='card_refund'){let delta=t.type==='card_refund'?-v:v;expense+=delta;expenseBy[t.category||'Otros gastos']=(expenseBy[t.category||'Otros gastos']||0)+delta;if(t.subcategory){let key=(t.category||'Otros gastos')+'||'+t.subcategory;expenseSubBy[key]=(expenseSubBy[key]||0)+delta};if(t.type==='expense'&&!t.loanAcquisition)cashOut+=delta}
+ if(t.type==='loan_disbursement')cashIn+=v;
+if(t.type==='loan_payment'){
+ for(const {subcategory,amount} of loanPaymentCosts(t)){
+  const cost=fx(amount,t.currency||'DOP'),key='Deudas e intereses||'+subcategory;
+  expense+=cost;interest+=cost;
+  expenseBy['Deudas e intereses']=(expenseBy['Deudas e intereses']||0)+cost;
+  expenseSubBy[key]=(expenseSubBy[key]||0)+cost;
+ }
+ const ccy=t.paymentFeeCurrency||account(t.accountId)?.currency||t.currency;const taxCost=fx(num(t.paymentTax)+num(t.paymentFee),ccy);if(taxCost){expense+=taxCost;expenseBy['Impuestos y comisiones']=(expenseBy['Impuestos y comisiones']||0)+taxCost;for(const [sub,cost] of [['Impuesto bancario',fx(num(t.paymentTax),ccy)],['Otros cargos bancarios',fx(num(t.paymentFee),ccy)]])if(cost>0)expenseSubBy['Impuestos y comisiones||'+sub]=(expenseSubBy['Impuestos y comisiones||'+sub]||0)+cost;}cashOut+=fx(t.sourceAmount||t.amount,account(t.accountId)?.currency||t.currency)+taxCost}
 if(t.type==='personal_issue'){let l=personalLoan(t.personalLoanId);if(l&&!t.cardId){if(l.direction==='borrowed')cashIn+=v;else cashOut+=v}}
  if(t.type==='personal_settlement'){let l=personalLoan(t.personalLoanId);if(l){let interest=fx(num(t.interest),t.currency);if(l.direction==='lent'){if(!t.cardId)cashIn+=v;income+=interest;incomeBy['Intereses personales']=(incomeBy['Intereses personales']||0)+interest}else{if(!t.cardId)cashOut+=v;expense+=interest;expenseBy['Deudas e intereses']=(expenseBy['Deudas e intereses']||0)+interest}}}
  if(t.type==='card_payment'){let v2=fx(t.sourceAmount||t.amount,account(t.accountId)?.currency||t.currency);cardPay+=v2;cashOut+=v2}
@@ -682,7 +698,7 @@ return all.sort((a,b)=>a.date.localeCompare(b.date))}
 const recentTx=()=>db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.created||'').localeCompare(a.created||''));
 function transactionTitle(t){if(t.type==='card_advance')return 'Avance de efectivo · '+(card(t.cardId)?.name||'Tarjeta');if(t.payee&&!t.note)return 'Transferencia o pago a '+t.payee;if(['personal_issue','personal_settlement'].includes(t.type)){let l=personalLoan(t.personalLoanId);return t.note||((t.type==='personal_issue'?'Alta de préstamo':'Abono')+' · '+(l?.person||'Persona'))}let entity=t.accountId?account(t.accountId)?.name:'',c=t.cardId?card(t.cardId)?.name:'',l=t.loanId?loan(t.loanId)?.name:'';return t.note||({income:t.category,expense:t.category,card_charge:c,card_refund:c,card_payment:`Pago a ${c}`,transfer:`${entity} → ${account(t.toAccountId)?.name||''}`,loan_payment:`Cuota de ${l}`,adjustment:`Ajuste de ${entity}`})[t.type]||TRANSL[t.type]||'Movimiento'}
 
-function txDisplay(t){if(['personal_issue','personal_settlement'].includes(t.type)){let l=personalLoan(t.personalLoanId),incoming=(l?.direction==='lent')===(t.type==='personal_settlement');return `${incoming?'+':'-'}${money(t.amount,t.currency,2)}`}let sign=['income','card_refund','card_reward','bank_reward','certificate_redemption'].includes(t.type)?'+':['expense','card_charge','card_payment','loan_payment','personal_issue','personal_settlement','certificate_funding','card_advance'].includes(t.type)?'-':'';return `${sign}${money(t.amount,t.currency,2)}`}
+function txDisplay(t){if(['personal_issue','personal_settlement'].includes(t.type)){let l=personalLoan(t.personalLoanId),incoming=(l?.direction==='lent')===(t.type==='personal_settlement');return `${incoming?'+':'-'}${money(t.amount,t.currency,2)}`}let sign=['income','card_refund','card_reward','bank_reward','certificate_redemption','loan_disbursement'].includes(t.type)?'+':['expense','card_charge','card_payment','loan_payment','personal_issue','personal_settlement','certificate_funding','card_advance'].includes(t.type)?'-':'';return `${sign}${money(t.amount,t.currency,2)}`}
 /* viver · Menú por mundos: seis destinos principales, no diecisiete accesos simultáneos. */
 const NAV_FAMILIES=[
  {label:'viver',items:[
@@ -2016,7 +2032,7 @@ function v1264BankFlows(b){
  for(const t of db.transactions||[]){
   const v=txDop(t);if(!(v>0))continue;
   const fromB=accIds.has(t.accountId),toB=accIds.has(t.toAccountId);
-  if(t.type==='income'){if(fromB)add(t.date,'in',v)}
+  if(['income','loan_disbursement'].includes(t.type)){if(fromB)add(t.date,'in',v)}
   else if(t.type==='transfer'){if(toB&&!fromB)add(t.date,'in',v);else if(fromB&&!toB)add(t.date,'out',v)}
   else if(t.type==='expense'||t.type==='loan_payment'||t.type==='personal_payment'){if(fromB)add(t.date,'out',v);else if(cardIds.has(t.cardId))add(t.date,'out',v)}
   else if(t.type==='card_charge'||t.type==='card_advance'){if(cardIds.has(t.cardId))add(t.date,'out',v)}
@@ -3387,6 +3403,7 @@ function loanExportCsv(id){
 
 const TRANSACTION_EDITABLE=new Set(['income','expense','card_charge','card_refund','card_payment','card_reward','bank_reward','loan_payment','transfer','adjustment','certificate_funding','certificate_redemption']);
 function openTransactionEditor(id){let t=db.transactions.find(x=>x.id===id);if(!t){toast('Movimiento no encontrado.');return}if(t.extraIncomeId){vXiConfirmForm(t.extraIncomeId,true);return}
+ if(isLoanOrigination(t))return loanForm(t.loanId);
  if(t.type==='card_advance')return v900AdvanceForm(t.cardId,t.id);
  if(['personal_issue','personal_settlement'].includes(t.type)){personalTransactionEditor(t);return}
  if(!TRANSACTION_EDITABLE.has(t.type)){toast('Este tipo de registro requiere corrección desde su producto relacionado.');return}
@@ -3469,6 +3486,7 @@ function v51RemovedMovementsPanel(){
  return `<details class="v51-recycle"><summary>${icon('history')} Papelera · ${removed.length} movimiento${removed.length===1?'':'s'} eliminado${removed.length===1?'':'s'} <small>Puedes recuperar un registro sin duplicarlo</small></summary><div class="v51-recycle-list">${removed.slice().reverse().slice(0,30).map(rec=>`<article><div><strong>${sanitize(transactionTitle(rec.tx))}</strong><small>${prettyDate(rec.tx.date)} · ${money(rec.tx.amount,rec.tx.currency,2)} · Eliminado ${sanitize((rec.at||'').slice(0,10))}</small></div><span class="v54-trash-controls"><button type="button" data-act="v51RestoreTransaction" data-id="${rec.id}">Restaurar</button><button type="button" class="v54-permadelete" data-act="v54PurgeTrash" data-id="${rec.id}">Borrar definitivamente</button></span></article>`).join('')}</div></details>`;
 }
 function v51DeleteMovementPrompt(tx){
+ if(isLoanOrigination(tx)){toast('Este movimiento está vinculado al registro del préstamo.');return}
  closeModal();
  const target=document.getElementById('modalRoot')||document.getElementById('modal-root')||document.body;
  const layer=document.createElement('div');layer.id='v54-delete-layer';
@@ -3577,7 +3595,7 @@ function v265LedgerModel(){
    let delta=0,affected=false;
    if(['income','bank_reward'].includes(t.type)){delta=amt;affected=true;}
    if(t.type==='expense'){delta=-(amt+n(t.paymentTax)+n(t.paymentFee));affected=true;}
-   if(t.type==='adjustment'){delta=amt;affected=true;}
+   if(['adjustment','loan_disbursement'].includes(t.type)){delta=amt;affected=true;}
    if(t.type==='certificate_funding'){delta=-amt;affected=true;}
    if(t.type==='certificate_redemption'){delta=amt;affected=true;}
    if(t.type==='card_payment'||t.type==='loan_payment'){delta=-(srcAmt+n(t.paymentTax)+n(t.paymentFee));affected=true;}
@@ -4110,7 +4128,7 @@ function v392FinancialIntegrity(){
  const findings=[],seen=new Set(),schedule=new Map();
  const validDate=d=>{if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const x=new Date(d+'T12:00:00Z');return Number.isFinite(x.getTime())&&x.toISOString().slice(0,10)===d;};
  const put=(code,title,detail,id)=>{if(findings.length<250)findings.push({code,title,detail,id});};
- const accountTypes=new Set(['income','expense','bank_reward','card_payment','loan_payment','transfer','adjustment','certificate_funding','certificate_redemption']);
+ const accountTypes=new Set(['income','expense','bank_reward','card_payment','loan_payment','transfer','adjustment','certificate_funding','certificate_redemption','loan_disbursement']);
  const cardTypes=new Set(['card_charge','card_refund','card_payment','card_reward']);
  const nonnegative=new Set(['income','expense','bank_reward','card_payment','loan_payment','transfer','certificate_funding','certificate_redemption','card_charge','card_refund','card_reward']);
  for(const t of db.transactions||[]){
@@ -4121,10 +4139,10 @@ function v392FinancialIntegrity(){
   if(!validDate(t.date))put('date','Fecha inválida','La fecha no es una fecha calendario válida.',id);
   const amount=Number(t.amount);
   if(!Number.isFinite(amount)||(nonnegative.has(t.type)&&amount<=0)||(t.type==='adjustment'&&amount===0))put('amount','Importe inválido','Comprueba el importe del movimiento.',id);
-  if(accountTypes.has(t.type)&&!(t.type==='adjustment'&&!t.accountId&&card(t.cardId))&&!account(t.accountId))put('reference','Cuenta de origen faltante','El movimiento referencia una cuenta inexistente.',id);
+  if(accountTypes.has(t.type)&&!t.loanAcquisition&&!(t.type==='adjustment'&&!t.accountId&&card(t.cardId))&&!account(t.accountId))put('reference','Cuenta de origen faltante','El movimiento referencia una cuenta inexistente.',id);
   if(t.type==='transfer'&&(!account(t.toAccountId)||t.accountId===t.toAccountId))put('reference','Destino de transferencia inválido','Comprueba que existan dos cuentas diferentes.',id);
   if(cardTypes.has(t.type)&&!card(t.cardId))put('reference','Tarjeta faltante','El movimiento referencia una tarjeta inexistente.',id);
-  if(t.type==='loan_payment'&&!loan(t.loanId))put('reference','Préstamo faltante','El pago referencia un préstamo inexistente.',id);
+  if((t.type==='loan_payment'||isLoanOrigination(t))&&!loan(t.loanId))put('reference','Préstamo faltante','El movimiento referencia un préstamo inexistente.',id);
   if(['certificate_funding','certificate_redemption'].includes(t.type)&&!certificate(t.certificateId))put('reference','Certificado faltante','El movimiento referencia un certificado inexistente.',id);
   if(t.type==='transfer'&&account(t.accountId)&&t.currency!==account(t.accountId).currency)put('currency','Moneda de transferencia inconsistente','La moneda debe coincidir con la cuenta que envía.',id);
   if(t.type==='transfer'&&!(Number(t.targetAmount)>0))put('fx','Importe recibido inválido','Comprueba la cantidad acreditada en la cuenta destino.',id);
@@ -4207,10 +4225,10 @@ document.addEventListener('keydown',e=>{
    No incorpora pagos de capital, transferencias internas ni desembolsos.
    ─────────────────────────────────────────────────────────────────── */
 function expenseTransactionItems(t){
-  const currency=t.currency||'DOP',base=fx(num(t.amount),currency);
+  const currency=t.currency||'DOP',base=t.loanAcquisition?txDop(t):fx(num(t.amount),currency);
   if(['expense','card_charge','card_refund'].includes(t.type)){
     const sign=t.type==='card_refund'?-1:1;
-    const items=[{t,amount:sign*base,category:t.category||'Otros gastos',subcategory:t.subcategory||'Sin subcategoría',method:t.cardId?'Tarjetas de crédito':'Cuentas y efectivo',detail:t.merchant||t.description||t.note||transactionTitle(t)}];
+    const items=[{t,amount:sign*base,category:t.category||'Otros gastos',subcategory:t.subcategory||'Sin subcategoría',method:t.loanAcquisition?'Préstamos de consumo':t.cardId?'Tarjetas de crédito':'Cuentas y efectivo',detail:t.merchant||t.description||t.note||transactionTitle(t)}];
     if(t.type==='expense')for(const [label,amount] of [['Impuesto bancario',num(t.paymentTax)],[t.paymentSpeed==='instant'?'LBTR':'Otros cargos bancarios',num(t.paymentFee)]])if(amount>0)items.push({t,amount:fx(amount,t.paymentFeeCurrency||account(t.accountId)?.currency||currency),category:'Impuestos y comisiones',subcategory:label,method:'Costos de la operación',detail:label+' · '+transactionTitle(t)});
     return items;
   }
@@ -4218,10 +4236,13 @@ function expenseTransactionItems(t){
     return [['Impuesto bancario',num(t.paymentTax)],['Otros cargos bancarios',num(t.paymentFee)]].filter(([,amount])=>amount>0).map(([label,amount])=>({t,amount:fx(amount,t.paymentFeeCurrency||account(t.accountId)?.currency||currency),category:'Impuestos y comisiones',subcategory:label,method:'Costos del pago de tarjeta',detail:label}));
   }
   if(t.type==='loan_payment'){
-    const parts=[['Intereses',t.interest],['Seguros',t.insurance],['Comisiones',t.fee]]
-      .filter(([name,amount])=>num(amount)>0)
-      .map(([name,amount])=>({t,amount:fx(num(amount),currency),category:'Deudas e intereses',subcategory:name,method:'Costos de préstamos',detail:loan(t.loanId)?.name||'Préstamo bancario'}));
-    if(num(t.paymentTax)>0)parts.push({t,amount:fx(num(t.paymentTax),t.paymentFeeCurrency||account(t.accountId)?.currency||currency),category:'Impuestos y comisiones',subcategory:'Impuesto bancario',method:'Costos del pago de préstamo',detail:'Impuesto sobre transferencia'});
+    const parts=loanPaymentCosts(t).map(({label,subcategory,amount})=>({
+      t,amount:txDop(t,amount),category:'Deudas e intereses',subcategory:label,method:'Costos de préstamos',
+      detail:(loan(t.loanId)?.name||'Préstamo bancario')+' · '+subcategory
+     }));
+    for(const [subcategory,amount] of [['Impuesto bancario',num(t.paymentTax)],['Otros cargos bancarios',num(t.paymentFee)]]){
+      if(amount>0)parts.push({t,amount:txDop({...t,currency:t.paymentFeeCurrency||account(t.accountId)?.currency||currency},amount),category:'Impuestos y comisiones',subcategory,method:'Costos del pago de préstamo',detail:subcategory});
+     }
     return parts;
   }
   if(t.type==='card_advance'&&num(t.advanceFee)>0)
@@ -4996,7 +5017,7 @@ document.addEventListener('change',e=>{if(e.target.id==='expenseMonthPicker'&&/^
 
 
 function v134WealthLoanAsOf(l,cut,rows=db.transactions){
- const started=l.startDate||l.contractDate||(l.firstDue?plusMonths(l.firstDue,-1):l.openingBalanceDate)||today();
+ const started=l.financedOn||l.startDate||l.contractDate||(l.firstDue?plusMonths(l.firstDue,-1):l.openingBalanceDate)||today();
  if(started>cut)return {balance:0,estimated:false};
  const original=Math.max(0,num(l.principal));
  const known=l.openingMode==='existing'&&l.openingDebt!==undefined&&l.openingDebt!==null&&l.openingDebt!=='';
@@ -5045,7 +5066,7 @@ function v134WealthSnapshot(cut,groups=null,currency=null,rows=db.transactions){
   const liabilities=rnd(cardDebt+loanDebt+people.payable);
   return {date:cut,assets,liabilities,net:rnd(assets-liabilities),liquid:rnd(liquid),certificates:rnd(certificates),receivable:rnd(people.receivable),cardCredit:rnd(cardCredit),cards:rnd(cardDebt),loans:rnd(loanDebt),payable:rnd(people.payable),estimatedLoan};
  };
- return groups?calculate():v99Memo('wealth-v134:'+cut,calculate);
+ return groups||rows!==db.transactions?calculate():v99Memo('wealth-v134:'+cut+':'+(currency||'all'),calculate);
 }
 function v134WealthMonth(period){
  const p=/^\d{4}-(0[1-9]|1[0-2])$/.test(String(period))?String(period):today().slice(0,7);
@@ -5380,6 +5401,44 @@ function advancedCsv(){
  ],`vive-el-hoy_${year}.xlsx`);
 }
 
+const LOAN_KIND_LABELS={normal:'Préstamo normal',consumption:'Préstamo de consumo'};
+const isLoanOrigination=t=>t.type==='loan_disbursement'||(t.type==='expense'&&t.loanAcquisition===true);
+const loanOrigination=id=>id?db.transactions.find(t=>t.loanId===id&&isLoanOrigination(t)):undefined;
+const loanConsumptionCategories=()=>Object.fromEntries(Object.entries(categoryMap('gasto')).filter(
+ ([name,subs])=>subs.length&&!['Deudas e intereses','Impuestos y comisiones'].includes(name)
+));
+
+function prepareLoanOrigination(entry,v){
+ const prior=loanOrigination(entry.id),consumption=entry.loanKind==='consumption';
+ if(prior&&(prior.loanAcquisition===true)!==consumption)throw Error('El tipo de préstamo ya tiene un movimiento vinculado.');
+ const accountId=consumption?'':(v.disbursementAccountId||'');
+ if(!consumption&&!accountId){
+  if(prior)throw Error('Indica la cuenta del desembolso registrado.');
+  return null;
+ }
+ const date=v.financedOn;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date+'T12:00:00Z'))||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||date>today()||date>entry.firstDue)
+  throw Error('Indica una fecha válida, hasta hoy y hasta la primera cuota.');
+ if(consumption){
+  const validPair=loanConsumptionCategories()[v.consumptionCategory]?.includes?.(v.consumptionSubcategory);
+  const historicalPair=prior?.category===v.consumptionCategory&&prior?.subcategory===v.consumptionSubcategory;
+  if(!v.consumptionCategory||!v.consumptionSubcategory||(!validPair&&!historicalPair))
+   throw Error('Elige una categoría y una subcategoría de consumo válidas.');
+ }else{
+  const destination=account(accountId);
+  if(!destination||destination.currency!==entry.currency||(destination.opened&&destination.opened>date)||(destination.archived&&prior?.accountId!==accountId))
+   throw Error('Elige una cuenta de la misma moneda que ya existiera en la fecha del desembolso.');
+ }
+ entry.financedOn=date;
+ return {
+  id:prior?.id||uuid(),created:prior?.created||new Date().toISOString(),date,
+  type:consumption?'expense':'loan_disbursement',loanId:entry.id,accountId,
+  ...(consumption?{loanAcquisition:true,category:v.consumptionCategory,subcategory:v.consumptionSubcategory}:{}),
+  amount:entry.principal,currency:entry.currency,reviewed:true,
+  fxRateSnapshot:prior?.date===date&&prior.currency===entry.currency?prior.fxRateSnapshot:fxAt(date),
+  note:((consumption?'Compra financiada · ':'Desembolso · ')+entry.name).slice(0,180)
+ };
+}
 function loanForm(id,preBank){
  if(!ensureBanks())return;
  const l=loan(id)||{},exists=Boolean(id&&loanTransactions(id).length);
@@ -8084,6 +8143,7 @@ case 'deleteTransaction':{const tx=db.transactions.find(t=>t.id===id);if(tx)v51D
 case 'v54ConfirmPermanent':{
  const pos=db.transactions.findIndex(t=>t.id===id);
  if(pos<0){document.getElementById('v54-delete-layer')?.remove();closeModal();toast('Ese movimiento ya no está en el libro.');break;}
+ if(isLoanOrigination(db.transactions[pos]))break;
  if(!confirm('Confirmación final: ¿eliminar definitivamente este movimiento y recalcular sus saldos? Esta acción no se podrá restaurar desde Papelera.'))break;
  const deleted=db.transactions[pos],isPersonal=['personal_issue','personal_settlement'].includes(deleted.type);
  const removeEntry=()=>{
@@ -8151,6 +8211,11 @@ document.addEventListener('change',async e=>{
 
 document.addEventListener('submit',e=>{let form=e.target;if(!['personalTxEditForm','bankForm','categoryForm','accountForm','cardForm','loanForm','recurringForm','budgetForm','transactionForm','settingsForm','certificateForm','benefitRuleForm','annualFeeForm','rewardReceivedForm','perkUsageForm','personalForm','personalPaymentForm','benefitLedgerForm','recurringPaymentConfirmForm'].includes(form.id))return;e.preventDefault();let v=fromForm(form),id=form.dataset.id;
 const cardBefore=form.id==='cardForm'?JSON.parse(JSON.stringify(db.cards)):null;
+const loanBefore=form.id==='loanForm'?{
+ loans:JSON.parse(JSON.stringify(db.loans)),transactions:db.transactions.slice(),
+ auditLog:db.auditLog?.slice(),recordSnapshots:db.recordSnapshots?.slice()
+}:null;
+const restoreLoan=()=>{Object.assign(db,loanBefore);v99Invalidate()};
 try{
  if(form.id==='recurringPaymentConfirmForm'){executeRecurringPayment(v);if(form.dataset.pendingId)db.pendingOperations=db.pendingOperations.filter(p=>p.id!==form.dataset.pendingId);const v156RecurringSaved=persist();closeModal();render();toast('Suscripción pagada y contabilizada.');if(v156RecurringSaved){setTimeout(()=>window.v156TransactionFeedback?.({type:'expense',flowMode:'service',amount:v.amount,currency:db.recurring.find(r=>r.id===v.recurringId)?.currency||'DOP'}),90);}return}
  if(form.id==='personalTxEditForm'){savePersonalTransactionEdit(v,id);return}
@@ -8267,7 +8332,10 @@ case 'certificateForm':{let entry={id:id||uuid(),name:String(v.name||'').trim(),
   try{const p=certProjection(entry);financeSnapshot('certificado',entry.id,{rate:entry.rate,taxPct:entry.taxPct,principal:entry.principal,start:entry.startDate,maturity:entry.maturityDate,capitalMode:entry.capitalMode},{gross:p.gross,tax:p.tax,net:p.net,days:p.days})}catch(_){}
  }
  break}
- case 'loanForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',currency:v.currency,openingMode:v.loanOpeningMode==='existing'?'existing':'new',openingBalanceDate:v.openingBalanceDate||today(),principal:rnd(v.principal),acquiredOn:validAcquiredOn(v.acquiredOn),originationDate:v.originationDate||loan(id)?.originationDate||'',lastPaidDate:v.loanOpeningMode==='existing'?(v.lastPaidDate||loan(id)?.lastPaidDate||''):'',openingDebt:v.loanOpeningMode==='existing'?rnd(v.openingDebt):null,termUnit:v.termUnit||loan(id)?.termUnit||'months',termQuincenas:(v.termUnit||loan(id)?.termUnit)==='fortnights'?Math.floor(num(v.termCount)||num(loan(id)?.termQuincenas)):null,rate:num(v.rate),rateType:v.rateType==='variable'?'variable':'fixed',installmentStyle:v.installmentStyle==='variable'?'variable':'fixed',installmentEffectiveFrom:v.installmentEffectiveFrom||v.firstDue,months:num(v.months),paymentFrequency:v.termUnit==='fortnights'?'semi_monthly':v.paymentFrequency==='semi_monthly'?'semi_monthly':(loan(id)?.paymentFrequency||'monthly'),insuranceKind:v.insuranceKind||'none',firstDue:v.firstDue,insuranceMonthly:v.insuranceKind==='none'?0:rnd(v.insuranceMonthly),monthlyFee:rnd(v.monthlyFee),currentInstallment:rnd(v.currentInstallment),reportedBalance:v.reportedBalance===''?null:rnd(v.reportedBalance),balanceAsOf:v.balanceAsOf||today(),currentRate:num(v.currentRate),rateEffectiveFrom:v.rateEffectiveFrom||today(),postingMode:v.postingMode==='auto'?'auto':'confirm',autoAccountId:v.autoAccountId||'',autoFrom:(loan(id)?.postingMode==='auto'&&loan(id)?.autoFrom)?loan(id).autoFrom:today()};if(entry.installmentStyle==='variable'&&entry.postingMode==='auto')throw Error('Una cuota variable requiere confirmación manual antes de afectar tu saldo.');if(entry.currentInstallment<0)throw Error('La cuota de capital e interés no puede ser negativa.');if(entry.postingMode==='auto'&&(!account(entry.autoAccountId)||account(entry.autoAccountId).currency!==entry.currency))throw Error('Para un préstamo automático elige una cuenta de débito de la misma moneda.');if(!entry.name||!bank(entry.bankId)||entry.principal<=0)throw Error('El nombre, institución y capital original son obligatorios.');if(entry.openingMode==='existing'&&(entry.openingDebt===null||entry.openingDebt<0||entry.openingDebt>entry.principal))throw Error('El saldo actual debe estar entre cero y el capital original.');if(entry.openingMode==='existing'){if(!entry.originationDate||!entry.lastPaidDate)throw Error('Indica la primera y la última cuota pagada.');if(entry.originationDate>entry.lastPaidDate||entry.lastPaidDate>entry.openingBalanceDate||entry.lastPaidDate>today())throw Error('La última cuota pagada debe ser posterior o igual a la primera y no puede ser futura.');if(entry.firstDue!==entry.originationDate&&(!loan(id)||!loanTransactions(id).length))throw Error('La primera cuota pagada debe iniciar el calendario del préstamo.');}if(entry.termUnit==='fortnights'&&(!entry.termQuincenas||entry.termQuincenas>1200))throw Error('Indica una cantidad válida de quincenas.');let prev=loan(id);if(prev&&loanTransactions(id).length&&(prev.currency!==entry.currency||num(prev.principal)!==entry.principal||num(prev.rate)!==entry.rate||num(prev.months)!==entry.months||prev.firstDue!==entry.firstDue||v49LoanPeriodCount(prev)!==v49LoanPeriodCount(entry)||v49LoanPeriodsPerMonth(prev)!==v49LoanPeriodsPerMonth(entry)||String(prev.openingDebt??'')!==String(entry.openingDebt??'')))throw Error('El plan original está protegido cuando existen pagos. Solo puedes editar cuota vigente, seguros, cargos o conciliación.');if(id){let changed=['currentRate','insuranceKind','insuranceMonthly','monthlyFee','currentInstallment','postingMode','autoAccountId'].some(k=>['postingMode','autoAccountId'].includes(k)?String(prev[k]||'')!==String(entry[k]||''):num(prev[k]??(k==='currentRate'?prev.rate:0))!==num(entry[k]));let revisions=Array.isArray(prev.installmentHistory)?prev.installmentHistory.map(x=>({...x})):[];
+ case 'loanForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',currency:v.currency,openingMode:v.loanOpeningMode==='existing'?'existing':'new',openingBalanceDate:v.openingBalanceDate||today(),principal:rnd(v.principal),acquiredOn:validAcquiredOn(v.acquiredOn),originationDate:v.originationDate||loan(id)?.originationDate||'',lastPaidDate:v.loanOpeningMode==='existing'?(v.lastPaidDate||loan(id)?.lastPaidDate||''):'',openingDebt:v.loanOpeningMode==='existing'?rnd(v.openingDebt):null,termUnit:v.termUnit||loan(id)?.termUnit||'months',termQuincenas:(v.termUnit||loan(id)?.termUnit)==='fortnights'?Math.floor(num(v.termCount)||num(loan(id)?.termQuincenas)):null,rate:num(v.rate),rateType:v.rateType==='variable'?'variable':'fixed',installmentStyle:v.installmentStyle==='variable'?'variable':'fixed',installmentEffectiveFrom:v.installmentEffectiveFrom||v.firstDue,months:num(v.months),paymentFrequency:v.termUnit==='fortnights'?'semi_monthly':v.paymentFrequency==='semi_monthly'?'semi_monthly':(loan(id)?.paymentFrequency||'monthly'),insuranceKind:v.insuranceKind||'none',firstDue:v.firstDue,insuranceMonthly:v.insuranceKind==='none'?0:rnd(v.insuranceMonthly),monthlyFee:rnd(v.monthlyFee),currentInstallment:rnd(v.currentInstallment),reportedBalance:v.reportedBalance===''?null:rnd(v.reportedBalance),balanceAsOf:v.balanceAsOf||today(),currentRate:num(v.currentRate),rateEffectiveFrom:v.rateEffectiveFrom||today(),postingMode:v.postingMode==='auto'?'auto':'confirm',autoAccountId:v.autoAccountId||'',autoFrom:(loan(id)?.postingMode==='auto'&&loan(id)?.autoFrom)?loan(id).autoFrom:today()};if(entry.installmentStyle==='variable'&&entry.postingMode==='auto')throw Error('Una cuota variable requiere confirmación manual antes de afectar tu saldo.');if(entry.currentInstallment<0)throw Error('La cuota de capital e interés no puede ser negativa.');if(entry.postingMode==='auto'&&(!account(entry.autoAccountId)||account(entry.autoAccountId).currency!==entry.currency))throw Error('Para un préstamo automático elige una cuenta de débito de la misma moneda.');if(!entry.name||!bank(entry.bankId)||entry.principal<=0)throw Error('El nombre, institución y capital original son obligatorios.');if(entry.openingMode==='existing'&&(entry.openingDebt===null||entry.openingDebt<0||entry.openingDebt>entry.principal))throw Error('El saldo actual debe estar entre cero y el capital original.');if(entry.openingMode==='existing'){if(!entry.originationDate||!entry.lastPaidDate)throw Error('Indica la primera y la última cuota pagada.');if(entry.originationDate>entry.lastPaidDate||entry.lastPaidDate>entry.openingBalanceDate||entry.lastPaidDate>today())throw Error('La última cuota pagada debe ser posterior o igual a la primera y no puede ser futura.');if(entry.firstDue!==entry.originationDate&&(!loan(id)||!loanTransactions(id).length))throw Error('La primera cuota pagada debe iniciar el calendario del préstamo.');}if(entry.termUnit==='fortnights'&&(!entry.termQuincenas||entry.termQuincenas>1200))throw Error('Indica una cantidad válida de quincenas.');let prev=loan(id);
+entry.loanKind=(v.loanKind||prev?.loanKind)==='consumption'?'consumption':'normal';
+const origination=prepareLoanOrigination(entry,v);
+if(prev&&loanTransactions(id).length&&(prev.currency!==entry.currency||num(prev.principal)!==entry.principal||num(prev.rate)!==entry.rate||num(prev.months)!==entry.months||prev.firstDue!==entry.firstDue||v49LoanPeriodCount(prev)!==v49LoanPeriodCount(entry)||v49LoanPeriodsPerMonth(prev)!==v49LoanPeriodsPerMonth(entry)||String(prev.openingDebt??'')!==String(entry.openingDebt??'')))throw Error('El plan original está protegido cuando existen pagos. Solo puedes editar cuota vigente, seguros, cargos o conciliación.');if(id){let changed=['currentRate','insuranceKind','insuranceMonthly','monthlyFee','currentInstallment','postingMode','autoAccountId'].some(k=>['postingMode','autoAccountId'].includes(k)?String(prev[k]||'')!==String(entry[k]||''):num(prev[k]??(k==='currentRate'?prev.rate:0))!==num(entry[k]));let revisions=Array.isArray(prev.installmentHistory)?prev.installmentHistory.map(x=>({...x})):[];
 const amountChanged=Math.abs(num(prev.currentInstallment)-entry.currentInstallment)>.005 || (prev.installmentStyle||'fixed')!==entry.installmentStyle;
 if(amountChanged){
  if(loanTransactions(id).length&&entry.installmentEffectiveFrom<today())throw Error('La nueva cuota debe comenzar en una fecha futura; no se modifican pagos históricos.');
@@ -8275,7 +8343,13 @@ if(amountChanged){
  revisions.push({effectiveFrom:entry.installmentEffectiveFrom,amount:entry.currentInstallment,style:entry.installmentStyle,recordedAt:new Date().toISOString()});
  }else entry.installmentEffectiveFrom=prev.installmentEffectiveFrom||entry.installmentEffectiveFrom;
  entry.installmentHistory=revisions;
- let changes=Array.isArray(prev.conditionHistory)?prev.conditionHistory:[];if(changed)changes.push({at:new Date().toISOString(),effectiveFrom:entry.rateEffectiveFrom,fromRate:num(prev.currentRate??prev.rate),toRate:entry.currentRate,fromInsurance:num(prev.insuranceMonthly),toInsurance:entry.insuranceMonthly,fromFee:num(prev.monthlyFee),toFee:entry.monthlyFee,fromInstallment:num(prev.currentInstallment),toInstallment:entry.currentInstallment,fromPostingMode:prev.postingMode||'confirm',toPostingMode:entry.postingMode,fromAccountId:prev.autoAccountId||'',toAccountId:entry.autoAccountId||''});financeAuditDiff('prestamo',prev.id,prev,entry,['name','rate','currentRate','rateEffectiveFrom','currentInstallment','insuranceMonthly','monthlyFee','postingMode']);Object.assign(prev,entry,{conditionHistory:changes})}else{db.loans.push({...entry,installmentHistory:entry.currentInstallment>0?[{effectiveFrom:entry.installmentEffectiveFrom,amount:entry.currentInstallment,style:entry.installmentStyle,recordedAt:new Date().toISOString()}]:[],conditionHistory:[]});try{const o=fullOriginalLoan(entry);financeSnapshot('prestamo',entry.id,{principal:entry.principal,rate:entry.rate,currentRate:entry.currentRate,rateEffectiveFrom:entry.rateEffectiveFrom,months:entry.months,paymentFrequency:entry.paymentFrequency,insuranceMonthly:entry.insuranceMonthly,monthlyFee:entry.monthlyFee,firstDue:entry.firstDue},{installment:o.installment,interest:o.interest,periods:o.rows.length})}catch(_){}}break}
+ let changes=Array.isArray(prev.conditionHistory)?prev.conditionHistory:[];if(changed)changes.push({at:new Date().toISOString(),effectiveFrom:entry.rateEffectiveFrom,fromRate:num(prev.currentRate??prev.rate),toRate:entry.currentRate,fromInsurance:num(prev.insuranceMonthly),toInsurance:entry.insuranceMonthly,fromFee:num(prev.monthlyFee),toFee:entry.monthlyFee,fromInstallment:num(prev.currentInstallment),toInstallment:entry.currentInstallment,fromPostingMode:prev.postingMode||'confirm',toPostingMode:entry.postingMode,fromAccountId:prev.autoAccountId||'',toAccountId:entry.autoAccountId||''});financeAuditDiff('prestamo',prev.id,prev,entry,['name','rate','currentRate','rateEffectiveFrom','currentInstallment','insuranceMonthly','monthlyFee','postingMode']);Object.assign(prev,entry,{conditionHistory:changes})}else{db.loans.push({...entry,installmentHistory:entry.currentInstallment>0?[{effectiveFrom:entry.installmentEffectiveFrom,amount:entry.currentInstallment,style:entry.installmentStyle,recordedAt:new Date().toISOString()}]:[],conditionHistory:[]});try{const o=fullOriginalLoan(entry);financeSnapshot('prestamo',entry.id,{principal:entry.principal,rate:entry.rate,currentRate:entry.currentRate,rateEffectiveFrom:entry.rateEffectiveFrom,months:entry.months,paymentFrequency:entry.paymentFrequency,insuranceMonthly:entry.insuranceMonthly,monthlyFee:entry.monthlyFee,firstDue:entry.firstDue},{installment:o.installment,interest:o.interest,periods:o.rows.length})}catch(_){}}
+ if(origination){
+  const index=db.transactions.findIndex(t=>t.id===origination.id);
+  if(index<0)db.transactions.push(origination);
+  else db.transactions[index]=origination;
+ }
+ break}
 case 'recurringForm':{let [kind,src]=String(v.source).split(':'),a=kind==='account'?account(src):null,c=kind==='card'?card(src):null;if(!a&&!c||a?.archived||c?.archived||a&&bank(a.bankId)?.archived||c&&bank(c.bankId)?.archived)throw Error('Selecciona una cuenta o tarjeta activa de pago.');if(a&&a.currency!==v.currency)throw Error(`La cuenta ${a.name} trabaja en ${a.currency}. Selecciona esa moneda o cambia de fuente.`);let entry={id:id||uuid(),name:v.name.trim(),iconId:v41ValidIcon(v.serviceIcon),iconDataUrl:v45SafeIconData(v.serviceIconData||''),category:v.category,subcategory:v.subcategory||'',amount:rnd(v.amount),currency:v.currency,source:v.source,frequency:v.frequency,nextDue:v.nextDue,billingDay:(db.recurring.find(r=>r.id===id)&&db.recurring.find(r=>r.id===id).nextDue===v.nextDue&&db.recurring.find(r=>r.id===id).frequency===v.frequency)?(db.recurring.find(r=>r.id===id).billingDay||dateObj(v.nextDue).getDate()):dateObj(v.nextDue).getDate(),active:v.active==='true',postingMode:v.postingMode==='auto'?'auto':'confirm',autoFrom:(db.recurring.find(r=>r.id===id)?.postingMode==='auto'&&db.recurring.find(r=>r.id===id)?.autoFrom)?db.recurring.find(r=>r.id===id).autoFrom:today()};if(entry.amount<=0||!entry.name)throw Error('El nombre y el importe positivo son obligatorios.');if(!Number.isFinite(entry.amount)||!/^\d{4}-\d{2}-\d{2}$/.test(entry.nextDue)||!Number.isFinite(Date.parse(entry.nextDue+'T12:00:00')))throw Error('Revisa importe y próximo vencimiento.');if(!['weekly','monthly','quarterly','annual'].includes(entry.frequency))throw Error('Frecuencia no válida.');if(entry.postingMode==='auto'&&entry.nextDue<today())throw Error('Para el registro automático, el próximo vencimiento debe ser hoy o una fecha posterior.');if(id){let before=db.recurring.find(r=>r.id===id),versions=before?.conditionHistory||[];if(before&&['amount','currency','source','frequency','postingMode','category','subcategory','iconId','active'].some(k=>String(before[k]??'')!==String(entry[k]??'')))versions.push({at:new Date().toISOString(),effectiveFrom:today(),previous:{...before,conditionHistory:undefined},next:{...entry}});Object.assign(before,entry,{conditionHistory:versions});}else db.recurring.push({...entry,conditionHistory:[]});break}
 case 'budgetForm':{let amount=rnd(v.amount),effectiveFrom=String(v.effectiveMonth||ui.month);if(amount<0||!Number.isFinite(amount)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(effectiveFrom))throw Error('Importe o mes de vigencia inválidos.');let versions=ensureBudgetVersions(),sub=v.subcategory||'',prior=versions.find(b=>b.category===v.category&&(b.subcategory||'')===sub&&b.effectiveFrom===effectiveFrom);let entry={id:prior?.id||uuid(),category:v.category,subcategory:sub,amount,effectiveFrom,createdAt:new Date().toISOString(),legacy:false};if(prior)Object.assign(prior,entry);else versions.push(entry);ui.month=effectiveFrom;break}
 
@@ -8283,7 +8357,7 @@ case 'transactionForm':saveTx(v,id||'');return;
 case 'settingsForm':if(!(num(v.fx)>0)||num(v.transferTaxPct)<0||num(v.transferTaxPct)>100)throw Error('Revisa la tasa de cambio y el impuesto sobre transferencias.');
  {let overridden=Math.abs(num(v.fx)-num(db.settings.fx))>0.00001;if(overridden)financeAudit('configuración','tasa de cambio','edición',{fx:db.settings.fx,fuente:db.settings.fxSource||null},{fx:num(v.fx),fuente:'Tasa introducida manualmente'});db.settings.fx=num(v.fx);if(overridden){db.settings.fxAutoEnabled=false;db.settings.fxSource='Tasa introducida manualmente';db.settings.fxFetchedAt='';db.settings.fxRateDate='';}db.settings.fxAcknowledged=true;}
  if(!(num(v.lbtrFeeDOP)>=0)||!(num(v.lbtrFeeUSD)>=0))throw Error('El cargo LBTR debe ser un importe válido no negativo.');db.settings.lbtrFeeDOP=rnd(num(v.lbtrFeeDOP));db.settings.lbtrFeeUSD=rnd(num(v.lbtrFeeUSD));db.settings.transferTaxPct=num(v.transferTaxPct);db.settings.transferFeeDOP=0;db.settings.transferFeeUSD=0;break;
-}if(form.dataset.pendingId)db.pendingOperations=db.pendingOperations.filter(p=>p.id!==form.dataset.pendingId);if(form.id==='cardForm'){if(!persist()){db.cards=cardBefore;showError('No se pudo guardar la tarjeta en un entorno conectado. Ningún cambio fue confirmado; revisa tu sesión y la sincronización.');return;}}else persist();closeModal();render();toast('Registro guardado correctamente.')}catch(ex){if(form.id==='cardForm'&&cardBefore)db.cards=cardBefore;showError(ex.message||'No se pudo guardar. Revisa los campos.')}});
+}if(form.dataset.pendingId)db.pendingOperations=db.pendingOperations.filter(p=>p.id!==form.dataset.pendingId);if(form.id==='cardForm'){if(!persist()){db.cards=cardBefore;showError('No se pudo guardar la tarjeta en un entorno conectado. Ningún cambio fue confirmado; revisa tu sesión y la sincronización.');return;}}else if(loanBefore&&!persist()){restoreLoan();showError('No se pudo guardar el préstamo. Revisa tu sesión y la sincronización.');return;}else if(!loanBefore)persist();closeModal();render();toast('Registro guardado correctamente.')}catch(ex){if(form.id==='cardForm'&&cardBefore)db.cards=cardBefore;if(loanBefore)restoreLoan();showError(ex.message||'No se pudo guardar. Revisa los campos.')}});
 document.addEventListener('change',e=>{let t=e.target;
 if(t.id==='personalCurrency'&&t.form?.id==='personalForm'){
  let target=t.form.querySelector('#personalInstrument');
@@ -8659,7 +8733,7 @@ function v31LogAudit(action,subject,description){const s=v31Ensure();s.audit.uns
 function v31BeforePersist(){const s=v31Ensure(),now=v31Tracked(),events=[];for(const k of Object.keys(now)){const old=v31AuditBaseline[k]||{},cur=now[k]||{};for(const id of Object.keys(cur))if(!(id in old))events.push(['Creación',k,id]);else if(cur[id]!==old[id])events.push(['Modificación',k,id]);for(const id of Object.keys(old))if(!(id in cur))events.push(['Eliminación',k,id]);}if(events.length>35){v31LogAudit('Actualización masiva','Datos',events.length+' registros cambiaron. Revisar un punto de recuperación si no era esperado.')}else for(const [action,k,id] of events)v31LogAudit(action,k,id);v31AuditBaseline=now;}
 
 /* Impacto bancario real por movimiento: no contabilizar dos veces capital, impuestos ni cargos. */
-function v31BankImpact(t,a){if(!t||!a)return 0;if(t.type==='card_advance')return t.toAccountId===a.id?num(t.advanceNet):0;let v=num(t.amount),src=num(t.sourceAmount||t.amount),id=a.id,fee=num(t.paymentTax)+num(t.paymentFee);if(t.accountId===id){switch(t.type){case 'income':case 'bank_reward':return v;case 'adjustment':return v;case 'certificate_funding':return -v;case 'certificate_redemption':return v;case 'expense':return -(v+fee);case 'card_payment':case 'loan_payment':return -(src+fee);case 'transfer':return -(v+num(t.transferFee));case 'personal_issue':{let l=personalLoan(t.personalLoanId);return l?(l.direction==='borrowed'?v:-v):0;}case 'personal_settlement':{let l=personalLoan(t.personalLoanId);return l?(l.direction==='lent'?v:-v):0;}}}
+function v31BankImpact(t,a){if(!t||!a)return 0;if(t.type==='card_advance')return t.toAccountId===a.id?num(t.advanceNet):0;let v=num(t.amount),src=num(t.sourceAmount||t.amount),id=a.id,fee=num(t.paymentTax)+num(t.paymentFee);if(t.accountId===id){switch(t.type){case 'income':case 'bank_reward':case 'loan_disbursement':return v;case 'adjustment':return v;case 'certificate_funding':return -v;case 'certificate_redemption':return v;case 'expense':return -(v+fee);case 'card_payment':case 'loan_payment':return -(src+fee);case 'transfer':return -(v+num(t.transferFee));case 'personal_issue':{let l=personalLoan(t.personalLoanId);return l?(l.direction==='borrowed'?v:-v):0;}case 'personal_settlement':{let l=personalLoan(t.personalLoanId);return l?(l.direction==='lent'?v:-v):0;}}}
  if(t.type==='transfer'&&t.toAccountId===id)return num(t.targetAmount||v);
  return 0;
 }
@@ -10539,7 +10613,7 @@ document.addEventListener('click',event=>{const el=event.target.closest?.('[data
 const V_EXP_FIXED=new Set(['Vivienda','Servicios básicos','Seguros','Educación','Suscripciones','Deudas e intereses','Impuestos y comisiones']);
 const vExpFixedPart=(month,category,amount)=>V_EXP_FIXED.has(category)?num(amount):num(month.payFixed[category]);
 const V_EXP_PAYROLL_NAME={'AFP (Pensiones)':'AFP · pensiones','SFS (Salud)':'Seguro médico (SFS / ARS)','ISR (Impuesto)':'ISR · impuesto sobre la renta'};
-const V_EXP_METHOD_MAP={'Tarjetas de crédito':'Tarjetas de crédito','Cuentas y efectivo':'Cuentas y efectivo','Costos de tarjetas':'Costos de tarjetas','Costos de préstamos':'Costos de préstamos','Costos del pago de préstamo':'Costos de préstamos','Costos del pago de tarjeta':'Costos del pago de tarjeta','Costos de la operación':'Costos de la operación','Costos de transferencia':'Costos de la operación'};
+const V_EXP_METHOD_MAP={'Préstamos de consumo':'Préstamos de consumo','Tarjetas de crédito':'Tarjetas de crédito','Cuentas y efectivo':'Cuentas y efectivo','Costos de tarjetas':'Costos de tarjetas','Costos de préstamos':'Costos de préstamos','Costos del pago de préstamo':'Costos de préstamos','Costos del pago de tarjeta':'Costos del pago de tarjeta','Costos de la operación':'Costos de la operación','Costos de transferencia':'Costos de la operación'};
 const V_EXP_MEMO=new Map();
 function vExpMonth(m){
  let sig=0;for(const t of db.transactions||[]){const ps=t.payrollSnapshot;if(ps&&String(t.date||'').startsWith(m))sig+=num(t.amount)+num(ps.afp)*3+num(ps.sfs)*5+num(ps.isr)*7+num(ps.generalOther)*11+(ps.companyItems||[]).reduce((a,c)=>a+num(c.amount)*13+num(c.interest)*17,0)}
@@ -12728,7 +12802,10 @@ let v55DetailHtml=null;
    const render=()=>{const bk=bank(v1110Val(f,'bankId')),cur=v1110Val(f,'currency')||'DOP',n=k=>num(v1110Val(f,k));
     const unit={months:'meses',years:'años',fortnights:'quincenas'}[v1110Val(f,'termUnit')]||'meses';
     const fd=v1110Val(f,'firstDue')||v1110Val(f,'originationDate'),inst=n('currentInstallment');
-    const rows=[['Estado',v1110Val(f,'loanOpeningMode')==='existing'?'Ya iniciado':'Nuevo','',1],['Moneda',cur,'currency',0],['Tasa de interés',(v1110Val(f,'rateType')==='variable'?'Variable':'Fija')+' · '+n('rate')+'% anual','rate',0],['Seguro',v1110Val(f,'insuranceKind')!=='none'?'Sí':'No','insuranceKind',0],['Plazo',n('termCount')+' '+unit,'termCount',1],['Frecuencia',String(v1110Txt(f,'paymentFrequency')).split(' · ')[0],'paymentFrequency',1],['Primera cuota',fd?v1110Date(fd):'—','',1],['Cuota exacta',inst>0?v1110Money(inst,cur,2):'Cálculo automático','currentInstallment',1],['Pagos',v1110Val(f,'postingMode')==='auto'?'Automático':'Confirmación manual','postingMode',1]];
+    const kind=v1110Val(f,'loanKind');
+    const rows=[['Tipo de préstamo',LOAN_KIND_LABELS[kind],'loanKind',0],
+     ...(kind==='consumption'?[['Consumo',v1110Val(f,'consumptionCategory')+' · '+v1110Val(f,'consumptionSubcategory'),'consumptionCategory',0],['Adquisición',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:v1110Val(f,'disbursementAccountId')?[['Cuenta de desembolso',v1110Txt(f,'disbursementAccountId'),'disbursementAccountId',0],['Desembolso',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:[]),
+     ['Estado',v1110Val(f,'loanOpeningMode')==='existing'?'Ya iniciado':'Nuevo','',1],['Moneda',cur,'currency',0],['Tasa de interés',(v1110Val(f,'rateType')==='variable'?'Variable':'Fija')+' · '+n('rate')+'% anual','rate',0],['Seguro',v1110Val(f,'insuranceKind')!=='none'?'Sí':'No','insuranceKind',0],['Plazo',n('termCount')+' '+unit,'termCount',1],['Frecuencia',String(v1110Txt(f,'paymentFrequency')).split(' · ')[0],'paymentFrequency',1],['Primera cuota',fd?v1110Date(fd):'—','',1],['Cuota exacta',inst>0?v1110Money(inst,cur,2):'Cálculo automático','currentInstallment',1],['Pagos',v1110Val(f,'postingMode')==='auto'?'Automático':'Confirmación manual','postingMode',1]];
     conf.innerHTML=`<h3 class="v1110-ct">Confirma tu préstamo</h3><p class="v1110-lead">Revisa los datos antes de crearlo.</p>`+v1110Hero(bk?bankLogoMark(bk,'v1110-logo'):`<span class="v1110-logo v1110-glyph">${v1110Ico('building')}</span>`,bk?.name||'Institución',v1110Val(f,'name')||'Préstamo','<small>Capital original</small><b>'+v1110Esc(v1110Money(n('principal'),cur,0))+'</b>','v1110-hero-div')+v1110Rows(rows)};
    new MutationObserver(()=>{if(!panel.hidden)render()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
    conf.addEventListener('click',e=>{const b=e.target.closest('.v1110-edit');if(!b)return;e.preventDefault();f._v83Switch?.(+b.dataset.editStep||0);const t=b.dataset.editField&&q(b.dataset.editField);setTimeout(()=>{const el=t&&(t._tw||t);try{el?.focus?.({preventScroll:true})}catch(_){}},80)})}
@@ -13858,7 +13935,7 @@ loanForm=function(id,preBank){
  const panels=[...grid.querySelectorAll(':scope > .v83-loan-form-panel')];if(panels.length!==3)return;
  const oldNav=grid.querySelector(':scope > .v83-form-nav'),oldActions=form.querySelector(':scope > .v83-form-navigation');
  if(!oldNav||!oldActions)return;
- const previous=id?loan(id):null;
+ const previous=id?loan(id):null,origination=loanOrigination(id);
  const hasPayments=Boolean(id&&loanTransactions(id).length);
  const upcomingStart=hasPayments?loanAccounting(previous).next:null;
  const firstEffective=upcomingStart&&upcomingStart>today()?upcomingStart:today();
@@ -13905,7 +13982,32 @@ loanForm=function(id,preBank){
  // 01 — Identificación, tasa y cobertura. El seguro siempre se ve desde el principio.
  append(panels[0],stepIntro('01 / 03','CONDICIONES DEL CONTRATO','Primero, las condiciones.','Indica con quién tienes el préstamo, el interés y si incluye seguro.'));
  const identity=section('01','Identificación','Los datos para reconocer correctamente el contrato.');
- append(identity,row(name,bank),row(currency,acquired));append(panels[0],identity);
+ const loanKind=node('div','',formSelect('loanKind','Tipo de préstamo',Object.entries(LOAN_KIND_LABELS),previous?.loanKind||'normal',origination?'disabled':''));
+ const consumption=node('div','v87-field-grid',
+  formSelect('consumptionCategory','Categoría de consumo',[['','Selecciona la categoría']])+
+  formSelect('consumptionSubcategory','Subcategoría de consumo',[['','Selecciona la subcategoría']]));
+ const disbursement=node('div','',formSelect('disbursementAccountId','Cuenta que recibió el desembolso',[['','Sin registrar desembolso']]));
+ const financedDate=node('div','',formItem('financedOn','Fecha de adquisición',origination?.date||today(),'date','max="'+today()+'"'));
+ const loanKindNote=node('p','v87-inline-note');
+ append(identity,loanKind,row(name,bank),row(currency,acquired),consumption,disbursement,financedDate,loanKindNote);
+ append(panels[0],identity);
+ const selection=form.elements;
+ const consumptionOptions=loanConsumptionCategories();
+ if(origination?.loanAcquisition){
+  const subs=consumptionOptions[origination.category]||[];
+  consumptionOptions[origination.category]=[...new Set([...subs,origination.subcategory])];
+ }
+ const fillLoanSelect=(select,options,value)=>select.replaceChildren(...options.map(([key,label])=>new Option(label,key,false,key===value)));
+ fillLoanSelect(selection.consumptionCategory,[['','Selecciona la categoría'],...Object.keys(consumptionOptions).map(x=>[x,x])],origination?.category);
+ const refreshSubcategories=value=>fillLoanSelect(selection.consumptionSubcategory,
+  [['','Selecciona la subcategoría'],...(consumptionOptions[selection.consumptionCategory.value]||[]).map(x=>[x,x])],value);
+ const refreshDisbursement=value=>fillLoanSelect(selection.disbursementAccountId,[
+  ['','Sin registrar desembolso'],...db.accounts.filter(a=>a.currency===selection.currency.value&&(!a.archived||a.id===origination?.accountId)).map(a=>[a.id,a.name])
+ ],value);
+ refreshSubcategories(origination?.subcategory);
+ refreshDisbursement(origination?.accountId);
+ selection.consumptionCategory.addEventListener('change',()=>refreshSubcategories(''));
+ selection.currency.addEventListener('change',()=>refreshDisbursement(selection.disbursementAccountId.value));
  const interest=section('02','Tasa de interés','La tasa anual es parte fundamental del contrato.');
  if(rate?.querySelector('.filter-label'))rate.querySelector('.filter-label').textContent='Tasa anual pactada (%)';
  if(currentRate?.querySelector('.filter-label'))currentRate.querySelector('.filter-label').textContent='Tasa anual vigente (%)';
@@ -13952,14 +14054,28 @@ loanForm=function(id,preBank){
  const clean=x=>sanitize(String(x??''));
  const update=()=>{
   const e=form.elements;
-  const variable=e.rateType?.value==='variable';
-  const hasHistoricDifferentRate=previous&&Math.abs(num(previous.currentRate??previous.rate)-num(previous.rate))>.001;
+  const isConsumption=e.loanKind.value==='consumption';
+   const hasDisbursement=!isConsumption&&!!e.disbursementAccountId.value;
+   consumption.hidden=!isConsumption;
+   e.consumptionCategory.disabled=e.consumptionSubcategory.disabled=!isConsumption;
+   e.consumptionCategory.required=e.consumptionSubcategory.required=isConsumption;
+   disbursement.hidden=isConsumption;
+   e.disbursementAccountId.disabled=isConsumption;
+   financedDate.hidden=!(isConsumption||hasDisbursement);
+   e.financedOn.disabled=financedDate.hidden;
+   e.financedOn.required=!financedDate.hidden;
+   setLabel(financedDate.querySelector('label'),isConsumption?'Fecha de adquisición':'Fecha de desembolso');
+   loanKindNote.textContent=isConsumption
+    ?'El capital original se registra como gasto en la fecha de adquisición.'
+    :'Si el desembolso todavía no figura en el saldo inicial, elige la cuenta que lo recibió.';
+   const variable=e.rateType?.value==='variable';
+   const hasHistoricDifferentRate=previous&&Math.abs(num(previous.currentRate??previous.rate)-num(previous.rate))>.001;
   // For fixed-rate new contracts, never ask twice for the same annual rate.
   if(!variable&&!hasHistoricDifferentRate&&!currentRateEdited&&e.currentRate&&e.rate)e.currentRate.value=e.rate.value;
   if(e.currentRate&&e.rate)e.currentRate.value=e.rate.value;
   if(e.rateEffectiveFrom)e.rateEffectiveFrom.value=previous?.rateEffectiveFrom||today();
   if(e.firstDue){
-   e.firstDue.value=previous&&hasPayments?previous.firstDue:(e.loanOpeningMode?.value==='existing'?(e.originationDate?.value||previous?.firstDue||today()):(previous?.firstDue||v100FirstDue(e.originationDate?.value||today(),e.paymentFrequency?.value||'monthly')));
+   e.firstDue.value=previous&&hasPayments?previous.firstDue:(e.loanOpeningMode?.value==='existing'?(e.originationDate?.value||previous?.firstDue||today()):(previous?.firstDue||v100FirstDue(e.originationDate?.value||(!financedDate.hidden&&e.financedOn.value)||today(),e.paymentFrequency?.value||'monthly')));
   }
   const insured=e.insuranceKind?.value!=='none';
   if(insuranceMonthly){insuranceMonthly.hidden=!insured;if(!insured&&e.insuranceMonthly)e.insuranceMonthly.value='0'}
@@ -13988,7 +14104,9 @@ loanForm=function(id,preBank){
    ['Vencimientos',perMonth===2?'Días 15 y 30':'Mensual'],
    ...(e.loanOpeningMode?.value==='existing'?[['Primera cuota pagada',prettyDate(e.originationDate?.value)],['Última cuota pagada',prettyDate(e.lastPaidDate?.value)]]:[]),
    ...(e.loanOpeningMode?.value==='existing'&&e.originationDate?.value&&e.firstDue?.value&&num(e.principal?.value)>num(e.openingDebt?.value)?(()=>{const tmp={principal:num(e.principal.value),openingMode:'existing',openingDebt:num(e.openingDebt.value),openingBalanceDate:e.openingBalanceDate?.value||today(),lastPaidDate:e.lastPaidDate?.value,firstDue:e.firstDue.value,rate:num(e.rate?.value),currentRate:num(e.currentRate?.value),rateEffectiveFrom:e.rateEffectiveFrom?.value||today(),months:num(e.months?.value),paymentFrequency:e.paymentFrequency?.value,termQuincenas:e.termUnit?.value==='fortnights'?num(e.termCount?.value):null,insuranceMonthly:insurance,monthlyFee:fee,currentInstallment:inst,installmentEffectiveFrom:e.firstDue.value};const h=v88LoanReconstruction(tmp);return [['Cuotas anteriores estimadas',String(h.periods)],['Intereses anteriores calculados',moneyOf(h.interest)],['Saldo según amortización',moneyOf(h.modelBalance)],['Diferencia frente a saldo informado',moneyOf(Math.abs(h.adjustment))],['Capital reducido según banco',moneyOf(h.reduction)]]})():[]),
-   ['Registro de cuotas',e.postingMode?.value==='auto'?'Automático interno':'Confirmación manual']
+   ['Registro de cuotas',e.postingMode?.value==='auto'?'Automático interno':'Confirmación manual'],
+   ['Tipo de préstamo',LOAN_KIND_LABELS[e.loanKind.value]],
+   ...(isConsumption?[['Consumo',e.consumptionCategory.value+' · '+e.consumptionSubcategory.value],['Adquisición',prettyDate(e.financedOn.value)]]:hasDisbursement?[['Cuenta de desembolso',e.disbursementAccountId.selectedOptions[0]?.textContent],['Desembolso',prettyDate(e.financedOn.value)]]:[])
   ];
   summaryGrid.innerHTML=rows.map(([label,value],i)=>`<div class="v87-review-row ${i===5||i===6?'v87-review-emphasis':''}"><span>${clean(label)}</span><strong>${clean(value)}</strong></div>`).join('');
   if(e.installmentEffectiveFrom){e.installmentEffectiveFrom.value=hasPayments?firstEffective:(e.firstDue?.value||today());}
@@ -16720,7 +16838,7 @@ function v216Amounts(start,end,currency=null,confirmedOnly=!!currency){
 }
 /* Historia local: los modelos contables existentes trabajan en su moneda nativa. */
 const vHistConfirmed=t=>!t.deleted&&t.postingStatus!=='pending'&&t.pendingStatus!=='pending';
-const vHistGroups=[['accounts','Cuenta',x=>x.opened],['cards','Tarjeta',x=>x.opened],['loans','Préstamo',x=>x.startDate||x.contractDate],['certificates','Certificado',x=>x.startDate],['personalLoans','Acuerdo',x=>x.date]];
+const vHistGroups=[['accounts','Cuenta',x=>x.opened],['cards','Tarjeta',x=>x.opened],['loans','Préstamo',x=>x.financedOn||x.startDate||x.contractDate],['certificates','Certificado',x=>x.startDate],['personalLoans','Acuerdo',x=>x.date]];
 function vHistAccountBalance(account,date){
  const rows=v99Memo('history:account:'+account.id,()=>v115AccountTransactions(account.id).filter(vHistConfirmed));
  return v102AccountBalanceRaw(account,date,rows);
@@ -19091,7 +19209,7 @@ window.__f360RecurringVisualAdapter={
   'use strict';
   ICONS.list='<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>';
   const state={view:'list',previous:'list',query:'',flow:'all',category:'all',otherCategories:[],product:'all',period:'all',month:null,openFilters:false,selected:null,productType:'cards',limit:35};
-  const INCOMING=new Set(['income','card_refund','card_reward','bank_reward','certificate_interest','certificate_redemption']);
+  const INCOMING=new Set(['income','card_refund','card_reward','bank_reward','certificate_interest','certificate_redemption','loan_disbursement']);
   const OUTGOING=new Set(['expense','card_charge','card_payment','loan_payment','personal_issue','certificate_funding']);
   const SHOW_TABS=[['list','Historial','list'],['summary','Resumen','chart'],['categories','Categorías','grid'],['products','Tarjetas y bancos','card']];
   const safe=x=>sanitize(String(x??''));
