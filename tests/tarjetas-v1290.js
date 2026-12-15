@@ -1,10 +1,10 @@
 /* Regresión focalizada V1290. Ejecutar: node tests/tarjetas-v1290.js
    Requiere Playwright instalado y Chromium disponible. */
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
 const open=require('./harness.js');
 (async()=>{
- const browser=await chromium.launch();
+ const browser=await (process.env.V1290_BROWSER==='webkit'?webkit:chromium).launch();
  const problems=[];
  try{
   for(const [w,h] of [[1440,900],[390,844],[375,667],[360,640]]){
@@ -72,6 +72,31 @@ const open=require('./harness.js');
      return {count:d.transactions.filter(t=>t.cardId===c.id&&t.chargeKind==='annual_fee').length,error:document.querySelector('#annualFeeForm #formError')?.textContent||''};
     });
     assert(duplicates.count===1&&/anualidad.*existe/i.test(duplicates.error),`Duplicado permitido: ${JSON.stringify(duplicates)}`);
+    // Modo informativo: queda en el historial de la tarjeta sin crear movimientos ni cambiar la deuda.
+    {const x=page.locator('#modal-root [data-act="closeModal"]:visible').first();if(await x.count())await x.click();else await page.keyboard.press('Escape');}
+    await page.waitForTimeout(200);
+    const before=await page.evaluate(()=>{const d=window.__T.dbg(),c=d.cards.find(x=>x.name==='Tarjeta V1290');return {tx:d.transactions.length,ids:JSON.stringify(d.transactions.filter(t=>t.cardId===c.id).map(t=>t.id))}});
+    const lastYear=String(new Date().getFullYear()-1);
+    await page.locator('.v1290-secondary[data-act="annualFee"]').click();
+    await page.locator('#annualFeeForm [name="recordMode"]').selectOption('info');
+    assert.match(await page.locator('#annualFeeForm [data-v1290-advice]').first().innerText(),/No registra gasto/);
+    await page.locator('#annualFeeForm [name="annualAmount"]').fill('4500');
+    await page.locator('#annualFeeForm [name="insuranceAmount"]').fill('0');
+    await page.locator('#annualFeeForm [name="date"]').fill(lastYear+'-06-15');
+    await page.locator('#annualFeeForm [type="submit"]').click();
+    await page.waitForTimeout(250);
+    const info=await page.evaluate(()=>{const d=window.__T.dbg(),c=d.cards.find(x=>x.name==='Tarjeta V1290');return {tx:d.transactions.length,ids:JSON.stringify(d.transactions.filter(t=>t.cardId===c.id).map(t=>t.id)),hist:c.annualFeeHistory||[],history:document.querySelector('.v1290-info-history')?.innerText||'',open:!!document.querySelector('#annualFeeForm')}});
+    assert(!info.open&&info.tx===before.tx&&info.ids===before.ids,`Informativo creó movimientos: ${JSON.stringify(info)}`);
+    assert(info.hist.length===1&&info.hist[0].kind==='annual_fee'&&info.hist[0].amount===4500&&info.hist[0].date===lastYear+'-06-15',`Historial informativo: ${JSON.stringify(info.hist)}`);
+    assert(/Historial informativo/.test(info.history),`Historial no visible en la ficha: ${info.history}`);
+    await page.locator('.v1290-secondary[data-act="annualFee"]').click();
+    await page.locator('#annualFeeForm [name="recordMode"]').selectOption('info');
+    await page.locator('#annualFeeForm [name="annualAmount"]').fill('4500');
+    await page.locator('#annualFeeForm [name="insuranceAmount"]').fill('0');
+    await page.locator('#annualFeeForm [name="date"]').fill(lastYear+'-07-01');
+    await page.locator('#annualFeeForm [type="submit"]').click();
+    await page.waitForTimeout(100);
+    assert.match(await page.locator('#annualFeeForm #formError').innerText(),/anualidad.*existe/i,'Duplicado informativo permitido');
     console.log(`OK: ${w}x${h} formulario y cargos`);
    }catch(e){problems.push(`${w}x${h}: ${e.stack||e.message}`);}finally{if(ctx)await ctx.close();}
   }

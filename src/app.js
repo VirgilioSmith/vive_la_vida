@@ -3013,9 +3013,13 @@ function benefits(){
  const rows=cards.map(c=>{const d=benefitBreakdown(c,'DOP',year),u=benefitBreakdown(c,'USD',year);const more=(db.perkUses||[]).filter(x=>x.cardId===c.id&&x.date.startsWith(String(year))).length;return `<div class="benefits-simple-row"><div><strong>${sanitize(c.name)}</strong><small>${sanitize(bankOf(c))} · ${more} beneficio${more===1?'':'s'} adicional${more===1?'':'es'}</small></div><div><small>CASHBACK RD$</small><b>${money(d.credited,'DOP',2)}</b></div><div><small>CASHBACK US$</small><b>${money(u.credited,'USD',2)}</b></div><div><small>NETO RD$</small><b class="${d.net<0?'negative':'positive'}">${money(d.net,'DOP',2)}</b></div><button class="btn sm soft" data-act="manualBenefit" data-id="${c.id}">+ Beneficio</button><button class="btn sm ghost" data-act="goCard" data-id="${c.id}">Ver tarjeta ${icon('arrow')}</button></div>`}).join('');
  return `<div class="section-title"><div><h2>Beneficios y cashback</h2><p>Un registro manual por tarjeta. Sin programas ni estimaciones automáticas.</p></div>${cards.length?`<button class="btn" data-act="manualBenefit" data-id="${cards[0].id}">${icon('plus')} Registrar beneficio</button>`:'<button class="btn" data-act="navigate" data-id="cards">Registrar tarjeta</button>'}</div><div class="grid kpis">${shellKpi('Cashback recibido RD$',money(chargedD,'DOP',2),'Acreditaciones confirmadas','wallet','positive')}${shellKpi('Cashback recibido US$',money(chargedU,'USD',2),'Sin conversión de moneda','wallet','positive')}${shellKpi('Costos cobrados RD$',money(spentD,'DOP',2),'Cargos realmente registrados','receipt')}${shellKpi('Retorno neto RD$',money(chargedD-spentD,'DOP',2),'Cashback menos costos cobrados','chart',chargedD-spentD<0?'negative':'positive')}</div><div class="benefits-manual-totals"><span>Costos en dólares: <b>${money(spentU,'USD',2)}</b></span><span>Retorno neto US$: <b>${money(chargedU-spentU,'USD',2)}</b></span><span>Las anualidades contratadas se muestran en cada tarjeta y no cuentan como gasto hasta cobrarse.</span></div><section class="panel section"><div class="panel-head"><h3>Beneficios por tarjeta</h3><span class="pill">${cards.length} tarjetas</span></div><div class="benefits-simple-list">${rows||'<div class="empty">Registra una tarjeta para empezar a llevar tus beneficios reales.</div>'}</div></section><p class="footnote">Si el cashback se acredita a una tarjeta, disminuye su deuda. Si se deposita en una cuenta, aumenta el saldo de esa cuenta. Los beneficios no monetarios quedan como notas, no como ingresos.</p>`;
 }
+/* Anualidad informativa: historial guardado en la propia tarjeta (annualFeeHistory); no crea movimientos ni afecta gastos, saldos ni deuda. */
+const v1290InfoRows=c=>(Array.isArray(c?.annualFeeHistory)?c.annualFeeHistory:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))&&num(x.amount)>0);
+const v1290AnnualIn=(c,y)=>db.transactions.some(x=>x.cardId===c.id&&x.chargeKind==='annual_fee'&&['card_charge','expense'].includes(x.type)&&String(x.date||'').startsWith(y))||v1290InfoRows(c).some(x=>x.kind==='annual_fee'&&x.date.startsWith(y));
+const V1290_MODE_COPY={formal:'Estos cargos aumentan la deuda y registran el gasto. Después utiliza <b>Registrar pago</b> para reducirla sin duplicar gastos.',info:'Solo queda en el historial de anualidad de la tarjeta. <b>No</b> registra gasto ni cambia la deuda, los saldos ni tus reportes.'};
 function annualFeeForm(id){
  const c=card(id);if(!c)return;
- const year=String(nowYear()),already=db.transactions.some(x=>x.cardId===c.id&&x.chargeKind==='annual_fee'&&['card_charge','expense'].includes(x.type)&&String(x.date||'').startsWith(year));
+ const year=String(nowYear()),already=v1290AnnualIn(c,year);
  const cc=c.annualFeeCurrency||(num(c.annualFeeUSD)&&!num(c.annualFeeDOP)?'USD':'DOP'),amount=already?0:num(c.annualFeeAmount??(num(c.annualFeeDOP)||num(c.annualFeeUSD)));
  const chargeBody=isMobileViewport()?`<div class="form-full v1300-intro">
  <span class="v1300-kicker">TARJETAS <span aria-hidden="true">/</span> CARGOS REALES</span>
@@ -3024,6 +3028,7 @@ function annualFeeForm(id){
  <small>Anualidad y seguro se contabilizan por separado.</small>
  </div>
  <input type="hidden" name="cardId" value="${sanitize(c.id)}">
+ ${formSelect('recordMode','¿Cómo registrarlo?',[['formal','Formal · registra el gasto y la deuda'],['info','Informativo · solo historial, sin gasto']],'formal','id="v1290RecordMode"')}
  <section class="form-full v1300-charge-card" aria-label="Anualidad de tarjeta">
   <div class="v1300-charge-heading"><span class="v1300-step">01</span><div><strong>Anualidad</strong><small>Un solo cargo anual por tarjeta</small></div></div>
   <div class="v1300-charge-fields">
@@ -3040,19 +3045,20 @@ function annualFeeForm(id){
   </div>
  </section>
  <div class="form-full v1300-date-card">
-  <div class="v1300-date-heading"><strong>Fecha del cargo</strong><small>Fecha en que se generó la deuda</small></div>
+  <div class="v1300-date-heading"><strong>Fecha del cargo</strong><small data-v1290-date>Fecha en que se generó la deuda</small></div>
   ${formItem('date','Fecha del cargo real',today(),'date','required max="'+today()+'"')}
  </div>
  <div class="form-full v1290-total v1300-summary" id="v1290Total" aria-live="polite"></div>
- <p class="form-full v1300-advice"><span aria-hidden="true">i</span><span>Estos cargos aumentan la deuda y registran el gasto. Después utiliza <b>Registrar pago</b> para reducirla sin duplicar gastos.</span></p>`:`<div class="form-full v1290-intro"><strong>Anualidad y seguros</strong><p>Se registran separados y se suman en el total anual.</p></div>
+ <p class="form-full v1300-advice"><span aria-hidden="true">i</span><span data-v1290-advice>${V1290_MODE_COPY.formal}</span></p>`:`<div class="form-full v1290-intro"><strong>Anualidad y seguros</strong><p>Se registran separados y se suman en el total anual.</p></div>
  <input type="hidden" name="cardId" value="${sanitize(c.id)}">
+ ${formSelect('recordMode','¿Cómo registrarlo?',[['formal','Formal · registra el gasto y la deuda'],['info','Informativo · solo historial, sin gasto']],'formal','id="v1290RecordMode"')}
  ${formItem('annualAmount','Anualidad de la tarjeta',amount,'number','required min="0" step="0.01"')}
  ${formSelect('annualCurrency','Moneda de anualidad',[['DOP','RD$'],['USD','US$']],cc)}
  ${formItem('insuranceAmount','Seguro de la tarjeta',0,'number','required min="0" step="0.01"')}
  ${formSelect('insuranceCurrency','Moneda de seguro',[['DOP','RD$'],['USD','US$']],cc)}
  ${formItem('date','Fecha del cargo real',today(),'date','required max="'+today()+'"')}
  <div class="form-full v1290-total" id="v1290Total" aria-live="polite"></div>
- ${para('El cargo aumenta la deuda y registra el gasto. Al pagarlo, utiliza Registrar pago para reducir la deuda sin duplicar gastos. Si el seguro es mensual, registra cada cobro en su fecha.')}`;
+ <p class="form-full form-note v1290-mode-note" data-v1290-advice>${V1290_MODE_COPY.formal}</p>`;
  modal(isMobileViewport()?'Anualidad y seguros':'Anualidad y seguros · '+c.name,chargeBody,'annualFeeForm',true);
  const f=document.getElementById('annualFeeForm');if(!f)return;
  f.querySelector('.confirm-status')?.remove();
@@ -3061,6 +3067,9 @@ function annualFeeForm(id){
   const action=f.querySelector('.form-foot button[type="submit"]');
   if(action)action.innerHTML=`${icon('check')} Registrar cargos`;
  }
+ const action=f.querySelector('.form-foot button[type="submit"]'),actionHtml=action?.innerHTML||'';
+ const syncMode=()=>{const info=f.elements.recordMode?.value==='info';f.dataset.mode=info?'info':'formal';f.querySelectorAll('[data-v1290-advice]').forEach(n=>n.innerHTML=V1290_MODE_COPY[info?'info':'formal']);const dn=f.querySelector('[data-v1290-date]');if(dn)dn.textContent=info?'Fecha en que te la cobraron':'Fecha en que se generó la deuda';if(action)action.innerHTML=info?`${icon('check')} Guardar en historial`:actionHtml;};
+ f.elements.recordMode?.addEventListener('change',syncMode);syncMode();
  const update=()=>{const a=Math.max(0,num(f.elements.annualAmount.value)),b=Math.max(0,num(f.elements.insuranceAmount.value)),ac=f.elements.annualCurrency.value,bc=f.elements.insuranceCurrency.value;
  const dop=(ac==='DOP'?a:0)+(bc==='DOP'?b:0),usd=(ac==='USD'?a:0)+(bc==='USD'?b:0),el=f.querySelector('#v1290Total');
  if(el)el.innerHTML=`<small>Total anualidad + seguros</small><strong>${money(dop,'DOP',2)}${usd?' · '+money(usd,'USD',2):''}</strong><span>Anualidad ${money(a,ac,2)} · Seguro ${money(b,bc,2)}${already?' · anualidad de '+year+' ya cargada':''}</span>`;
@@ -3070,13 +3079,17 @@ function annualFeeForm(id){
  }
  };f.addEventListener('input',update);f.addEventListener('change',update);update();
 }
+function v1290InfoHistory(c){
+ const rows=v1290InfoRows(c).slice().sort((a,b)=>b.date.localeCompare(a.date));if(!rows.length)return '';
+ return '<section class="v1290-info-history" aria-label="Historial informativo de anualidad"><div class="v1290-info-head"><strong>Historial informativo</strong><small>No cuenta como gasto ni deuda</small></div><ul>'+rows.map(x=>'<li><span>'+(x.kind==='insurance'?'Seguro':'Anualidad')+' · '+sanitize(prettyDate(x.date))+'</span><b>'+money(x.amount,x.currency,2)+'</b><button type="button" class="v1290-info-remove" data-act="annualInfoRemove" data-id="'+sanitize(c.id)+'" data-entry="'+sanitize(x.id)+'" aria-label="Quitar '+(x.kind==='insurance'?'seguro':'anualidad')+' informativo del '+sanitize(prettyDate(x.date))+'">×</button></li>').join('')+'</ul></section>';
+}
 function v1290AnnualLedger(c){
  const year=String(nowYear()),rows=(db.transactions||[]).filter(x=>x.cardId===c.id&&['card_charge','expense'].includes(x.type)&&['annual_fee','insurance'].includes(x.chargeKind)&&String(x.date||'').startsWith(year));
- if(!rows.length)return '<section class="v1290-ledger"><div><strong>Anualidad y seguros · '+year+'</strong><small>Sin cargos reales de este año</small></div></section>';
+ if(!rows.length)return '<section class="v1290-ledger"><div><strong>Anualidad y seguros · '+year+'</strong><small>Sin cargos reales de este año</small></div></section>'+v1290InfoHistory(c);
  const totals=['DOP','USD'].map(cc=>{const cur=rows.filter(x=>(x.currency||'DOP')===cc);if(!cur.length)return '';
  const a=cur.filter(x=>x.chargeKind==='annual_fee').reduce((n,x)=>n+num(x.amount),0),b=cur.filter(x=>x.chargeKind==='insurance').reduce((n,x)=>n+num(x.amount),0);
  return '<div><small>'+cc+'</small><strong>'+money(rnd(a+b),cc,2)+'</strong><span>Anualidad '+money(a,cc,2)+' + Seguros '+money(b,cc,2)+'</span></div>';}).join('');
- return '<section class="v1290-ledger"><div><strong>Anualidad y seguros · '+year+'</strong><small>Cargos reales por moneda, sin duplicar pagos</small></div>'+totals+'</section>';
+ return '<section class="v1290-ledger"><div><strong>Anualidad y seguros · '+year+'</strong><small>Cargos reales por moneda, sin duplicar pagos</small></div>'+totals+'</section>'+v1290InfoHistory(c);
 }
 function rewardReceivedForm(id,cur){let c=card(id);if(!c)return;let accounts=db.accounts.filter(a=>!a.archived).map(a=>[a.id,isMobileViewport()?v116AccountLabel(a):a.name+' · '+a.currency+' · '+bankOf(a)]);modal('Acreditar beneficio confirmado · '+c.name,`<input type="hidden" name="cardId" value="${sanitize(id)}">${formSelect('destination','¿Dónde se acreditó?',[['card','Reducción de deuda en tarjeta'],['account','Depósito efectivo en cuenta bancaria']],'card')}${formSelect('currency','Moneda del beneficio',['DOP','USD'],cur||'DOP')}${formSelect('ruleId','Programa asociado (opcional)',[['','Cashback general / sin programa'],...(c.benefitRules||[]).map(r=>[r.id,r.name])],'')}${formSelect('accountId','Cuenta receptora (solo si eliges depósito)',[['','Seleccionar cuenta'],...accounts],'')}${formItem('date','Fecha del abono real',today(),'date','required max="'+today()+'"')}${formItem('amount','Importe efectivamente recibido','','number','required min="0.01" step="0.01"')}${formItem('note','Motivo / período / comprobante','Cashback acreditado','text','maxlength="160"')}${para('El cashback en tarjeta reduce la deuda sin tocar cuentas bancarias. El depositado incrementa la cuenta, sin reducir la deuda. No sumes una estimación como cobro confirmado.')}`,'rewardReceivedForm',true)}
 
@@ -8207,6 +8220,7 @@ case 'otherRefund':{
 case 'otherAdjust':transactionForm({type:'adjustment'});break;
 case 'otherBenefitPicker':otherBenefitPicker();break;
 case 'otherAnnualPicker':otherAnnualPicker();break;
+case 'annualInfoRemove':{const c=card(id),list=Array.isArray(c?.annualFeeHistory)?c.annualFeeHistory:null,entry=list?.find(x=>x.id===el.dataset.entry);if(!entry)break;if(!confirm('¿Quitar este registro informativo? No afecta gastos ni deuda.'))break;c.annualFeeHistory=list.filter(x=>x!==entry);persist();render();toast('Registro informativo quitado.');break;}
 case 'otherLoanPicker':otherLoanPicker();break;
 case 'otherLoanSelect':otherLoanSelect(id);break;
 case 'quickBenefit':quickBenefitPicker();break;
@@ -8353,7 +8367,14 @@ try{
  if(form.id==='annualFeeForm'){
  const c=card(v.cardId),day=String(v.date||''),a=Number(v.annualAmount),b=Number(v.insuranceAmount),ac=v.annualCurrency,bc=v.insuranceCurrency;
  if(!c||c.archived||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today()||![ac,bc].every(x=>['DOP','USD'].includes(x))||![a,b].every(x=>Number.isFinite(x)&&x>=0)||a+b<=0)throw Error('Revisa tarjeta, fecha, moneda e importes.');
- if(a>0&&db.transactions.some(x=>x.cardId===c.id&&x.chargeKind==='annual_fee'&&['card_charge','expense'].includes(x.type)&&String(x.date||'').slice(0,4)===day.slice(0,4)))throw Error('La anualidad de ese año ya existe. Pon cero en anualidad si registrarás solo el seguro.');
+ if(a>0&&v1290AnnualIn(c,day.slice(0,4)))throw Error('La anualidad de ese año ya existe (formal o informativa). Pon cero en anualidad si registrarás solo el seguro.');
+ if(v.recordMode==='info'){
+  const created=new Date().toISOString(),hist=Array.isArray(c.annualFeeHistory)?c.annualFeeHistory:(c.annualFeeHistory=[]);
+  if(b>0&&v1290InfoRows(c).some(x=>x.kind==='insurance'&&x.date===day&&x.currency===bc&&Math.abs(num(x.amount)-b)<.005))throw Error('Ya existe un seguro informativo con igual fecha e importe.');
+  if(a>0)hist.push({id:uuid(),created,kind:'annual_fee',date:day,amount:rnd(a),currency:ac});
+  if(b>0)hist.push({id:uuid(),created,kind:'insurance',date:day,amount:rnd(b),currency:bc});
+  persist();closeModal();render();toast('Guardado en el historial de anualidad. No se registró gasto ni deuda.');return;
+ }
  if(b>0&&db.transactions.some(x=>x.cardId===c.id&&x.chargeKind==='insurance'&&['card_charge','expense'].includes(x.type)&&x.date===day&&x.currency===bc&&Math.abs(num(x.amount)-b)<.005))throw Error('Ya existe un seguro con igual fecha e importe.');
  const batch=uuid(),created=new Date().toISOString();
  if(a>0)db.transactions.push({id:uuid(),created,type:'card_charge',cardId:c.id,currency:ac,date:day,amount:rnd(a),category:'Deudas e intereses',subcategory:'Anualidad / membresía',chargeKind:'annual_fee',v144CardCost:true,v1290Batch:batch,note:'Anualidad · '+c.name});
