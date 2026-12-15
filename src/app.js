@@ -4468,6 +4468,7 @@ function v1160Art(name){
   bag:`<path d="M20 22c0-8 5-13 12-13s12 5 12 13" fill="none" stroke="${B}" stroke-width="4.2" stroke-linecap="round"/><path d="M12 24h40l3 30c.2 2-1.4 3.6-3.4 3.6H12.4c-2 0-3.6-1.600-3.400-3.600Z" fill="${A}"/><path d="M12 24h40l.6 6c-8 3.500-33 3.500-41.200 0Z" fill="url(#${id}s)"/><circle cx="25" cy="31" r="2" ${hi}/><circle cx="39" cy="31" r="2" ${hi}/>`,
   tray:`<path d="M6 40 32 52l26-12-4-8-22 10-22-10Z" fill="${B}"/><path d="M6 32 32 44l26-12v8L32 52 6 40Z" fill="${A}" opacity=".9"/><path d="M6 32 32 20l26 12-26 12Z" fill="${A}"/><path d="M6 32 32 20l26 12-26 3Z" fill="url(#${id}s)"/><circle cx="32" cy="22" r="11" fill="${B}"/><circle cx="32" cy="22" r="11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><path d="M32 16v10m-4-4 4 4 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
   arrows:`<path d="M8 22h32v-8l16 13-16 13v-8H8Z" fill="${A}"/><path d="M8 22h32v-8l16 13H8Z" fill="url(#${id}s)"/><path d="M56 44H24v-8L8 49l16 13v-8h32Z" transform="translate(0 -9)" fill="${B}" opacity=".92"/>`,
+  shield:`<path d="M32 4 56 13v15c0 16-10 26-24 32C18 54 8 44 8 28V13Z" fill="${A}"/><path d="M32 4 56 13v6L32 10 8 19v-6Z" fill="url(#${id}s)"/><path d="m21 31 8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
   refresh:`<path d="M32 10a22 22 0 1 0 21 28" fill="none" stroke="${A}" stroke-width="9" stroke-linecap="round"/><path d="M30 0v20l16-10Z" fill="${B}"/><path d="M32 10a22 22 0 0 0-17 8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`,
   sliders:`<rect x="6" y="14" width="52" height="9" rx="4.500" fill="${A}"/><rect x="6" y="38" width="52" height="9" rx="4.500" fill="${A}"/><circle cx="40" cy="18.500" r="9" fill="${B}"/><circle cx="24" cy="42.500" r="9" fill="${B}"/><circle cx="37" cy="15" r="2.600" ${hi}/><circle cx="21" cy="39" r="2.600" ${hi}/>`,
   gift:`<rect x="8" y="28" width="48" height="28" rx="4" fill="${A}"/><rect x="5" y="20" width="54" height="12" rx="4" fill="${B}"/><rect x="28" y="20" width="8" height="36" fill="#fff" opacity=".5"/><path d="M32 20c-6-12-18-10-15-4 2 4 10 4 15 4Zm0 0c6-12 18-10 15-4-2 4-10 4-15 4Z" fill="none" stroke="${B}" stroke-width="3.600" stroke-linejoin="round"/><path d="M8 28h48v4H8Z" fill="url(#${id}s)"/>`,
@@ -4577,7 +4578,7 @@ function moneyRegister(mode="page"){
   receive:{label:'Recibir',sub:'Ingresos que llegan a tus saldos',modes:['income'],sideTitle:'Cada ingreso, a su cuenta.',sideCopy:'Elige la cuenta de destino, la fuente del dinero y el importe. Tu efectivo en pesos y dólares también está disponible.',accent:'mint',symbol:'↙'},
   pay:{label:'Pagar',sub:'Compras, servicios y tarjetas',modes:['spend','service','cardpay'],sideTitle:'Registra una vez. Todo cuadra.',sideCopy:'Una compra con tarjeta se registra como gasto y deuda. Cuando pagas esa tarjeta, disminuye la deuda sin duplicar el gasto.',accent:'lilac',symbol:'↗'},
   move:{label:'Mover',sub:'Transferencias y cambios de moneda',modes:['own','outgoing'],sideTitle:'De un saldo a otro.',sideCopy:'Las transferencias normales y LBTR son modalidades distintas. La tasa de cambio aparece solo al cruzar RD$ y US$.',accent:'sky',symbol:'⇄'},
-  other:{label:'Otros',sub:'Devoluciones, ajustes y abonos',modes:[],sideTitle:'Gestiones que completan tu registro.',sideCopy:'Devuelve un consumo, concilia un saldo, registra un beneficio o abona a un préstamo. Cada operación abre su formulario específico.',accent:'amber',symbol:'✦'}
+  other:{label:'Otros',sub:'Devoluciones, ajustes y abonos',modes:[],sideTitle:'Gestiones que completan tu registro.',sideCopy:'Devuelve un consumo, concilia un saldo, registra un beneficio o una anualidad, o abona a un préstamo. Cada operación abre su formulario específico.',accent:'amber',symbol:'✦'}
  };
  const group=registerGroups[rg]||registerGroups.pay;
  const operationIcon={income:'r803-income',spend:'r803-spend',service:'r803-service',own:'r803-own',outgoing:'r803-outgoing',cardpay:'r803-cardpay'};
@@ -4586,7 +4587,7 @@ function moneyRegister(mode="page"){
  const quickTile=`<button class="vr-operation" type="button" data-v354-act="open" data-v355="fast"><span class="vr-operation-icon">${icon('users')}</span><span class="vr-operation-copy"><strong>Movimientos rápidos</strong><small>Compré para alguien · cuánto me dio</small></span><span class="vr-chevron">${icon('arrow')}</span></button>`;
  const withQuick=isMobileViewport()&&rg==='receive';
  const vrGroupTiles=modes=>modes.map(actionTile).join('')+(withQuick?quickTile:'');
- const vrCount=rg==='other'?4:group.modes.length+(withQuick?1:0);
+ const vrCount=rg==='other'?5:group.modes.length+(withQuick?1:0);
  const formTiles=`<div class="vr-register">
   <section class="vr-hero"><div class="vr-hero-content"><div class="vr-eyebrow"><span class="vr-star">✦</span> viver <span class="vr-hero-divider"></span> CENTRO DE REGISTRO</div><h2>Un movimiento.<br><em>Todo bajo control.</em></h2><p>Registra lo importante en pocos pasos. Sin formularios interminables, sin cargos escondidos y con cada saldo en su moneda.</p><div class="vr-hero-actions"><button type="button" class="vr-hero-primary" data-act="newTransaction">${icon('plus')} Nueva operación</button><span>Registro inteligente · RD$ y US$</span></div></div><div class="vr-hero-art"><span class="vr-orbit vr-orbit-1"></span><span class="vr-orbit vr-orbit-2"></span><div class="vr-art-card"><span>DISPONIBLE EN EFECTIVO</span><strong>${money(amountCashD,'DOP',2)}</strong><div class="vr-art-bottom"><span>También en US$</span><b>${money(amountCashU,'USD',2)}</b></div></div><div class="vr-art-chip">✓&nbsp; Registro organizado</div></div></section>
   <section class="vr-workspace"><header class="vr-workspace-head"><div><span class="vr-small-kicker">EMPEZAR</span><h3>${rg==='other'?'Gestiones avanzadas':'¿Qué necesitas hacer?'}</h3><p>${rg==='other'?'Operaciones especiales, ajustes y correcciones.':'Selecciona una categoría y elige tu operación.'}</p></div><span class="vr-timehint">ELIGE UNA OPERACIÓN</span></header>
@@ -4595,6 +4596,7 @@ function moneyRegister(mode="page"){
     <button class="vr-operation v29-other-action" type="button" data-act="otherRefund"><span class="vr-operation-icon v29-other-icon refund${isMobileViewport()?' v1160-art':''}">${isMobileViewport()?v1160Art('refresh'):icon('refresh2')}</span><span class="vr-operation-copy v29-other-copy"><strong>Devolución de compra</strong><small>Revertir un consumo de tarjeta</small></span><span class="vr-chevron v29-other-arrow">${icon('arrow')}</span></button>
     <button class="vr-operation v29-other-action" type="button" data-act="otherAdjust"><span class="vr-operation-icon v29-other-icon adjustment${isMobileViewport()?' v1160-art':''}">${isMobileViewport()?v1160Art('sliders'):icon('r803-adjustment')}</span><span class="vr-operation-copy v29-other-copy"><strong>Ajuste de saldo</strong><small>Corrige una diferencia en tu cuenta o efectivo</small></span><span class="vr-chevron v29-other-arrow">${icon('arrow')}</span></button>
     <button class="vr-operation v29-other-action" type="button" data-act="otherBenefitPicker"><span class="vr-operation-icon v29-other-icon benefit${isMobileViewport()?' v1160-art':''}">${isMobileViewport()?v1160Art('gift'):icon('r803-benefit')}</span><span class="vr-operation-copy v29-other-copy"><strong>Beneficios bancarios</strong><small>Cashback y beneficios recibidos</small></span><span class="vr-chevron v29-other-arrow">${icon('arrow')}</span></button>
+    <button class="vr-operation v29-other-action" type="button" data-act="otherAnnualPicker"><span class="vr-operation-icon v29-other-icon annual${isMobileViewport()?' v1160-art':''}">${isMobileViewport()?v1160Art('shield'):icon('shield')}</span><span class="vr-operation-copy v29-other-copy"><strong>Anualidad y seguros</strong><small>Cargo anual y seguros de una tarjeta</small></span><span class="vr-chevron v29-other-arrow">${icon('arrow')}</span></button>
     <button class="vr-operation v29-other-action" type="button" data-act="otherLoanPicker"><span class="vr-operation-icon v29-other-icon loan${isMobileViewport()?' v1160-art':''}">${isMobileViewport()?v1160Art('coins'):icon('coins2')}</span><span class="vr-operation-copy v29-other-copy"><strong>Abonar a un préstamo</strong><small>Cuota o pago adicional al capital</small></span><span class="vr-chevron v29-other-arrow">${icon('arrow')}</span></button>
 </div>`:vrGroupTiles(group.modes)}</div><aside class="vr-guidance ${group.accent}"><span class="vr-guidance-glyph">${group.symbol}</span><span class="vr-guidance-label">TU ASISTENTE</span><h4>${group.sideTitle}</h4><p>${group.sideCopy}</p><div class="vr-guidance-bottom"><span class="vr-dot"></span> Los saldos se actualizan al confirmar</div></aside></div>
   </section>
@@ -8204,6 +8206,7 @@ case 'otherRefund':{
 }
 case 'otherAdjust':transactionForm({type:'adjustment'});break;
 case 'otherBenefitPicker':otherBenefitPicker();break;
+case 'otherAnnualPicker':otherAnnualPicker();break;
 case 'otherLoanPicker':otherLoanPicker();break;
 case 'otherLoanSelect':otherLoanSelect(id);break;
 case 'quickBenefit':quickBenefitPicker();break;
@@ -8766,6 +8769,12 @@ function otherLoanSelect(id,previousForm=null){
 function otherLoanPicker(){
  const loans=db.loans.filter(l=>!l.archived&&!loanAccounting(l).settled);
  window.openFinancialProductPicker('loanId',loans,otherLoanSelect);
+}
+/* Registrar › Otros › Anualidad y seguros: elige la tarjeta y reutiliza annualFeeForm (mismo formulario que Wallet y Bancos). */
+function otherAnnualPicker(){
+ const cards=db.cards.filter(c=>!c.archived);
+ if(!cards.length){toast('Agrega una tarjeta para registrar su anualidad.');return;}
+ window.openFinancialProductPicker('cardId',cards,id=>annualFeeForm(id));
 }
 function otherBenefitPicker(){
  const cards=db.cards.filter(c=>!c.archived);
