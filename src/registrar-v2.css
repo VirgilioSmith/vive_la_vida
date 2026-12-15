@@ -110,3 +110,11 @@ html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identit
 html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity strong{display:block!important;font-size:14px!important;color:var(--rg2-ink)!important}
 html body #modal-root#modal-root#modal-root#modal-root .modal .v378-form-identity small{display:block!important;margin-top:2px!important;font-size:12px!important;color:var(--rg2-mute)!important}
 }
+
+/* ---------- Fase 4 · Tema oscuro: Pagar tarjeta tenía fondo claro con texto claro ---------- */
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal :is(form.v140-cardpay,form.v140-cardpay .studio-main,form.v140-cardpay .studio-navigation){background:var(--rg2-surface)!important;background-image:none!important;color:var(--rg2-ink)!important}
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal form.v140-cardpay :is(.vop-pay-amount,.vop-pay-amount *){background:var(--rg2-soft)!important;background-image:none!important;color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal form.v140-cardpay :is(label,.filter-label,h2,h3,p,small,legend){color:var(--rg2-mute)!important;-webkit-text-fill-color:var(--rg2-mute)!important}
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal form.v140-cardpay :is(h2,h3,strong){color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal form.v140-cardpay .flow-segment-option:not(:has(input:checked)) .flow-segment-surface{background:var(--rg2-soft)!important;background-image:none!important;border:1px solid var(--rg2-line)!important}
+html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal form.v140-cardpay .flow-segment-option:not(:has(input:checked)) .flow-segment-surface :is(strong,small,span,em){color:var(--rg2-ink)!important;-webkit-text-fill-color:var(--rg2-ink)!important}
