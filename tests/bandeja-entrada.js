@@ -32,10 +32,16 @@ async function inbox(browser,{width,theme}){
    db.pendingOperations.push(draft('2026-12-13','Ayer de prueba'),draft('2026-12-12','Anterior de prueba'));
    db.cards=[];
    db.accounts.forEach(a=>{a.opening=1000;a.opened='2026-01-01';});
-   t.persist();t.go('register');
+   t.persist();t.go('overview');
    return db.transactions.length;
   },theme);
   await waitSaved(p);
+  await p.evaluate(()=>window.__T.go('register'));
+  assert.equal(await p.locator('#page [data-act="openMovementInbox"]').count(),0,'Movimientos sin acceso a la Bandeja');
+  await p.evaluate(()=>window.__T.go('overview'));
+  if(width>900){assert.equal(await p.locator('[data-act="openMovementInbox"]').count(),0,'Web (PC) sin Bandeja de entrada');return;}
+  assert.equal(await p.locator('.home-inbox-count').innerText(),'2','Inicio móvil muestra los pendientes de la Bandeja');
+  assert.ok(await p.evaluate(()=>{const m=document.querySelector('.v1124-matrix-kpi'),h=document.querySelector('.home-inbox');return !!m&&m.nextElementSibling===h}),'Bandeja justo después de la matriz');
   await p.getByRole('button',{name:'Bandeja de entrada'}).click();
   const capture=p.locator('#movementInboxCapture'),amount=capture.locator('[name=amount]');
   const count=p.locator('.movement-inbox-metrics dd').first();
@@ -106,6 +112,6 @@ async function inbox(browser,{width,theme}){
  try{
   await inbox(browser,{width:320,theme:'black'});
   await inbox(browser,{width:1440,theme:'light'});
-  console.log('Bandeja de entrada · captura, clasificación individual y múltiple en móvil y PC.');
+  console.log('Bandeja de entrada · solo en Inicio móvil (tras la matriz); captura y clasificación individual y múltiple; ausente en web y en Movimientos.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
