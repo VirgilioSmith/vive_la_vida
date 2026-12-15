@@ -4197,7 +4197,7 @@ function openRegisterAssistant(){
  const root=document.getElementById('modal-root');if(!root)return;
  const reopening=Boolean(root.querySelector('.v235-register-dialog'));
  if(!reopening&&document.activeElement instanceof HTMLElement)window.v843RegistrarReturnFocus=document.activeElement;
- root.innerHTML=`<div class="modal-layer v235-register-layer" data-backdrop="true"><section class="modal v235-register-dialog" data-component="RegistrarShell" role="dialog" aria-modal="true" aria-label="Registrar: elegir operación"><div class="v235-register-close"><span>REGISTRAR</span><button type="button" class="close" data-act="closeModal" aria-label="Cerrar asistente">×</button></div>${moneyRegister('assistant')}</section></div>`;
+ root.innerHTML=`<div class="modal-layer v235-register-layer" data-backdrop="true"><section class="modal v235-register-dialog" data-component="RegistrarShell" role="dialog" aria-modal="true" aria-label="Registrar: elegir operación"><div class="v235-register-close"><span>REGISTRAR</span><button type="button" class="close" data-act="closeModal" aria-label="Cerrar asistente">×</button></div>${inboxEntry()}${moneyRegister('assistant')}</section></div>`;
  queueMicrotask(()=>{
   const target=reopening?root.querySelector('.vr-switch.selected'):root.querySelector('.v235-register-close .close');
   target?.focus({preventScroll:true});
@@ -8069,7 +8069,7 @@ case 'backgroundTheme':if(['original','glacier','sunset'].includes(id)){db.setti
 case 'backgroundCustom':{const c=document.getElementById('viveBackgroundColor')?.value;if(/^#[0-9a-f]{6}$/i.test(c||'')){db.settings.backgroundHex=c;db.settings.backgroundChoice='custom';persist();render();toast('Fondo personalizado aplicado.')}break;}
 case 'incDetail':ui.incDetail=id==='informal'?'informal':'formal';try{history.pushState({incDetail:ui.incDetail},'')}catch(_){}render();try{document.getElementById('page')?.scrollTo?.(0,0);window.scrollTo(0,0)}catch(_){}break; case 'incBack':if(history.state&&history.state.incDetail){history.back()}else{ui.incDetail=null;render()}break; case 'expenseRange':ui.expenseRange=id==='year'?'year':id==='all'?'all':'month';render();break; case 'flowChart':ui.vFlowChart=id==='trend'?'trend':'amounts';render();break; case 'incTab':ui.vIncTab=['formal','informal','evolution','history'].includes(id)?id:'summary';render();break; case 'incChart':ui.vIncChart=['cum','yoy'].includes(id)?id:'monthly';render();break; case 'expKind':ui.vExpKind=['fixed','var'].includes(id)?id:'all';render();break; case 'movementTab':ui.movementTab=id==='pending'?'all':id;if(id==='pending')ui.reviewFilter='drafts';render();break;
 case 'pendingRemove':if(!confirm('¿Descartar esta operación pendiente?'))break;if(!v30SavePoint('Antes de descartar operación pendiente'))break;db.pendingOperations=db.pendingOperations.filter(q=>q.id!==id);persist();render();toast('Operación pendiente descartada; puedes recuperarla desde Configuración.');break;
-case 'openMovementInbox':ui.page='register';ui.movementTab='inbox';inboxSelection.clear();render();window.scrollTo(0,0);break;
+case 'openMovementInbox':if(document.querySelector('#modal-root .v235-register-dialog'))closeModal();ui.page='register';ui.movementTab='inbox';inboxSelection.clear();render();window.scrollTo(0,0);break;
 case 'classifyMovementInbox':classifyMovementInbox();break;
 case 'pendingConfirm':openPendingOperation(id);break;
  case 'navigate':{
@@ -19424,7 +19424,7 @@ window.__f360RecurringVisualAdapter={
   }
     function listView(){
     const data=filtered();
-    return `${header('Movimientos','Consulta, filtra y gestiona tus transacciones.')}${inboxEntry()}${searchBar()}${quickFilters()}${filterPanel()}<div class="v708-list-top"><strong>${data.length} resultado${data.length===1?'':'s'}</strong><button type="button" data-v708="view" data-value="summary">Ver resumen ${icon('arrow')}</button></div>${rows(data,{max:state.limit})}${draftsView()}`;
+    return `${header('Movimientos','Consulta, filtra y gestiona tus transacciones.')}${searchBar()}${quickFilters()}${filterPanel()}<div class="v708-list-top"><strong>${data.length} resultado${data.length===1?'':'s'}</strong><button type="button" data-v708="view" data-value="summary">Ver resumen ${icon('arrow')}</button></div>${rows(data,{max:state.limit})}${draftsView()}`;
   }
   function summaryView(){
     const data=base(),t=totals(data);
@@ -19587,7 +19587,7 @@ window.__f360RecurringVisualAdapter={
   function view(){
     if(state.view==='detail')return detailView();
     const content=state.view==='list'?listView():state.view==='summary'?summaryView():state.view==='categories'?categoriesView():state.view==='products'?productView():listView();
-    return `${tabs()}${content}`;
+    return `${tabs()}${inboxEntry()}${content}`;
   }
   function moreOptions(){
     const t=(db.transactions||[]).find(x=>String(x.id)===String(state.selected));if(!t)return;
