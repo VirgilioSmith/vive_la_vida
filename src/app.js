@@ -14389,7 +14389,6 @@ function v105CapacityWidget(isMobile=false){
  return `<section data-v105-widget="capacity" class="v105-capacity-widget v105-capacity-${d.risk} ${d.risk==='over'?'v105-capacity-over':''} ${isMobile?'v105-capacity-mobile':'ff-tile'}" aria-label="Capacidad de endeudamiento">
   <div class="v105-capacity-top"><div><small>CONTROL DEL MES · ${sanitize(d.period)}</small><h2>Capacidad de endeudamiento</h2><p>¿Qué parte de mis ingresos debo pagar?</p></div><button type="button" class="v105-capacity-info" data-v85-action="capacity" aria-label="Ver explicación de la capacidad">${icon('arrow')}</button></div>
   <div class="v105-capacity-grid"><div class="v105-capacity-rate"><small>Ingresos comprometidos</small><strong>${v85Pct(d.ratio)}</strong><span>${state}</span></div><div class="v105-capacity-rest${d.balance===null?'':d.balance<0?' is-deficit':' is-surplus'}"><small>${shortDesc}</small><strong>${avail}</strong><span>${d.basis==='remaining'?'Por cobrar + disponible: '+money(d.income)+' · Pendiente: '+money(d.monthly):'Ingresos: '+money(d.income)+' · Pagos: '+money(d.monthly)}</span></div></div>
-  <div class="v105-capacity-meter" aria-hidden="true"><span style="width:${d.ratio===null?0:Math.max(0,Math.min(100,d.ratio))}%"></span></div>
   <details class="v105-capacity-details"><summary>Ver el desglose de este mes ${icon('arrow')}</summary>${v89CapacityExplanation(d)}</details>
  </section>`;
 }
