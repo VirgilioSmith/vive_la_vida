@@ -55,7 +55,47 @@ html body #modal-root#modal-root#modal-root#modal-root .modal[data-v204-form="an
 html body #modal-root#modal-root#modal-root#modal-root .modal:has(#annualFeeForm[data-mode=info]){--vMov-operation:var(--vx-accent-strong);--v953-accent:var(--vx-accent-strong)}
 html body #modal-root#modal-root#modal-root#modal-root .modal #annualFeeForm[data-mode=info] .form-foot button[type=submit]{background:var(--vx-accent-strong)!important;border-color:var(--vx-accent-strong)!important;color:var(--vx-on-accent,#fff)!important}
 
-/* ---------- Pie de todos los formularios de Registrar en PC: botones en píldora ---------- */
+/* ---------- PC: mismas superficies que en móvil ---------- */
 @media(min-width:791px){
  html body #modal-root#modal-root#modal-root#modal-root .modal :is(.form-foot,.v749-foot) button{border-radius:999px!important;min-height:44px!important;font-weight:700!important}
+ html body #modal-root#modal-root#modal-root#modal-root .modal :is(.form-foot,.v749-foot) :is(button.btn:not(.ghost):not(.secondary):not(.soft),button[type=submit]){background:var(--vMov-operation,var(--vx-accent-strong))!important;background-image:none!important;border-color:transparent!important;color:#fff!important;box-shadow:none!important}
+ /* Ingreso / Gasto: pestañas sin chocar con el botón cerrar; importe e impacto en superficie blanca */
+ html body #modal-root#modal-root#modal-root#modal-root .fastx-form .fastx-mode-tabs{margin-right:52px!important;background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:14px!important}
+ html body #modal-root#modal-root#modal-root#modal-root .fastx-form .fastx-amount-zone{background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-top:3px solid var(--vMov-operation,var(--vx-accent))!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .fastx-form .v80-advisor{background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .fastx-form .fastx-cat{border-radius:12px!important}
+ /* Beneficios bancarios: sin franja negra ni hueco vacío bajo el contenido */
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal:has(#manualBenefitForm) #manualBenefitForm{background:var(--rg2-soft)!important}
+ html body #modal-root#modal-root#modal-root#modal-root .modal:has(#manualBenefitForm),html body #modal-root#modal-root#modal-root#modal-root .modal:has(#manualBenefitForm) :is(#manualBenefitForm,.other-studio-shell,.other-studio-left){height:auto!important;min-height:0!important}
+ /* Ingreso / Gasto: el botón principal toma el color de la operación, como en móvil */
+ html body #modal-root#modal-root#modal-root#modal-root form.fastx-form:not(#rg2-x) .fastx-bottom-actions :is(button.btn,button[type="submit"]):not(.ghost):not([data-act="closeModal"]):not(#rg2-y){background:var(--vMov-operation,var(--vx-accent-strong))!important;background-image:none!important;box-shadow:none!important}
+ /* Formularios del Registrar en PC: fondo opaco (sin el inicio transparentándose) */
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal-layer > :is(.modal.v204-form-dialog,.v-reconcile-dialog,.v146-service-modal){background:var(--rg2-surface)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ /* Transferencias (asistente por pasos): cabecera de pasos plana */
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .studio-form .studio-rail{background:var(--rg2-soft)!important;background-image:none!important;border-bottom:1px solid var(--rg2-line)!important}
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .studio-form .studio-nav-step{background:var(--rg2-surface)!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r-sm)!important;box-shadow:none!important}
+ html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .studio-form .studio-nav-step.current{border-color:var(--vMov-operation,var(--vx-accent))!important;color:var(--vMov-operation,var(--vx-accent))!important;box-shadow:inset 0 0 0 1px var(--vMov-operation,var(--vx-accent))!important}
+}
+
+/* ---------- Otras gestiones (Devolución · Beneficios · Préstamo · Conciliar · Servicios), móvil y PC ---------- */
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal :is(.other-studio-amount,.v794-source-card,.v794-purchase-card,.v796-field-button,.v794-recovery,.v849-refund-method,.flow-route,.f844-payhero),
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v-reconcile-dialog :is(.v-reconcile-account,.v-reconcile-observed,.v-reconcile-date,.v-reconcile-reason,.v-reconcile-preview){background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v-reconcile-dialog,html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v-reconcile-dialog .v-reconcile-foot,html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .other-studio-form .form-foot{background:var(--rg2-soft)!important;background-image:none!important}
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v146-service-modal{background-image:none!important}
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v146-service-modal .v923-horizon{background:var(--rg2-soft)!important;background-image:none!important;border:1px solid var(--rg2-line)!important}
+/* Importe: símbolo de moneda alineado con la cifra y sin caja dentro de la caja */
+html body #modal-root#modal-root#modal-root#modal-root .other-studio-amount{padding:16px 20px!important;align-items:stretch!important;text-align:left!important;border-top:3px solid var(--vMov-operation,var(--vx-accent))!important}
+html body #modal-root#modal-root#modal-root#modal-root .other-studio-amount>span:first-child{align-self:flex-start!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--rg2-mute)!important}
+html body #modal-root#modal-root#modal-root#modal-root .other-studio-amount input[name="amount"]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 0 0 58px!important;min-height:60px!important;height:60px!important;text-align:left!important;font-size:clamp(32px,4vw,42px)!important;font-weight:800!important;letter-spacing:-.02em!important;color:var(--rg2-ink)!important}
+html body #modal-root#modal-root#modal-root#modal-root .other-studio-amount .v790-money-symbol{top:auto!important;bottom:34px!important;left:20px!important;font-size:18px!important;font-weight:800!important;color:var(--vMov-operation,var(--vx-accent))!important}
+/* Préstamo: pestañas en carril suave; la activa elevada con el color de la operación */
+html body:not(.theme-black):not(.theme-dark) #modal-root#modal-root#modal-root#modal-root .v83-loan-pay-nav{background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:16px!important;padding:4px!important;box-shadow:none!important}
+html body #modal-root#modal-root#modal-root#modal-root .v83-loan-pay-nav button{border-radius:12px!important;box-shadow:none!important}
+html body #modal-root#modal-root#modal-root#modal-root .other-studio-form .form-foot :is(button.btn,button[type=submit]):not(.ghost):not(.secondary){background-image:none!important;background-color:var(--vMov-operation,var(--vx-accent-strong))!important;border-radius:999px!important;box-shadow:none!important}
+
+/* Transferencia en divisas: la etiqueta de la tasa ocupa el ancho disponible en vez de partirse en cuatro líneas */
+@media(max-width:790px){
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-fieldline:has(#v749FxRate){display:flex!important;align-items:center!important;gap:12px!important;overflow:visible!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-fieldline:has(#v749FxRate) label{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal!important;line-height:1.3!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-fieldline #v749FxRate{flex:0 0 110px!important;width:110px!important;min-width:0!important;text-align:right!important}
 }
