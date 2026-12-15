@@ -128,3 +128,14 @@ html body #modal-root#modal-root#modal-root#modal-root .v789-product-sheet .v789
 html body #modal-root#modal-root#modal-root#modal-root .v789-product-sheet .v827-picker-cancel{background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;color:var(--rg2-ink)!important}
 /* Volver en oscuro: círculo oscuro en lugar de blanco */
 html body:is(.theme-black,.theme-dark) #modal-root#modal-root#modal-root#modal-root .modal .v953-back{background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;color:var(--rg2-ink)!important;box-shadow:none!important}
+
+/* ---------- Transferencia (móvil): importe sin comprimirse y Modalidad como botones ---------- */
+@media(max-width:790px){
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-scroll>*{flex-shrink:0!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-amount{overflow:visible!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-speed-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;height:auto!important;min-height:64px!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-speed{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;padding:4px!important;width:176px!important;height:auto!important;background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:999px!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-speed button{min-height:40px!important;width:auto!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--rg2-mute)!important;font-size:14px!important;font-weight:700!important;box-shadow:none!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-speed button[aria-pressed=true]{background:var(--vMov-operation,var(--vx-accent-strong))!important;color:#fff!important;box-shadow:0 1px 3px rgba(20,30,60,.2)!important}
+ html body #modal-root#modal-root#modal-root#modal-root .v749-layer .v749-screen .v749-speed button:disabled{opacity:.4!important}
+}
