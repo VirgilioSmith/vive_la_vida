@@ -46050,6 +46050,10 @@ html body #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td
 html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td){border-top:2px solid #2a2f3a!important}
 html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td):first-child{color:#f0a868!important}
 html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-payments :is(th,td):first-child{color:var(--vx-accent,#7d95ff)!important}
+html body #app#app #page table.annual-table td .is-zero{opacity:.38;font-weight:500}
+html body #app#app #page table.annual-table td .is-neg{color:#b8434f!important}
+html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table td .is-neg{color:#ff8a94!important}
+html body #app#app #page table.annual-table thead th.is-current{color:var(--vx-accent,#3d5bd9)!important;box-shadow:inset 0 -2px 0 var(--vx-accent,#3d5bd9)!important}
 
 /* V1040 · Filtro Todas/Bancos/No bancarias: mismo estilo compacto de las demás barras secundarias */
 
