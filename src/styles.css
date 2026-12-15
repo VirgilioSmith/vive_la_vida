@@ -46043,6 +46043,13 @@ html body #app#app #page table.annual-table :is(tr.sum,tr.ending) :is(th,td){bac
 html body #app#app #page table.annual-table tr.v27-balance-income :is(th,td):first-child{color:#0a7a66!important;font-weight:700}
 html body #app#app #page table.annual-table tr.v27-balance-expense :is(th,td):first-child{color:#b8434f!important;font-weight:700}
 html body #app#app #page table.annual-table tbody tr:hover :is(th,td){background:#f7f9fc!important}
+/* Balance anual: Pagos en acento; Pasivos abre el bloque de posición al cierre (separador) */
+html body #app#app #page table.annual-table tr.v27-balance-payments :is(th,td):first-child{color:var(--vx-accent,#3d5bd9)!important;font-weight:700}
+html body #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td):first-child{color:#a4561d!important;font-weight:700}
+html body #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td){border-top:2px solid #dfe5ee!important}
+html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td){border-top:2px solid #2a2f3a!important}
+html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-liabilities :is(th,td):first-child{color:#f0a868!important}
+html body:is(.theme-black,.theme-dark) #app#app #page table.annual-table tr.v27-balance-payments :is(th,td):first-child{color:var(--vx-accent,#7d95ff)!important}
 
 /* V1040 · Filtro Todas/Bancos/No bancarias: mismo estilo compacto de las demás barras secundarias */
 
