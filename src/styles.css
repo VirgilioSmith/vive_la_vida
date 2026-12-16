@@ -50543,7 +50543,6 @@ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>
  html body #app#app #page .vinc-title .vinc-ttl>.v1170-date{order:1;margin-left:auto}
  html body #app#app #page .vinc-title .vinc-ttl>:not(h1):not(.v1170-date){order:2;flex:1 0 100%;min-width:0}
 }
-@media(max-width:790px){html body #app#app #page .vwm-head>.v1170-date{margin-right:2px}}
 /* Categorías y Suscripciones (móvil): el selector de mes queda junto al botón «+», a la derecha del título */
 @media(max-width:790px){html body #app#app #page .v911-head>.v1170-date{margin-left:auto;margin-right:10px;flex:none}}
 @media(max-width:790px){
@@ -50566,3 +50565,17 @@ body:is(.theme-dark,.theme-black){--pat-a1:color-mix(in srgb,var(--vx-accent-str
 body:is(.theme-dark,.theme-black) .v16-patrimony-chart circle{stroke:#0e0e12;stroke-width:2}
 html body #app#app #page .v16-patrimony-chart circle{filter:none!important;box-shadow:none!important;stroke:transparent!important}
 html body #app#app #page .v16-patrimony-chart path{filter:none!important}
+/* Horizonte (móvil): título como las demás pantallas de Explorar; el rótulo pequeño sobra */
+@media(max-width:790px){html body #app#app #page .hz-head .hz-section{display:none}}
+
+/* Explorar (móvil): todas las pantallas arrancan con el mismo margen izquierdo y a la misma altura del título */
+@media(max-width:790px){
+ html body #app#app #page>.v911,html body #app#app #page>.hz,html body #app#app #page>.v134-patrimony,html body #app#app #page>.vwm-head{padding-left:2px;padding-right:2px;box-sizing:border-box}
+ html body #app#app #page>.v911{padding-top:2px}
+ html body #app#app #page>.hz .hz-title{margin-top:0;padding-top:0}
+}
+@media(max-width:790px){
+ html body #app#app #page>.v911 .v911-top{margin-top:-4px}
+ html body #app#app #page>.hz .hz-title h1{margin-top:0!important}
+ html body #app#app #page>.vwm-head~*{margin-left:2px;margin-right:2px}
+}

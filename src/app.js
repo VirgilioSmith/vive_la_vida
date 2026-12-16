@@ -15047,7 +15047,7 @@ function vHorizonPage(){
   </section>`;
  };
  return `<div class="hz" data-hz-root>
-  <header class="hz-head"><div><p class="hz-section">Horizonte financiero</p><h3>Pagos y liquidez</h3></div><div class="hz-head-side"><span>Próximos 90 días</span>${vHzSelector()}</div></header>
+  ${isMobileViewport()?'<header class="vflow-title hz-title"><div class="vflow-title-t"><h1 data-vi-title>Horizonte</h1><p>Tus pagos y tu liquidez a 90 días.</p></div></header>':''}<header class="hz-head"><div><p class="hz-section">Horizonte financiero</p><h3>Pagos y liquidez</h3></div><div class="hz-head-side"><span>Próximos 90 días</span>${vHzSelector()}</div></header>
   <div class="hz-kpis"><div><span>Próximos pagos</span><strong>${fmt(cuts)}</strong></div><div><span>Dinero adicional necesario</span><strong class="${short(missing)}">${fmt(missing)}</strong></div></div>
   ${earlier.length?`<details class="hz-earlier"><summary>Vencimientos pendientes de meses anteriores</summary><table class="hz-grid"><tbody>${earlier.map(cell=>`<tr><th scope="row">${prettyDate(cell.date)}</th><td class="hz-amt">${paymentButton(cell,fmt(cell.cents))}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`).join('')}</tbody></table></details>`:''}
   ${rows.length?'':`<p class="hz-empty">No hay pagos de tarjeta en los próximos 90 días.</p>`}
