@@ -73,11 +73,19 @@ async function exerciseFinancing() {
  threw=false;try{T.fentry({loanKind:'normal',requestedAmount:'100',adminFees:'100',adminFeesMode:'deducted'},null,{insuranceKind:'none',paymentFrequency:'monthly'})}catch(_){threw=true}
  check(threw,true,'El desembolso neto debe ser positivo');
 
+ /* H · Préstamo de consumo: la subcategoría es opcional; basta elegir la categoría. */
+ open('Solo categoría');field('loanKind','consumption');field('consumptionCategory','Tecnología');
+ check(form().elements.consumptionSubcategory.required,false,'Subcategoría no obligatoria');
+ field('requestedAmount','8000');save();
+ const H=db.loans.at(-1),expH=db.transactions.find(t=>t.loanId===H.id);
+ check(expH.category,'Tecnología','Gasto con la categoría elegida');check(expH.subcategory,'','Gasto sin subcategoría');
+ check(T.advancedMonth(year,month).expenseBy['Tecnología']>=8000,true,'Analítica agrupa la compra en la categoría');
+
  /* D · Seguro recurrente por cuota en préstamo quincenal. */
  open('Quincenal');field('paymentFrequency','semi_monthly');field('requestedAmount','20000');
  field('insuranceKind','vida');field('insuranceCharge','per_payment');field('insuranceBasis','amount');field('insuranceValue','10');
  field('disbursementAccountId','cta');save();
- const D=db.loans[3];check(D.insuranceMonthly,20,'Seguro por cuota ×2 cuotas al mes');
+ const D=db.loans[4];check(D.insuranceMonthly,20,'Seguro por cuota ×2 cuotas al mes');
  const oD=T.original(D);check(oD.rows.every(r=>Math.abs(r.insurance-10)<.011),true,'Seguro de 10 en cada cuota quincenal');
  near(oD.rows.reduce((a,r)=>a+r.principal,0),20000,'Capital intacto con seguro por cuota');
 

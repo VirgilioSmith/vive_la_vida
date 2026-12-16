@@ -5529,9 +5529,10 @@ function prepareLoanOrigination(entry,v){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date+'T12:00:00Z'))||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||date>today()||date>entry.firstDue)
   throw Error('Indica una fecha válida, hasta hoy y hasta la primera cuota.');
  if(consumption){
+  // La subcategoría es opcional: solo se valida cuando se elige una.
   const validPair=loanConsumptionCategories()[v.consumptionCategory]?.includes?.(v.consumptionSubcategory);
   const historicalPair=prior?.category===v.consumptionCategory&&prior?.subcategory===v.consumptionSubcategory;
-  if(!v.consumptionCategory||!v.consumptionSubcategory||(!validPair&&!historicalPair))
+  if(!loanConsumptionCategories()[v.consumptionCategory]&&!(prior?.category===v.consumptionCategory)||(v.consumptionSubcategory&&!validPair&&!historicalPair))
    throw Error('Elige una categoría y una subcategoría de consumo válidas.');
  }else{
   const destination=account(accountId);
@@ -5542,7 +5543,7 @@ function prepareLoanOrigination(entry,v){
  return {
   id:prior?.id||uuid(),created:prior?.created||new Date().toISOString(),date,
   type:consumption?'expense':'loan_disbursement',loanId:entry.id,accountId,
-  ...(consumption?{loanAcquisition:true,category:v.consumptionCategory,subcategory:v.consumptionSubcategory}:{}),
+  ...(consumption?{loanAcquisition:true,category:v.consumptionCategory,subcategory:v.consumptionSubcategory||''}:{}),
   amount:!consumption&&num(entry.netDisbursed)>0?rnd(entry.netDisbursed):entry.principal,currency:entry.currency,reviewed:true,
   fxRateSnapshot:prior?.date===date&&prior.currency===entry.currency?prior.fxRateSnapshot:fxAt(date),
   note:((consumption?'Compra financiada · ':'Desembolso · ')+entry.name).slice(0,180)
@@ -12960,7 +12961,7 @@ let v55DetailHtml=null;
     const fd=v1110Val(f,'firstDue')||v1110Val(f,'originationDate'),inst=n('currentInstallment');
     const kind=v1110Val(f,'loanKind');
     const rows=[['Tipo de préstamo',LOAN_KIND_LABELS[kind],'loanKind',0],
-     ...(kind==='consumption'?[['Consumo',v1110Val(f,'consumptionCategory')+' · '+v1110Val(f,'consumptionSubcategory'),'consumptionCategory',0],['Adquisición',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:v1110Val(f,'disbursementAccountId')?[['Cuenta de desembolso',v1110Txt(f,'disbursementAccountId'),'disbursementAccountId',0],['Desembolso',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:[]),
+     ...(kind==='consumption'?[['Consumo',v1110Val(f,'consumptionCategory')+(v1110Val(f,'consumptionSubcategory')?' · '+v1110Val(f,'consumptionSubcategory'):' · Sin subcategoría'),'consumptionCategory',0],['Adquisición',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:v1110Val(f,'disbursementAccountId')?[['Cuenta de desembolso',v1110Txt(f,'disbursementAccountId'),'disbursementAccountId',0],['Desembolso',v1110Date(v1110Val(f,'financedOn')),'financedOn',0]]:[]),
      ['Estado',v1110Val(f,'loanOpeningMode')==='existing'?'Ya iniciado':'Nuevo','',1],['Moneda',cur,'currency',0],['Tasa de interés',(v1110Val(f,'rateType')==='variable'?'Variable':'Fija')+' · '+n('rate')+'% anual','rate',0],['Seguro',v1110Val(f,'insuranceKind')!=='none'?'Sí':'No','insuranceKind',0],['Plazo',n('termCount')+' '+unit,'termCount',1],['Frecuencia',String(v1110Txt(f,'paymentFrequency')).split(' · ')[0],'paymentFrequency',1],['Primera cuota',fd?v1110Date(fd):'—','',1],['Cuota exacta',inst>0?v1110Money(inst,cur,2):'Cálculo automático','currentInstallment',1],['Pagos',v1110Val(f,'postingMode')==='auto'?'Automático':'Confirmación manual','postingMode',1]];
     conf.innerHTML=`<h3 class="v1110-ct">Confirma tu préstamo</h3><p class="v1110-lead">Revisa los datos antes de crearlo.</p>`+v1110Hero(bk?bankLogoMark(bk,'v1110-logo'):`<span class="v1110-logo v1110-glyph">${v1110Ico('building')}</span>`,bk?.name||'Institución',v1110Val(f,'name')||'Préstamo','<small>Capital original</small><b>'+v1110Esc(v1110Money(n('principal'),cur,0))+'</b>','v1110-hero-div')+v1110Rows(rows)};
    new MutationObserver(()=>{if(!panel.hidden)render()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
@@ -14141,7 +14142,7 @@ loanForm=function(id,preBank){
  const loanKind=node('div','',formSelect('loanKind','Tipo de préstamo',Object.entries(LOAN_KIND_LABELS),previous?.loanKind||'normal',origination?'disabled':''));
  const consumption=node('div','v87-field-grid',
   formSelect('consumptionCategory','Categoría de consumo',[['','Selecciona la categoría']])+
-  formSelect('consumptionSubcategory','Subcategoría de consumo',[['','Selecciona la subcategoría']]));
+  formSelect('consumptionSubcategory','Subcategoría de consumo (opcional)',[['','Sin subcategoría']]));
  const disbursement=node('div','',formSelect('disbursementAccountId','Cuenta que recibió el desembolso',[['','Sin registrar desembolso']]));
  const financedDate=node('div','',formItem('financedOn','Fecha de adquisición',origination?.date||today(),'date','max="'+today()+'"'));
  const loanKindNote=node('p','v87-inline-note');
@@ -14156,7 +14157,7 @@ loanForm=function(id,preBank){
  const fillLoanSelect=(select,options,value)=>select.replaceChildren(...options.map(([key,label])=>new Option(label,key,false,key===value)));
  fillLoanSelect(selection.consumptionCategory,[['','Selecciona la categoría'],...Object.keys(consumptionOptions).map(x=>[x,x])],origination?.category);
  const refreshSubcategories=value=>fillLoanSelect(selection.consumptionSubcategory,
-  [['','Selecciona la subcategoría'],...(consumptionOptions[selection.consumptionCategory.value]||[]).map(x=>[x,x])],value);
+  [['','Sin subcategoría'],...(consumptionOptions[selection.consumptionCategory.value]||[]).map(x=>[x,x])],value);
  const refreshDisbursement=value=>fillLoanSelect(selection.disbursementAccountId,[
   ['','Sin registrar desembolso'],...db.accounts.filter(a=>a.currency===selection.currency.value&&(!a.archived||a.id===origination?.accountId)).map(a=>[a.id,a.name])
  ],value);
@@ -14214,7 +14215,7 @@ loanForm=function(id,preBank){
    const hasDisbursement=!isConsumption&&!!e.disbursementAccountId.value;
    consumption.hidden=!isConsumption;
    e.consumptionCategory.disabled=e.consumptionSubcategory.disabled=!isConsumption;
-   e.consumptionCategory.required=e.consumptionSubcategory.required=isConsumption;
+   e.consumptionCategory.required=isConsumption;e.consumptionSubcategory.required=false;
    disbursement.hidden=isConsumption;
    e.disbursementAccountId.disabled=isConsumption;
    financedDate.hidden=!(isConsumption||hasDisbursement);
@@ -14262,7 +14263,7 @@ loanForm=function(id,preBank){
    ...(e.loanOpeningMode?.value==='existing'&&e.originationDate?.value&&e.firstDue?.value&&num(e.principal?.value)>num(e.openingDebt?.value)?(()=>{const tmp={principal:num(e.principal.value),openingMode:'existing',openingDebt:num(e.openingDebt.value),openingBalanceDate:e.openingBalanceDate?.value||today(),lastPaidDate:e.lastPaidDate?.value,firstDue:e.firstDue.value,rate:num(e.rate?.value),currentRate:num(e.currentRate?.value),rateEffectiveFrom:e.rateEffectiveFrom?.value||today(),months:num(e.months?.value),paymentFrequency:e.paymentFrequency?.value,termQuincenas:e.termUnit?.value==='fortnights'?num(e.termCount?.value):null,insuranceMonthly:insurance,monthlyFee:fee,currentInstallment:inst,installmentEffectiveFrom:e.firstDue.value};const h=v88LoanReconstruction(tmp);return [['Cuotas anteriores estimadas',String(h.periods)],['Intereses anteriores calculados',moneyOf(h.interest)],['Saldo según amortización',moneyOf(h.modelBalance)],['Diferencia frente a saldo informado',moneyOf(Math.abs(h.adjustment))],['Capital reducido según banco',moneyOf(h.reduction)]]})():[]),
    ['Registro de cuotas',e.postingMode?.value==='auto'?'Automático interno':'Confirmación manual'],
    ['Tipo de préstamo',LOAN_KIND_LABELS[e.loanKind.value]],
-   ...(isConsumption?[['Consumo',e.consumptionCategory.value+' · '+e.consumptionSubcategory.value],['Adquisición',prettyDate(e.financedOn.value)]]:hasDisbursement?[['Cuenta de desembolso',e.disbursementAccountId.selectedOptions[0]?.textContent],['Desembolso',prettyDate(e.financedOn.value)]]:[])
+   ...(isConsumption?[['Consumo',e.consumptionCategory.value+(e.consumptionSubcategory.value?' · '+e.consumptionSubcategory.value:' · Sin subcategoría')],['Adquisición',prettyDate(e.financedOn.value)]]:hasDisbursement?[['Cuenta de desembolso',e.disbursementAccountId.selectedOptions[0]?.textContent],['Desembolso',prettyDate(e.financedOn.value)]]:[])
   ];
   summaryGrid.innerHTML=rows.map(([label,value],i)=>`<div class="v87-review-row ${i===5||i===6?'v87-review-emphasis':''}"><span>${clean(label)}</span><strong>${clean(value)}</strong></div>`).join('');
   if(e.installmentEffectiveFrom){e.installmentEffectiveFrom.value=hasPayments?firstEffective:(e.firstDue?.value||today());}

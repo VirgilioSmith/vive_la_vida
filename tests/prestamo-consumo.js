@@ -37,10 +37,8 @@ async function exerciseLoans() {
  field('loanKind','consumption');
  step();
  check(document.querySelector('#loanForm [data-v87-step="0"]').getAttribute('aria-current'),'step','Falta la categoría de consumo');
- check(document.getElementById('loanForm').elements.consumptionSubcategory.required,true,'Subcategoría obligatoria');
+ check(document.getElementById('loanForm').elements.consumptionSubcategory.required,false,'Subcategoría opcional');
  field('consumptionCategory','Tecnología');
- step();
- check(document.querySelector('#loanForm [data-v87-step="0"]').getAttribute('aria-current'),'step','Falta la subcategoría de consumo');
  const sub=T.subs('gasto','Tecnología')[0];
  field('consumptionSubcategory',sub);
  save();
