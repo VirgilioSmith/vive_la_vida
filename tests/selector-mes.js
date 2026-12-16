@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const open=require('./harness.js');
 const {chromium,webkit}=require('playwright');
-const PAGES=['income','expenses','flow','balance','patrimony','budget'];
+const PAGES=['income','expenses','flow','balance','patrimony','budget','categories'];
 (async()=>{
  const engine=process.env.MES_BROWSER==='webkit'?webkit:chromium;
  const browser=await engine.launch();

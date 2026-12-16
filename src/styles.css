@@ -50544,3 +50544,13 @@ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>
  html body #app#app #page .vinc-title .vinc-ttl>:not(h1):not(.v1170-date){order:2;flex:1 0 100%;min-width:0}
 }
 @media(max-width:790px){html body #app#app #page .vwm-head>.v1170-date{margin-right:2px}}
+/* Categorías y Suscripciones (móvil): el selector de mes queda junto al botón «+», a la derecha del título */
+@media(max-width:790px){html body #app#app #page .v911-head>.v1170-date{margin-left:auto;margin-right:10px;flex:none}}
+@media(max-width:790px){
+ html body #app#app #page .v911-head:has(>.v1170-date) h1{white-space:nowrap;min-width:0;font-size:clamp(22px,7.2vw,28px)!important}
+ html body #app#app #page .v911-head>.v1170-date{margin-right:8px}
+}
+@media(max-width:360px){
+ html body #app#app#app#app#app #page .v911-head>.v1170-date .vmes-txt{display:none!important}
+ html body #app#app #page .v911-head>.v1170-date{min-width:36px;justify-content:center;padding:0 10px;border:1px solid var(--vx-hairline,rgba(30,50,80,.14));border-radius:12px}
+}
