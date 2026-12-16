@@ -50619,3 +50619,14 @@ html body #app#app #page .v16-patrimony-chart path{filter:none!important}
  /* Resumen anual: en móvil TOTAL y PROM. no se fijan a la derecha (taparían la categoría) */
  html body #app#app #page #v142Advanced table.v12-year-table :is(th,td).v12-total,html body #app#app #page #v142Advanced table.v12-year-table :is(th,td).v12-total+:is(th,td).num{position:static!important;box-shadow:none!important}
 }
+@media(max-width:790px){
+ /* Beneficios (móvil): encabezado con la plantilla de Explorar (título grande, sin caja, volver compacto) */
+ html body #app#app #page .v230-benefits-header{flex-direction:row!important;align-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px 0!important}
+ html body #app#app #page .v230-benefits-header .v230-benefits-eyebrow,html body #app#app #page .v230-benefits-header p{display:none!important}
+ html body #app#app #page .v230-benefits-header h2{font-size:30px!important;line-height:1.1!important;margin:0!important;letter-spacing:-.02em;flex:1 1 0;min-width:0}
+ html body #app#app #page .v230-benefits-header>div{flex:1 0 100%;min-width:0;max-width:100%}
+ html body #app#app #page .v230-benefits-header .vi-strip{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+ html body #app#app#app#app#app#app main.main #page .v230-benefits-header h2{font-size:30px!important;line-height:1.1!important;font-weight:800!important}
+ html body #app#app #page .v230-benefits-header{flex-wrap:wrap!important}
+ html body #app#app #page .v230-benefits-header .v230-back{width:auto!important;flex:0 0 auto;padding:8px 12px;font-size:13px}
+}

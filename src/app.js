@@ -17417,7 +17417,7 @@ function v230BenefitsWorkspace(scope=null,back=null,action='closeBenefitComparis
   return `<div class="v230-benefits-page" id="v230BenefitsWorkspace" aria-label="Tarjetas, comparar beneficios"${back?' tabindex="-1"':''}>
     <header class="v230-benefits-header">
       <div><span class="v230-benefits-eyebrow">TARJETAS / ANÁLISIS DE BENEFICIOS</span>
-        <h2>Comparar beneficios</h2>
+        <h2 data-vi-title>Comparar beneficios</h2>
         <p>Cashback acreditado, anualidades y costos reales de tus tarjetas.</p></div>
       <button type="button" class="btn soft v230-back" data-act="${action}">${icon('arrow')} ${back||(isMobileViewport()?'Volver a Wallet':'Volver a Tarjetas')}</button>
     </header>
