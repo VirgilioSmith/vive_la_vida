@@ -50554,3 +50554,15 @@ html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>
  html body #app#app#app#app#app #page .v911-head>.v1170-date .vmes-txt{display:none!important}
  html body #app#app #page .v911-head>.v1170-date{min-width:36px;justify-content:center;padding:0 10px;border:1px solid var(--vx-hairline,rgba(30,50,80,.14));border-radius:12px}
 }
+
+/* Patrimonio: paleta única derivada del acento (activos) y ámbar (deudas); línea del año actual y anterior legibles en oscuro */
+:root{--pat-a1:var(--vx-accent-strong,#4f4cad);--pat-a2:color-mix(in srgb,var(--pat-a1) 66%,#fff);--pat-a3:color-mix(in srgb,var(--pat-a1) 40%,#fff);
+ --pat-d1:#bd7a2c;--pat-d2:#d49a50;--pat-d3:#e6bd85;
+ --pat-line:var(--pat-a1);--pat-line-prev:color-mix(in srgb,var(--pat-a1) 38%,#c4cada)}
+body:is(.theme-dark,.theme-black){--pat-a1:color-mix(in srgb,var(--vx-accent-strong,#8b88ff) 52%,#fff);--pat-a2:color-mix(in srgb,var(--pat-a1) 72%,#101018);--pat-a3:color-mix(in srgb,var(--pat-a1) 48%,#101018);
+ --pat-d1:#e0a04c;--pat-d2:#c98a3b;--pat-d3:#a06f2e;
+ --pat-line:var(--pat-a1);--pat-line-prev:color-mix(in srgb,#fff 52%,#6b7390)}
+.v16-patrimony-chart circle{stroke:var(--panel,#fff)}
+body:is(.theme-dark,.theme-black) .v16-patrimony-chart circle{stroke:#0e0e12;stroke-width:2}
+html body #app#app #page .v16-patrimony-chart circle{filter:none!important;box-shadow:none!important;stroke:transparent!important}
+html body #app#app #page .v16-patrimony-chart path{filter:none!important}

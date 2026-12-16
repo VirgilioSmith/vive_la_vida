@@ -5205,8 +5205,8 @@ function v134WealthHistory(period,dim){
  const data=(year)=>labels.map((_,i)=>{const x=v134WealthMonth(year+'-'+String(i+1).padStart(2,'0'));return x.snapshot?.net??null});
  const prevYear=data(selectedYear-1),cur=data(selectedYear),byYear=v23PatrimonyByYear(selectedYear);
  return v14ChartSvg(labels,[
-  {name:byYear?String(selectedYear-1):'Mes anterior',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:byYear?prevYear:cur.map((_,i)=>i?cur[i-1]:prevYear[11]),width:2.6},
-  {name:String(selectedYear),color:'var(--v424-accent-strong,#7b2d57)',values:cur,width:3.7}
+  {name:byYear?String(selectedYear-1):'Mes anterior',color:'var(--pat-line-prev)',values:byYear?prevYear:cur.map((_,i)=>i?cur[i-1]:prevYear[11]),width:2.6},
+  {name:String(selectedYear),color:'var(--pat-line)',values:cur,width:3.7}
  ],dim);
 }
 /* V187: Patrimonio — un solo KPI principal y tres gráficos simultáneos. */
@@ -5241,12 +5241,12 @@ function v134WealthWorld(){
  const previous=v134WealthMonth(prevPeriod).snapshot;
  const year=Number(p.slice(0,4));
  const val=x=>s?money(x,'DOP',2):'—';
- const assets=[{label:'Cuentas y efectivo',value:s?.liquid||0,id:'liquidity',color:'#587ce6'},
-  {label:'Certificados',value:s?.certificates||0,id:'certificates',color:'#76a2e5'},
-  {label:'Por cobrar',value:s?.receivable||0,id:'receivable',color:'#6bbaab'}];
- const debts=[{label:'Tarjetas',value:s?.cards||0,id:'cards',color:'#d37b8a'},
-  {label:'Préstamos',value:s?.loans||0,id:'loans',color:'#a28adf'},
-  {label:'Entre personas',value:s?.payable||0,id:'payable',color:'#e17e8f'}];
+ const assets=[{label:'Cuentas y efectivo',value:s?.liquid||0,id:'liquidity',color:'var(--pat-a1)'},
+  {label:'Certificados',value:s?.certificates||0,id:'certificates',color:'var(--pat-a2)'},
+  {label:'Por cobrar',value:s?.receivable||0,id:'receivable',color:'var(--pat-a3)'}];
+ const debts=[{label:'Tarjetas',value:s?.cards||0,id:'cards',color:'var(--pat-d1)'},
+  {label:'Préstamos',value:s?.loans||0,id:'loans',color:'var(--pat-d2)'},
+  {label:'Entre personas',value:s?.payable||0,id:'payable',color:'var(--pat-d3)'}];
  const elapsed=year===nowYear()?nowMonth():year<nowYear()?12:0;
  return `<div class="v134-patrimony v142-wealth-complete v187-patrimony" id="v134Patrimony">
   ${window.matchMedia&&window.matchMedia('(max-width:790px)').matches
