@@ -2246,7 +2246,8 @@ function vBanksProductRows(key,items,bankId,total=items.length){
    value=money(ls.balance,item.currency,2);meter=`<span class="vBanksPc-usage">${vBanksMeter(prog)}<small>${prog.toFixed(0)}%</small></span>`;}
   if(key==='certificates'){
    const projection=certProjection(item),current=item.rate!=null&&item.rate!==''?num(item.rate).toFixed(2)+'% anual':'Sin tasa';
-   note=`${sanitize(name)} · ${current} · ${item.maturityDate?'Vence '+prettyDate(item.maturityDate):'Sin vencimiento'}<br>Interés cobrado ${money(projection.collected,item.currency,2)}${item.rate!=null&&item.rate!==''&&item.startDate&&item.maturityDate?' · Neto estimado '+money(projection.net,item.currency,2):''}`;
+   const due=item.maturityDate?'Vence '+prettyDate(item.maturityDate):'Sin vencimiento';
+   note=isMobileViewport()?`${sanitize(name)} · ${current}<br>${due}`:`${sanitize(name)} · ${current} · ${due}<br>Interés cobrado ${money(projection.collected,item.currency,2)}${item.rate!=null&&item.rate!==''&&item.startDate&&item.maturityDate?' · Neto estimado '+money(projection.net,item.currency,2):''}`;
    value=money(projection.capital,item.currency,2);
   }
   return `<button type="button" class="vBanksPc-product" data-act="banksOpenProduct" data-kind="${key}" data-id="${sanitize(item.id)}"><span class="vBanksPc-product-mark">${mark}</span><span><strong>${sanitize(item.name)}</strong><small>${note}</small>${meter}</span><b>${value}</b>${icon('arrow')}</button>`;

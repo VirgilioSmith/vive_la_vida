@@ -50641,3 +50641,9 @@ html body #app#app #page .v12-wealth-list .v12-wealth-row>span:nth-child(2){whit
  html body #app#app #page .analytics-world .analytic-hero-top{display:none!important}
  html body #app#app #page .analytics-world>.vflow-title .vflow-title-t{flex:1 1 0;min-width:0}
 }
+@media(max-width:790px){
+ /* Presión financiera (móvil): sin caja contenedora y con el título de la plantilla de Explorar */
+ html body #app#app #page .v360-pressure-calendar{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 2px!important;border-radius:0!important}
+ html body #app#app#app#app#app#app main.main #page .v362-pressure-heading h1{font-size:30px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.02em;margin:0}
+ html body #app#app #page .v362-pressure-month-nav{margin-top:10px}
+}
