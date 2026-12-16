@@ -1694,6 +1694,16 @@ const vWalletPcAmount=(value,ccy='DOP',digits=0)=>money(value,ccy,digits);
 const vWalletPcSplit=(dop,usd,digits=2)=>`${vWalletPcAmount(dop,'DOP',digits)} · ${vWalletPcAmount(usd,'USD',digits)}`;
 const vWalletPcEquivalent=(dop,usd)=>num(dop)+fx(usd,'USD');
 const vWalletPcUsage=(debt,limit)=>limit>0?Math.max(0,100*debt/limit):0;
+/* Utilización de crédito: deuda ÷ límite de las tarjetas vigentes (se excluyen las cerradas y las de instituciones archivadas:
+   su límite ya no existe y diluiría el porcentaje). Única regla para Inicio, Compromisos y Patrimonio; Bancos aplica la misma
+   al filtrar ya las tarjetas ocultas. El saldo a favor no resta deuda. USD se convierte con la tasa vigente. */
+function creditUsage(cards=(db.cards||[]).filter(c=>!isHidden(c))){
+ const sum=k=>cards.reduce((a,c)=>({debt:a.debt+Math.max(0,num(cardStatus(c,k).debt)),limit:a.limit+Math.max(0,num(c['limit'+k]))}),{debt:0,limit:0});
+ const d=sum('DOP'),u=sum('USD');
+ const debt=d.debt+fx(u.debt,'USD'),limit=d.limit+fx(u.limit,'USD');
+ return {limitDOP:d.limit,limitUSD:u.limit,debtDOP:d.debt,debtUSD:u.debt,debt,limit,
+  pct:limit>0?100*debt/limit:null,pctDOP:d.limit>0?100*d.debt/d.limit:null,pctUSD:u.limit>0?100*u.debt/u.limit:null};
+}
 
 // Wallet: shared cutoff badge for both viewports; amounts, not dates, determine paid status.
 function vWalletCutStatus(dop,usd,due){
@@ -4037,10 +4047,7 @@ function annualSplitTables(){
 
 function vPatrimonyExposure(averageIncome){
  const cardDebt=totalCardDebt(),loanDebt=totalLoanDebt(),debt=cardDebt+loanDebt;
- const utilization=currency=>{
-  const limit=db.cards.reduce((sum,c)=>sum+num(currency==='USD'?c.limitUSD:c.limitDOP),0);
-  return limit>0?db.cards.reduce((sum,c)=>sum+cardStatus(c,currency).debt,0)/limit*100:0;
- };
+ const utilization=currency=>{const u=creditUsage();return (currency==='USD'?u.pctUSD:u.pctDOP)??0};
  const utilDop=utilization('DOP'),utilUsd=utilization('USD'),ratio=averageIncome>0?debt/averageIncome:null;
  const now=today(),obligations=upcoming();
  const within=days=>obligations.filter(x=>x.date>=now&&x.date<=addDays(now,days));
@@ -4711,7 +4718,7 @@ function v195ExtraMetric(id){
 
 
 function widgetPicture(id){
- const m=monthStats(),fundD=db.accounts.filter(a=>a.currency==='DOP').reduce((s,a)=>s+getAccountBalance(a),0),fundU=db.accounts.filter(a=>a.currency==='USD').reduce((s,a)=>s+getAccountBalance(a),0),liq=fundD+fx(fundU,'USD'),debtC=totalCardDebt(),debtL=totalLoanDebt(),p=personalTotals(),debt=debtC+debtL+p.payable,limitD=db.cards.reduce((s,c)=>s+num(c.limitDOP),0),limitU=db.cards.reduce((s,c)=>s+num(c.limitUSD),0),limit=limitD+fx(limitU,'USD'),creditRatio=limit?100*debtC/limit:0;
+ const m=monthStats(),fundD=db.accounts.filter(a=>a.currency==='DOP').reduce((s,a)=>s+getAccountBalance(a),0),fundU=db.accounts.filter(a=>a.currency==='USD').reduce((s,a)=>s+getAccountBalance(a),0),liq=fundD+fx(fundU,'USD'),debtC=totalCardDebt(),debtL=totalLoanDebt(),p=personalTotals(),debt=debtC+debtL+p.payable,cu=creditUsage(),limitD=cu.limitDOP,limitU=cu.limitUSD,limit=cu.limit,creditRatio=cu.pct??0;
  const give=(value,foot,route)=>({value,foot,route});
  const extra=v195ExtraMetric(id);if(extra)return extra;
  const mapping={
@@ -4719,7 +4726,7 @@ function widgetPicture(id){
  physicalDOP:give(money(db.accounts.filter(a=>a.kind==='cash'&&a.currency==='DOP').reduce((s,a)=>s+getAccountBalance(a),0)),'Sin banco · efectivo','accounts'),
  physicalUSD:give(money(db.accounts.filter(a=>a.kind==='cash'&&a.currency==='USD').reduce((s,a)=>s+getAccountBalance(a),0),'USD'),'Sin banco · efectivo','accounts'),
  totalDebt:give(money(debt),'Tarjetas + bancarios + personales','cards'),netPosition:give(money(liq+totalCertificates()+p.receivable-debt),'Activos registrados menos deudas','patrimony'),
- cardLimit:give(money(limit),`RD$ ${money(limitD)} · US$ ${money(limitU,'USD',2)}`,'cards'),utilization:give(limit?creditRatio.toFixed(1)+'%':'Sin límite',`${money(debtC)} de ${money(limit)} disponibles`,'cards'),burden:give(v85Pct(v89DebtCapacity().ratio),'Compromisos del mes / ingresos del mismo mes · Pulsa para el desglose','payments'),affordability:give(v85Pct(v80Assessment(0).ratio),'Compromisos y egresos / ingreso neto mensual','payments'),
+ cardLimit:give(money(limit),`RD$ ${money(limitD)} · US$ ${money(limitU,'USD',2)}`,'cards'),utilization:give(limit?creditRatio.toFixed(1)+'%':'Sin límite',`${money(cu.debt)} de ${money(limit)} de límite`,'cards'),burden:give(v85Pct(v89DebtCapacity().ratio),'Compromisos del mes / ingresos del mismo mes · Pulsa para el desglose','payments'),affordability:give(v85Pct(v80Assessment(0).ratio),'Compromisos y egresos / ingreso neto mensual','payments'),
  cardDebt:give(money(debtC),'Crédito utilizado · ambas monedas','cards'),cardDebtDOP:give(money(db.cards.reduce((s,c)=>s+cardStatus(c,'DOP').debt,0)),'Tarjetas en RD$','cards'),
  cardDebtUSD:give(money(db.cards.reduce((s,c)=>s+cardStatus(c,'USD').debt,0),'USD',2),`Equivale a ${money(fx(db.cards.reduce((s,c)=>s+cardStatus(c,'USD').debt,0),'USD'))}`,'cards'),
  loanDue:give(money(debtL),'Capital pendiente en bancos','loans'),certs:give(money(totalCertificates()),'No cuenta como liquidez','certificates'),
@@ -11098,7 +11105,10 @@ function vCrUtilModel(M,cur,per,cardId){
  const cards=[];
  for(const c of (db.cards||[]).filter(x=>!cardId||x.id===cardId))for(const k of ['DOP','USD']){
   const ev=v169CardEvents(c,k,today()).sort((a,b)=>a.date.localeCompare(b.date)||(a.type===b.type?0:a.type==='charge'?-1:1)||String(a.id).localeCompare(String(b.id)));
-  if(ev.length)cards.push({k,ev,i:0,run:0});
+  // Una tarjeta cerrada deja de contar (deuda y límite) desde su cierre; sin fecha de cierre no entra en la utilización global.
+  const closedOn=c.archived?String((M.cards||[]).find(x=>x.id===c.id)?.closedOn||''):'';
+  if(c.archived&&!closedOn&&!cardId)continue;
+  if(ev.length)cards.push({k,ev,i:0,run:0,closedOn});
  }
  const rates=(db.transactions||[]).filter(t=>t.currency==='USD'&&num(t.fxRateSnapshot)>0&&!t.fxRateEstimated&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')).map(t=>[t.date,num(t.fxRateSnapshot)]).sort((a,b)=>a[0].localeCompare(b[0]));
  const rateAt=d=>{let r=null;for(const x of rates){if(x[0]<=d)r=x[1];else break}return r||(rates[0]?rates[0][1]:num(db.settings?.fx)||0)};
@@ -11107,7 +11117,7 @@ function vCrUtilModel(M,cur,per,cardId){
   const debt={DOP:0,USD:0};
   for(const c of cards){
    while(c.i<c.ev.length&&c.ev[c.i].date<=d){const e=c.ev[c.i++];c.run+=(e.type==='charge'?1:-1)*vCrUtilCents(e.amount)}
-   debt[c.k]+=Math.max(0,c.run);
+   if(!c.closedOn||d<c.closedOn)debt[c.k]+=Math.max(0,c.run);
   }
   const lim={};let known=false;
   for(const k of ['DOP','USD']){const pa=cardId?(()=>{const m=hist?.cur[k],v=m?M.valueAt(m.timeline,d):null;return {value:v||0,known:v!==null}})():M.portfolioAt(k,d);lim[k]=vCrUtilCents(pa.value);known=known||pa.known!==false&&pa.value>0}
