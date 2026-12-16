@@ -1,7 +1,7 @@
 /* Auditoría del financiamiento de préstamos: monto solicitado, gastos de cierre, seguros, desembolso neto
    y costo total, con integración a Patrimonio, Compromisos, Horizonte, Movimientos y Analítica (datos ficticios). */
 async function exerciseFinancing() {
- const T=window.__T;
+ const T=window.__T;const num=v=>Number(v)||0;
  const near=(a,b,label,tol=0.011)=>{if(Math.abs(a-b)>tol)throw Error(label+' · esperado '+b+', obtenido '+a)};
  const check=(a,b,label)=>{if(a!==b)throw Error(label+' · esperado '+b+', obtenido '+a)};
  const db=T.dbg();
@@ -46,6 +46,26 @@ async function exerciseFinancing() {
  check(T.horizon('DOP').obligations.some(x=>x.kind==='loan'&&x.name===A.name),true,'Horizonte incluye la cuota');
  check(T.advancedMonth(year,month).income,0,'Analítica: el desembolso no es ingreso');
  check(db.transactions.length,1,'Sin movimientos duplicados');
+
+ /* A2 · Paso 2: el seguro y los cargos viven con el monto solicitado; la cuota se elige entre calculada y exacta. */
+ open('Orden y cuota');
+ const panels2=[...form().querySelectorAll(':scope > .form-grid > .v83-loan-form-panel')];
+ check(Boolean(panels2[0].querySelector('[name=insuranceKind]')),false,'El seguro ya no está en el paso 1');
+ check(Boolean(panels2[1].querySelector('[name=insuranceKind]')),true,'El seguro está en el paso 2');
+ check(Boolean(panels2[1].querySelector('[name=requestedAmount]')&&panels2[1].querySelector('[name=monthlyFee]')),true,'Monto solicitado y otros cargos en el paso 2');
+ field('requestedAmount','60000');
+ check(form().elements.currentInstallment.closest('label').hidden,true,'Cuota exacta oculta por defecto');
+ check(form().elements.currentInstallment.value,'0','Por defecto se usa la cuota calculada');
+ const calcTxt=form().querySelector('[data-v1295="quotaCalc"]').textContent;check(/RD\$/.test(calcTxt),true,'La cuota calculada se muestra');
+ form().querySelector('[data-v1295-quota="exact"]').click();
+ check(form().elements.currentInstallment.closest('label').hidden,false,'Cuota exacta visible al elegirla');
+ check(num(form().elements.currentInstallment.value)>0,true,'La cuota exacta parte de la calculada');
+ form().querySelector('[data-v1295-quota="calc"]').click();
+ check(form().elements.currentInstallment.value,'0','Volver a la calculada restablece 0 = calcular');
+ form().querySelector('[data-v1295-quota="exact"]').click();field('currentInstallment','5500.25');
+ field('name','Cuota exacta');save();
+ const Q=db.loans.at(-1);check(Q.currentInstallment,5500.25,'La cuota exacta se guarda');check(Q.principal,60000,'El capital sale del monto solicitado');
+ db.loans.pop();
 
  /* B · Consumo: cierre financiado y seguro recurrente en % mensual; el gasto incluye lo financiado. */
  open('Consumo con seguro');field('loanKind','consumption');field('consumptionCategory','Tecnología');
@@ -93,8 +113,7 @@ async function exerciseFinancing() {
  db.loans.push({id:'legacy',name:'Heredado',bankId:'banco-prueba',bank:'Banco de prueba',currency:'DOP',openingMode:'new',principal:30000,rate:18,months:24,termUnit:'months',paymentFrequency:'monthly',insuranceKind:'vida',insuranceMonthly:75,monthlyFee:0,currentInstallment:0,firstDue:T.fn.plusMonths(date,1),currentRate:18,rateEffectiveFrom:date,postingMode:'confirm',installmentHistory:[],conditionHistory:[],loanKind:'normal'});
  const before=JSON.stringify(db.loans.at(-1));
  T.openLoan('legacy','banco-prueba');
- check(form().elements.requestedAmount.value,'','Heredado: monto solicitado vacío');
- check(form().elements.principal.readOnly,false,'Heredado: capital editable');
+ check(form().elements.requestedAmount.value,'30000','Heredado: el monto solicitado muestra el capital del contrato');
  save();
  const L=db.loans.find(x=>x.id==='legacy');
  check(L.principal,30000,'Heredado conserva el capital');check(L.insuranceMonthly,75,'Heredado conserva el seguro');

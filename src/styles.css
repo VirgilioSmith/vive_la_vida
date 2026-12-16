@@ -50453,3 +50453,17 @@ html body #app#app#app#app#app main.main:not(.world-overview) :is(h3,.vcr-panel 
 .vcr-util-warn .vcr-btn{margin-top:8px}
 body:is(.theme-dark,.theme-black) .vcr-util-warn{background:color-mix(in srgb,#c47a1a 18%,#0d0d10);border-color:color-mix(in srgb,#e0a04a 45%,transparent);color:#f3e3c8}
 body:is(.theme-dark,.theme-black) .vcr-util-warn b{color:#ffd9a0}
+
+/* V1295 · Préstamo: selector de cuota y salida visible */
+.v1295-quota{margin:0 0 12px}
+.v1295-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--vx-hairline,rgba(30,50,80,.12));border-radius:16px;background:var(--vx-surface-2,rgba(120,130,160,.08))}
+.v1295-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:0;border-radius:12px;background:transparent;text-align:left;color:var(--vx-text-2,#3b4e69);font:inherit;cursor:pointer}
+.v1295-seg button strong{font-size:14px;color:inherit}
+.v1295-seg button small{font-size:12px;opacity:.85}
+.v1295-seg button[aria-pressed=true]{background:var(--vx-surface,#fff);color:var(--vx-accent-strong,#4f4cad);box-shadow:0 1px 3px rgba(20,30,60,.16)}
+body:is(.theme-dark,.theme-black) .v1295-seg button[aria-pressed=true]{background:#1a1a1f}
+@media(max-width:560px){.v1295-seg{grid-template-columns:1fr}}
+html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog .modal-head:has([class*=back])>button.close:not([class*=back]){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;margin-left:auto;border-radius:50%;font-size:22px;line-height:1}
+html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard>.form-grid{padding-bottom:104px}
+/* Préstamo: el atributo hidden debe ganar a display:grid de las cuadrículas (categoría de consumo, seguro apagado) */
+html body #modal-root#modal-root#modal-root#modal-root #loanForm.v87-loan-wizard [hidden]{display:none!important}
