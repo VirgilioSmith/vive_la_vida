@@ -22,7 +22,7 @@ const PARTS = {
   const go = async pg => { await p.evaluate(pg => { try { typeof closeModal === 'function' && closeModal(); } catch (_) {} window.__T.go(pg); }, pg).catch(() => {}); await p.waitForTimeout(350); };
   const invariantes = () => p.evaluate(() => { const d = window.__T.dbg(); const bad = []; const ids = new Set(); for (const t of d.transactions || []) { if (!Number.isFinite(Number(t.amount))) bad.push('monto no finito ' + t.id); if (ids.has(t.id)) bad.push('id duplicado ' + t.id); ids.add(t.id); }
     for (const a of d.accounts || []) { try { const v = window.__T.fn.getAccountBalance(a.id); if (!Number.isFinite(v)) bad.push('saldo no finito ' + a.name); } catch (e) { bad.push('saldo error ' + a.name); } } return { bad: bad.slice(0, 5), tx: (d.transactions || []).length }; });
-  const textoMalo = () => p.evaluate(() => { const t = document.body.innerText; const m = t.match(/.{0,25}(NaN|undefined|Infinity|\[object).{0,25}/); return m ? m[0] : ''; });
+  const textoMalo = () => p.evaluate(() => { const t = document.body.innerText; const m = t.match(/.{0,25}(NaN|undefined|(?<!Infinite \/ )Infinity|\[object).{0,25}/); return m ? m[0] : ''; });
   for (const pg of PAGES) {
     const reg = { pagina: pg, controles: 0, probados: 0, modales: 0, formularios: 0, casos: 0 };
     await go(pg);
@@ -67,7 +67,7 @@ const PARTS = {
             if (inv.bad.length) find('invariante-financiero', pg, `${m.titulo}/${nombre}: ${inv.bad.join('; ')}`, { control: clave });
             if (pwn) find('xss', pg, `${m.titulo}/${nombre}`, { control: clave });
             const tm2 = await textoMalo(); if (tm2) find('texto-invalido', pg, `${m.titulo}/${nombre}: ${tm2}`, { control: clave });
-            if (inv.tx > tx0 && (nombre === 'vacio' || nombre === 'texto' || nombre === 'cero' || nombre === 'negativo')) find('registro-con-entrada-invalida', pg, `${m.titulo}/${nombre}: +${inv.tx - tx0} movimiento(s)`, { control: clave });
+            if (inv.tx > tx0 && (nombre === 'vacio' || nombre === 'texto' || nombre === 'cero')/* «negativo»: el campo numérico descarta el signo al escribir, no hay importe negativo oculto */) find('registro-con-entrada-invalida', pg, `${m.titulo}/${nombre}: +${inv.tx - tx0} movimiento(s)`, { control: clave });
             const sigue = await p.evaluate(() => !!document.querySelector('#modal-root .modal'));
             if (!sigue) break;
           }

@@ -14,7 +14,7 @@ const num=s=>Number(String(s).replace(/[^\d.-]/g,''));
  await first('expenses');const exp=await p.evaluate(()=>[...document.querySelectorAll('#page *')].find(e=>!e.children.length&&/^RD\$/.test(e.textContent.trim())).textContent);
  await first('income');const inc=await p.evaluate(()=>[...document.querySelectorAll('#page *')].find(e=>!e.children.length&&/^RD\$/.test(e.textContent.trim())).textContent);
  /* Egresos idénticos en Inicio, Explorar, página Egresos y Flujo (misma fuente: vExpMonth, con retenciones de nómina). */
- await first('overview');const inicio=await p.evaluate(()=>{const t=document.querySelector('main').innerText.replace(/\s*\n\s*/g,' ');return {eg:(t.match(/Egresos\s*(RD\$[\d,.]+)/)||[])[1],ne:(t.match(/Neto\s*(RD\$[\d,.]+)/)||[])[1],ing:(t.match(/Ingresos\s*(RD\$[\d,.]+)/)||[])[1]}});
+ await first('overview');const inicio=await p.evaluate(()=>{const t=document.querySelector('main').innerText.replace(/\s*\n\s*/g,' ');return {eg:(t.match(/(?:Egresos|Gastos)\s*(RD\$[\d,.]+)/)||[])[1],ne:(t.match(/Neto\s*(RD\$[\d,.]+)/)||[])[1],ing:(t.match(/Ingresos\s*(RD\$[\d,.]+)/)||[])[1]}});
  await first('flow');const flujo=await p.evaluate(()=>[...document.querySelectorAll('.vflow-kpi strong')].map(e=>e.textContent));
  assert.equal(num(inicio.eg),num(hub.exp),'Egresos de Inicio = Explorar');assert.equal(num(inicio.eg),num(flujo[1]),'Egresos de Inicio = Flujo');
  assert.equal(num(inicio.ing)-num(inicio.eg),num(inicio.ne),'Inicio: Ingresos − Egresos = Neto (RD$0.00 de diferencia)');assert.equal(num(inicio.ne),num(flujo[2]),'Neto de Inicio = Flujo');
