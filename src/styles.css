@@ -50522,3 +50522,25 @@ body:is(.theme-dark,.theme-black) .v1295-seg button[aria-pressed=true]{backgroun
 }
 html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-main small,
 html body #app#app#app#app#app#app main.main:not(#vk-x):not(#vk-y) .v1170-bcard>.v1170-main small .vx-money{white-space:normal!important;overflow-wrap:anywhere;min-width:0!important;max-width:100%}
+
+/* Selector de mes real en Ingresos, Egresos, Flujo y Saldo final (mismo que Presupuestos): a la derecha del título en móvil, en el encabezado en PC */
+.vflow-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vflow-title-t{min-width:0}
+.vinc-ttl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.vflow-title>.v1170-date,.vinc-ttl>.v1170-date{flex:none;min-width:102px;margin-top:2px}
+
+/* Selector de mes en móvil: mismo aspecto que Presupuestos (icono pequeño + texto), en Ingresos, Egresos, Flujo, Saldo final y Patrimonio */
+@media(max-width:790px){
+ html body #app#app #page .v1170-date{display:inline-flex;align-items:center;gap:8px;position:relative;min-height:36px;width:auto;padding:0;border:0;background:transparent;box-shadow:none;font-size:15px;font-weight:600;color:var(--v-ink,inherit);white-space:nowrap}
+ html body #app#app #page .v1170-date svg{width:16px;height:16px;flex:none;color:var(--v-mut,currentColor)}
+ html body #app#app #page .v1170-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-width:0}
+ html body #app#app #page .vwm-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+}
+@media(max-width:790px){
+ html body #app#app #page .v1170-date{min-width:0!important}
+ html body #app#app #page .vinc-title .vinc-ttl{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%}
+ html body #app#app #page .vinc-title .vinc-ttl h1{margin:0;flex:0 0 auto;order:0}
+ html body #app#app #page .vinc-title .vinc-ttl>.v1170-date{order:1;margin-left:auto}
+ html body #app#app #page .vinc-title .vinc-ttl>:not(h1):not(.v1170-date){order:2;flex:1 0 100%;min-width:0}
+}
+@media(max-width:790px){html body #app#app #page .vwm-head>.v1170-date{margin-right:2px}}

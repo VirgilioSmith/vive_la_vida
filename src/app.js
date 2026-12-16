@@ -4968,7 +4968,7 @@ function v14MonthlyScenario(model,scenario='base'){
 }
 
 function v14ChartSvg(rows,defs,dim){
- const W=dim?dim.w:960,H=dim?dim.h:320,L=dim?62:103,R=dim?14:25,T=dim?20:26,B=dim?32:53,plotH=H-T-B;
+ const W=dim?dim.w:960,H=dim?dim.h:320,L=dim?(dim.w<420?52:62):103,R=dim?14:25,T=dim?30:26,B=dim?32:53,plotH=H-T-B,fs=dim&&dim.w<420?10.5:12;
  const x=i=>L+i*(W-L-R)/Math.max(1,rows.length-1);
  const all=defs.flatMap(line=>line.values.filter(v=>v!==null&&Number.isFinite(v)));
  if(!all.length)return `<div class="empty">No hay historial suficiente para dibujar esta evolución.</div>`;
@@ -4986,12 +4986,12 @@ function v14ChartSvg(rows,defs,dim){
  const y=value=>T+plotH*(max-value)/(max-min);
  const fmt=value=>{
   const abs=Math.abs(value),sign=value<=-.5?'−':'';
-  if(abs>=1e6)return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(abs/1e6)+'M';
+  if(abs>=1e6)return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:step%1e5===0?1:2}).format(abs/1e6)+'M';
   if(abs>=1e3)return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:abs<1e4?1:0}).format(abs/1e3)+'K';
   return sign+new Intl.NumberFormat('es-DO',{maximumFractionDigits:0}).format(abs);
  };
  const ticks=Array.from({length:count+1},(_,i)=>min+step*i);
- const guides=ticks.map(v=>{const py=y(v);return `<line x1="${L}" x2="${W-R}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--border,#c8d6ea)" stroke-width="1" stroke-dasharray="4 7" opacity=".82"/><text x="${L-15}" y="${(py+4).toFixed(1)}" font-size="12" font-weight="600" fill="var(--muted,#7082a0)" text-anchor="end">${fmt(v)}</text>`}).join('');
+ const guides=ticks.map(v=>{const py=y(v);return `<line x1="${L}" x2="${W-R}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--border,#c8d6ea)" stroke-width="1" stroke-dasharray="4 7" opacity=".82"/><text x="${L-(dim?8:15)}" y="${(py+4).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--muted,#7082a0)" text-anchor="end">${fmt(v)}</text>`}).join('');
  const segments=(values)=>{const sections=[];let section=[];values.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){if(section.length)sections.push(section);section=[];}else section.push([x(i),y(v)]);});if(section.length)sections.push(section);return sections;};
  const smooth=coords=>{
   const n=coords.length,f=v=>v.toFixed(2);
@@ -5008,7 +5008,7 @@ function v14ChartSvg(rows,defs,dim){
   const dots=line.values.map((v,i)=>v===null||!Number.isFinite(v)?'':`<circle cx="${x(i).toFixed(2)}" cy="${y(v).toFixed(2)}" r="${line.dash?3.2:4.3}" fill="${line.color}" stroke="var(--panel,#fff)" stroke-width="2.3" tabindex="0" data-chart-tip="${sanitize(line.name)} · ${sanitize(rows[i])}|Patrimonio: ${money(v,'DOP',2)}"><title>${sanitize(line.name)} · ${sanitize(rows[i])}: ${money(v,'DOP',2)}</title></circle>`).join('');
   return drawn+dots;
  }).join('');
- return `<div class="v14-chart-scroll"><svg class="v14-timeline-svg v16-patrimony-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución patrimonial por mes con escala de RD$ en el eje izquierdo"><text x="${L-15}" y="13" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted,#7082a0)">RD$</text>${guides}${series}${rows.map((name,i)=>`<text x="${x(i).toFixed(2)}" y="${H-(dim?10:17)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted,#7082a0)">${sanitize(name)}</text>`).join('')}</svg></div><div class="v14-chart-legend v16-chart-legend">${defs.map(line=>`<span><i style="background:${line.color};${line.dash?'outline:1px dashed #7abfb4;outline-offset:2px':''}"></i>${sanitize(line.name)}</span>`).join('')}</div>`;
+ return `<div class="v14-chart-scroll"><svg class="v14-timeline-svg v16-patrimony-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución patrimonial por mes con escala de RD$ en el eje izquierdo"><text x="${L-(dim?8:15)}" y="12" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--muted,#7082a0)">RD$</text>${guides}${series}${rows.map((name,i)=>`<text x="${x(i).toFixed(2)}" y="${H-(dim?10:17)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--muted,#7082a0)">${sanitize(name)}</text>`).join('')}</svg></div><div class="v14-chart-legend v16-chart-legend">${defs.map(line=>`<span><i style="background:${line.color};${line.dash?'outline:1px dashed #7abfb4;outline-offset:2px':''}"></i>${sanitize(line.name)}</span>`).join('')}</div>`;
 }
 
 
@@ -5199,13 +5199,14 @@ function v134WealthChange(now,prev){
  return `<span class="v134-change ${delta<-.005?'v134-change-down':delta>.005?'v134-change-up':''}" title="Variación exacta: ${label}; diferencia ${money(delta,'DOP',2)}">${label}</span><span class="v134-delta">${signedCompactAmount(delta,'DOP',true)}</span>`;
 }
 function v134WealthHistory(period,dim){
+ if(!dim&&isMobileViewport())dim={w:Math.max(300,Math.min(innerWidth-56,520)),h:240};
  const selectedYear=+period.slice(0,4);
  const labels=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
  const data=(year)=>labels.map((_,i)=>{const x=v134WealthMonth(year+'-'+String(i+1).padStart(2,'0'));return x.snapshot?.net??null});
  const prevYear=data(selectedYear-1),cur=data(selectedYear),byYear=v23PatrimonyByYear(selectedYear);
  return v14ChartSvg(labels,[
-  {name:byYear?String(selectedYear-1)+' · histórico':'Mes anterior',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:byYear?prevYear:cur.map((_,i)=>i?cur[i-1]:prevYear[11]),width:2.6},
-  {name:String(selectedYear)+' · histórico',color:'var(--v424-accent-strong,#7b2d57)',values:cur,width:3.7}
+  {name:byYear?String(selectedYear-1):'Mes anterior',color:'color-mix(in srgb,var(--v424-accent-strong,#7b2d57) 38%,#c9ced9)',values:byYear?prevYear:cur.map((_,i)=>i?cur[i-1]:prevYear[11]),width:2.6},
+  {name:String(selectedYear),color:'var(--v424-accent-strong,#7b2d57)',values:cur,width:3.7}
  ],dim);
 }
 /* V187: Patrimonio — un solo KPI principal y tres gráficos simultáneos. */
@@ -5249,8 +5250,8 @@ function v134WealthWorld(){
  const elapsed=year===nowYear()?nowMonth():year<nowYear()?12:0;
  return `<div class="v134-patrimony v142-wealth-complete v187-patrimony" id="v134Patrimony">
   ${window.matchMedia&&window.matchMedia('(max-width:790px)').matches
-   ?`<header class="vwm-head"><h1>Patrimonio</h1><label class="vwm-month">${icon('calendar')}<span>${MONTHS_FULL[Number(p.slice(5,7))-1]} de ${p.slice(0,4)}</span><input type="month" data-v137-wealth-month="1" aria-label="Seleccionar mes de patrimonio" value="${p}" max="${today().slice(0,7)}"></label></header>`
-   :`<header class="v134-top v187-wealth-top v1133-compact"><div class="v137-wealth-top-tools"><label class="v137-wealth-month-control"><span>Consultar cierre</span><input type="month" data-v137-wealth-month="1" aria-label="Seleccionar mes de patrimonio" value="${p}" max="${today().slice(0,7)}"></label></div></header>`}
+   ?`<header class="vwm-head"><h1>Patrimonio</h1>${v1170Date(p,today().slice(0,7))}</header>`
+   :`<header class="v134-top v187-wealth-top v1133-compact"><div class="v137-wealth-top-tools">${v1170Date(p,today().slice(0,7))}</div></header>`}
   ${vPatrimonyPositionHero(s,previous,cut)}
 
   <section class="v187-charts" aria-label="Tres gráficos del patrimonio">
@@ -5311,14 +5312,6 @@ function v187OpenWealthDetail(kind){
  document.querySelector('.v187-modal-close')?.focus({preventScroll:true});
 }
 
-// Selector de corte, exclusivo de Patrimonio; no modifica saldos ni movimientos.
-document.addEventListener('change', event=>{
- const element=event.target?.closest?.('[data-v137-wealth-month]');
- if(!element)return;
- const p=String(element.value||'');
- if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(p)||p>today().slice(0,7))return;
- ui.month=p;ui.year=Number(p.slice(0,4));render();
-});
 
 const vwmHead=t=>window.matchMedia&&window.matchMedia('(max-width:790px)').matches?`<header class="vwm-head"><h1>${t}</h1></header>`:'';
 const pages={horizon:vHorizonPage,pressure:v360PressurePage,wallet:v68Wallet,projection:patrimonyWorld,patrimony:v134WealthWorld,register:moneyRegister,inbox:movementInbox,income:()=>'',expenses:()=>'',banks,overview,benefits,personal,payments,advanced,transactions,annual:advanced,analytics,settings};
@@ -10830,12 +10823,12 @@ function vExpVar(now,prev,label){
 }
 function vExpLine(series,noun='Egresos',empty='Sin gastos registrados en este período.',labels=true){
  const pts=series.filter(p=>p.value!==null);if(!pts.length)return `<p class="vexp-empty">${empty}</p>`;
- const W=560,H=190,L=50,R=22,T=34,B=30,inner=W-L-R,ih=H-T-B,max=Math.max(1,...pts.map(p=>Math.max(0,p.value)))*1.3;
- const xs=i=>series.length===1?L+inner/2:L+i*(inner/(series.length-1)),ys=v=>T+ih-Math.max(0,v)/max*ih;
+ const W=560,H=190,L=50,R=22,T=34,B=30,inner=W-L-R,ih=H-T-B,max=Math.max(1,...pts.map(p=>Math.max(0,p.value)))*1.3,lo=Math.min(0,...pts.map(p=>p.value))*1.3,span=max-lo;
+ const xs=i=>series.length===1?L+inner/2:L+i*(inner/(series.length-1)),ys=v=>T+ih-(v-lo)/span*ih;
  const vis=series.map((p,i)=>p.value===null?null:{x:xs(i),y:ys(p.value),p});const live=vis.filter(Boolean);
  const path=live.map((q,i)=>(i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)).join(' ');
- const area=live.length>1?path+` L${live[live.length-1].x.toFixed(1)} ${T+ih} L${live[0].x.toFixed(1)} ${T+ih} Z`:'';
- const grid=[0,.33,.66,1].map(f=>{const v=max*f,y=T+ih-f*ih;return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="vexp-grid"/><text x="${L-8}" y="${y+4}" text-anchor="end" class="vexp-ax">${shorten(v)}</text>`}).join('');
+ const area=live.length>1?path+` L${live[live.length-1].x.toFixed(1)} ${ys(0).toFixed(1)} L${live[0].x.toFixed(1)} ${ys(0).toFixed(1)} Z`:'';
+ const grid=[0,.33,.66,1].map(f=>{const v=lo+span*f,y=T+ih-f*ih;return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="vexp-grid"/><text x="${L-8}" y="${y+4}" text-anchor="end" class="vexp-ax">${shorten(v)}</text>`}).join('');
  const dots=live.map((q,i)=>{const last=i===live.length-1;return `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${last?5:3.6}" class="vexp-dot${last?' is-last':''}" data-chart-tip="${sanitize(q.p.label)}|${noun}: ${money(q.p.value)}" tabindex="0"/>`+(last||!labels?'':`<text x="${q.x.toFixed(1)}" y="${(q.y-10).toFixed(1)}" text-anchor="middle" class="vexp-pt">${shorten(q.p.value)}</text>`)}).join('');
  const lastQ=live[live.length-1],lt=shorten(lastQ.p.value),bw=lt.length*8.5+18;
  const bubble=`<g><rect x="${Math.min(W-R+8-bw,lastQ.x-bw/2).toFixed(1)}" y="${(lastQ.y-34).toFixed(1)}" width="${bw}" height="22" rx="11" class="vexp-bub"/><text x="${(Math.min(W-R+8-bw,lastQ.x-bw/2)+bw/2).toFixed(1)}" y="${(lastQ.y-19).toFixed(1)}" text-anchor="middle" class="vexp-bubt">${lt}</text></g>`;
@@ -10888,8 +10881,8 @@ function vFlowPill(){
  return `<div class="vexp-seg" role="group" aria-label="Alcance temporal">${[['month','Mes'],['year','Año'],['all','Histórico']].map(([k,l])=>`<button type="button" data-act="expenseRange" data-id="${k}" aria-pressed="${mode===k}" class="${mode===k?'is-on':''}">${l}</button>`).join('')}</div>`;
 }
 function vFlowScopeLabel(S){return S.mode==='all'?'Desde '+vExpFmtMonth(S.firstTx):S.mode==='year'?'Enero – '+(S.months.length?MON[S.months.length-1]:'—')+' '+S.y:vExpFmtMonth(S.picked)}
-function vFlowMobileTitle(t,sub){return isMobileViewport()?`<header class="vflow-title"><h1 data-vi-title>${t}</h1><p>${sub}</p></header>`:''}
-function vFlowTop(active){const S=vExpScope();return `<div class="vflow-head">${vFlowTabs(active)}<div class="vflow-period">${vFlowPill()}<span class="vexp-scope">${vFlowScopeLabel(S)}</span></div></div>`}
+function vFlowMobileTitle(t,sub){return isMobileViewport()?`<header class="vflow-title"><div class="vflow-title-t"><h1 data-vi-title>${t}</h1><p>${sub}</p></div>${v1170Date(ui.month||today().slice(0,7))}</header>`:''}
+function vFlowTop(active){const S=vExpScope();return `<div class="vflow-head">${vFlowTabs(active)}<div class="vflow-period">${vFlowPill()}<span class="vexp-scope">${vFlowScopeLabel(S)}</span></div>${isMobileViewport()?'':v1170Date(S.picked)}</div>`}
 function vFlowSeries(){
  const S=vExpScope(),thisY=nowYear(),thisM=nowMonth();
  if(S.mode==='all'){const ys=[...new Set(S.months.map(m=>m.slice(0,4)))];return ys.map(yy=>{const ms=S.months.filter(m=>m.startsWith(yy));const inc=ms.reduce((a,m)=>a+vFlowIncomeMonth(m),0),exp=ms.reduce((a,m)=>a+vExpMonth(m).total,0);return {label:yy,inc:rnd(inc),exp:rnd(exp),net:rnd(inc-exp)}})}
@@ -11556,7 +11549,7 @@ function vIncomePc(){
  const S=vExpScope(),d=vIncAgg(S.months),exp=vIncExpected();
  const early=(db.incomeSchedules||[]).some(x=>x.active!==false);
  return `<div class="vexp vinc" aria-label="Ingresos">${vFlowTop('income')}
-  <header class="vinc-title"><div><h1 data-vi-title>Ingresos</h1></div><div class="vinc-hact"><button type="button" class="btn soft" data-v40-action="addIncome">+ Agregar fuente</button>${early?`<button type="button" class="btn soft" data-v1129-start="1">Registrar cobro anticipado</button>`:''}</div></header>
+  <header class="vinc-title"><div class="vinc-ttl"><h1 data-vi-title>Ingresos</h1>${isMobileViewport()?v1170Date(ui.month||today().slice(0,7)):''}</div><div class="vinc-hact"><button type="button" class="btn soft" data-v40-action="addIncome">+ Agregar fuente</button>${early?`<button type="button" class="btn soft" data-v1129-start="1">Registrar cobro anticipado</button>`:''}</div></header>
   ${vIncSummary(S,d,exp)}${vXiPanel()}</div>`;
 }
 window.addEventListener('popstate',()=>{const want=(history.state&&history.state.incDetail)||null;if(ui.page==='income'&&(ui.incDetail||null)!==want){ui.incDetail=want;render()}});
@@ -21561,7 +21554,7 @@ document.addEventListener('submit',function(e){
 /* V951: puente de solo lectura para controladores externos (p. ej. V383 · abono a préstamo), que no ven las funciones internas de este bloque. */
 /* V1131 · Experiencia web: la misma vista móvil se completa con una columna lateral de información adicional (≥1100 px). */
 /* V1170 · Vistas web (PC) de Suscripciones y Presupuestos: banner con acento + tarjetas en dos columnas. Móvil intacto. */
-const v1170Date=(period)=>{const t=dateObj(period+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'});return `<label class="v1170-date" title="Cambiar mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><input id="monthFilter" type="month" value="${sanitize(period)}" aria-label="Mes (${sanitize(t)})"/></label>`};
+const v1170Date=(period,max='')=>{const t=dateObj(period+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'});return `<label class="v1170-date" title="Cambiar mes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><input id="monthFilter" type="month" value="${sanitize(period)}"${max?` max="${sanitize(max)}"`:''} aria-label="Mes (${sanitize(t)})"/></label>`};
 const v1170Chip=(cur,prev,goodWhenDown)=>{if(!(prev>0))return '<span class="v1170-vs-none">Sin mes anterior para comparar</span>';const d=cur-prev,pct=d/prev*100,up=d>0,good=goodWhenDown?!up:up;return `<span class="v1170-chip ${good?'good':'bad'}">${up?'↑':'↓'} ${up?'+':''}${(Math.round(pct*10)/10).toFixed(1)}%</span><b>${d>0?'+':'-'}${money(Math.abs(d))}</b>`};
 /* V911 · Suscripciones: Cartera · Historial · Análisis (Radiografía · Concentración · Inteligencia).
    Una sola vista sobre db.recurring y los movimientos con recurringId (sin tabla ni consulta nuevas): pagar, editar y confirmar reutilizan
