@@ -50647,3 +50647,11 @@ html body #app#app #page .v12-wealth-list .v12-wealth-row>span:nth-child(2){whit
  html body #app#app#app#app#app#app main.main #page .v362-pressure-heading h1{font-size:30px!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.02em;margin:0}
  html body #app#app #page .v362-pressure-month-nav{margin-top:10px}
 }
+@media(max-width:790px){
+ /* Movimientos y Presión (móvil, oscuro): sin marco claro, controles neutros, icono y títulos sin parches claros */
+ html body:is(.theme-dark,.theme-black) #app#app #page #ledger-world{background:transparent!important;border:0!important;box-shadow:none!important}
+ html body:is(.theme-dark,.theme-black) #app#app #page #ledger-world .ledger-controls{background:rgba(255,255,255,.04)!important}
+ html body:is(.theme-dark,.theme-black) #app#app #page #ledger-world .v51-mobile-movement-icon{background:rgba(255,255,255,.08)!important;color:var(--vx-accent-strong,#a9a4ff)!important}
+ html body:is(.theme-dark,.theme-black) #app#app #page #ledger-world .v51-mobile-movement-info strong,html body:is(.theme-dark,.theme-black) #app#app #page #ledger-world .v922-movement-open{background:transparent!important}
+ html body:is(.theme-dark,.theme-black) #app#app #page .v360-pressure-calendar{background:transparent!important;border:0!important;box-shadow:none!important}
+}
