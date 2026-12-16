@@ -38,6 +38,19 @@ async function exerciseUsage() {
  const model=T.crModel();const last=T.crUtil(model,'ALL','3m',null).points.at(-1);
  check(Boolean(last),true,'El gráfico histórico tiene un punto de hoy');
  near(last.pct,u.pct,'Gráfico histórico: punto actual = utilización actual',0.02);
+ // Historial de límites incoherente (un cero de menos): el gráfico no se corrige solo, pero avisa y enlaza a la revisión.
+ d.cards.forEach(c=>{c.limitDOP=400000;c.limitUSD=6000});
+ d.transactions=[{id:'big',cardId:'A',type:'card_charge',amount:150000,currency:'DOP',category:'Hogar',date:T.fn.plusMonths(date,-1),created:date+'T12:00:00Z'}];
+ d.creditEvents=[{id:'e1',cardId:'A',date:T.fn.plusMonths(date,-12).slice(0,7),currency:'DOP',limit:20000,kind:'open',status:'confirmed',createdAt:date+'T00:00:00Z'},
+  {id:'e2',cardId:'A',date:T.fn.plusMonths(date,-4).slice(0,7),currency:'DOP',limit:40000,status:'confirmed',createdAt:date+'T00:00:00Z'}];
+ d.cards[0].acquiredOn=T.fn.plusMonths(date,-12).slice(0,7);T.inv();
+ const M2=T.crModel(),U2=T.crUtil(M2,'DOP','3m','A');
+ check(U2.points.some(p=>p.pct>100),true,'Con el límite histórico mal registrado la utilización pasa de 100 %');
+ const warn=T.warn(M2,U2,'DOP','A');
+ check(warn.includes('Revisar límites')&&warn.includes('credEditHist'),true,'El aviso enlaza a la revisión del historial');
+ check(warn.includes('40,000')&&warn.includes('400,000'),true,'El aviso indica el límite histórico y el actual');
+ // Sin utilización superior a 100 % no hay aviso.
+ d.creditEvents=[];T.inv();const M3=T.crModel();check(T.warn(M3,T.crUtil(M3,'DOP','3m','A'),'DOP','A'),'','Sin anomalías no hay aviso');
  // Sin límite no se inventa porcentaje.
  d.cards.forEach(c=>{c.limitDOP=0;c.limitUSD=0});T.inv();check(T.usage().pct,null,'Sin límite: sin porcentaje');
 }
@@ -45,7 +58,7 @@ if(typeof module!=='undefined')module.exports=exerciseUsage;
 if(typeof require!=='undefined'&&require.main===module){
  const open=require('./harness');
  const engine=process.env.USAGE_BROWSER||'chromium';
- process.env.EXTRA_T='usage:creditUsage,picture:v=>widgetPicture(v)[v]||widgetPicture(v),exposure:vPatrimonyExposure,pos:vBanksPosition,v85:v85CreditUtilization,crModel:vCrModel,crUtil:vCrUtilModel';
+ process.env.EXTRA_T='usage:creditUsage,picture:v=>widgetPicture(v)[v]||widgetPicture(v),exposure:vPatrimonyExposure,pos:vBanksPosition,v85:v85CreditUtilization,crModel:vCrModel,crUtil:vCrUtilModel,warn:vCrUtilWarning';
  (async()=>{
   const browser=await require('playwright')[engine].launch();
   try{

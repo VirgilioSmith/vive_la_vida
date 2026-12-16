@@ -11151,6 +11151,21 @@ function vCrUtilChart(points,per){
   <defs><linearGradient id="vcrUtilArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--vx-accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--vx-accent)" stop-opacity="0"/></linearGradient></defs>
   ${grid}<path d="${d} L${P[P.length-1][0].toFixed(1)} ${T+ih} L${P[0][0].toFixed(1)} ${T+ih} Z" fill="url(#vcrUtilArea)"/><path d="${d}" class="vcr-line"/>${labels}</svg><i class="vcr-util-dot" hidden></i><b class="vcr-util-tip" role="status" hidden></b></div>`;
 }
+/* Aviso cuando la utilización histórica supera 100 %: casi siempre es un límite pasado mal registrado (p. ej. un cero de menos).
+   Solo informa y enlaza al historial de límites; no corrige ni reescribe nada. */
+function vCrUtilWarning(M,U,cur,cardId){
+ if(!U.points.some(p=>p.pct>100))return '';
+ const odd=[];
+ for(const h of (M.history||[]).filter(x=>(!cardId||x.id===cardId)&&!x.closed))for(const k of (cur==='ALL'?['DOP','USD']:[cur])){
+  const tl=(h.cur[k]?.timeline||[]).filter(x=>!x.closure);if(tl.length<2)continue;
+  const now=tl.at(-1).value;
+  const low=tl.slice(0,-1).filter(x=>x.value>0&&x.value*4<=now).at(-1);
+  if(low)odd.push({id:h.id,name:h.name||card(h.id)?.name||'Tarjeta',k,from:low.value,to:now,date:low.date});
+ }
+ const first=odd[0];
+ const detail=first?`En «${sanitize(first.name)}» el límite en ${first.k==='USD'?'US$':'RD$'} figura como ${vCrFull(first.from,first.k)} desde ${sanitize(String(first.date).slice(0,7))}, y hoy es ${vCrFull(first.to,first.k)}. `:'';
+ return `<p class="vcr-util-warn" role="note"><b>Utilización superior a 100 %.</b> ${detail}Suele deberse a un límite histórico mal registrado (por ejemplo, un cero de menos); la deuda de esas fechas se compara con ese límite.${first?` <button type="button" class="vcr-btn" data-act="credEditHist" data-id="${sanitize(first.id)}">Revisar límites</button>`:''}</p>`;
+}
 function vCrUtil(M,cardId){
  const cur=VCR_UTIL_CUR.some(x=>x[0]===ui.credUtilCur)?ui.credUtilCur:'ALL',per=VCR_UTIL_PER.some(x=>x[0]===ui.credUtilPer)?ui.credUtilPer:'3m';
  const U=vCrUtilModel(M,cur,per,cardId);
@@ -11159,7 +11174,7 @@ function vCrUtil(M,cardId){
  const perSeg=`<div class="vcr-util-per" role="group" aria-label="Período">${VCR_UTIL_PER.map(([id,l])=>`<button type="button" data-act="credUtilPer" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}">${l}</button>`).join('')}</div>`;
  return `<section class="vcr-panel vcr-util" aria-label="Utilización crediticia" data-util-card="${sanitize(cardId||'')}"><h2>Utilización crediticia</h2>
   <div class="vcr-util-top"><div class="vcr-util-avg"><small>Utilización actual</small><strong>${U.points.length?U.points[U.points.length-1].pct.toFixed(2)+'%':'—'}</strong><span>${U.avg===null?label:'Promedio '+U.avg.toFixed(2)+'% · '+label}</span></div>${curSeg}</div>
-  ${perSeg}${vCrUtilChart(U.points,per)}</section>`;
+  ${perSeg}${vCrUtilWarning(M,U,cur,cardId)}${vCrUtilChart(U.points,per)}</section>`;
 }
 function vCrFilter(M,sel){
  const chip=(id,logoBank,label)=>`<button type="button" data-act="credBank" data-id="${sanitize(id)}" class="vcr-chip${sel===id?' is-on':''}" aria-pressed="${sel===id}">${logoBank?bankLogoMark(logoBank,'vcr-logo'):''}<span>${sanitize(label)}</span></button>`;

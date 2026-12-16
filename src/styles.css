@@ -50446,3 +50446,10 @@ html body #app#app#app#app#app main.main:not(.world-overview) :is(h3,.vcr-panel 
 .v1295-insurance{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
 .v1295-insurance[hidden],.v1295-insurance label[hidden]{display:none}
 .v1295-insurance .v87-inline-note{grid-column:1/-1;margin:0}
+
+/* Utilización crediticia: aviso de historial de límites incoherente */
+.vcr-util-warn{margin:10px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,#c47a1a 40%,transparent);background:color-mix(in srgb,#c47a1a 9%,var(--vx-surface,#fff));border-radius:14px;font-size:13px;line-height:1.45;color:var(--vx-text,#0f2038)}
+.vcr-util-warn b{display:block;margin-bottom:2px}
+.vcr-util-warn .vcr-btn{margin-top:8px}
+body:is(.theme-dark,.theme-black) .vcr-util-warn{background:color-mix(in srgb,#c47a1a 18%,#0d0d10);border-color:color-mix(in srgb,#e0a04a 45%,transparent);color:#f3e3c8}
+body:is(.theme-dark,.theme-black) .vcr-util-warn b{color:#ffd9a0}
