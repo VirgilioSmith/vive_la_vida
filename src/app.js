@@ -5465,7 +5465,8 @@ function advanced(){
  const valid=monthly.slice(0,observed);
  vAdvancedExpenseReading=annualExpenseReading(valid);
  const period=observed===12?'Enero–diciembre':observed>0?`Enero–${new Date(y,observed-1,1).toLocaleDateString('es-DO',{month:'long'})}`:'Sin meses cerrados';
- return `<div class="v142-advanced" id="v142Advanced">
+ const mobileTitle=isMobileViewport()?`<header class="vflow-title"><div class="vflow-title-t"><h1 data-vi-title>Resumen anual</h1><p>Tu año en cifras.</p></div><div class="vyear" role="group" aria-label="Año"><button type="button" data-act="prevYear" aria-label="Año anterior">${icon('arrow')}</button><span>${y}</span><button type="button" data-act="nextYear" aria-label="Año siguiente">${icon('arrow')}</button></div></header>`:'';
+ return `<div class="v142-advanced" id="v142Advanced">${mobileTitle}
   <header class="advanced-hero v142-advanced-hero"><div><span class="hero-eyebrow">ANALÍTICA AVANZADA · ${y}</span><h2>Tu año, con otra perspectiva.</h2><p>Ingresos, egresos y neto. Comparación ${period.toLowerCase()} ${y} frente al mismo tramo de ${y-1}.</p></div><button class="btn light" data-act="advancedCsv">Exportar Excel ${icon('download')}</button></header>
   ${annualKpis()}
   ${compactAnnualSummary({inAdvanced:true})}
@@ -17493,7 +17494,7 @@ document.addEventListener('click',function(event){
   };
 
   const oldMain=main;
-  main=function(){if(mobile()&&ui.page==='advanced')ui.page='overview';return oldMain();};
+  main=function(){if(mobile()&&ui.page==='advanced')ui.page='annual';return oldMain();};
   // Los resultados del buscador móvil tampoco deben anunciar un destino oculto.
   const previousMobileIndex=v154PrepareMobileIndex;
   v154PrepareMobileIndex=function(){previousMobileIndex();if(mobile())v154MobileSearchIndex=v154MobileSearchIndex.filter(x=>x.page!=='advanced');};
@@ -19472,7 +19473,8 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
       card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
       card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución'}),
       (()=>{const h=vHzDisplayModel(),t=h?[...h.totals.values()]:[],pay=t.reduce((n,x)=>n+x.cents,0),miss=t.reduce((n,x)=>n+x.missing,0);
-       return card({id:'horizon',name:'Horizonte',ic:'calendar',val:h?money(pay/100,h.ccy,2):'—',desc:!h?'Configura la tasa':miss>0?'Faltan '+money(miss/100,h.ccy,2):'Todo cubierto'})})()
+       return card({id:'horizon',name:'Horizonte',ic:'calendar',val:h?money(pay/100,h.ccy,2):'—',desc:!h?'Configura la tasa':miss>0?'Faltan '+money(miss/100,h.ccy,2):'Todo cubierto'})})(),
+      (()=>{const yr=vAdvYear(ui.year),net=yr.reduce((n,m)=>n+num(m.income)-num(m.expense),0);return card({id:'annual',name:'Resumen anual',ic:'analytics',val:fmt(net),desc:'Neto de '+ui.year+' · mes a mes'})})()
     ];
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">
@@ -22405,9 +22407,9 @@ function vIntelIncomeExtra(){
   bonusIsr:H.rows.bonus.isr,bonusGross:H.rows.bonus.gross,bonusRate:H.rows.bonus.rate,extraNet:rnd(H.rows.bonus.net+H.rows.christmas.net),prevExtraNet:rnd(P.rows.bonus.net+P.rows.christmas.net),
   receivedCount:recv.length,diffNet:rnd(recv.reduce((s,p)=>s+fx(num(p.received.diffNet),p.currency),0)),debt:rnd(debt)};
 }
-window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal()||vIntelIncomeExtra()||vIntelHorizon(),annualExpense:()=>ui.page==='advanced'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
+window.__viveIntel=Object.freeze({statement:vIntelStatement,budget:vIntelBudget,extra:()=>vIntelBudget()||vIntelPersonal()||vIntelIncomeExtra()||vIntelHorizon(),annualExpense:()=>ui.page==='advanced'||ui.page==='annual'?{year:ui.year,reading:vAdvancedExpenseReading}:null,state:()=>db.settings?.intelligence,run:vIntelRun,discover:vIntelDiscover,discFeedback:vIntelDiscFeedback,memOp:vIntelMemOp,simulate:vIntelSimulate,strategic:vIntelStrategic,audit:()=>{const d=vIntelDiscover();return d&&{audit:d.audit,strategy:d.strategy&&d.strategy.benchmark,governance:d.strategy&&d.strategy.governance}},answer:vIntelAnswer,forMomentos:vIntelForMomentos,memory:vIntelMem,invalidate:()=>v99Invalidate(),feedback:vIntelFeedback,setPref:vIntelSetPref,snapshot:vIntelSnapshot,prefs:()=>window.ViveIntelligence.engines.learning.normalize(db.settings.intelligence).prefs,
  go:id=>{const b=document.createElement('button');b.type='button';b.dataset.act='navigate';b.dataset.id=id;b.hidden=true;document.body.append(b);b.click();b.remove()},
- render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
+ render:()=>render(),entity:()=>{try{const d=ui.vBanksProductDetail;if(ui.page==='banks'&&d&&d.id)return {kind:d.kind,id:d.id};if((ui.page==='cards'||ui.page==='wallet'&&ui.walletCardDetail)&&ui.cardId)return {kind:'cards',id:ui.cardId};if(ui.page==='wallet'&&ui.vWalletPcCard&&ui.vWalletPcCard!=='all'&&ui.vWalletPcOpenedCard)return {kind:'cards',id:ui.vWalletPcCard};if(ui.page==='personal'&&(ui.v56LoanId||ui.v56ContactId))return {kind:'personal',id:ui.v56LoanId||ui.v56ContactId,contact:!!ui.v56ContactId&&!ui.v56LoanId}}catch(_){}return null},page:()=>{if(ui.page==='annual')return 'advanced';if(ui.page==='banks'){const t=ui.vBanksPcProduct;if(t==='accounts'||t==='loans'||t==='certificates'||t==='cards')return t}return ui.page},toast:m=>toast(m)});
 /* Carga bajo demanda: motor, interfaz y estilos se descargan una sola vez, en reposo, la primera vez que se muestra una página con Intelligence. */
 const vIntelPages=new Set(['horizon','overview','mobilehub','register','expenses','categories','income','banks','accounts','wallet','cards','loans','patrimony','certificates','recurring','payments','pressure','budget','personal','benefits','kpis','advanced','analytics','annual','flow','balance','projection','vision','transactions']);
 let vIntelLoading=null,vIntelMountPending=false;

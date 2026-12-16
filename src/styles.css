@@ -50579,3 +50579,43 @@ html body #app#app #page .v16-patrimony-chart path{filter:none!important}
  html body #app#app #page>.hz .hz-title h1{margin-top:0!important}
  html body #app#app #page>.vwm-head~*{margin-left:2px;margin-right:2px}
 }
+
+/* Resumen anual (móvil): título con selector de año, tarjeta de bienvenida compacta y acceso desde Explorar */
+.vyear{display:none}
+@media(max-width:790px){
+ html body #app#app #page .vyear{display:inline-flex;align-items:center;gap:6px;flex:none;margin-top:2px}
+ html body #app#app #page .vyear span{min-width:44px;text-align:center;font-size:15px;font-weight:700}
+ html body #app#app #page .vyear button{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--vx-hairline,rgba(30,50,80,.14));background:rgba(255,255,255,.55);color:inherit;padding:0}
+ html body:is(.theme-dark,.theme-black) #app#app #page .vyear button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+ html body #app#app #page .vyear button svg{width:16px;height:16px}
+ html body #app#app #page .vyear button[data-act="prevYear"] svg{transform:rotate(180deg)}
+ html body #app#app #page .matrix-report-head :is([data-act="prevYear"],[data-act="nextYear"],.year-control){display:none!important}
+ html body #app#app #page .v142-advanced-hero{min-height:0!important;height:auto!important;padding:18px!important;gap:12px!important}
+ html body #app#app #page .v142-advanced-hero .btn{align-self:flex-start;margin-top:4px}
+ html body #app#app #page .vx2-grid>.vx2-annual{grid-column:1/-1}
+}
+@media(max-width:790px){
+ html body #app#app #page .v142-advanced-hero>div{flex:0 0 auto!important}
+ html body #app#app #page .vflow-title:has(.vyear) h1{white-space:nowrap}
+ html body #app#app #page .vyear button{width:30px;height:30px}
+ html body #app#app #page .vyear span{min-width:40px}
+}
+@media(max-width:790px){
+ html body #app#app #page #v142Advanced,html body #app#app #page #v142Advanced>*{min-width:0;max-width:100%}
+ html body #app#app #page #v142Advanced .vflow-title-t{flex:1 1 0;min-width:0}
+}
+@media(max-width:790px){
+ /* Resumen anual: primera columna de categorías con ancho suficiente para los nombres */
+ html body #app#app #page #v142Advanced .v198-category-year-table col.v198-category-col{width:172px!important}
+ html body #app#app #page #v142Advanced .v198-category-year-table td.v12-sticky,html body #app#app #page #v142Advanced .v198-category-year-table th.v12-sticky{width:172px!important;min-width:172px!important;max-width:172px!important}
+}
+@media(max-width:790px){
+ html body #app#app #page #v142Advanced .v198-category-year-table :is(th,td).v12-sticky{padding-left:12px!important;padding-right:8px!important}
+}
+@media(max-width:790px){
+ html body #app#app #page #v142Advanced .v198-category-year-table td.v12-sticky{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+}
+@media(max-width:790px){
+ /* Resumen anual: en móvil TOTAL y PROM. no se fijan a la derecha (taparían la categoría) */
+ html body #app#app #page #v142Advanced table.v12-year-table :is(th,td).v12-total,html body #app#app #page #v142Advanced table.v12-year-table :is(th,td).v12-total+:is(th,td).num{position:static!important;box-shadow:none!important}
+}
