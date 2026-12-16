@@ -50467,3 +50467,51 @@ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog .modal-head:h
 html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard>.form-grid{padding-bottom:104px}
 /* Préstamo: el atributo hidden debe ganar a display:grid de las cuadrículas (categoría de consumo, seguro apagado) */
 html body #modal-root#modal-root#modal-root#modal-root #loanForm.v87-loan-wizard [hidden]{display:none!important}
+
+/* V1295 · Préstamo en PC: modal ancho, campos en dos columnas, resumen fijo y scroll correcto */
+.v1295-aside{display:none}
+@media(min-width:900px){
+ html body #modal-root#modal-root .modal.v87-loan-dialog{width:min(1040px,94vw)!important;max-width:1040px!important}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard{display:grid!important;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;min-height:0!important}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard>.form-grid{display:grid!important;grid-template-columns:minmax(0,1fr) 290px!important;column-gap:28px;align-items:start;min-height:0!important;overflow-y:auto!important;padding-bottom:24px}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard>.form-grid>.v87-steps{grid-column:1/-1}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard>.form-grid>.v83-loan-form-panel{grid-column:1;grid-row:2}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard #loanForm .v87-field-grid,
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard .v87-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 16px!important}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard .v87-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+ .v1295-aside{display:block;grid-column:2;grid-row:2;position:sticky;top:0;padding:16px 18px;border:1px solid var(--vx-hairline,rgba(30,50,80,.12));border-radius:18px;background:var(--vx-surface,#fff)}
+ .v1295-aside h4{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--vx-text-2,#3b4e69)}
+ .v1295-aside dl{margin:0;display:flex;flex-direction:column}
+ .v1295-aside dl>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--vx-hairline,rgba(30,50,80,.1))}
+ .v1295-aside dl>div:first-child{border-top:0}
+ .v1295-aside dt{font-size:13px;color:var(--vx-text-2,#3b4e69)}
+ .v1295-aside dd{margin:0;font-size:14px;font-weight:700;text-align:right;color:var(--vx-text,#0f2038)}
+ .v1295-aside .is-strong dd{font-size:16px;color:var(--vx-accent-strong,#4f4cad)}
+ .v1295-aside p{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--vx-text-2,#3b4e69)}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard .v87-nav{display:flex!important;justify-content:flex-end;gap:12px}
+ html body #modal-root#modal-root .modal.v87-loan-dialog form.v87-loan-wizard .v87-nav .btn{width:auto!important;min-width:180px}
+}
+@media(min-width:900px){
+ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog form.v1110-loan [data-v83-step="2"] :is(.v87-summary,.v87-review-grid,.v87-review-card,.v1110-bank,.v1110-summary,.v1295-review){width:100%!important;max-width:none!important}
+ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog form.v1110-loan [data-v83-step="2"]>*{max-width:none!important}
+}
+@media(min-width:900px){
+ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog form.v1110-loan .v1110-lconf{width:100%!important;max-width:none!important}
+ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog form.v1110-loan .v1110-rows{width:100%!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ html body #modal-root#modal-root#modal-root .modal.v87-loan-dialog form.v1110-loan .v1110-r{grid-template-columns:110px minmax(0,1fr) auto!important}
+}
+body:is(.theme-dark,.theme-black) .v1295-aside{background:#111114;border-color:rgba(255,255,255,.1)}
+body:is(.theme-dark,.theme-black) .v1295-aside :is(dt,h4,p){color:#a9b0bf}
+body:is(.theme-dark,.theme-black) .v1295-aside dd{color:#f4f6fb}
+body:is(.theme-dark,.theme-black) .v1295-aside .is-strong dd{color:#b8b6ff}
+body:is(.theme-dark,.theme-black) .v1295-aside dl>div{border-color:rgba(255,255,255,.1)}
+
+/* Préstamo (móvil): el menú de pasos nunca se desborda; solo el paso actual muestra su nombre */
+@media(max-width:480px){
+ html body #modal-root#modal-root#modal-root form.v87-loan-wizard .v87-steps{display:flex!important;gap:8px!important;flex-wrap:nowrap;overflow:hidden}
+ html body #modal-root#modal-root#modal-root form.v87-loan-wizard .v87-steps .v83-form-step{flex:0 0 auto!important;width:auto!important;min-width:44px;max-width:none;padding:6px 10px!important;justify-content:center}
+ html body #modal-root#modal-root#modal-root form.v87-loan-wizard .v87-steps .v83-form-step span{display:none!important}
+ html body #modal-root#modal-root#modal-root form.v87-loan-wizard .v87-steps .v83-form-step.selected{flex:1 1 auto!important;min-width:0}
+ html body #modal-root#modal-root#modal-root form.v87-loan-wizard .v87-steps .v83-form-step.selected span{display:block!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+body:is(.theme-dark,.theme-black) .v1295-seg button[aria-pressed=true]{background:#1f1f2e;box-shadow:inset 0 0 0 1px var(--vx-accent-strong,#8b88ff);color:#d6d4ff}

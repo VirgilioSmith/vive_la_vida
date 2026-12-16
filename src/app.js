@@ -14358,7 +14358,7 @@ loanForm=function(id,preBank){
    los costos financiados se suman a ella; los descontados reducen solo el desembolso; los pagados directamente
    no entran en el capital ni generan movimiento y solo cuentan en el costo total. Sin datos registrados no se
    aplica ningún porcentaje: los préstamos anteriores conservan sus valores. */
-const LOAN_COST_MODES=[['financed','Financiado · se suma al capital'],['deducted','Descontado del desembolso'],['paid','Pagado directamente']];
+const LOAN_COST_MODES=[['financed','Financiado'],['deducted','Descontado'],['paid','Pago directo']];
 const LOAN_INSURANCE_CHARGES=[['monthly','Recurrente · mensual'],['per_payment','Recurrente · en cada cuota'],['annual','Recurrente · anual (prorrateado por mes)'],['upfront','Único al inicio']];
 const LOAN_FINANCING_KEYS=['requestedAmount','closingCostPct','closingCostAmount','closingCostMode','adminFees','adminFeesMode','insuranceUpfrontAmount','insuranceUpfrontMode','financedTotal','netDisbursed','paidDirectCosts'];
 function loanFinancing(s){
@@ -14451,7 +14451,7 @@ loanForm=function(id,preBank){
  // Monto solicitado y gastos.
  const dis=locked?'disabled':'';
  const financing=make('section','v87-section v1295-financing',
-  '<div class="v87-section-heading"><span class="v87-section-num">＋</span><div><h4>Monto solicitado y gastos</h4><p>Cuánto pediste y cómo se cobran los gastos de cierre y administrativos. Sin gastos, el monto solicitado es el capital del préstamo.</p></div></div>'+
+  '<div class="v87-section-heading"><span class="v87-section-num">＋</span><div><h4>Monto solicitado y gastos</h4><p>Cuánto pediste y cómo se cobran los gastos. Financiado: se suma al capital. Descontado: baja el desembolso. Pago directo: lo pagas aparte, sin tocar el capital. Sin gastos, el monto solicitado es el capital.</p></div></div>'+
   '<div class="v87-field-grid">'+formItem('requestedAmount',locked?'Capital original del contrato':'Monto solicitado',previous?.requestedAmount??previous?.principal??'','number',`min="0.01" step="0.01" ${locked?'disabled':'required'}`)+formItem('closingCostPct','Gastos de cierre (%)',previous?.closingCostPct??'','number',`min="0" max="100" step="0.001" ${dis}`)+'</div>'+
   '<div class="v87-field-grid">'+formSelect('closingCostMode','Gastos de cierre · cómo se cobran',LOAN_COST_MODES,previous?.closingCostMode||'financed',dis)+'<div class="v1295-readout"><span>Gastos de cierre (monto calculado)</span><strong data-v1295="closing">—</strong></div></div>'+
   '<div class="v87-field-grid">'+formItem('adminFees','Otros gastos administrativos',previous?.adminFees??'','number',`min="0" step="0.01" ${dis}`)+formSelect('adminFeesMode','Gastos administrativos · cómo se cobran',LOAN_COST_MODES,previous?.adminFeesMode||'financed',dis)+'</div>'+
@@ -14461,6 +14461,11 @@ loanForm=function(id,preBank){
  panels[1].insertBefore(financing,firstSection||null);
  const review=make('section','v87-section v1295-review','<div class="v87-section-heading"><span class="v87-section-num">＄</span><div><h4>Costo del financiamiento</h4><p>Estimación con las condiciones indicadas; la cuota exacta del banco puede variar.</p></div></div><div class="v87-review-grid" data-v1295="review"></div>');
  panels[2].append(review);
+ // Resumen vivo (PC): lo esencial a la vista mientras se llenan los datos.
+ const aside=make('aside','v1295-aside','<h4>Resumen</h4><dl>'+
+  [['s-req','Monto solicitado'],['s-costs','Gastos de cierre y otros'],['s-fin','Total financiado',1],['s-net','Neto desembolsado'],['s-quota','Cuota (capital + interés)'],['s-ins','Seguro y cargos por mes'],['s-total','Costo total estimado',1]]
+   .map(([k,l,strong])=>`<div class="${strong?'is-strong':''}"><dt>${l}</dt><dd data-v1295="${k}">—</dd></div>`).join('')+'</dl><p>Estimación con los datos actuales; la cuota del banco puede variar.</p>');
+ panels[2].closest('.form-grid')?.append(aside);
  // Paso 2 ordenado: monto y gastos → situación → seguro y cargos → plazo y cuota → registro de pagos.
  const sections=[...panels[1].querySelectorAll(':scope > .v87-section')];
  const balance=sections.find(x=>x!==financing&&x.querySelector('.v48-loan-opening,[name="loanOpeningMode"]'))||sections[1];
@@ -14496,6 +14501,7 @@ loanForm=function(id,preBank){
  const q=k=>form.querySelector('[data-v1295="'+k+'"]');
  const sync=()=>{
   const consumption=e.loanKind?.value==='consumption',ccy=e.currency?.value||'DOP',m=x=>money(Math.max(0,num(x)),ccy,2);
+  const put=(k,v)=>{const n=q(k);if(n)n.textContent=v};
   const src={requestedAmount:e.requestedAmount.value,closingCostPct:e.closingCostPct.value,closingCostMode:e.closingCostMode.value,adminFees:e.adminFees.value,adminFeesMode:e.adminFeesMode.value,
    insuranceKind:e.insuranceKind?.value,insuranceCharge:e.insuranceCharge.value,insuranceBasis:e.insuranceBasis.value,insuranceValue:e.insuranceValue.value,insuranceUpfrontMode:e.insuranceUpfrontMode.value,paymentFrequency:e.paymentFrequency?.value};
   if(lockedUpfront){Object.assign(src,{insuranceCharge:previous.insuranceCharge,insuranceBasis:previous.insuranceBasis,insuranceValue:previous.insuranceValue})}
@@ -14539,16 +14545,20 @@ loanForm=function(id,preBank){
     const upfront=lockedUpfront?num(previous.insuranceUpfrontAmount):f.upfront;
     const closing=locked?num(previous.closingCostAmount):f.closing,admin=locked?num(previous.adminFees):f.admin;
     const total=rnd(o.interest+o.insurance+o.fees+closing+admin+upfront);
+    put('s-quota',m(exact>0?exact:o.installment));put('s-ins',(base.insuranceMonthly+num(e.monthlyFee.value))>0?m(base.insuranceMonthly+num(e.monthlyFee.value)):'—');put('s-total',m(total));
     rows=[['Monto solicitado',f.requested>0?m(f.requested):'No registrado'],['Gastos de cierre',closing>0?m(closing)+' · '+(LOAN_COST_MODES.find(x=>x[0]===f.modes.closing)||[])[1]:'Sin gastos de cierre'],
      ['Seguro único',upfront>0?m(upfront):'—'],['Seguro recurrente al mes',base.insuranceMonthly>0?m(base.insuranceMonthly):'—'],['Otros gastos administrativos',admin>0?m(admin):'—'],
      ['Capital que se amortiza',m(base.principal)],['Intereses estimados',m(o.interest)],['Seguros recurrentes y cargos',m(o.insurance+o.fees)],
      ['Costo total del financiamiento',m(total)],['Total pagado al banco en cuotas',m(rnd(o.rows.reduce((a,r)=>a+num(r.payment),0)))]];
    }
   }catch(_){}
+  put('s-req',f.requested>0?m(f.requested):'—');put('s-costs',f.requested>0?m(f.closing+f.admin+f.upfront):'—');
+  put('s-fin',f.requested>0?m(f.financedTotal):'—');put('s-net',f.requested>0?(consumption?'Sin efectivo':m(f.net)):'—');
   const qc=q('quotaCalc');if(qc)qc.textContent=calcQuota>0?m(calcQuota)+' por cuota':'Completa monto, plazo y tasa';
   q('review').innerHTML=rows.map(([a,b],i)=>`<div class="v87-review-row ${i===8?'v87-review-emphasis':''}"><span>${sanitize(a)}</span><strong>${sanitize(String(b))}</strong></div>`).join('')||'<div class="v87-review-row"><span>Completa el capital y el plazo para ver el costo.</span></div>';
  };
  form._v1295Sync=sync;sync();
+ form.querySelectorAll('.v87-steps [data-v87-step]').forEach(b=>{const t=b.querySelector('span')?.textContent;if(t)b.setAttribute('aria-label','Paso '+(Number(b.dataset.v87Step)+1)+': '+t)});
 };
 document.addEventListener('input',ev=>{const f=ev.target?.form;if(f?.id==='loanForm'&&f._v1295Sync){if(ev.target.name==='principal'&&f.elements.requestedAmount&&!f.elements.requestedAmount.disabled)f.elements.requestedAmount.value=ev.target.value;f._v1295Sync()}},true);
 document.addEventListener('change',ev=>{const f=ev.target?.form;if(f?.id==='loanForm'&&f._v1295Sync){if(ev.target.name==='principal'&&f.elements.requestedAmount&&!f.elements.requestedAmount.disabled)f.elements.requestedAmount.value=ev.target.value;f._v1295Sync()}},true);
