@@ -73,11 +73,24 @@ async function exerciseFinancing() {
  threw=false;try{T.fentry({loanKind:'normal',requestedAmount:'100',adminFees:'100',adminFeesMode:'deducted'},null,{insuranceKind:'none',paymentFrequency:'monthly'})}catch(_){threw=true}
  check(threw,true,'El desembolso neto debe ser positivo');
 
+ /* H · Préstamo de consumo: basta elegir la subcategoría; la categoría se completa sola. */
+ open('Solo subcategoría');field('loanKind','consumption');
+ check(form().elements.consumptionCategory.value,'','Categoría vacía al inicio');
+ const techSub=T.subs('gasto','Tecnología')[0];
+ const optSub=[...form().elements.consumptionSubcategory.querySelectorAll('option')].find(o=>o.value===techSub&&o.dataset.cat==='Tecnología');
+ check(Boolean(optSub),true,'La subcategoría se ofrece sin elegir categoría');
+ field('consumptionSubcategory',techSub);
+ check(form().elements.consumptionCategory.value,'Tecnología','La categoría se completa con la subcategoría');
+ check(form().elements.consumptionSubcategory.value,techSub,'La subcategoría se conserva');
+ field('requestedAmount','8000');save();
+ const H=db.loans.at(-1),expH=db.transactions.find(t=>t.loanId===H.id);
+ check(expH.category,'Tecnología','Gasto con la categoría inferida');check(expH.subcategory,techSub,'Gasto con la subcategoría elegida');
+
  /* D · Seguro recurrente por cuota en préstamo quincenal. */
  open('Quincenal');field('paymentFrequency','semi_monthly');field('requestedAmount','20000');
  field('insuranceKind','vida');field('insuranceCharge','per_payment');field('insuranceBasis','amount');field('insuranceValue','10');
  field('disbursementAccountId','cta');save();
- const D=db.loans[3];check(D.insuranceMonthly,20,'Seguro por cuota ×2 cuotas al mes');
+ const D=db.loans[4];check(D.insuranceMonthly,20,'Seguro por cuota ×2 cuotas al mes');
  const oD=T.original(D);check(oD.rows.every(r=>Math.abs(r.insurance-10)<.011),true,'Seguro de 10 en cada cuota quincenal');
  near(oD.rows.reduce((a,r)=>a+r.principal,0),20000,'Capital intacto con seguro por cuota');
 

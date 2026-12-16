@@ -14155,14 +14155,27 @@ loanForm=function(id,preBank){
  }
  const fillLoanSelect=(select,options,value)=>select.replaceChildren(...options.map(([key,label])=>new Option(label,key,false,key===value)));
  fillLoanSelect(selection.consumptionCategory,[['','Selecciona la categoría'],...Object.keys(consumptionOptions).map(x=>[x,x])],origination?.category);
- const refreshSubcategories=value=>fillLoanSelect(selection.consumptionSubcategory,
-  [['','Selecciona la subcategoría'],...(consumptionOptions[selection.consumptionCategory.value]||[]).map(x=>[x,x])],value);
+ // Con categoría elegida solo se listan sus subcategorías; sin categoría se listan todas, agrupadas, y al elegir una la categoría se completa sola.
+ const refreshSubcategories=value=>{
+  const cat=selection.consumptionCategory.value,sel=selection.consumptionSubcategory;
+  if(cat){fillLoanSelect(sel,[['','Selecciona la subcategoría'],...(consumptionOptions[cat]||[]).map(x=>[x,x])],value);return}
+  sel.replaceChildren(new Option('Selecciona la subcategoría','',false,!value));
+  for(const [category,subs] of Object.entries(consumptionOptions)){
+   const group=document.createElement('optgroup');group.label=category;
+   for(const x of subs){const option=new Option(x,x,false,false);option.dataset.cat=category;group.append(option)}
+   sel.append(group);
+  }
+ };
  const refreshDisbursement=value=>fillLoanSelect(selection.disbursementAccountId,[
   ['','Sin registrar desembolso'],...db.accounts.filter(a=>a.currency===selection.currency.value&&(!a.archived||a.id===origination?.accountId)).map(a=>[a.id,a.name])
  ],value);
  refreshSubcategories(origination?.subcategory);
  refreshDisbursement(origination?.accountId);
  selection.consumptionCategory.addEventListener('change',()=>refreshSubcategories(''));
+ selection.consumptionSubcategory.addEventListener('change',()=>{
+  const chosen=selection.consumptionSubcategory.selectedOptions[0];
+  if(!selection.consumptionCategory.value&&chosen?.dataset.cat){const sub=chosen.value;selection.consumptionCategory.value=chosen.dataset.cat;refreshSubcategories(sub)}
+ });
  selection.currency.addEventListener('change',()=>refreshDisbursement(selection.disbursementAccountId.value));
  const interest=section('02','Tasa de interés','La tasa anual es parte fundamental del contrato.');
  if(rate?.querySelector('.filter-label'))rate.querySelector('.filter-label').textContent='Tasa anual pactada (%)';
