@@ -226,7 +226,13 @@ function loanVision(l,b){
   const a=b.actual,totalFees=a.interest+a.insurance+a.fees;
   return `<div class="loan-vision-v2"><div class="glass-loan loan-right-panel"><div class="loan-panel-title"><h3>Tu progreso real</h3><p>Desde la firma hasta hoy</p></div><div class="loan-big-progress">${Math.min(100,num(l.principal)?a.paidPrincipal/l.principal*100:0).toFixed(1)}<small>%</small></div><div class="loan-progress large"><span style="width:${Math.min(100,num(l.principal)?a.paidPrincipal/l.principal*100:0)}%"></span></div><div class="loan-double-fact"><span>Capital reducido (histórico + registrado)</span><b>${money(a.paidPrincipal,l.currency,2)}</b></div><div class="loan-double-fact"><span>Intereses y cargos pagados</span><b>${money(totalFees,l.currency,2)}</b></div><div class="loan-double-fact"><span>Capital extraordinario</span><b>${money(a.extras,l.currency,2)}</b></div><button class="loan-inline-button" data-act="loanTab" data-id="payments">Explorar pagos reales ${icon('arrow')}</button></div>${loanComparison(l,b)}</div>`;
 }
-function loanConditions(l){let arr=l.conditionHistory||[];return `<div class="glass-loan loan-conditions"><div class="loan-panel-title"><h3>Condiciones originales y vigentes</h3><p>El contrato original no se sobrescribe cuando cambian las condiciones del banco.</p></div><div class="condition-grid"><div><span>TASA ORIGINAL</span><strong>${num(l.rate).toFixed(3)}%</strong></div><div><span>TASA VIGENTE</span><strong>${num(l.currentRate??l.rate).toFixed(3)}%</strong></div><div><span>SEGURO ACTUAL</span><strong>${money(l.insuranceMonthly||0,l.currency,2)}</strong></div><div><span>CAMBIOS REGISTRADOS</span><strong>${arr.length}</strong></div></div><div class="hstack" style="margin:15px 0"><button class="btn sm soft" data-act="editLoan" data-id="${l.id}">Actualizar condiciones</button>${productControls('loan',l.id,l.archived)}</div>${arr.length?`<div class="table-wrap"><table><thead><tr><th>Registrado</th><th>Vigente desde</th><th>Tasa anterior</th><th>Nueva tasa</th><th>Seguro anterior</th><th>Nuevo seguro</th><th>Cuota anterior</th><th>Nueva cuota</th></tr></thead><tbody>${arr.slice().reverse().map(x=>`<tr><td>${prettyDate(x.at.slice(0,10))}</td><td>${prettyDate(x.effectiveFrom)}</td><td>${num(x.fromRate).toFixed(3)}%</td><td>${num(x.toRate).toFixed(3)}%</td><td>${money(x.fromInsurance,l.currency,2)}</td><td>${money(x.toInsurance,l.currency,2)}</td><td>${x.fromInstallment===undefined?'—':money(x.fromInstallment,l.currency,2)}</td><td>${x.toInstallment===undefined?'—':money(x.toInstallment,l.currency,2)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="footnote">Todavía no existen revisiones de tasa, seguro o comisiones.</p>'}</div>`}
+function loanCostPanel(l){
+ const c=loanCostBreakdown(l);if(!c)return '';
+ const m=x=>money(x,l.currency,2),modes=Object.fromEntries(LOAN_COST_MODES);
+ const row=(a,b)=>`<div><span>${a}</span><strong>${b}</strong></div>`;
+ return `<div class="loan-panel-title" style="margin-top:14px"><h3>Costo del financiamiento</h3><p>Con los gastos registrados al contratar. Los intereses y seguros son estimaciones del contrato.</p></div><div class="condition-grid">${row('MONTO SOLICITADO',m(c.requested))}${row('MONTO FINANCIADO',m(c.financedTotal))}${row('DESEMBOLSO NETO',l.loanKind==='consumption'?'Sin efectivo':m(c.net))}${row('GASTOS DE CIERRE',m(c.closing)+(c.closing>0?' · '+(modes[l.closingCostMode]||''):''))}${row('SEGURO ÚNICO',c.upfront>0?m(c.upfront):'—')}${row('OTROS GASTOS',c.admin>0?m(c.admin):'—')}${row('INTERESES ESTIMADOS',m(c.interest))}${row('COSTO TOTAL',m(c.total))}</div>`;
+}
+function loanConditions(l){let arr=l.conditionHistory||[];return `<div class="glass-loan loan-conditions"><div class="loan-panel-title"><h3>Condiciones originales y vigentes</h3><p>El contrato original no se sobrescribe cuando cambian las condiciones del banco.</p></div><div class="condition-grid"><div><span>TASA ORIGINAL</span><strong>${num(l.rate).toFixed(3)}%</strong></div><div><span>TASA VIGENTE</span><strong>${num(l.currentRate??l.rate).toFixed(3)}%</strong></div><div><span>SEGURO ACTUAL</span><strong>${money(l.insuranceMonthly||0,l.currency,2)}</strong></div><div><span>CAMBIOS REGISTRADOS</span><strong>${arr.length}</strong></div></div>${loanCostPanel(l)}<div class="hstack" style="margin:15px 0"><button class="btn sm soft" data-act="editLoan" data-id="${l.id}">Actualizar condiciones</button>${productControls('loan',l.id,l.archived)}</div>${arr.length?`<div class="table-wrap"><table><thead><tr><th>Registrado</th><th>Vigente desde</th><th>Tasa anterior</th><th>Nueva tasa</th><th>Seguro anterior</th><th>Nuevo seguro</th><th>Cuota anterior</th><th>Nueva cuota</th></tr></thead><tbody>${arr.slice().reverse().map(x=>`<tr><td>${prettyDate(x.at.slice(0,10))}</td><td>${prettyDate(x.effectiveFrom)}</td><td>${num(x.fromRate).toFixed(3)}%</td><td>${num(x.toRate).toFixed(3)}%</td><td>${money(x.fromInsurance,l.currency,2)}</td><td>${money(x.toInsurance,l.currency,2)}</td><td>${x.fromInstallment===undefined?'—':money(x.fromInstallment,l.currency,2)}</td><td>${x.toInstallment===undefined?'—':money(x.toInstallment,l.currency,2)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="footnote">Todavía no existen revisiones de tasa, seguro o comisiones.</p>'}</div>`}
 function loanAmortView(l,b){
   let mode=loanWorkspace.plan,rows=mode==='original'?b.original.rows:mode==='strategy'?[...b.actual.rows,...b.scenario.rows]:[...b.actual.rows,...b.baseline.rows];
   let sized=loanGroupedRows(rows,loanWorkspace.period);
@@ -3027,7 +3033,7 @@ function annualFeeForm(id){
  <h3>Costos de tu tarjeta</h3>
  <p>${sanitize(c.name)}</p>
  <small>Anualidad y seguro se contabilizan por separado.</small>
- </div>`:''}
+ </div>`:'<p class="form-full v1290-subtle"><strong>Anualidad y seguros</strong> · se registran separados y se suman en el total anual.</p>'}
  <input type="hidden" name="cardId" value="${sanitize(c.id)}">
  <div class="form-full v1290-modeseg" role="group" aria-label="¿Cómo registrarlo?"><span class="v1290-modeseg-title">¿Cómo registrarlo?</span><div class="v1290-modeseg-opts"><button type="button" data-v1290-mode="formal" aria-pressed="true"><strong>Formal</strong><small>Registra el gasto y la deuda</small></button><button type="button" data-v1290-mode="info" aria-pressed="false"><strong>Informativo</strong><small>Solo historial, sin gasto</small></button></div>${formSelect('recordMode','¿Cómo registrarlo?',[['formal','Formal · registra el gasto y la deuda'],['info','Informativo · solo historial, sin gasto']],'formal','id="v1290RecordMode"')}</div>
  <section class="form-full v1300-charge-card" aria-label="Anualidad de tarjeta">
@@ -5537,7 +5543,7 @@ function prepareLoanOrigination(entry,v){
   id:prior?.id||uuid(),created:prior?.created||new Date().toISOString(),date,
   type:consumption?'expense':'loan_disbursement',loanId:entry.id,accountId,
   ...(consumption?{loanAcquisition:true,category:v.consumptionCategory,subcategory:v.consumptionSubcategory}:{}),
-  amount:entry.principal,currency:entry.currency,reviewed:true,
+  amount:!consumption&&num(entry.netDisbursed)>0?rnd(entry.netDisbursed):entry.principal,currency:entry.currency,reviewed:true,
   fxRateSnapshot:prior?.date===date&&prior.currency===entry.currency?prior.fxRateSnapshot:fxAt(date),
   note:((consumption?'Compra financiada · ':'Desembolso · ')+entry.name).slice(0,180)
  };
@@ -8476,7 +8482,7 @@ case 'certificateForm':{let entry={id:id||uuid(),name:String(v.name||'').trim(),
   try{const p=certProjection(entry);financeSnapshot('certificado',entry.id,{rate:entry.rate,taxPct:entry.taxPct,principal:entry.principal,start:entry.startDate,maturity:entry.maturityDate,capitalMode:entry.capitalMode},{gross:p.gross,tax:p.tax,net:p.net,days:p.days})}catch(_){}
  }
  break}
- case 'loanForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',currency:v.currency,openingMode:v.loanOpeningMode==='existing'?'existing':'new',openingBalanceDate:v.openingBalanceDate||today(),principal:rnd(v.principal),acquiredOn:validAcquiredOn(v.acquiredOn),originationDate:v.originationDate||loan(id)?.originationDate||'',lastPaidDate:v.loanOpeningMode==='existing'?(v.lastPaidDate||loan(id)?.lastPaidDate||''):'',openingDebt:v.loanOpeningMode==='existing'?rnd(v.openingDebt):null,termUnit:v.termUnit||loan(id)?.termUnit||'months',termQuincenas:(v.termUnit||loan(id)?.termUnit)==='fortnights'?Math.floor(num(v.termCount)||num(loan(id)?.termQuincenas)):null,rate:num(v.rate),rateType:v.rateType==='variable'?'variable':'fixed',installmentStyle:v.installmentStyle==='variable'?'variable':'fixed',installmentEffectiveFrom:v.installmentEffectiveFrom||v.firstDue,months:num(v.months),paymentFrequency:v.termUnit==='fortnights'?'semi_monthly':v.paymentFrequency==='semi_monthly'?'semi_monthly':(loan(id)?.paymentFrequency||'monthly'),insuranceKind:v.insuranceKind||'none',firstDue:v.firstDue,insuranceMonthly:v.insuranceKind==='none'?0:rnd(v.insuranceMonthly),monthlyFee:rnd(v.monthlyFee),currentInstallment:rnd(v.currentInstallment),reportedBalance:v.reportedBalance===''?null:rnd(v.reportedBalance),balanceAsOf:v.balanceAsOf||today(),currentRate:num(v.currentRate),rateEffectiveFrom:v.rateEffectiveFrom||today(),postingMode:v.postingMode==='auto'?'auto':'confirm',autoAccountId:v.autoAccountId||'',autoFrom:(loan(id)?.postingMode==='auto'&&loan(id)?.autoFrom)?loan(id).autoFrom:today()};if(entry.installmentStyle==='variable'&&entry.postingMode==='auto')throw Error('Una cuota variable requiere confirmación manual antes de afectar tu saldo.');if(entry.currentInstallment<0)throw Error('La cuota de capital e interés no puede ser negativa.');if(entry.postingMode==='auto'&&(!account(entry.autoAccountId)||account(entry.autoAccountId).currency!==entry.currency))throw Error('Para un préstamo automático elige una cuenta de débito de la misma moneda.');if(!entry.name||!bank(entry.bankId)||entry.principal<=0)throw Error('El nombre, institución y capital original son obligatorios.');if(entry.openingMode==='existing'&&(entry.openingDebt===null||entry.openingDebt<0||entry.openingDebt>entry.principal))throw Error('El saldo actual debe estar entre cero y el capital original.');if(entry.openingMode==='existing'){if(!entry.originationDate||!entry.lastPaidDate)throw Error('Indica la primera y la última cuota pagada.');if(entry.originationDate>entry.lastPaidDate||entry.lastPaidDate>entry.openingBalanceDate||entry.lastPaidDate>today())throw Error('La última cuota pagada debe ser posterior o igual a la primera y no puede ser futura.');if(entry.firstDue!==entry.originationDate&&(!loan(id)||!loanTransactions(id).length))throw Error('La primera cuota pagada debe iniciar el calendario del préstamo.');}if(entry.termUnit==='fortnights'&&(!entry.termQuincenas||entry.termQuincenas>1200))throw Error('Indica una cantidad válida de quincenas.');let prev=loan(id);
+ case 'loanForm':{let entry={id:id||uuid(),name:v.name.trim(),bankId:v.bankId,bank:bank(v.bankId)?.name||'',currency:v.currency,openingMode:v.loanOpeningMode==='existing'?'existing':'new',openingBalanceDate:v.openingBalanceDate||today(),principal:rnd(v.principal),acquiredOn:validAcquiredOn(v.acquiredOn),originationDate:v.originationDate||loan(id)?.originationDate||'',lastPaidDate:v.loanOpeningMode==='existing'?(v.lastPaidDate||loan(id)?.lastPaidDate||''):'',openingDebt:v.loanOpeningMode==='existing'?rnd(v.openingDebt):null,termUnit:v.termUnit||loan(id)?.termUnit||'months',termQuincenas:(v.termUnit||loan(id)?.termUnit)==='fortnights'?Math.floor(num(v.termCount)||num(loan(id)?.termQuincenas)):null,rate:num(v.rate),rateType:v.rateType==='variable'?'variable':'fixed',installmentStyle:v.installmentStyle==='variable'?'variable':'fixed',installmentEffectiveFrom:v.installmentEffectiveFrom||v.firstDue,months:num(v.months),paymentFrequency:v.termUnit==='fortnights'?'semi_monthly':v.paymentFrequency==='semi_monthly'?'semi_monthly':(loan(id)?.paymentFrequency||'monthly'),insuranceKind:v.insuranceKind||'none',firstDue:v.firstDue,insuranceMonthly:v.insuranceKind==='none'?0:rnd(v.insuranceMonthly),monthlyFee:rnd(v.monthlyFee),currentInstallment:rnd(v.currentInstallment),reportedBalance:v.reportedBalance===''?null:rnd(v.reportedBalance),balanceAsOf:v.balanceAsOf||today(),currentRate:num(v.currentRate),rateEffectiveFrom:v.rateEffectiveFrom||today(),postingMode:v.postingMode==='auto'?'auto':'confirm',autoAccountId:v.autoAccountId||'',autoFrom:(loan(id)?.postingMode==='auto'&&loan(id)?.autoFrom)?loan(id).autoFrom:today()};Object.assign(entry,loanFinancingEntry(v,loan(id),entry));if(entry.installmentStyle==='variable'&&entry.postingMode==='auto')throw Error('Una cuota variable requiere confirmación manual antes de afectar tu saldo.');if(entry.currentInstallment<0)throw Error('La cuota de capital e interés no puede ser negativa.');if(entry.postingMode==='auto'&&(!account(entry.autoAccountId)||account(entry.autoAccountId).currency!==entry.currency))throw Error('Para un préstamo automático elige una cuenta de débito de la misma moneda.');if(!entry.name||!bank(entry.bankId)||entry.principal<=0)throw Error('El nombre, institución y capital original son obligatorios.');if(entry.openingMode==='existing'&&(entry.openingDebt===null||entry.openingDebt<0||entry.openingDebt>entry.principal))throw Error('El saldo actual debe estar entre cero y el capital original.');if(entry.openingMode==='existing'){if(!entry.originationDate||!entry.lastPaidDate)throw Error('Indica la primera y la última cuota pagada.');if(entry.originationDate>entry.lastPaidDate||entry.lastPaidDate>entry.openingBalanceDate||entry.lastPaidDate>today())throw Error('La última cuota pagada debe ser posterior o igual a la primera y no puede ser futura.');if(entry.firstDue!==entry.originationDate&&(!loan(id)||!loanTransactions(id).length))throw Error('La primera cuota pagada debe iniciar el calendario del préstamo.');}if(entry.termUnit==='fortnights'&&(!entry.termQuincenas||entry.termQuincenas>1200))throw Error('Indica una cantidad válida de quincenas.');let prev=loan(id);
 entry.loanKind=(v.loanKind||prev?.loanKind)==='consumption'?'consumption':'normal';
 const origination=prepareLoanOrigination(entry,v);
 if(prev&&loanTransactions(id).length&&(prev.currency!==entry.currency||num(prev.principal)!==entry.principal||num(prev.rate)!==entry.rate||num(prev.months)!==entry.months||prev.firstDue!==entry.firstDue||v49LoanPeriodCount(prev)!==v49LoanPeriodCount(entry)||v49LoanPeriodsPerMonth(prev)!==v49LoanPeriodsPerMonth(entry)||String(prev.openingDebt??'')!==String(entry.openingDebt??'')))throw Error('El plan original está protegido cuando existen pagos. Solo puedes editar cuota vigente, seguros, cargos o conciliación.');if(id){let changed=['currentRate','insuranceKind','insuranceMonthly','monthlyFee','currentInstallment','postingMode','autoAccountId'].some(k=>['postingMode','autoAccountId'].includes(k)?String(prev[k]||'')!==String(entry[k]||''):num(prev[k]??(k==='currentRate'?prev.rate:0))!==num(entry[k]));let revisions=Array.isArray(prev.installmentHistory)?prev.installmentHistory.map(x=>({...x})):[];
@@ -14319,6 +14325,175 @@ loanForm=function(id,preBank){
  form._v83Switch=setStep;form._v86Go=setStep;
  setStep(0);
 };
+
+
+/* V1295 · Financiamiento del préstamo.
+   Monto solicitado, gastos de cierre, seguro y otros gastos. `principal` sigue siendo la base de amortización:
+   los costos financiados se suman a ella; los descontados reducen solo el desembolso; los pagados directamente
+   no entran en el capital ni generan movimiento y solo cuentan en el costo total. Sin datos registrados no se
+   aplica ningún porcentaje: los préstamos anteriores conservan sus valores. */
+const LOAN_COST_MODES=[['financed','Financiado · se suma al capital'],['deducted','Descontado del desembolso'],['paid','Pagado directamente']];
+const LOAN_INSURANCE_CHARGES=[['monthly','Recurrente · mensual'],['per_payment','Recurrente · en cada cuota'],['annual','Recurrente · anual (prorrateado por mes)'],['upfront','Único al inicio']];
+const LOAN_FINANCING_KEYS=['requestedAmount','closingCostPct','closingCostAmount','closingCostMode','adminFees','adminFeesMode','insuranceUpfrontAmount','insuranceUpfrontMode','financedTotal','netDisbursed','paidDirectCosts'];
+function loanFinancing(s){
+ const per=s.paymentFrequency==='semi_monthly'?2:1;
+ const requested=rnd(Math.max(0,num(s.requestedAmount)));
+ const closingPct=Math.min(100,Math.max(0,num(s.closingCostPct)));
+ const closing=rnd(requested*closingPct/100);
+ const admin=rnd(Math.max(0,num(s.adminFees)));
+ const insured=Boolean(s.insuranceKind)&&s.insuranceKind!=='none';
+ const charge=LOAN_INSURANCE_CHARGES.some(([k])=>k===s.insuranceCharge)?s.insuranceCharge:'monthly';
+ const basis=s.insuranceBasis==='percent'?'percent':'amount';
+ const value=Math.max(0,num(s.insuranceValue));
+ const base=basis==='percent'?requested*value/100:value;
+ const upfront=insured&&charge==='upfront'?rnd(base):0;
+ // Seguro recurrente: equivalente mensual según su frecuencia de cobro (nunca se suma al capital inicial).
+ const monthly=insured&&charge!=='upfront'?rnd(charge==='per_payment'?base*per:charge==='annual'?base/12:base):0;
+ const mode=m=>m==='deducted'||m==='paid'?m:'financed';
+ const modes={closing:mode(s.closingCostMode),admin:mode(s.adminFeesMode),insurance:mode(s.insuranceUpfrontMode)};
+ let financed=0,deducted=0,paid=0;
+ for(const [amount,m] of [[closing,modes.closing],[admin,modes.admin],[upfront,modes.insurance]]){
+  if(m==='deducted')deducted+=amount;else if(m==='paid')paid+=amount;else financed+=amount;
+ }
+ return {requested,closingPct,closing,admin,insured,charge,basis,value,upfront,monthly,modes,
+  financed:rnd(financed),deducted:rnd(deducted),paid:rnd(paid),
+  financedTotal:rnd(requested+financed),net:rnd(requested-deducted)};
+}
+/* Costo total del financiamiento de un préstamo con datos de cierre registrados (null en los demás). */
+function loanCostBreakdown(l){
+ if(!(num(l?.requestedAmount)>0))return null;
+ const o=fullOriginalLoan(l);
+ const interest=rnd(o.interest),recurringInsurance=rnd(o.insurance),fees=rnd(o.fees);
+ const closing=num(l.closingCostAmount),admin=num(l.adminFees),upfront=num(l.insuranceUpfrontAmount);
+ const payments=rnd(o.rows.reduce((a,r)=>a+num(r.payment),0));
+ return {requested:num(l.requestedAmount),financedTotal:num(l.financedTotal||l.principal),net:num(l.netDisbursed),closing,admin,upfront,
+  interest,recurringInsurance,fees,payments,installment:o.installment,periods:o.rows.length,
+  paidDirect:num(l.paidDirectCosts),total:rnd(interest+recurringInsurance+fees+closing+admin+upfront)};
+}
+/* Campos de financiamiento que se guardan con el préstamo (valida y calcula del lado del guardado). */
+function loanFinancingEntry(v,prev,entry){
+ const locked=Boolean(prev&&loanTransactions(prev.id).length);
+ const consumption=(v.loanKind||prev?.loanKind)==='consumption';
+ const lockedUpfront=locked&&prev.insuranceCharge==='upfront';
+ const src=locked?{requestedAmount:prev.requestedAmount,closingCostPct:prev.closingCostPct,closingCostMode:prev.closingCostMode,adminFees:prev.adminFees,adminFeesMode:prev.adminFeesMode,insuranceUpfrontMode:prev.insuranceUpfrontMode}
+  :{requestedAmount:v.requestedAmount,closingCostPct:v.closingCostPct,closingCostMode:v.closingCostMode,adminFees:v.adminFees,adminFeesMode:v.adminFeesMode,insuranceUpfrontMode:v.insuranceUpfrontMode};
+ Object.assign(src,lockedUpfront
+  ?{insuranceKind:prev.insuranceKind,insuranceCharge:prev.insuranceCharge,insuranceBasis:prev.insuranceBasis,insuranceValue:prev.insuranceValue}
+  :{insuranceKind:entry.insuranceKind,insuranceCharge:v.insuranceCharge,insuranceBasis:v.insuranceBasis,insuranceValue:v.insuranceValue},
+  {paymentFrequency:entry.paymentFrequency});
+ const f=loanFinancing(src);
+ if(num(src.closingCostPct)<0||num(src.closingCostPct)>100)throw Error('El porcentaje de gastos de cierre debe estar entre 0 y 100.');
+ const hasCosts=num(src.closingCostPct)>0||f.admin>0||f.upfront>0||(f.insured&&f.basis==='percent'&&f.value>0);
+ if(hasCosts&&f.requested<=0)throw Error('Indica el monto solicitado para calcular gastos de cierre, seguros en porcentaje o cargos pagados al inicio.');
+ if(consumption&&f.deducted>0)throw Error('Un préstamo de consumo no entrega efectivo: los gastos no pueden descontarse del desembolso. Elige financiado o pagado directamente.');
+ if(f.requested>0&&f.net<=0)throw Error('Los gastos descontados no pueden igualar ni superar el monto solicitado.');
+ const out={};
+ if(f.insured){
+  Object.assign(out,{insuranceCharge:f.charge,insuranceBasis:f.basis,insuranceValue:f.value});
+  if(!lockedUpfront)out.insuranceMonthly=f.monthly;
+ }
+ if(locked){for(const k of LOAN_FINANCING_KEYS)if(prev[k]!==undefined)out[k]=prev[k]}
+ else if(f.requested>0){
+  Object.assign(out,{requestedAmount:f.requested,closingCostPct:f.closingPct,closingCostAmount:f.closing,closingCostMode:f.modes.closing,
+   adminFees:f.admin,adminFeesMode:f.modes.admin,insuranceUpfrontAmount:f.upfront,insuranceUpfrontMode:f.modes.insurance,
+   financedTotal:f.financedTotal,netDisbursed:f.net,paidDirectCosts:f.paid,principal:f.financedTotal});
+ }else if(prev&&num(prev.requestedAmount)>0){for(const k of LOAN_FINANCING_KEYS)out[k]=null}
+ return out;
+}
+const v87LoanFormBase=loanForm;
+loanForm=function(id,preBank){
+ v87LoanFormBase(id,preBank);
+ const form=document.getElementById('loanForm');
+ if(!form||!form.classList.contains('v87-loan-wizard'))return;
+ const panels=[...form.querySelectorAll(':scope > .form-grid > .v83-loan-form-panel')];if(panels.length!==3)return;
+ const e=form.elements,previous=id?loan(id):null,locked=Boolean(id&&loanTransactions(id).length);
+ const make=(tag,cls,html)=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n};
+ const lockedUpfront=locked&&previous?.insuranceCharge==='upfront';
+ // Seguro: forma de cobro, base (monto o %) y valor. El importe mensual se deriva y queda oculto.
+ const insuranceBlock=make('div','v1295-insurance',
+  formSelect('insuranceCharge','¿Cómo se cobra el seguro?',locked?LOAN_INSURANCE_CHARGES.filter(([k])=>k!=='upfront'||lockedUpfront):LOAN_INSURANCE_CHARGES,previous?.insuranceCharge||'monthly',lockedUpfront?'disabled':'')+
+  formSelect('insuranceBasis','El seguro se expresa en',[['amount','Monto fijo'],['percent','% del monto solicitado']],previous?.insuranceBasis||'amount',lockedUpfront?'disabled':'')+
+  formItem('insuranceValue','Valor del seguro',previous?.insuranceValue??previous?.insuranceMonthly??0,'number',`min="0" step="0.0001" ${lockedUpfront?'disabled':''}`)+
+  formSelect('insuranceUpfrontMode','¿Cómo se paga el seguro único?',LOAN_COST_MODES,previous?.insuranceUpfrontMode||'financed',locked?'disabled':'')+
+  '<p class="v87-inline-note" data-v1295-insurance-note></p>');
+ const coverage=e.insuranceKind?.closest('.v87-section');
+ const extra=coverage?.querySelector('details.v87-optional-costs');
+ if(coverage)coverage.insertBefore(insuranceBlock,extra||null);
+ const oldMonthly=e.insuranceMonthly?.closest('label');
+ if(oldMonthly){const hold=make('div','v1295-hidden','');hold.hidden=true;oldMonthly.replaceWith(hold);hold.append(oldMonthly)}
+ // Monto solicitado y gastos.
+ const dis=locked?'disabled':'';
+ const financing=make('section','v87-section v1295-financing',
+  '<div class="v87-section-heading"><span class="v87-section-num">＋</span><div><h4>Monto solicitado y gastos</h4><p>Registra lo que pediste y cómo se cobran los gastos. Déjalo vacío si solo conoces el capital del contrato.</p></div></div>'+
+  '<div class="v87-field-grid">'+formItem('requestedAmount','Monto solicitado',previous?.requestedAmount??'','number',`min="0" step="0.01" ${dis}`)+formItem('closingCostPct','Gastos de cierre (%)',previous?.closingCostPct??'','number',`min="0" max="100" step="0.001" ${dis}`)+'</div>'+
+  '<div class="v87-field-grid">'+formSelect('closingCostMode','Gastos de cierre · cómo se cobran',LOAN_COST_MODES,previous?.closingCostMode||'financed',dis)+'<div class="v1295-readout"><span>Gastos de cierre (monto calculado)</span><strong data-v1295="closing">—</strong></div></div>'+
+  '<div class="v87-field-grid">'+formItem('adminFees','Otros gastos administrativos',previous?.adminFees??'','number',`min="0" step="0.01" ${dis}`)+formSelect('adminFeesMode','Gastos administrativos · cómo se cobran',LOAN_COST_MODES,previous?.adminFeesMode||'financed',dis)+'</div>'+
+  '<div class="v1295-readouts"><div class="v1295-readout"><span>Monto total financiado</span><strong data-v1295="financed">—</strong></div><div class="v1295-readout"><span>Monto neto desembolsado</span><strong data-v1295="net">—</strong></div><div class="v1295-readout"><span>Valor de la cuota (capital + interés)</span><strong data-v1295="installment">—</strong></div></div>'+
+  '<p class="v87-inline-note" data-v1295="note"></p>');
+ const firstSection=panels[1].querySelector('.v87-section');
+ panels[1].insertBefore(financing,firstSection||null);
+ const review=make('section','v87-section v1295-review','<div class="v87-section-heading"><span class="v87-section-num">＄</span><div><h4>Costo del financiamiento</h4><p>Estimación con las condiciones indicadas; la cuota exacta del banco puede variar.</p></div></div><div class="v87-review-grid" data-v1295="review"></div>');
+ panels[2].append(review);
+ const q=k=>form.querySelector('[data-v1295="'+k+'"]');
+ const sync=()=>{
+  const consumption=e.loanKind?.value==='consumption',ccy=e.currency?.value||'DOP',m=x=>money(Math.max(0,num(x)),ccy,2);
+  const src={requestedAmount:e.requestedAmount.value,closingCostPct:e.closingCostPct.value,closingCostMode:e.closingCostMode.value,adminFees:e.adminFees.value,adminFeesMode:e.adminFeesMode.value,
+   insuranceKind:e.insuranceKind?.value,insuranceCharge:e.insuranceCharge.value,insuranceBasis:e.insuranceBasis.value,insuranceValue:e.insuranceValue.value,insuranceUpfrontMode:e.insuranceUpfrontMode.value,paymentFrequency:e.paymentFrequency?.value};
+  if(lockedUpfront){Object.assign(src,{insuranceCharge:previous.insuranceCharge,insuranceBasis:previous.insuranceBasis,insuranceValue:previous.insuranceValue})}
+  // Un préstamo de consumo no entrega efectivo: no admite gastos descontados.
+  for(const sel of [e.closingCostMode,e.adminFeesMode,e.insuranceUpfrontMode]){
+   const opt=[...sel.options].find(o=>o.value==='deducted');if(opt)opt.disabled=consumption;
+   if(consumption&&sel.value==='deducted'&&!sel.disabled){sel.value='financed';src[sel===e.closingCostMode?'closingCostMode':sel===e.adminFeesMode?'adminFeesMode':'insuranceUpfrontMode']='financed'}
+  }
+  const f=loanFinancing(src),insured=f.insured;
+  insuranceBlock.hidden=!insured;
+  e.insuranceUpfrontMode.closest('label').hidden=!(insured&&f.charge==='upfront');
+  const valueLabel=e.insuranceValue.closest('label')?.querySelector('.filter-label');
+  if(valueLabel)valueLabel.textContent=f.basis==='percent'?'Valor del seguro (% del monto solicitado)':'Valor del seguro (importe)';
+  const note=insuranceBlock.querySelector('[data-v1295-insurance-note]');
+  if(note)note.textContent=!insured?'':f.charge==='upfront'?'Seguro único: '+(f.upfront>0?m(f.upfront):'—')+'. No se repite en las cuotas.'
+   :f.basis==='percent'&&f.requested<=0?'Indica el monto solicitado para calcular el seguro en porcentaje.'
+   :'Equivale a '+m(f.monthly)+' por mes en el calendario de pagos. No aumenta el capital inicial.';
+  // Capital de amortización y seguro mensual derivados.
+  if(!locked){
+   if(f.requested>0){e.principal.value=String(f.financedTotal);e.principal.readOnly=true;e.principal.dataset.v1295='auto'}
+   else if(e.principal.dataset.v1295==='auto'){e.principal.readOnly=false;delete e.principal.dataset.v1295}
+  }
+  if(e.insuranceMonthly&&insured&&!lockedUpfront)e.insuranceMonthly.value=String(f.monthly);
+  q('closing').textContent=f.requested>0?m(f.closing):'—';
+  q('financed').textContent=f.requested>0?m(f.financedTotal):'—';
+  q('net').textContent=f.requested>0?(consumption?'Sin desembolso en efectivo':m(f.net)):'—';
+  const parts=[];
+  if(f.requested>0){
+   if(f.paid>0)parts.push(m(f.paid)+' se pagan directamente y no entran al capital ni generan movimiento.');
+   if(f.deducted>0)parts.push(m(f.deducted)+' se descuentan del desembolso.');
+   if(f.financed>0)parts.push(m(f.financed)+' se suman al capital y se amortizan con intereses.');
+  }
+  q('note').textContent=parts.join(' ');
+  // Estimación de cuota y costo total con el motor de amortización vigente.
+  let installment='—',rows=[];
+  try{
+   v49UpdateLoanForm(form);
+   const base={principal:num(e.principal.value),rate:num(e.rate.value),months:num(e.months.value),paymentFrequency:e.paymentFrequency.value,termQuincenas:e.termUnit?.value==='fortnights'?Math.floor(num(e.termCount.value)):null,firstDue:e.firstDue.value||today(),insuranceMonthly:insured&&!lockedUpfront?f.monthly:num(previous?.insuranceMonthly),monthlyFee:num(e.monthlyFee.value)};
+   if(base.principal>0&&base.months>0){
+    const o=fullOriginalLoan(base),exact=num(e.currentInstallment?.value);
+    installment=m(exact>0?exact:o.installment);
+    const upfront=lockedUpfront?num(previous.insuranceUpfrontAmount):f.upfront;
+    const closing=locked?num(previous.closingCostAmount):f.closing,admin=locked?num(previous.adminFees):f.admin;
+    const total=rnd(o.interest+o.insurance+o.fees+closing+admin+upfront);
+    rows=[['Monto solicitado',f.requested>0?m(f.requested):'No registrado'],['Gastos de cierre',closing>0?m(closing)+' · '+(LOAN_COST_MODES.find(x=>x[0]===f.modes.closing)||[])[1]:'Sin gastos de cierre'],
+     ['Seguro único',upfront>0?m(upfront):'—'],['Seguro recurrente al mes',base.insuranceMonthly>0?m(base.insuranceMonthly):'—'],['Otros gastos administrativos',admin>0?m(admin):'—'],
+     ['Capital que se amortiza',m(base.principal)],['Intereses estimados',m(o.interest)],['Seguros recurrentes y cargos',m(o.insurance+o.fees)],
+     ['Costo total del financiamiento',m(total)],['Total pagado al banco en cuotas',m(rnd(o.rows.reduce((a,r)=>a+num(r.payment),0)))]];
+   }
+  }catch(_){}
+  q('installment').textContent=installment;
+  q('review').innerHTML=rows.map(([a,b],i)=>`<div class="v87-review-row ${i===8?'v87-review-emphasis':''}"><span>${sanitize(a)}</span><strong>${sanitize(String(b))}</strong></div>`).join('')||'<div class="v87-review-row"><span>Completa el capital y el plazo para ver el costo.</span></div>';
+ };
+ form._v1295Sync=sync;sync();
+};
+document.addEventListener('input',ev=>{const f=ev.target?.form;if(f?.id==='loanForm'&&f._v1295Sync)f._v1295Sync()},true);
+document.addEventListener('change',ev=>{const f=ev.target?.form;if(f?.id==='loanForm'&&f._v1295Sync)f._v1295Sync()},true);
 
 /* V106 — V105 operates in the same closure as db, ui, render and v89DebtCapacity. */
 /* V105 — RESUMEN PERSONALIZABLE, PAGO CONTEXTUAL Y CAPACIDAD DE ENDEUDAMIENTO.
