@@ -153,8 +153,6 @@ body.theme-black .vg-segmented>[aria-pressed="true"],body.theme-dark .vg-segment
 :is(.vg-button,.vg-icon-button,.vg-segmented>*,.vg-card.is-interactive,.vg-kpi.is-interactive):active{transform:scale(.97);transition-duration:.08s}
 :is(.vg-button,.vg-icon-button,.vg-segmented>*,.vg-input,.vg-select,.vg-card.is-interactive):focus-visible{outline:0;box-shadow:var(--vg-focus),var(--_sh)}
 /* Entrada/salida de hojas y modales (solo transform + opacity) */
-@keyframes vg-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes vg-out{to{opacity:0;transform:translateY(8px) scale(.99)}}
 
 /* ---------- 4 · Accesibilidad / degradación progresiva ------------------- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
