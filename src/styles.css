@@ -50641,3 +50641,10 @@ html body #app#app #page .v12-wealth-list .v12-wealth-row>span:nth-child(2){whit
  html body:is(.theme-dark,.theme-black) #app#app #page .v911-search input{background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
  html body:is(.theme-dark,.theme-black) #app#app #page label.v911-month{border-color:transparent!important;border-radius:12px!important;background:transparent!important}
 }
+/* Utilización crediticia: título con icono y tipografía de los demás paneles (Cortes pendientes, Beneficios y retorno) */
+html body #app#app#app#app#app#app main.main #page .vcr-util>h2{display:flex;align-items:center;gap:10px;font-size:clamp(18px,5vw,21px)!important;font-weight:700!important;letter-spacing:-.04em!important;line-height:1.17!important;color:var(--text,#1f2a40)!important}
+html body #app#app#app#app#app#app main.main #page .vcr-util>h2 svg{width:24px;height:24px;flex:none;color:var(--vive-theme-color,#5b5bd6)}
+html body:is(.theme-dark,.theme-black) #app#app#app#app#app#app main.main #page .vcr-util>h2{color:#fff!important}
+html body #app#app#app#app#app#app main.main #page .vcr-util>h2{-webkit-text-fill-color:currentColor!important;background:none!important;color:#26303c!important}
+html body:is(.theme-dark,.theme-black) #app#app#app#app#app#app main.main #page .vcr-util>h2{color:#fff!important}
+html body #app#app#app#app#app#app main.main #page .v266-wallet .vcr-util{padding-inline:17px!important}

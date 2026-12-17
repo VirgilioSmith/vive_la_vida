@@ -11166,7 +11166,7 @@ function vCrUtil(M,cardId){
  const label=per==='3m'?'Últimos 90 días':per==='6m'?'Últimos 6 meses':per==='1y'?'Últimos 12 meses':U.first?'Desde '+new Date(U.first+'T00:00:00').toLocaleDateString('es-DO',{month:'short',year:'numeric'}).replace('.',''):'Histórico';
  const curSeg=`<div class="vcr-seg vcr-util-cur" role="group" aria-label="Moneda">${VCR_UTIL_CUR.map(([id,l])=>`<button type="button" data-act="credUtilCur" data-id="${id}" aria-pressed="${cur===id}" class="${cur===id?'is-on':''}">${l}</button>`).join('')}</div>`;
  const perSeg=`<div class="vcr-util-per" role="group" aria-label="Período">${VCR_UTIL_PER.map(([id,l])=>`<button type="button" data-act="credUtilPer" data-id="${id}" aria-pressed="${per===id}" class="${per===id?'is-on':''}">${l}</button>`).join('')}</div>`;
- return `<section class="vcr-panel vcr-util" aria-label="Utilización crediticia" data-util-card="${sanitize(cardId||'')}"><h2>Utilización crediticia</h2>
+ return `<section class="vcr-panel vcr-util" aria-label="Utilización crediticia" data-util-card="${sanitize(cardId||'')}"><h2>${icon('chart')}Utilización crediticia</h2>
   <div class="vcr-util-top"><div class="vcr-util-avg"><small>Utilización actual</small><strong>${U.points.length?U.points[U.points.length-1].pct.toFixed(2)+'%':'—'}</strong><span>${U.avg===null?label:'Promedio '+U.avg.toFixed(2)+'% · '+label}</span></div>${curSeg}</div>
   ${perSeg}${vCrUtilWarning(M,U,cur,cardId)}${vCrUtilChart(U.points,per)}</section>`;
 }
