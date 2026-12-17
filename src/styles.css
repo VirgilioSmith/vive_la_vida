@@ -48055,3 +48055,7 @@ html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-pt{fill:rg
  html body #app#app .v985-matrix .v985-row-item .v985-row-lbl{flex:1 1 auto;min-width:0}
  html body #app#app .v985-matrix .v985-row-item strong{margin-left:auto;white-space:nowrap;text-align:right}
 }
+/* Beneficios (móvil, oscuro): tarjetas por producto con borde sutil y texto claro */
+html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a){border-color:rgba(255,255,255,.14);color:#eef2fb}
+html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a) :is(dt,dd,strong,small,span,p,h3){color:inherit}
+html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a) dt{opacity:.7}
