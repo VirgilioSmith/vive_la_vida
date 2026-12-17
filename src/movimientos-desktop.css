@@ -47,7 +47,7 @@
   .movement-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .movement-metric{
     --movement-series:var(--movement-accent);
-    display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;
+    display:grid;align-items:center;
     min-width:0;min-height:105px;padding:14px 16px;border:1px solid var(--movement-edge);
     border-radius:22px;background:var(--movement-surface);box-shadow:var(--movement-shadow);
     backdrop-filter:blur(28px) saturate(140%);
@@ -55,7 +55,7 @@
   .movement-metric-income{--movement-series:var(--movement-up)}
   .movement-metric-expense{--movement-series:var(--movement-down)}
   .movement-metric-icon{
-    display:grid;place-items:center;width:40px;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
     border:1px solid var(--movement-edge);color:var(--movement-series);
     background:color-mix(in srgb,var(--movement-series) 16%,transparent);
   }
@@ -83,13 +83,12 @@
   .movement-bars.mixed i.is-negative{align-self:flex-start;margin:17px 0 0;border-radius:1px 1px 4px 4px}
   body.privacy-finanzas .movement-metric:not(.movement-metric-count) .movement-bars{visibility:hidden}
   html body #app#app #page #ledger-world.movement-desktop .ledger-card{
-    padding:14px!important;background:var(--movement-surface)!important;
-    border:1px solid var(--movement-edge)!important;border-radius:26px!important;
+    border:1px solid var(--movement-edge)!important;
     box-shadow:var(--movement-shadow)!important;backdrop-filter:blur(28px) saturate(140%);
   }
   html body #app#app #page #ledger-world.movement-desktop .ledger-controls{
     grid-template-columns:minmax(155px,1.55fr) repeat(4,minmax(100px,1fr)) auto!important;
-    align-items:stretch!important;gap:10px!important;padding:0 0 14px!important;
+    align-items:stretch!important;
     border:0!important;background:none!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .ledger-controls:has(#ledgerMonth){
@@ -112,11 +111,10 @@
   }
   .movement-desktop .ledger-control:has(#ledgerMonth){padding-left:8px}
   html body #app#app #page #ledger-world.movement-desktop .ledger-controls>.btn{
-    align-self:center!important;min-height:43px!important;border-radius:999px!important;
+    align-self:center!important;border-radius:999px!important;
     background:var(--movement-control)!important;border:1px solid var(--movement-edge)!important;
   }
-  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll{
-    max-height:none!important;overflow-x:auto!important;border-radius:13px;
+  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll{border-radius:13px;
   }
   html body #app#app #page #ledger-world.movement-desktop .ledger-scroll table{
     min-width:810px!important;table-layout:fixed!important;width:100%!important;
@@ -126,11 +124,10 @@
     border-bottom:1px solid var(--movement-line)!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .ledger-scroll th{
-    position:static!important;height:39px;color:var(--movement-muted)!important;
-    background:var(--movement-control)!important;font-size:12px!important;font-weight:700!important;
+    position:static!important;color:var(--movement-muted)!important;
+    background:var(--movement-control)!important;font-weight:700!important;
   }
-  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll td{
-    height:42px;font-size:clamp(12px,.85vw,14px)!important;color:var(--movement-ink);
+  html body #app#app #page #ledger-world.movement-desktop .ledger-scroll td{color:var(--movement-ink);
     overflow-wrap:anywhere;min-width:0!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .ledger-scroll :is(th,td):first-child{width:8%!important}
@@ -150,7 +147,7 @@
     border-bottom:0!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .v9-ledger-detail{
-    display:flex!important;align-items:center!important;gap:6px;max-width:100%;
+    display:flex!important;align-items:center!important;max-width:100%;
     color:inherit;background:transparent!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .v9-ledger-detail strong{
@@ -177,14 +174,12 @@
     color:inherit!important;
   }
   html body #app#app #page #ledger-world.movement-desktop .tx-actions .btn:is([data-act="editTransaction"],[data-act="deleteTransaction"]){
-    display:grid!important;place-items:center;padding:0!important;width:30px;min-width:0!important;
-    min-height:28px!important;height:28px!important;border-radius:999px!important;
+    display:grid!important;place-items:center;padding:0!important;min-width:0!important;border-radius:999px!important;
     border:1px solid var(--movement-edge)!important;background:var(--movement-control)!important;
   }
   .movement-desktop .tx-actions .btn svg{width:15px;height:15px}
   html body #app#app #page #ledger-world.movement-desktop .v51-desk-more{
-    display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;
-    margin:14px auto 0;padding:9px 24px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;border-radius:999px;
     background:var(--ui-hero,linear-gradient(135deg,#08786d,#008e81))!important;color:#fff!important;
   }
   .movement-desktop .v51-desk-more svg{width:15px;height:15px;transform:rotate(90deg)}
@@ -209,8 +204,6 @@
 /* V864 · Movimientos PC: fidelidad visual, variación mensual y primera pantalla sin scroll. */
 @media (min-width:791px){
  html body #app#app main.world-register:has(#ledger-world.movement-desktop){
-  --movement-up:#07975f;
-  --movement-down:#cf2b64;
   --movement-glow:color-mix(in srgb,var(--movement-accent) 20%,transparent);
   padding-bottom:8px!important;
  }
@@ -407,15 +400,15 @@
         display:block;margin-bottom:3px;color:var(--movement-muted);font-weight:600;
         font-size:12px;line-height:1.2;
       }
-      & > td:nth-child(1) {grid-area:date;&::before {content:"Fecha"}}
-      & > td:nth-child(2) {grid-area:concept;&::before {content:"Concepto"}}
-      & > td:nth-child(3) {grid-area:operation;&::before {content:"Operación"}}
-      & > td:nth-child(4) {grid-area:product;&::before {content:"Producto / persona"}}
-      & > td:nth-child(5) {grid-area:category;&::before {content:"Categoría"}}
-      & > td:nth-child(6) {grid-area:subcategory;&::before {content:"Subcategoría"}}
-      & > td:nth-child(7) {grid-area:channel;&::before {content:"Canal"}}
-      & > td:nth-child(8) {grid-area:amount;text-align:right;&::before {content:"Importe"}}
-      & > td:nth-child(9) {grid-area:balance;text-align:right;&::before {content:"Balance"}}
+      & > td:nth-child(1) {grid-area:date}
+      & > td:nth-child(2) {grid-area:concept}
+      & > td:nth-child(3) {grid-area:operation}
+      & > td:nth-child(4) {grid-area:product}
+      & > td:nth-child(5) {grid-area:category}
+      & > td:nth-child(6) {grid-area:subcategory}
+      & > td:nth-child(7) {grid-area:channel}
+      & > td:nth-child(8) {grid-area:amount;text-align:right}
+      & > td:nth-child(9) {grid-area:balance;text-align:right}
       & > td:nth-child(10) {grid-area:actions;text-align:right;&::before {content:"Gestión"}}
     }
   }
@@ -456,7 +449,6 @@
 
 @media(min-width:791px){
  html body #app#app#app #page#page .movement-metric-transfer .movement-metric-icon{color:var(--vx-accent-text)!important}
- html body #app#app#app #page#page .movement-metric-variation{flex-wrap:wrap;gap:4px}
 }
 /* Movimientos PC: el bloque de indicadores y la tabla arrancaban pegados a las pestañas; baja unos píxeles para respirar como en los demás módulos. */
 @media (min-width:791px){html body #app#app #page #ledger-world.movement-desktop{padding-top:12px!important}}

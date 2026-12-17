@@ -9,11 +9,6 @@ html body[data-vive-bg][data-vive-bg] {
   --ui-line:color-mix(in srgb,var(--ui-accent) 13%,#dce2e9);
   --ui-tint:color-mix(in srgb,var(--ui-accent) 12%,var(--ui-surface));
   --ui-track:color-mix(in srgb,var(--ui-accent) 16%,var(--ui-surface));
-  --ui-glass-fill:rgba(255,255,255,.42);
-  --ui-glass-edge:rgba(255,255,255,.78);
-  --ui-glass-reflection:rgba(255,255,255,.38);
-  --ui-glass-shadow:0 8px 24px rgba(29,46,85,.07);
-  --ui-glass-modal:rgba(248,250,255,.85);
   --ui-glass-tint:color-mix(in srgb,var(--ui-accent) 8%,transparent);
   --ui-glass-image:radial-gradient(ellipse at 92% 0%,var(--ui-glass-reflection),transparent 57%),linear-gradient(145deg,transparent 44%,var(--ui-glass-tint));
   --ui-hero:linear-gradient(125deg,var(--ui-solid),color-mix(in srgb,var(--ui-solid) 70%,#101322));
@@ -26,11 +21,6 @@ html body[data-vive-bg][data-vive-bg]:is(.theme-black,.theme-dark) {
   --ui-line:color-mix(in srgb,var(--ui-accent) 20%,#28282d);
   --ui-tint:color-mix(in srgb,var(--ui-accent) 19%,var(--ui-surface));
   --ui-track:color-mix(in srgb,var(--ui-accent) 24%,#17171b);
-  --ui-glass-fill:rgba(31,33,42,.48);
-  --ui-glass-edge:rgba(255,255,255,.15);
-  --ui-glass-reflection:rgba(255,255,255,.055);
-  --ui-glass-shadow:0 8px 22px rgba(0,0,0,.2);
-  --ui-glass-modal:rgba(16,17,22,.89);
   --ui-ambient:radial-gradient(ellipse 92% 65% at -14% -6%,color-mix(in srgb,var(--ui-accent) 12%,transparent),transparent 74%),radial-gradient(ellipse 95% 76% at 112% 18%,color-mix(in srgb,var(--ui-accent) 7%,transparent),transparent 76%),#000;
 }
 /* The body owns the gradient, including the space behind the navigation. */

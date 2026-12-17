@@ -43,13 +43,6 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   letter-spacing:-.04em!important;font-weight:700!important;
 }
 @media(max-width:790px){
-  html body #app#app main.world-wallet #page#page .v68-wallet{
-    gap:8px!important;padding-inline:0!important;
-  }
-  html body #app#app main.world-wallet #page#page .v68-wallet > :is(.v1244-state,.v371-card-return,.v1301-insight,.v1244-cutpanel){
-    padding:12px 13px!important;
-    margin:0!important;min-width:0!important;overflow:hidden;
-  }
   html body #app#app main.world-wallet #page#page .v266-wallet-header{
     margin-bottom:0!important;
   }
@@ -91,12 +84,9 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
     width:34px!important;height:34px!important;flex:none!important;
     border-radius:50%!important;
   }
-  html body #app#app main.world-wallet #page#page .v1244-main{
-    grid-template-columns:92px minmax(0,1fr)!important;
-    gap:13px!important;margin:10px 0 11px!important;align-items:center!important;
+  html body #app#app main.world-wallet #page#page .v1244-main{align-items:center!important;
   }
-  html body #app#app main.world-wallet #page#page .v1244-gauge {
-    width:92px!important;height:92px!important;min-width:0!important;
+  html body #app#app main.world-wallet #page#page .v1244-gauge {min-width:0!important;
     margin:0!important;
   }
   html body #app#app main.world-wallet #page#page .v1244-gauge b{
@@ -105,15 +95,12 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   html body #app#app main.world-wallet #page#page .v1244-gauge small{
     font-size:12px!important;
   }
-  html body #app#app main.world-wallet #page#page .v1244-limits{
-    min-width:0!important;padding:0!important;
+  html body #app#app main.world-wallet #page#page .v1244-limits{padding:0!important;
   }
   html body #app#app main.world-wallet #page#page .v1244-limits>small {
     font-size:12px!important;letter-spacing:.07em!important;
   }
-  html body #app#app main.world-wallet #page#page .v1244-limits strong {
-    font-size:clamp(20px,6vw,27px)!important;line-height:1.14!important;
-    overflow-wrap:normal!important;white-space:nowrap!important;letter-spacing:-.04em!important;
+  html body #app#app main.world-wallet #page#page .v1244-limits strong {letter-spacing:-.04em!important;
   }
   html body #app#app main.world-wallet #page#page .v1244-ccy {
     font-size:12px!important;line-height:1.28!important;gap:1px!important;
@@ -162,11 +149,8 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   html body #app#app main.world-wallet #page#page .v1244-cutpanel .v1244-cuthead strong {
     font-size:12px!important;
   }
-  html body #app#app main.world-wallet #page#page .v1244-cutpanel .v1244-pills {
-    gap:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  }
   html body #app#app main.world-wallet #page#page .v1244-cutpanel .v1244-pill {
-    border:0!important;min-height:31px!important;padding:5px 3px!important;
+    border:0!important;
     border-radius:0!important;background:none!important;
     gap:0!important;
   }
@@ -178,7 +162,6 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
     align-items:center!important;min-width:0;
   }
   html body #app#app main.world-wallet #page#page .v1244-cutpanel .v1244-pill-top :is(b,em){
-    font-size:clamp(12px,2.8vw,12px)!important;white-space:nowrap!important;
     font-weight:700!important;font-style:normal!important;
   }
   html body #app#app main.world-wallet #page#page .v1244-cutpanel .v1244-pill-go{display:none!important;}
@@ -191,16 +174,6 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   }
   html body #app#app main.world-wallet #page#page .v371-return-heading h2{
     font-size:17px!important;
-  }
-  html body #app#app main.world-wallet #page#page .v371-return-values{
-    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)!important;
-  }
-  html body #app#app main.world-wallet #page#page .v371-return-tile{
-    padding:5px 7px!important;gap:1px!important;
-  }
-  html body #app#app main.world-wallet #page#page .v371-return-tile:nth-child(3) strong{
-    font-size:clamp(19px,6.3vw,29px)!important;
-    white-space:nowrap!important;overflow-wrap:normal!important;
   }
   html body #app#app main.world-wallet #page#page .v371-return-tile:nth-child(4) strong{
     font-size:13px!important;padding:4px 8px!important;
@@ -218,16 +191,7 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   html body #app#app main.world-wallet #page#page .v68-wallet:not(.wallet-benefits-mobile) .v371-return-note{
     display:none!important;
   }
-  html body #app#app main.world-wallet #page#page .wallet-benefits-mobile .wallet-return-actions{
-    margin-top:8px!important;gap:6px!important;
-  }
-  html body #app#app main.world-wallet #page#page .wallet-benefits-mobile .wallet-return-actions button{
-    min-height:36px!important;font-size:12px!important;padding:5px 7px!important;
-  }
   /* Compact donut + bank list; remove decorative progress bars, NOT data. */
-  html body #app#app main.world-wallet #page#page .v1301-distribution{
-    padding:10px 12px!important;
-  }
   html body #app#app main.world-wallet #page#page .v1301-distribution summary h2{
     font-size:19px!important;margin:2px 0 0!important;
   }
@@ -237,15 +201,8 @@ html body #app#app main.world-wallet #page#page :is(.v1301-insight,.v371-card-re
   html body #app#app main.world-wallet #page#page .v1301-distribution .v1301-distribution-body{
     margin-top:8px!important;
   }
-  html body #app#app main.world-wallet #page#page .wallet-consumption-hero{
-    grid-template-columns:minmax(84px,37%) minmax(0,1fr)!important;
-    gap:10px!important;margin:0 0 6px!important;
-  }
   html body #app#app main.world-wallet #page#page .v1301-distribution .v1301-total{
     padding:0!important;border:0!important;
-  }
-  html body #app#app main.world-wallet #page#page .v1301-distribution .v1301-total strong{
-    font-size:clamp(20px,6vw,28px)!important;
   }
   html body #app#app main.world-wallet #page#page .v1301-distribution .v1301-ranked{
     padding:2px 5px!important;border-radius:14px!important;

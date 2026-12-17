@@ -71,7 +71,7 @@ html body.theme-black #app#app #page .pill,html body.theme-dark #app#app #page .
  body.theme-black,body.theme-dark{--vx-glass-1:rgba(24,26,32,.92);--vx-glass-2:rgba(24,26,32,.86);--vx-glass-raised:rgba(20,22,28,.97);--vx-glass-nav:rgba(18,20,26,.95)}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
- :root,body,body.theme-black,body.theme-dark{--vx-glass-1:var(--vx-solid-1);--vx-glass-2:var(--vx-solid-2);--vx-glass-raised:var(--vx-solid-1);--vx-glass-nav:var(--vx-solid-1);--vx-edge:var(--vx-hairline)}
+ :root,body,body.theme-black,body.theme-dark{--vx-edge:var(--vx-hairline)}
  html body #app#app#app#app#app#app#app#app#app#app *,html body #modal-root#modal-root#modal-root#modal-root *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (prefers-reduced-motion:reduce){

@@ -24,9 +24,7 @@
     gap:10px!important;
   }
   html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored > .v266-wallet-header{
-    display:flex!important;align-items:center!important;justify-content:space-between!important;
-    width:calc(100% + 26px)!important;min-height:48px!important;
-    margin:0 -13px!important;padding:2px 0!important;gap:12px!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:48px!important;gap:12px!important;
   }
   html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored > .v266-wallet-header h1{
     font-size:clamp(27px,7.8vw,32px)!important;
@@ -50,9 +48,7 @@
   }
   /* Una galería casi de borde a borde, con la tarjeta siguiente asomándose. */
   html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored > .v266-gallery{
-    display:block!important;
-    width:100vw!important;max-width:100vw!important;min-width:0!important;
-    margin:0 0 1px calc(50% - 50vw)!important;
+    display:block!important;min-width:0!important;
     padding:0!important;overflow:hidden!important;
     border:0!important;background:transparent!important;
   }
@@ -102,12 +98,6 @@
   }
   /* Prevenir los 9px de desborde que Playwright detectó previamente en los
      renglones de límites, sin ocultar ni abreviar los importes. */
-  html body #app#app main.world-wallet #page#page .v1244-state .v1301-limit-breakdown .v1301-rank{
-    display:grid!important;
-    grid-template-columns:28px minmax(0,1fr) minmax(0,37%)!important;
-    column-gap:4px!important;
-    box-sizing:border-box!important;width:100%!important;
-  }
   html body #app#app main.world-wallet #page#page .v1244-state .v1301-limit-breakdown :is(.v1301-rank-info,.v1301-equivalent,.v1301-split){
     min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
   }
@@ -201,12 +191,8 @@
    width:100vw!important;min-width:100vw!important;max-width:100vw!important;
  }
  html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored.wallet-summary-external > .v266-gallery > .v68-wallet-gallery{
-   box-sizing:border-box!important;width:calc(100% + 6px)!important;
-   min-width:calc(100% + 6px)!important;max-width:none!important;
-   margin-left:-6px!important;
-   padding:3px 0 10px!important;
-   gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;
-   scroll-snap-type:x mandatory!important;scroll-padding-inline:0px!important;
+   box-sizing:border-box!important;
+   gap:8px!important;
    scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
  }
  html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored.wallet-summary-external .v68-wallet-gallery > button.v68-wallet-face{
@@ -214,8 +200,7 @@
    width:var(--v279-card-width)!important;min-width:var(--v279-card-width)!important;
    max-width:var(--v279-card-width)!important;
    height:clamp(184px,55.5vw,236px)!important;
-   min-height:0!important;aspect-ratio:auto!important;
-   scroll-snap-align:center!important;transform:none!important;
+   min-height:0!important;aspect-ratio:auto!important;transform:none!important;
  }
  html body #app#app main.world-wallet #page#page .v68-wallet.v279-wallet.wallet-carousel-restored.wallet-summary-external .v68-wallet-gallery > button.v68-wallet-face > .v266-physical-card{
    width:100%!important;height:100%!important;min-height:0!important;
@@ -256,9 +241,8 @@
    width:auto!important;white-space:nowrap!important;max-width:100%!important;
  }
  html body #app#app main.world-wallet #page#page .wallet-mobile-summary .v565-secondary > b{
-   font-size:clamp(14px,4.1vw,19px)!important;line-height:1.2!important;
-   font-weight:700!important;letter-spacing:-.04em!important;
-   width:auto!important;white-space:nowrap!important;max-width:100%!important;
+   font-size:clamp(14px,4.1vw,19px)!important;
+   font-weight:700!important;letter-spacing:-.04em!important;white-space:nowrap!important;
  }
  html body #app#app main.world-wallet #page#page .wallet-mobile-summary .v565-primary > span,
  html body #app#app main.world-wallet #page#page .wallet-mobile-summary .v565-secondary > small{
@@ -278,9 +262,6 @@
    justify-content:flex-start!important;gap:5px!important;align-items:baseline!important;
    padding:0!important;margin:0!important;min-width:0!important;
    background:none!important;border:0!important;
- }
- html body #app#app main.world-wallet #page#page .wallet-mobile-summary .v565-secondary .v550-currency-breakdown > span{
-   justify-content:flex-end!important;
  }
  html body #app#app main.world-wallet #page#page .wallet-mobile-summary .v550-currency-breakdown :is(i,b){
    display:inline!important;min-width:0!important;width:auto!important;
@@ -454,7 +435,7 @@
 /* Beneficios y retorno (detalle móvil): a todo el ancho, sin tarjetas anidadas con relleno acumulado, tracking de rótulos contenido */
 @media (max-width:790px){
  html body #app#app#app main.world-wallet #page#page:has(.wallet-benefits-mobile){padding-left:0!important;padding-right:0!important}
- html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+ html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile{max-width:100%!important;margin:0!important;padding:0!important}
  html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile>*{box-sizing:border-box}
  html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile .wallet-benefits-ledger{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
  html body #app#app#app main.world-wallet #page#page .wallet-benefits-mobile .wallet-benefits-ledger>summary{padding:14px 16px;border-radius:22px;background:var(--vx-glass-1,rgba(255,255,255,.5));border:1px solid var(--vx-edge,rgba(255,255,255,.7));min-height:44px;display:flex;align-items:center}

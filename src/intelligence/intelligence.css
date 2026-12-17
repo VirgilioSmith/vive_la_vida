@@ -1,7 +1,6 @@
 /* VIVE · INTELLIGENCE — identidad visual. Consume el motor de cristal (--vg-*) con valores de respaldo.
    Indicador: constelación de tres puntos que «respira» (solo opacity/transform, 3.2 s, desactivado con movimiento reducido). */
 .vi-p-critical{--vi-tone:#d9374f}.vi-p-attention{--vi-tone:#d98a1c}.vi-p-opportunity{--vi-tone:#2d8cf0}.vi-p-recognition{--vi-tone:#2f9e5a}.vi-p-info{--vi-tone:var(--vg-accent,#6d69f1)}
-.vi-spark{width:20px;height:20px;fill:currentColor}
 .vi-spark-a{transform-origin:12px 10px;animation:vi-breathe 3.2s ease-in-out infinite}
 .vi-spark-b{opacity:.8;animation:vi-twinkle 3.2s ease-in-out infinite .6s}.vi-spark-c{opacity:.7;animation:vi-twinkle 3.2s ease-in-out infinite 1.4s}
 @keyframes vi-breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.82}}

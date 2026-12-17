@@ -92,7 +92,6 @@
 @media(min-width:791px){
  html body #app#app #page .vexp-kpi .vexp-var-row{flex-wrap:wrap}
  html body #app#app #page .vexp-cat>summary,html body #app#app #page .vexp-cathead{grid-template-columns:30px 38px minmax(150px,1.5fr) minmax(48px,.8fr) minmax(100px,auto) 62px 16px}
- html body #app#app #page .vexp-cathead{grid-template-columns:30px minmax(0,1fr) minmax(100px,auto) 62px}
  html body #app#app #page .vexp-cat>summary strong{white-space:normal;line-height:1.15;overflow:visible;text-overflow:clip}
 }
 

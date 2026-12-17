@@ -15,7 +15,7 @@
   html body #app#app:has(.vBanks-mobile-dashboard) :is(.v249-register-fab,.v708-movements-fab){display:none!important;}
   html body #app#app:has(.vBanks-mobile-dashboard) .shell{padding-top:var(--v954-safe-top,0px)!important;}
   html body #app#app main.vBanksMobile-world:has(.vBanks-mobile-dashboard){padding-top:7px!important;}
-  html body #app#app #page .vBanks-mobile{gap:9px;padding:4px 9px max(24px,env(safe-area-inset-bottom));min-width:0;}
+  html body #app#app #page .vBanks-mobile{padding:4px 9px max(24px,env(safe-area-inset-bottom));min-width:0;}
   #app .vBanks-mobile-head{padding:3px 38px 3px 7px;}
   #app .vBanks-mobile-head > span{font-size:12px;color:var(--bank-positive);}
   #app .vBanks-mobile-head h1{font-size:clamp(21px,5.9vw,32px);margin:4px 0;}
@@ -32,7 +32,7 @@
   #app .vBanks-mobile :is(.vBanks-mobile-products,.vBanks-mobile-return) h2{padding:0 3px;font-size:clamp(17px,4.7vw,23px);font-weight:700;letter-spacing:-.035em;line-height:1.2;}
   html body #app#app #page .vBanks-mobile :is(.vBanks-mobile-products,.vBanks-mobile-return) .vBanksPc-benefits-link{font-weight:inherit;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:0!important;line-height:1.2!important;border-radius:0!important;}
   #app .vBanks-mobile :is(.vBanks-mobile-products,.vBanks-mobile-return) .vBanksPc-benefits-link svg{width:21px;height:21px;}
-  html body #app#app #page .vBanks-mobile-tiles{gap:6px!important;margin-top:8px;}
+  html body #app#app #page .vBanks-mobile-tiles{margin-top:8px;}
   html body #app#app #page .vBanks-mobile-tiles > button{grid-template-columns:20px minmax(0,1fr)!important;gap:2px 6px!important;min-height:48px!important;padding:6px 7px!important;border-radius:13px;container-type:inline-size;}
   html body #app#app #page .vBanks-mobile-tiles > button > svg{width:20px!important;height:20px!important;color:var(--bank-positive);}
   html body #app#app #page .vBanks-mobile-tiles > button > small{top:5px;right:6px;padding:1px 4px;font-size:12px;font-weight:700;color:var(--bank-positive);}

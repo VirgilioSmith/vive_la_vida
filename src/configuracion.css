@@ -99,8 +99,8 @@ html body #app#app#app .v242-ios-settings .cfg-menu button:hover{background:rgba
 html body #app#app#app .v242-ios-settings .f34-fx-panel p,html body #app#app#app .v242-ios-settings .f34-fx-panel .form-note{font-size:12px!important;opacity:.7}
 html body #app#app#app .v242-ios-settings .theme-choice,html body #app#app#app .v242-ios-settings .theme-choice *{white-space:nowrap!important}
 html body #app#app#app .v242-ios-settings .theme-choice .theme-sun,html body #app#app#app .v242-ios-settings .theme-choice .v200-black-mark{transform:none!important;margin:0!important;width:20px!important;height:20px!important;flex:none}
-html body #app#app#app .v242-ios-settings .vive-custom-palette{flex-wrap:nowrap!important;gap:8px!important}
-html body #app#app#app .v242-ios-settings .vive-custom-palette>div{flex:1 1 auto;min-width:0}
+html body #app#app#app .v242-ios-settings .vive-custom-palette{flex-wrap:nowrap!important}
+html body #app#app#app .v242-ios-settings .vive-custom-palette>div{min-width:0}
 html body #app#app#app .v242-ios-settings .vive-custom-palette label{display:none!important}
 html body #app#app#app .v242-ios-settings .vive-custom-palette .btn{width:auto!important;flex:none;min-height:34px;padding:0 14px;border-radius:10px!important}
 html body #app#app#app .v242-ios-settings .theme-choice-row{grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;grid-auto-flow:column!important}

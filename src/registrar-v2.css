@@ -161,7 +161,7 @@ html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1290-mod
  html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-charge-heading strong,html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-date-heading strong{font-size:15px!important;color:var(--rg2-ink)!important}
  html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm :is(.v1300-charge-heading small,.v1300-date-heading small){font-size:12px!important;color:var(--rg2-mute)!important}
  html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-step{flex:none!important;width:32px!important;height:32px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:var(--rg2-soft)!important;color:var(--vx-accent-strong)!important;font-size:12px!important;font-weight:800!important}
- html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-charge-fields{display:grid!important;grid-template-columns:1fr 130px!important;gap:12px!important}
+ html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-charge-fields{display:grid!important;gap:12px!important}
  html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-advice{display:flex!important;gap:10px!important;align-items:flex-start!important;margin:0!important;font-size:12px!important;color:var(--rg2-mute)!important}
  html body #modal-root#modal-root#modal-root#modal-root #annualFeeForm .v1300-advice>span:first-child{flex:none!important;width:18px!important;height:18px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:var(--rg2-soft)!important;font-style:italic!important;font-weight:800!important}
 }
@@ -202,7 +202,7 @@ html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-eyebro
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-top h2{margin:2px 0 0!important;font-size:26px!important;font-weight:800!important;letter-spacing:-.02em!important}
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-close{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--rg2-soft)!important;border:1px solid var(--q-line)!important;color:var(--rg2-ink)!important;box-shadow:none!important}
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-progress,html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro :is(svg,img,i,.v355-art),html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro::before,html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro::after{display:none!important}
-html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro{padding:0 20px 6px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro{padding:0 20px 6px!important;background:none!important;border:0!important;box-shadow:none!important}
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro strong{display:none!important}
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v355-intro span{font-size:14px!important;color:var(--rg2-mute)!important}
 html body #modal-root#modal-root#modal-root#modal-root .v354-dialog .v354-scroll{padding:6px 16px 16px!important}

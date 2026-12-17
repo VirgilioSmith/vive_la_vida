@@ -115,7 +115,7 @@ html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-til
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview{container-type:inline-size;container-name:vbov}
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-top{flex:1 1 0;min-width:0}
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-metric{flex:0 0 auto;min-width:0}
+html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-metric{min-width:0}
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-metric strong{font-size:clamp(14px,3.6cqi,24px)!important}
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-metric strong.is-line{font-size:clamp(13px,3.6cqi,18px)!important}
 html body #app#app#app#app main.vBanksPc-world #page#page .vBanksPc-overview-tile .vBanksPc-overview-metric small{font-size:clamp(11.5px,3.1cqi,15px)!important}

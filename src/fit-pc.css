@@ -6,7 +6,7 @@
  html body #app#app#app#app main.world-patrimony #v134Patrimony:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important;padding:0!important}
  html body #app#app#app#app main.world-patrimony #v134Patrimony>header.v134-top:not(#vk-x){display:none!important}
  /* Posición neta: título a la izquierda, tres indicadores en la misma fila */
- html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero:not(#vk-x){display:grid!important;grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr)!important;grid-template-areas:"top strip" "note note"!important;align-items:center!important;gap:6px 24px!important;padding:12px 20px!important;min-height:0!important;margin:0!important;flex:none}
+ html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero:not(#vk-x){display:grid!important;grid-template-columns:minmax(200px,.8fr) minmax(0,2.2fr)!important;grid-template-areas:"top strip" "note note"!important;align-items:center!important;min-height:0!important;margin:0!important;flex:none}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero-top:not(#vk-x){grid-area:top!important;margin:0!important;padding:0!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero-top h2:not(#vk-x){font-size:clamp(22px,2.2vw,32px)!important;line-height:1.1!important;margin:2px 0!important}
  html body #app#app#app#app#app#app main.world-patrimony #page#page .analytic-hero-top p:not(#vk-x){margin:0!important;font-size:12px!important}
@@ -27,7 +27,7 @@
  html body #app#app#app#app main.world-patrimony #page#page .v187-mini-chart .v14-chart-legend:not(#vk-x){flex:none;margin:2px 0 0!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-graph-foot:not(#vk-x){margin:0!important;flex:none;font-size:11px!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-composition:not(#vk-x){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:0!important;margin:0!important}
- html body #app#app#app#app main.world-patrimony #page#page .v187-composition-item:not(#vk-x){flex:1 1 0!important;min-height:40px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:2px 0!important}
+ html body #app#app#app#app main.world-patrimony #page#page .v187-composition-item:not(#vk-x){min-height:40px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:2px 0!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-footnote:not(#vk-x){margin:0!important;padding:0!important;flex:none;font-size:11px!important;line-height:1.3!important}
  html body #app#app#app#app main.main.world-patrimony>.topbar:not(#vk-x){flex:none!important}
  html body #app#app#app#app main.world-patrimony #page#page .v187-composition:not(#vk-x){justify-content:flex-start!important}

@@ -307,8 +307,7 @@ html.vg-reduce-transparency :is(.vg-fracture,.vg-modal,.vg-sheet,.vg-strategic):
 :is(.vg-kpi strong,.vg-table td,.vg-money){opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;font-variant-numeric:tabular-nums}
 
 /* ---------- R5 · Ventanas de «zoom» (desgloses patrimoniales, tarjetas, liquidez, deudas, histórico) ---------- */
-html body :is(.v186-deep-close,.v187-modal-close){width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;
- border:1.5px solid color-mix(in srgb,var(--vg-accent) 32%,transparent);background:color-mix(in srgb,var(--vg-accent) 11%,transparent);color:var(--vg-accent);box-shadow:none;outline:0}
+html body :is(.v186-deep-close,.v187-modal-close){width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:22px;line-height:1}
 html body :is(.v186-deep-close,.v187-modal-close):focus-visible{background:color-mix(in srgb,var(--vg-accent) 22%,transparent)}
 html body :is(.v186-deep-head,.v187-detail-dialog>header,[aria-labelledby="v187HistoryTitle"]>header) small,
 html body :is(.v186-deep-head,.v187-detail-dialog>header,[aria-labelledby="v187HistoryTitle"]>header) span:first-child{color:var(--vg-accent-strong)}
@@ -345,15 +344,13 @@ html body #app#app .v708-row,html body #app#app .v187-composition-item,html body
  -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
 }
 body:is(.theme-dark,.theme-black) #app#app .v708-row,body:is(.theme-dark,.theme-black) #app#app .v187-composition-item,body:is(.theme-dark,.theme-black) #app#app .ff-obligation-row,body:is(.theme-dark,.theme-black) #app#app .v242-settings-row,body:is(.theme-dark,.theme-black) #app#app .vinc-act,body:is(.theme-dark,.theme-black) #app#app .vinc-kpi,body:is(.theme-dark,.theme-black) #app#app .v421-mini-card,body:is(.theme-dark,.theme-black) #app#app .ff-bubble,body:is(.theme-dark,.theme-black) #app#app .v89-debt-breakdown,body:is(.theme-dark,.theme-black) #app#app .v317-heat-summary,body:is(.theme-dark,.theme-black) #app#app .v316-budget-pace,body:is(.theme-dark,.theme-black) #app#app .v36-commitment-items,body:is(.theme-dark,.theme-black) #app#app .vBanks-annual-list,body:is(.theme-dark,.theme-black) #app#app .v144-table-wrap,body:is(.theme-dark,.theme-black) #app#app .ledger-world,body:is(.theme-dark,.theme-black) #app#app .v61-profile-switch{--vg-dark:1}
-html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html body #app#app .v242-settings-home,html body #app#app .v300-appearance-pane,html body #app#app .v230-benefits-header,html body #app#app .v242-settings-intro{
- --_a:var(--vg-a3);--_b:var(--vg-b2);--_e:var(--vg-e2);--_sh:var(--vg-sh2);
+html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html body #app#app .v242-settings-home,html body #app#app .v300-appearance-pane,html body #app#app .v230-benefits-header,html body #app#app .v242-settings-intro{--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
   radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,calc(.2 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .04 * var(--vg-lk) * var(--vg-dark,0))),transparent 62%),
   linear-gradient(152deg,transparent 52%,color-mix(in srgb,var(--vg-accent) calc(5% * var(--vg-ak)),transparent) 100%),
   rgba(var(--vg-tint-rgb),calc(var(--_a) * var(--vg-k)))!important;
  border-color:rgba(var(--vg-tint-rgb),calc(var(--_e) * min(1,var(--vg-lk))))!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.5 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .08 * var(--vg-lk) * var(--vg-dark,0))),var(--_sh)!important;
- -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
 }
 body:is(.theme-dark,.theme-black) #app#app .v726-profile-card,body:is(.theme-dark,.theme-black) #app#app .ff-health-card,body:is(.theme-dark,.theme-black) #app#app .v242-settings-home,body:is(.theme-dark,.theme-black) #app#app .v300-appearance-pane,body:is(.theme-dark,.theme-black) #app#app .v230-benefits-header,body:is(.theme-dark,.theme-black) #app#app .v242-settings-intro{--vg-dark:1}
 
@@ -524,8 +521,7 @@ html body #app#app .v985-barhead b{font-size:13px;color:var(--vg-ink,#0f2038);fo
 html body #app#app .v985-bar{height:8px!important;background:rgba(var(--tint),.18)!important;box-shadow:inset 0 1px 1px rgba(0,0,0,.06)}
 html body #app#app .v985-bar i{background:linear-gradient(90deg,var(--t),color-mix(in srgb,var(--t) 70%,#fff))!important}
 /* Filas de Anticipar: la etiqueta cede espacio al importe (se abrevia con «…» solo si no cabe) */
-html body #app#app .v985-row-item{gap:6px;min-width:0}
-html body #app#app .v985-row-ico svg{width:16px;height:16px}
+html body #app#app .v985-row-item{min-width:0}
 html body #app#app .v985-row-lbl{font-size:11.5px!important;letter-spacing:-.01em;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #app#app .v985-row-item>strong{flex:0 0 auto;white-space:nowrap;font-size:clamp(11px,2.9vw,12px)!important}
 /* Mini gráfica: sin caja ni borde */
@@ -550,9 +546,8 @@ html body #app#app .v985-row-ico svg{width:15px;height:15px}
 html body #app#app .v985-blue .v985-row-lbl{font-size:11px!important}
 body:is(.theme-dark,.theme-black) #app#app .v985-soft{color:#d5d0ff!important;background:color-mix(in srgb,#9a3be8 28%,transparent)!important}
 /* Decidir: accesos en píldora vertical, delgada y alta, centrada */
-html body #app#app .v985-minis-3{justify-content:center;align-items:center;gap:10px}
-html body #app#app .v985-minis-3 .v985-mini{width:52px!important;min-height:96px!important;height:96px;padding:0!important;border-radius:26px!important;justify-self:center;display:grid;place-items:center}
-html body #app#app .v985-minis-3{grid-template-columns:repeat(3,52px)!important}
+html body #app#app .v985-minis-3{justify-content:center;align-items:center}
+html body #app#app .v985-minis-3 .v985-mini{padding:0!important;justify-self:center;display:grid;place-items:center}
 html body #app#app .v985-ring small{display:block!important;font-size:9px;line-height:1;margin-top:1px;color:var(--vg-ink-3,#485c78);letter-spacing:.02em}
 html body #app#app .v985-minis-3{grid-template-columns:repeat(3,40px)!important;gap:8px!important}
 html body #app#app .v985-minis-3 .v985-mini{width:40px!important;min-height:92px!important;height:92px!important;border-radius:20px!important}
@@ -892,10 +887,10 @@ html body.theme-black #app#app#app .vive-mobile-dock.vx-explore-dock .vx-dock-fi
 .vx2-val small{font-size:11.5px!important;font-weight:600;margin-left:5px;opacity:.65;letter-spacing:0}
 .vx2-chip{padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
 .vx2-chip.is-good{background:rgba(24,170,110,.18);color:#0f8a57}.vx2-chip.is-bad{background:rgba(225,29,72,.16);color:#d11f4c}
-.vx2-desc{margin-top:auto;max-width:calc(100% - 34px);font-size:11.5px;opacity:.72;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vx2-go{position:absolute;right:11px;bottom:11px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 5px 12px rgba(40,50,110,.14)}
+.vx2-desc{font-size:11.5px;opacity:.72;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx2-go{right:11px;bottom:11px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 5px 12px rgba(40,50,110,.14)}
 .vx2-go svg{width:15px;height:15px}
-.vx2-prog{display:block;height:7px;margin:4px 40px 0 0;width:calc(100% - 40px);border-radius:99px;background:rgba(124,92,240,.16);overflow:hidden}.vx2-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a98bf5,#6a4de0)}
+.vx2-prog{display:block;height:7px;border-radius:99px;background:rgba(124,92,240,.16);overflow:hidden}.vx2-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a98bf5,#6a4de0)}
 
 .vx2-top{grid-area:1/1/2/3}.vx2-val{grid-area:2/1/3/2}.vx2-chip{grid-area:3/1/4/2;justify-self:start;margin-top:4px}.vx2-desc{grid-area:4/1/5/2;align-self:end;margin-top:6px!important;max-width:100%!important}
 .vx2-go{position:static!important;grid-area:4/2/6/3;align-self:end;justify-self:end}

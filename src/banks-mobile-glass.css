@@ -12,7 +12,7 @@
  html body #app#app #page .vBanks-mobile-head p{margin:0!important;font-size:15px!important;font-weight:500;color:var(--g-muted)!important}
  html body #app#app #page .vBanks-mobile-head>button.btn{position:absolute!important;right:2px;top:4px;width:44px;height:44px;border:0!important;border-radius:50%!important;background:var(--g-surface)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--g-shadow);color:var(--g-accent)!important;display:grid;place-items:center}
  html body #app#app #page .vBanks-mobile-head>button.btn svg{width:20px;height:20px}
- html body #app#app #page .vBanks-mobile-head.is-sub .vBanks-back{justify-self:start;display:inline-flex;align-items:center;gap:2px;margin:0 0 6px -4px;padding:4px 8px 4px 0;border:0;background:none;color:var(--g-accent);font-size:16px;font-weight:600}
+ html body #app#app #page .vBanks-mobile-head.is-sub .vBanks-back{justify-self:start;display:inline-flex;align-items:center;gap:2px;margin:0 0 6px -4px;padding:4px 8px 4px 0;border:0;color:var(--g-accent);font-size:16px;font-weight:600}
  html body #app#app #page .vBanks-mobile-head.is-sub .vBanks-back svg{width:22px;height:22px}
  /* Selector de institución + filtro */
  html body #app#app #page .vBanks-selwrap{display:flex;align-items:center;gap:10px}
@@ -189,7 +189,7 @@
  .vBanks-ind-ico svg{width:21px;height:21px}
  .vBanks-mobile-hero dt{grid-area:dt;display:block;margin:0;font-size:clamp(13px,3.6vw,15px);font-weight:400;color:var(--bm-mut);line-height:1.2;white-space:nowrap}
  .vBanks-mobile-hero dd:not(.vBanks-icon-definition,.vBanks-limit-definition){grid-area:dd;margin:1px 0 0;color:var(--bm-ink);font-weight:700;letter-spacing:-.025em;line-height:1.15;white-space:nowrap;font-size:clamp(calc(11px - max(0, var(--bank-chars,10) - 13) * 1px),calc((50vw - 82px) / (var(--bank-chars,var(--ind-chars,10)) * .86)),20px)}
- .vBanks-mobile-hero .vBanks-limit-split{display:block;margin:6px 0 0;font-size:12px;font-weight:400;color:var(--bm-mut);white-space:normal;overflow:visible}
+ .vBanks-mobile-hero .vBanks-limit-split{display:block;margin:6px 0 0;font-size:12px;font-weight:400;color:var(--bm-mut);overflow:visible}
  /* Utilización del crédito */
  .vBanks-mobile-hero .vBanks-mobile-utilization{position:relative;z-index:1;display:grid;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--bm-line);font-size:clamp(15px,4.2vw,17px);font-weight:400;color:var(--bm-ink)}
  .vBanks-mobile-hero .vBanks-mobile-utilization strong{color:var(--vx-accent-ink);font-weight:700;font-size:1.12em}
@@ -258,17 +258,14 @@ html body #app#app #page .vBanks-mobile-head.is-bank .vBanks-bank-logo{display:i
 html body #app#app #page .vBanks-mobile-head.is-bank .vBanks-bank-logo>*{width:100%!important;height:100%!important;min-width:0!important;border-radius:inherit}
 /* Rótulos con el carácter tipográfico de Wallet: mayúsculas, semibold, espaciado entre letras (12 px mínimo) */
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-net>span,.vBanks-mobile-hero dt,.vBanks-mobile-tiles>button>span,.vBanks-return-main>span,.vBanks-return-secondary>span,.vBanks-util>span:first-child,.vBanks-util-label){text-transform:uppercase!important;letter-spacing:.09em!important;font-weight:600!important;font-size:12px!important;line-height:1.25!important;white-space:nowrap}
-html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dt{letter-spacing:.05em!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-products h2,.vBanks-mobile-return h2){letter-spacing:-.01em}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dt{letter-spacing:.04em!important}
 html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:.03em!important;font-size:12px!important;padding-right:30px!important;overflow:visible!important;text-overflow:clip!important}
 @media(max-width:340px){html body #app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-hero dt,.vBanks-mobile-tiles>button>span){letter-spacing:.01em!important}}
-html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl dt{letter-spacing:.03em!important}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl>div{grid-template-columns:34px minmax(0,1fr)!important;column-gap:8px!important}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl>div:nth-child(even){padding-left:10px!important}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero .vBanks-ind-ico{width:34px;height:34px;border-radius:11px}
-html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:.015em!important;padding-right:34px!important}
-html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{min-width:24px;height:24px;font-size:12px}
+html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{font-size:12px}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{letter-spacing:0!important;padding-right:30px!important}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{min-width:22px;height:22px;top:6px;right:8px}
 html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-hero dl dt{letter-spacing:.02em!important}
@@ -277,7 +274,7 @@ html body #app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .
 @media(min-width:361px){
 html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) :is(.vBanks-mobile-hero dl dt,.vBanks-mobile-tiles>button>span){font-size:12px!important;font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important}
 html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>span{padding-right:22px!important}
-html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{min-width:20px;height:20px;font-size:12px;top:4px;right:6px}
+html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{min-width:20px;height:20px;font-size:12px}
 }
 @media(min-width:361px){html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button{overflow:visible}
 html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>small,html body #app#app#app#app#app #page#page .vBanks-mobile:has(>.vBanks-mobile-hero) .vBanks-mobile-tiles>button>em{top:-7px;right:-3px;box-shadow:0 0 0 2px var(--vx-glass-1,rgba(255,255,255,.85))}}
@@ -317,7 +314,7 @@ html body #app#app#app#app #page#page .vBanks-screen-detail .vBanks-detail,html 
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:grid;gap:14px}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-back{display:none!important}
  /* cara de tarjeta: mismas proporciones que el carrusel de Wallet */
- html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero{position:relative;display:grid;align-content:space-between;gap:10px;min-height:clamp(184px,55.5vw,236px);padding:18px 20px!important;border-radius:28px!important;overflow:hidden;box-shadow:0 14px 30px color-mix(in srgb,var(--lg-accent,#6d69f1) 28%,transparent)}
+ html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero{position:relative;display:grid;border-radius:28px!important;overflow:hidden;box-shadow:0 14px 30px color-mix(in srgb,var(--lg-accent,#6d69f1) 28%,transparent)}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.14) 58% 100%)}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero>*{position:relative;z-index:1}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero :is(small,span):not(button *){text-transform:uppercase;letter-spacing:.07em;font-size:12px;font-weight:700;opacity:.9}
@@ -326,13 +323,13 @@ html body #app#app#app#app #page#page .vBanks-screen-detail .vBanks-detail,html 
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-hero button{min-height:46px;font-size:14px;font-weight:600;white-space:nowrap}
  /* paneles: cristal de Wallet, 16 px de relleno, un solo nivel */
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-grid{display:grid;gap:14px}
- html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-panel{padding:16px!important;border-radius:26px!important;display:grid;gap:12px}
+ html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-panel{padding:16px!important;border-radius:26px!important;display:grid}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-panel>header{display:flex;align-items:center;justify-content:space-between;gap:10px}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-panel>header :is(h2,h3,strong){margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--vx-accent-ink,var(--vx-text-2,#5b6478))}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-panel>header :is(span,small,em,b){display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--vx-accent-ink,inherit);background:color-mix(in srgb,var(--lg-accent,#6d69f1) 13%,transparent);border:1px solid color-mix(in srgb,var(--lg-accent,#6d69f1) 24%,transparent)}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-debt strong,html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-debt>b{font-size:clamp(26px,7.6vw,32px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-debt small,html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-debt span{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--vx-text-2,#5b6478)}
- html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px}
+ html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
  html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-row b,html body #app#app#app#app #page#page .vBanks-screen-detail .v1190-row strong{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 }
 @media(max-width:790px){
