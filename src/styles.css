@@ -48049,3 +48049,9 @@ html body #app#app#app#app#app#app main.main #page .v266-wallet .vcr-util{paddin
 html body #app#app #page .vflow-hero .vexp-var:not(#a):not(#b),html body #app#app #page .vflow-hero .vexp-var b:not(#a):not(#b){-webkit-text-fill-color:#fff!important}
 html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-ax{fill:rgba(255,255,255,.72)}
 html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-pt{fill:rgba(255,255,255,.9)}
+/* Tu panorama (Inicio móvil): etiqueta y cifra en la misma línea; si no cabe, la cifra baja a la derecha */
+@media(max-width:790px){
+ html body #app#app .v985-matrix .v985-row-item{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:2px 6px;text-align:left}
+ html body #app#app .v985-matrix .v985-row-item .v985-row-lbl{flex:1 1 auto;min-width:0}
+ html body #app#app .v985-matrix .v985-row-item strong{margin-left:auto;white-space:nowrap;text-align:right}
+}
