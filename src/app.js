@@ -6670,7 +6670,7 @@ function v1028IncomeAdvisorMarkup(f){
  const newIncome=d.income+amt,after=newIncome>0?rnd(d.monthly/newIncome*100):null,before=d.ratio;
  const risk=after===null?'missing':after>100?'over':after>=80?'caution':'ok',avail=newIncome>0?rnd(newIncome-d.monthly):null;
  const label=avail===null?'Sin ingresos suficientes':avail<0?'Déficit previsto':'Disponible después del ingreso';
- return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${risk}" data-debt-delta="0" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del ingreso"><div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div><div class="v107-pill-metrics"><div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${d.risk}">${v85Pct(before)}</strong></div><span class="v107-pill-arrow" aria-hidden="true">→</span><div class="v107-pill-metric"><small>DESPUÉS DEL INGRESO</small><strong class="v99-${risk}">${v85Pct(after)}</strong></div><div class="v107-pill-available ${avail!==null&&avail<0?'v107-pill-negative':''}"><small>${label}</small><strong>${avail===null?'—':money(Math.abs(avail))}</strong></div></div></section>`;
+ return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${risk}" data-debt-delta="0" data-after-pct="${after===null?0:after}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del ingreso"><div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div><div class="v107-pill-metrics"><div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${d.risk}">${money(d.monthly)}</strong></div><span class="v107-pill-arrow" aria-hidden="true">→</span><div class="v107-pill-metric"><small>DESPUÉS DEL INGRESO</small><strong class="v99-${risk}">${money(d.monthly)}</strong></div><div class="v107-pill-available ${avail!==null&&avail<0?'v107-pill-negative':''}"><small>${label}</small><strong>${avail===null?'—':money(Math.abs(avail))}</strong></div></div></section>`;
 }
 
 /* ------------- INGRESOS Y EGRESOS · REGISTRO EXPRESS -------------
@@ -12935,7 +12935,7 @@ let v55DetailHtml=null;
     const title=adv.querySelector('.v107-pill-heading>span');if(title&&!/Impacto/.test(title.textContent)){const svg=title.querySelector('svg');title.textContent=' Impacto en tu perfil financiero';if(svg)title.prepend(svg)}
     const labs=adv.querySelectorAll('.v107-pill-metric small');
     setText(labs[0],'ANTES');setText(labs[1],'DESPUÉS');
-    const nums=adv.querySelectorAll('.v107-pill-metric strong'),after=parseFloat((nums[1]?.textContent||'0').replace(/[^\d.]/g,''))||0;
+    const after=Number(adv.dataset.afterPct)||0;
     /* Solo Web PC: «Crédito disponible» (antes, después, diferencia y déficit) sobre «Capacidad de endeudamiento»
        (antes, después y diferencia en puntos porcentuales). DOP y USD se evalúan por separado, en centavos. */
     {
@@ -13694,7 +13694,7 @@ function v90ExpenseImpact(a){
 
 function v80SummaryMarkup(a,compact=false){
  const z=v90ExpenseImpact(a);
- return `<div class="v110-capacity-summary v110-${z.risk}" aria-label="Capacidad de endeudamiento"><div><small>ANTES</small><strong>${v85Pct(z.before)}</strong></div><div><small>DESPUÉS</small><strong>${v85Pct(z.after)}</strong></div><div><small>${z.remaining!==null&&z.remaining<0?'DÉFICIT':'DISPONIBLE'}</small><strong>${z.remaining===null?'—':money(Math.abs(z.remaining))}</strong></div></div>`;
+ return `<div class="v110-capacity-summary v110-${z.risk}" aria-label="Capacidad de endeudamiento"><div><small>ANTES</small><strong>${money(z.d.monthly)}</strong></div><div><small>DESPUÉS</small><strong>${money(rnd(z.d.monthly+z.incremental))}</strong></div><div><small>${z.remaining!==null&&z.remaining<0?'DÉFICIT':'DISPONIBLE'}</small><strong>${z.remaining===null?'—':money(Math.abs(z.remaining))}</strong></div></div>`;
 }
 
 function v80AdvisorMarkup(a){
@@ -13702,12 +13702,12 @@ function v80AdvisorMarkup(a){
  const limitMessage=lowCash?(a.sourceType==='card'?'El límite de la tarjeta no alcanza para este gasto.':'El saldo de la cuenta no alcanza para este gasto.') : '';
  const cashLabel=z.remaining===null?'Sin ingresos suficientes':z.remaining<0?'Déficit previsto':'Disponible después del pago';
  const cashValue=z.remaining===null?'—':money(Math.abs(z.remaining));
- return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${z.risk}" data-debt-delta="${z.incremental}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del gasto">
+ return `<section class="v80-advisor v90-expense-advisor v99-simple-capacity v107-capacity-pill v107-risk-${z.risk}" data-debt-delta="${z.incremental}" data-after-pct="${z.after===null?0:z.after}" id="v80PurchaseAdvisor" aria-label="Capacidad de endeudamiento antes y después del gasto">
  <div class="v107-pill-heading"><span>${icon('shield')} Capacidad de endeudamiento</span><button type="button" class="v107-pill-info" data-v85-action="capacity" aria-label="Ver desglose de capacidad de endeudamiento" title="Ver desglose">${icon('info')}</button></div>
  <div class="v107-pill-metrics">
-   <div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${z.d.risk}">${v85Pct(z.before)}</strong></div>
+   <div class="v107-pill-metric"><small>ACTUAL</small><strong class="v99-${z.d.risk}">${money(z.d.monthly)}</strong></div>
    <span class="v107-pill-arrow" aria-hidden="true">→</span>
-   <div class="v107-pill-metric"><small>DESPUÉS DEL PAGO</small><strong class="v99-${z.risk}">${v85Pct(z.after)}</strong></div>
+   <div class="v107-pill-metric"><small>DESPUÉS DEL PAGO</small><strong class="v99-${z.risk}">${money(rnd(z.d.monthly+z.incremental))}</strong></div>
    <div class="v107-pill-available ${z.remaining!==null&&z.remaining<0?'v107-pill-negative':''}"><small>${cashLabel}</small><strong>${cashValue}</strong></div>
  </div>
  ${a.committed?'<p class="v107-pill-note">Esta obligación ya está incluida: no se cuenta dos veces.</p>':''}

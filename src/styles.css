@@ -47965,3 +47965,14 @@ html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-pt{fill:rg
 html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a){border-color:rgba(255,255,255,.14);color:#eef2fb}
 html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a) :is(dt,dd,strong,small,span,p,h3){color:inherit}
 html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a) dt{opacity:.7}
+/* Patrimonio (móvil): el gráfico ocupa el ancho de su tarjeta; antes un ancho mínimo de 540 px lo recortaba por la derecha y abajo */
+@media(max-width:790px){
+ html body #app#app #page .v14-chart-scroll .v14-timeline-svg:not(#vk-x){min-width:0!important;width:100%!important;height:auto!important;max-width:100%}
+ html body #app#app #page .v14-chart-scroll:not(#vk-x){overflow-x:hidden}
+}
+/* Patrimonio (móvil): Activos y Pasivos apilados si no caben juntos; el cambio mensual con aire entre etiqueta y cifra */
+@media(max-width:790px){
+ html body #app#app #page .vPatrimony-vision .analytic-hero-strip:not(#vk-x){grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))!important;gap:10px 14px}
+ html body #app#app #page .vPatrimony-vision .hero-explainer:not(#vk-x) .v134-change{margin-right:8px}
+ html body #app#app #page .vPatrimony-vision .vPatrimony-position-part strong:not(#vk-x){font-size:clamp(17px,5.6vw,22px);white-space:nowrap}
+}
