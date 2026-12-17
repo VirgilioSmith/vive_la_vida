@@ -48,7 +48,7 @@
     label:(length===3?'Trimestre ':'Mes ')+(i+1)};
   });
  }
- const money=(n,currency='DOP')=>new Intl.NumberFormat('es-DO',{style:'currency',currency,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(n);
+ const money=(n,currency='DOP')=>new Intl.NumberFormat('es-DO',{style:'currency',currency,maximumFractionDigits:0}).format(n);
  function specialStory(event){
   return [
    {scene:'cover',theme:'hero',title:'El día que cerraste una deuda',value:event.productName||event.title,detail:'El último abono registrado dejó el capital en cero.'},

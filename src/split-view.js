@@ -13,7 +13,7 @@
   ['overview','Inicio'],['register','Movimientos'],['vsRegister','Registrar'],['banks','Bancos'],['accounts','Cuentas'],['cards','Tarjetas'],
   ['credit','Evolución crediticia'],['patrimony','Patrimonio'],['pressure','Compromisos'],['budget','Presupuestos'],['income','Ingresos'],
   ['expenses','Gastos'],['categories','Categorías'],['recurring','Suscripciones'],['personal','Entre personas'],['advanced','Analítica avanzada'],
-  ['analytics','Analítica temporal'],['flow','Flujo'],['benefits','Beneficios'],['antExpenses','Gastos hormiga'],
+  ['analytics','Analítica temporal'],['flow','Neto'],['benefits','Beneficios'],['antExpenses','Gastos hormiga'],
   ['loans','Préstamos'],['certificates','Certificados'],['settings','Configuración']
  ];
  /* Grupos e iconos del selector (mismos iconos de la app). */

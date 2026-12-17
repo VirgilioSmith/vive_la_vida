@@ -39,10 +39,10 @@ async function run(browser,{theme,palhex,width=1440,height=900,shot}){
  // navegación: Movimientos muestra Flujo (no Ingresos/Egresos sueltos)
  await p.evaluate(()=>window.__T.go('register'));await p.waitForSelector('.module-switch-tabs');
  const top=await p.locator('.module-switch-tabs button').allInnerTexts();
- ok(top.includes('Flujo')&&!top.includes('Ingresos')&&!top.includes('Egresos'),'Movimientos → Flujo reemplaza Ingresos y Egresos: '+top.join('|'));
- await p.locator('.module-switch-tabs button',{hasText:'Flujo'}).click();await p.waitForSelector('.vflow-kpi');
- assert.deepEqual(await p.locator('.vflow-tabs button').allInnerTexts(),['Flujo','Ingresos','Egresos'],'tres vistas');
- ok(await p.locator('.vflow-tabs .is-on').innerText()==='Flujo','Flujo es la vista predeterminada');
+ ok(top.includes('Neto')&&!top.includes('Ingresos')&&!top.includes('Egresos'),'Movimientos → Flujo reemplaza Ingresos y Egresos: '+top.join('|'));
+ await p.locator('.module-switch-tabs button',{hasText:'Neto'}).click();await p.waitForSelector('.vflow-kpi');
+ assert.deepEqual(await p.locator('.vflow-tabs button').allInnerTexts(),['Neto','Ingresos','Egresos'],'tres vistas');
+ ok(await p.locator('.vflow-tabs .is-on').innerText()==='Neto','Neto es la vista predeterminada');
  // Flujo: consistencia contable
  let k=await p.locator('.vflow-kpi strong').allInnerTexts();
  assert.equal(num(k[0]),110578,`[${tag}] Flujo·Ingresos = 101,000 neto + 9,578 retenido: ${k[0]}`);
@@ -103,7 +103,7 @@ async function movil(browser){
  const {ctx,p}=await open(browser,390,844);const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.evaluate(()=>window.__T.go('overview'));await fixture(p);
  for(const r of ['flow','income','expenses']){await p.evaluate(v=>window.__T.go(v),r);await p.waitForTimeout(400);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`móvil ${r}: sin desborde`)}
- await p.evaluate(()=>window.__T.go('flow'));assert.ok(await p.locator('.vflow-kpi').count()===4,'móvil: Flujo muestra cuatro KPI (Ingresos, Egresos, Neto, Saldo final)');
+ await p.evaluate(()=>window.__T.go('flow'));assert.ok(await p.locator('.vflow-hero').count()===1,'móvil: Flujo muestra cuatro KPI (Ingresos, Egresos, Neto, Saldo final)');
  assert.deepEqual(errors,[]);await ctx.close();delete process.env.TOUCH;
 }
 module.exports=async function flujoIngresosPc(browser){

@@ -95,8 +95,29 @@
  function bars(rows){const clean=rows.filter(x=>Number.isFinite(x[1]));if(!clean.length)return '';const signed=clean.some(x=>x[1]<0),max=Math.max(1,...clean.map(x=>Math.abs(x[1]))),zero=signed?50:0,scale=signed?50:100;
  return '<div class="vw-chart" aria-label="Comparación de valores">'+clean.map(([label,value,tone])=>{const w=Math.abs(value)/max*scale,x=value<0?zero-w:zero;return '<div class="vw-bar-row"><div><span>'+esc(label)+'</span><b>'+esc(money(value))+'</b></div><svg viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="5" rx="2.5" fill="currentColor" opacity=".12"/><rect class="vw-fill vw-tone-'+tone+'" x="'+x+'" width="'+w+'" height="5" rx="1.2"/>'+(signed?'<path d="M50 0V5" stroke="currentColor" stroke-width=".4"/>':'')+'</svg></div>'}).join('')+'</div>'}
  function visual(s,p){const d=s.data||{};switch(s.scene){case 'cover':return '<div class="vw-cover-art">'+illustration(p.kind)+'</div>';case 'income':case 'expense':return '<div class="vw-flow-symbol" aria-hidden="true">'+(s.scene==='income'?'↗':'↘')+'</div>'+bars([['Ingresos',d.income,'in'],['Egresos',d.expense,'out']]);case 'balance':return bars([['Ingresos',d.income,'in'],['Egresos',d.expense,'out']]);case 'category':return bars((d.items||[]).map(([label,value],i)=>[label,value,i===0?'accent':'muted']));case 'plot':case 'whatif':case 'comparison':return bars([[s.scene==='whatif'?'Flujo observado':'Período anterior',d.previous,'muted'],[s.scene==='whatif'?'Flujo simulado':'Este período',d.current,'accent']]);case 'arc':return bars(d.items.map(([label,value],i)=>[label,value,i===d.items.length-1?'accent':'muted']));case 'director':return '<details class="vw-evidence-note"><summary>Ver registros que lo sustentan</summary><dl class="vw-evidence">'+d.evidence.map(e=>'<div><dt>'+esc(e.label)+'</dt><dd>'+esc(e.value)+'</dd></div>').join('')+'</dl></details>';case 'credits':case 'milestone':return '<ul class="vw-milestones">'+d.events.map(e=>'<li><time datetime="'+esc(e.date)+'">'+esc(date(e.date))+'</time><strong>'+esc(e.title)+'</strong></li>').join('')+'</ul>';case 'final':return '<div class="vw-finale-art" aria-hidden="true">✳</div>';default:return '<div class="vw-empty-art" aria-hidden="true">◌</div>'}}
+ /* Experiencia tipo historias: avance automático con barra de progreso, pausa al mantener pulsado y cifra que cuenta. Se desactiva con movimiento reducido y en navegadores automatizados. */
+ const AUTO_MS=7000,still=()=>navigator.webdriver||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function schedule(state){
+  clearTimeout(state.timer);
+  const d=state.dialog;d.classList.remove('vw-paused');
+  if(still()||!d.open){if(still())d.classList.add('vw-manual');return}
+  const last=state.i===state.slides.length-1,scene=state.slides[state.i].scene;
+  if(last||scene==='credits'||scene==='empty'){d.classList.add('vw-manual');return}
+  d.classList.remove('vw-manual');
+  d.style.setProperty('--vw-dur',AUTO_MS+'ms');
+  state.timer=setTimeout(()=>{if(active===state&&!document.hidden&&state.i<state.slides.length-1){state.i++;render()}else if(active===state)schedule(state)},AUTO_MS);
+ }
+ function countUp(el){
+  if(!el||still())return;
+  const m=/^(\D*)([\d.,]+)(\D*)$/.exec(el.textContent);if(!m)return;
+  const raw=m[2],dec=/[.,]\d{1,2}$/.test(raw)&&!/[.,]\d{3}$/.test(raw);
+  const target=Number(raw.replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));if(!Number.isFinite(target)||target<10)return;
+  const fmt=new Intl.NumberFormat('es-DO',{maximumFractionDigits:dec?2:0,minimumFractionDigits:dec?2:0}),t0=performance.now(),final=el.textContent;
+  const tick=now=>{const k=Math.min(1,(now-t0)/750),e=1-Math.pow(1-k,3);el.textContent=k>=1?final:m[1]+fmt.format(target*e)+m[3];if(k<1&&el.isConnected)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+ }
  function render(){const {dialog,p,slides,i}=active,s=slides[i];dialog.dataset.kind=p.kind;dialog.dataset.theme=s.theme;dialog.dataset.scene=s.scene;remember();
- dialog.querySelector('.vw-progress').innerHTML=slides.map((_,j)=>'<i class="'+(j<=i?'done':'')+'"></i>').join('');
+ dialog.querySelector('.vw-progress').innerHTML=slides.map((_,j)=>'<i class="'+(j<i?'done':j===i?'cur':'')+'"></i>').join('');const val=dialog.querySelector('.vw-value');if(val)val.dataset.len=val.textContent.length>=13?'xl':val.textContent.length>=11?'l':'';countUp(val);schedule(active);
  const story=dialog.querySelector('.vw-story-copy');
  story.innerHTML='<article class="vw-scene"><div class="vw-scene-kicker"><span>'+sceneNames[s.scene]+'</span><span>'+String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')+'</span></div><div class="vw-scene-head"><small>'+esc(range(p))+'</small><h2 id="vw-title">'+esc(s.title)+'</h2></div><div class="vw-scene-metric"><div class="vw-value">'+esc(s.value)+'</div><p>'+esc(s.detail)+'</p></div><div class="vw-scene-visual">'+visual(s,p)+'</div></article>';story.scrollTop=0;
  dialog.querySelector('.vw-count').textContent=(i+1)+' / '+slides.length;dialog.querySelector('[data-vw-prev]').disabled=i===0;dialog.querySelector('[data-vw-next]').textContent=i===slides.length-1?'Finalizar':'Continuar →';const newer=dialog.querySelector('[data-vw-newer]'),older=dialog.querySelector('[data-vw-older]');if(newer)newer.disabled=p.offset===0;if(older)older.disabled=p.offset>=1199;
@@ -139,7 +160,7 @@
    if(index>=0&&index<state.slides.length){state.i=index;render()}
   };
   d.addEventListener('close',()=>{
-   d.remove();
+   clearTimeout(state.timer);d.remove();
    if(active===state){
     active=null;
     const center=opener?.closest?.('.vn-dialog');
@@ -160,13 +181,23 @@
   });
   let start=null;
   const surface=d.querySelector('.vw-story-copy');
-  surface.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch')start={x:ev.clientX,y:ev.clientY}});
-  surface.addEventListener('pointercancel',()=>{start=null});
+  let held=false,holdTimer=0,t0=0;
+  surface.addEventListener('pointerdown',ev=>{
+   if(ev.pointerType!=='touch'&&ev.pointerType!=='pen')return;
+   start={x:ev.clientX,y:ev.clientY};t0=Date.now();held=false;
+   clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(start&&state.timer){held=true;clearTimeout(state.timer);d.classList.add('vw-paused')}},220);
+  });
+  const release=()=>{clearTimeout(holdTimer);if(held){held=false;schedule(state)}};
+  surface.addEventListener('pointercancel',()=>{start=null;release()});
   surface.addEventListener('pointerup',ev=>{
+   const wasHeld=held;release();
    if(!start||active!==state)return;
-   const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
+   const dx=ev.clientX-start.x,dy=ev.clientY-start.y,quick=Date.now()-t0<260;
    start=null;
-   if(Math.abs(dx)>=65&&Math.abs(dx)>=Math.abs(dy)*1.5)shift(dx<0?1:-1);
+   if(Math.abs(dx)>=65&&Math.abs(dx)>=Math.abs(dy)*1.5){shift(dx<0?1:-1);return}
+   if(wasHeld||!quick||Math.abs(dx)>10||Math.abs(dy)>10||ev.target.closest('summary,button,a,details,input,select,textarea'))return;
+   const r=surface.getBoundingClientRect();
+   if(ev.clientX-r.left<r.width*.35)shift(-1);else if(state.i===state.slides.length-1){remember(true);d.close()}else shift(1);
   });
   d.addEventListener('keydown',ev=>{
    if(!['ArrowRight','ArrowLeft'].includes(ev.key))return;
@@ -180,7 +211,7 @@
     restoreScene(state,true);
     render();
    }else load(state,kind,selectedDate?E.containing(kind,state.anchor,selectedDate)?.offset??0:0);
-   d.showModal();
+   d.showModal();schedule(state);
    if(!event&&!window.ViveIntelligence)bridge.ready?.().then(()=>{
     if(active!==state||state.i!==0||!bridge.available())return;
     load(state,kind,state.p.offset);
