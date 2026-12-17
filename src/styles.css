@@ -46829,7 +46829,6 @@ body.theme-black .v1269-remember,body.theme-dark .v1269-remember{background:rgba
 .v1269-remember.is-corner{right:22px;bottom:20px;z-index:30}
 .v1269-x{position:absolute;top:8px;right:10px;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.5;font-size:17px;line-height:1;cursor:pointer}
 .v1269-x:hover{opacity:1;background:color-mix(in srgb,var(--v424-accent-strong) 12%,transparent)}
-@keyframes v1269-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.v1269-remember.is-corner{animation:none}}
 @media(max-width:790px){.v1269-remember.is-corner{display:none}.v1269-remember{grid-template-columns:1fr}.v1269-art{display:none}}
 .v1269-remember.is-corner{position:static!important;width:auto!important;margin:16px 0 8px!important;box-shadow:none!important;animation:none!important;grid-template-columns:minmax(0,1fr) 220px;padding:20px 26px}

@@ -484,8 +484,6 @@
   html body #app#app main.vBanksPc-world .vBanksPc-insights > .v1301-insight {order:2}
   html body #app#app main.vBanksPc-world .vBanksPc-insights > .v371-card-return {order:0}
 }
-@media (min-width:791px) and (max-width:1100px) {
-}
 /* Wallet comparte el componente de Beneficios de Bancos PC, sin las antiguas píldoras 2×2. */
 
 

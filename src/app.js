@@ -2055,13 +2055,7 @@ function vBanksPcCardConsumption(cards,mobile=false){
  const byType=new Map();
  const {totals}=v1301WalletConsumption(cards,byType);
  const detailRows=[...byType].sort((a,b)=>b[1].equivalent-a[1].equivalent||a[0].localeCompare(b[0],'es'));
- const rows=true?detailRows:(()=>{
-  const primary=detailRows.filter(([type])=>type!=='Otros').slice(0,4);
-  const names=new Set(primary.map(([type])=>type));
-  const remaining=detailRows.filter(([type])=>!names.has(type));
-  const other=remaining.reduce((a,[,v])=>({DOP:a.DOP+v.DOP,USD:a.USD+v.USD,equivalent:a.equivalent+v.equivalent,missingFx:a.missingFx||v.missingFx}),{DOP:0,USD:0,equivalent:0,missingFx:false});
-  return [...primary,['Otros',other]];
- })();
+ const rows=detailRows;
  const comparable=!totals.missingFx&&totals.equivalent>0&&rows.every(([,amount])=>amount.equivalent>=0);
  const palette=['#008c6e','#187bd7','#9143d8','#d99402','#7286a1'];
  const chart=mobile&&comparable?`<div class="vBanks-consumption-chart" role="img" aria-label="Consumo total ${money(totals.equivalent)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--bank-track)" stroke-width="13"/>${rows.reduce((state,[,amount],i)=>{
@@ -8042,7 +8036,6 @@ case 'walletReturnEntry':{
 }
 case 'v68WalletGlobalAction':v68GlobalWalletAction(el.dataset.mode,ccy,id);break;
 case 'v30Go':ui.page=el.dataset.page||'register';if(ui.page==='register'){ui.movementTab=el.dataset.tab||'all';ui.reviewFilter=el.dataset.issue==='unreviewed'?'pending':'all';}render();window.scrollTo(0,0);break;
-case 'v30NewPoint':if(v30SavePoint('Punto de recuperación manual')){render();toast('Punto local de recuperación creado. Descarga también un respaldo JSON.')}break;
 case 'v30RestorePoint':v30RestorePoint(id);break;
 case 'v30DownloadPoint':v30DownloadPoint(id);break;
 case 'addPersonal':personalForm();break;
@@ -8061,7 +8054,7 @@ case 'paletteTheme':if(['original','emerald','coral'].includes(id)){db.settings.
 case 'paletteCustom':{const c=document.getElementById('viveCustomColor')?.value;if(/^#[0-9a-f]{6}$/i.test(c||'')){db.settings.paletteHex=c;db.settings.paletteChoice='custom';persist();render();toast('Color de acento personalizado aplicado.')}break;}
 case 'backgroundTheme':if(['original','glacier','sunset'].includes(id)){db.settings.backgroundChoice=id;persist();render();toast('Fondo actualizado.');}break;
 case 'backgroundCustom':{const c=document.getElementById('viveBackgroundColor')?.value;if(/^#[0-9a-f]{6}$/i.test(c||'')){db.settings.backgroundHex=c;db.settings.backgroundChoice='custom';persist();render();toast('Fondo personalizado aplicado.')}break;}
-case 'incDetail':ui.incDetail=id==='informal'?'informal':'formal';try{history.pushState({incDetail:ui.incDetail},'')}catch(_){}render();try{document.getElementById('page')?.scrollTo?.(0,0);window.scrollTo(0,0)}catch(_){}break; case 'incBack':if(history.state&&history.state.incDetail){history.back()}else{ui.incDetail=null;render()}break; case 'expenseRange':ui.expenseRange=id==='year'?'year':id==='all'?'all':'month';render();break; case 'flowChart':ui.vFlowChart=id==='trend'?'trend':'amounts';render();break; case 'incTab':ui.vIncTab=['formal','informal','evolution','history'].includes(id)?id:'summary';render();break; case 'incChart':ui.vIncChart=['cum','yoy'].includes(id)?id:'monthly';render();break; case 'expKind':ui.vExpKind=['fixed','var'].includes(id)?id:'all';render();break; case 'movementTab':ui.movementTab=id==='pending'?'all':id;if(id==='pending')ui.reviewFilter='drafts';render();break;
+case 'incDetail':ui.incDetail=id==='informal'?'informal':'formal';try{history.pushState({incDetail:ui.incDetail},'')}catch(_){}render();try{document.getElementById('page')?.scrollTo?.(0,0);window.scrollTo(0,0)}catch(_){}break; case 'incBack':if(history.state&&history.state.incDetail){history.back()}else{ui.incDetail=null;render()}break; case 'expenseRange':ui.expenseRange=id==='year'?'year':id==='all'?'all':'month';render();break; case 'flowChart':ui.vFlowChart=id==='trend'?'trend':'amounts';render();break; case 'incChart':ui.vIncChart=['cum','yoy'].includes(id)?id:'monthly';render();break; case 'expKind':ui.vExpKind=['fixed','var'].includes(id)?id:'all';render();break; case 'movementTab':ui.movementTab=id==='pending'?'all':id;if(id==='pending')ui.reviewFilter='drafts';render();break;
 case 'pendingRemove':if(!confirm('¿Descartar esta operación pendiente?'))break;if(!v30SavePoint('Antes de descartar operación pendiente'))break;db.pendingOperations=db.pendingOperations.filter(q=>q.id!==id);persist();render();toast('Operación pendiente descartada; puedes recuperarla desde Configuración.');break;
 case 'openMovementInbox':if(document.querySelector('#modal-root .v235-register-dialog'))closeModal();ui.page='inbox';inboxSelection.clear();render();window.scrollTo(0,0);break;
 case 'classifyMovementInbox':classifyMovementInbox();break;
@@ -11354,7 +11347,6 @@ document.addEventListener('click',e=>{
   case 'credDelPast':{const x=(db.creditPastCards||[]).find(y=>y.id===id&&!y.deleted);if(!x||!confirm('¿Quitar esta tarjeta anterior de tu historia crediticia?'))break;x.deleted=true;x.deletedAt=new Date().toISOString();persist();render();toast('Tarjeta anterior quitada de la historia.');break}
   case 'credPastIncAdd':{const box=el.closest('form')?.querySelector('[data-inc-list]');if(box&&box.children.length<20)box.insertAdjacentHTML('beforeend',vCrIncRow({}));break}
   case 'credPastIncDel':{const row=el.closest('[data-inc-row]'),box=row?.parentElement;if(row&&box&&box.children.length>1)row.remove();else row?.querySelectorAll('input').forEach(i=>i.value='');break}
-  case 'credDelEvent':{const x=(db.creditEvents||[]).find(y=>y.id===id);if(!x||!confirm('¿Eliminar este registro de historial manual?'))break;x.deleted=true;x.deletedAt=new Date().toISOString();persist();render();toast('Registro manual eliminado.');break}
   case 'credBank':ui.credBank=ui.credBank===id?'':id;render();break;
   default:return;
  }
@@ -12064,11 +12056,7 @@ function v902RemapIncomeWizard(form,wizard,id){
  v905DateView(form.elements.nextDue,'slash');
  const labels=['Datos','Descuentos','Calendario y cuenta','Confirmación'];
  wizard.querySelectorAll('.v48-step-track span').forEach((sp,i)=>sp.dataset.label=labels[i]);
- if(false){
-  const live=document.createElement('aside');live.className='v902-live';live.setAttribute('aria-live','polite');wizard.appendChild(live);form.classList.add('v902-desktop');
-  const paint=()=>{const body=document.createElement('div');body.className='v48-confirm-body';try{const old=wizard.querySelector('.v48-confirm-body');v48RefreshSummary(form);live.innerHTML='<div class="v902-live-title">Resumen en vivo</div>'+old.innerHTML.replace(/<button[^>]*data-v902-goto[^>]*>[^<]*<\/button>/g,'')}catch(_){}};
-  form.addEventListener('input',paint);form.addEventListener('change',paint);form.addEventListener('click',()=>setTimeout(paint,0));paint();
- }
+
  if(!id){form.querySelector('[data-v48-kind="formal"]')?.click();try{const as=form.elements.accountId;if(as&&!as.value){const o=[...as.options].find(x=>x.value&&account(x.value)&&account(x.value).kind!=='cash')||[...as.options].find(x=>x.value);if(o){as.value=o.value;as.dispatchEvent(new Event('change',{bubbles:true}))}}}catch(_){}}
  else{form.dataset.v48KindChosen='true'}
 }
@@ -25557,7 +25545,7 @@ window.__v866Runners.v865=run;
 /* V974/V976 · Configuración (web): cada panel se reparte en pestañas u hojas para que nada obligue a desplazar. Solo presentación. */
 (()=>{'use strict';
  const wide=()=>window.matchMedia('(min-width:791px)').matches;
- const tabState={};let queued=false,paging=false;
+ const tabState={};let queued=false;
  const has=(el,...cls)=>cls.some(c=>el.classList&&el.classList.contains(c));
  function show(root,n,key){tabState[key]=n;root.querySelectorAll(':scope>.v975-tabs>.v975-tab').forEach((b,i)=>{b.classList.toggle('is-on',i===n);b.setAttribute('aria-selected',String(i===n));b.tabIndex=i===n?0:-1});root.querySelectorAll(':scope>.v975-panel').forEach((x,i)=>x.classList.toggle('is-on',i===n));}
  function build(root,key,defs,assign){
