@@ -50636,3 +50636,8 @@ html body #app#app #page .v12-wealth-list .v12-wealth-row>span:nth-child(2){whit
  html body #app#app #page .v1190-dates{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:12px}
  html body #app#app #page .v1190-dates>:nth-child(3){grid-column:1/-1}
 }
+@media(max-width:790px){
+ /* Móvil, oscuro: buscador sin caja interior cuadrada y selector de mes de Presupuesto sin marco claro */
+ html body:is(.theme-dark,.theme-black) #app#app #page .v911-search input{background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+ html body:is(.theme-dark,.theme-black) #app#app #page label.v911-month{border-color:transparent!important;border-radius:12px!important;background:transparent!important}
+}
