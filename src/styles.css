@@ -48041,3 +48041,11 @@ html body #app#app#app#app#app#app main.main #page .v266-wallet .vcr-util{paddin
  /* Egresos: «¿Dónde y cómo gastas?» alineado como lista */
  html body #app#app #page .vexp-inst{justify-content:space-between!important;text-align:left;gap:10px}
 }
+@media(max-width:790px){
+ html body #app#app #page .vflow-hero .vexp-var:not(#a):not(#b),html body #app#app #page .vflow-hero .vexp-var b:not(#a):not(#b){color:#fff!important;background:#ffffff2e!important}
+ html body #app#app #page .vflow-hero .vexp-var b:not(#a):not(#b){background:none!important}
+ html body #app#app #page .vexp-inst>span:nth-child(2){flex:1;text-align:left}
+}
+html body #app#app #page .vflow-hero .vexp-var:not(#a):not(#b),html body #app#app #page .vflow-hero .vexp-var b:not(#a):not(#b){-webkit-text-fill-color:#fff!important}
+html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-ax{fill:rgba(255,255,255,.72)}
+html body:is(.theme-dark,.theme-black) #app#app #page .vexp-svg .vexp-pt{fill:rgba(255,255,255,.9)}
