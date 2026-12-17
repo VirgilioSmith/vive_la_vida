@@ -4484,7 +4484,7 @@ function movementInbox(){
  const amountHtml=['DOP','USD'].filter(currency=>totals.has(currency)||(!totals.size&&currency==='DOP'))
   .map(currency=>`<span>${money((totals.get(currency)||0)/100,currency,2)}</span>`).join('');
  return `<section class="movement-inbox" aria-labelledby="inboxTitle">
-  <header class="movement-inbox-head"><button type="button" class="btn ghost sm" data-act="navigate" data-id="overview" aria-label="Volver a Inicio">${icon('arrow')}</button><h1 id="inboxTitle">Bandeja de entrada</h1></header>
+  <header class="movement-inbox-head"><button type="button" class="vcr-back" data-act="navigate" data-id="overview" aria-label="Volver a Inicio">${icon('arrow')}<span>Inicio</span></button><h1 id="inboxTitle">Bandeja de entrada</h1></header>
   <dl class="movement-inbox-metrics" aria-live="polite">
    <div class="panel"><dt>Por clasificar</dt><dd>${entries.length}</dd></div>
    <div class="panel"><dt>Monto pendiente</dt><dd>${amountHtml}</dd></div>

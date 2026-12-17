@@ -54,3 +54,7 @@
 .home-inbox-copy small{font-size:13px;color:var(--vx-text-2,#5d6880);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-inbox-count{display:grid;min-width:26px;height:26px;padding-inline:7px;place-items:center;border-radius:999px;background:var(--vx-accent-strong,#4f46b8);color:var(--vx-on-accent,#fff);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .home-inbox-go{display:grid;color:var(--vx-text-3,#8a94a8)}
+/* Bandeja: misma píldora «‹ Inicio» que Evolución crediticia, con el título debajo */
+.movement-inbox-head{flex-direction:column;align-items:flex-start;gap:10px}
+.movement-inbox-head .vcr-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--vx-hairline,rgba(30,50,80,.16));background:var(--vx-surface-2,rgba(255,255,255,.7));font:inherit;font-size:13px;font-weight:600;color:inherit;cursor:pointer}
+.movement-inbox-head .vcr-back svg{width:14px;height:14px;transform:rotate(180deg)}
