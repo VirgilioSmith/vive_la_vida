@@ -109,8 +109,8 @@ const money=t=>(String(t).match(/(?:RD|US)\$\s?-?[\d,]+(?:\.\d+)?[KM]?/g)||[]).s
   await p.evaluate(()=>window.__vsplit.ratio(50));
   await p.keyboard.press('Escape');await p.waitForTimeout(300);
 
-  /* Editar y eliminar desde el panel inactivo de Movimientos; el otro panel (Saldo final) coincide con la vista convencional. */
-  await p.evaluate(()=>{window.closeModal?.();window.__vsplit.openAt('left','register');window.__vsplit.openAt('right','balance')});await p.waitForTimeout(800);
+  /* Editar y eliminar desde el panel inactivo de Movimientos; el otro panel (Ingresos) coincide con la vista convencional. */
+  await p.evaluate(()=>{window.closeModal?.();window.__vsplit.openAt('left','register');window.__vsplit.openAt('right','income')});await p.waitForTimeout(800);
   const eid=await p.evaluate(()=>[...document.querySelectorAll('main[data-vs-side=left] [data-act=editTransaction]')].map(b=>b.dataset.id).find(i=>{const t=db.transactions.find(t=>t.id===i);return t&&['expense','card_charge'].includes(t.type)&&t.date<=new Date().toISOString().slice(0,10)}));
   const amt0=await p.evaluate(id=>Number(db.transactions.find(t=>t.id===id).amount),eid);
   await p.click(`main[data-vs-side=left] [data-act=editTransaction][data-id="${eid}"]`);await p.waitForTimeout(700);
