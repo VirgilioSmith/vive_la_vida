@@ -1362,7 +1362,7 @@ function v290BudgetWeb(){
  const remainingClass=p.remaining<-.005?'v290-negative':'';
  const remainingHint=p.remaining<-.005?'Presupuesto excedido': 'Importe por gastar';
  return `<section class="v290-budget-web v291-budget-compact ff-tile" aria-label="Presupuesto mensual: porcentaje utilizado, asignado, ejecutado y disponible" data-v105-widget="budget">
-    <header class="v290-budget-head"><div><span class="v290-eyebrow">PRESUPUESTO · ${sanitize(p.month)}</span><h2>Cumplimiento del presupuesto</h2></div><button type="button" data-v290-budget-open="execution" aria-label="Abrir ejecución del presupuesto">Ver ejecución ${icon('arrow')}</button></header>
+    <header class="v290-budget-head"><div><span class="v290-eyebrow">PRESUPUESTO · ${vPeriodEyebrow(p.month)}</span><h2>Cumplimiento del presupuesto</h2></div><button type="button" data-v290-budget-open="execution" aria-label="Abrir ejecución del presupuesto">Ver ejecución ${icon('arrow')}</button></header>
     <div class="v291-budget-content">
       ${v290BudgetRing(p)}
       <div class="v291-budget-metrics">
@@ -10793,6 +10793,7 @@ function vExpLine(series,noun='Egresos',empty='Sin gastos registrados en este pe
  return `<svg class="vexp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${noun.toLowerCase()}"><defs><linearGradient id="vexpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--vexp-acc)" stop-opacity=".32"/><stop offset="1" stop-color="var(--vexp-acc)" stop-opacity="0"/></linearGradient></defs>${grid}${area?`<path d="${area}" fill="url(#vexpArea)"/>`:''}<path d="${path}" class="vexp-line" fill="none"/>${dots}${bubble}${xl}</svg>`;
 }
 const vExpFmtMonth=m=>{const [y,mo]=m.split('-').map(Number);const t=new Date(y,mo-1,1).toLocaleDateString('es-DO',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const vPeriodEyebrow=m=>/^\d{4}-\d{2}$/.test(String(m))?vExpFmtMonth(String(m)).replace(' de ',' ').toUpperCase():sanitize(String(m));
 function vExpensesPc(){
  const M=vExpModel(),S=M.S,kind=ui.vExpKind||'all',total=M.total||0;
  const share=v=>total>.005?Math.max(0,Math.min(100,v/total*100)):0;
@@ -14591,7 +14592,7 @@ function v105CapacityWidget(isMobile=false){
  const avail=d.balance===null?'—':money(Math.abs(d.balance));
  const shortDesc=d.balance===null?'No es posible calcular el disponible':d.balance<0?'Déficit previsto':'Disponible después de pagos';
  return `<section data-v105-widget="capacity" class="v105-capacity-widget v105-capacity-${d.risk} ${d.risk==='over'?'v105-capacity-over':''} ${isMobile?'v105-capacity-mobile':'ff-tile'}" aria-label="Capacidad de endeudamiento">
-  <div class="v105-capacity-top"><div><small>CONTROL DEL MES · ${sanitize(d.period)}</small><h2>Capacidad de endeudamiento</h2><p>¿Qué parte de mis ingresos debo pagar?</p></div><button type="button" class="v105-capacity-info" data-v85-action="capacity" aria-label="Ver explicación de la capacidad">${icon('arrow')}</button></div>
+  <div class="v105-capacity-top"><div><small>CONTROL DEL MES · ${vPeriodEyebrow(d.period)}</small><h2>Capacidad de endeudamiento</h2><p>¿Qué parte de mis ingresos debo pagar?</p></div><button type="button" class="v105-capacity-info" data-v85-action="capacity" aria-label="Ver explicación de la capacidad">${icon('arrow')}</button></div>
   <div class="v105-capacity-grid"><div class="v105-capacity-rate"><small>Ingresos comprometidos</small><strong>${v85Pct(d.ratio)}</strong><span>${state}</span></div><div class="v105-capacity-rest${d.balance===null?'':d.balance<0?' is-deficit':' is-surplus'}"><small>${shortDesc}</small><strong>${avail}</strong><span>${d.basis==='remaining'?'Por cobrar + disponible: '+money(d.income)+' · Pendiente: '+money(d.monthly):'Ingresos: '+money(d.income)+' · Pagos: '+money(d.monthly)}</span></div></div>
   <details class="v105-capacity-details"><summary>Ver el desglose de este mes ${icon('arrow')}</summary>${v89CapacityExplanation(d)}</details>
  </section>`;
@@ -17988,7 +17989,7 @@ function v309ExtraCharts(){
   const grid=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="v315-wealth-grid"/><text x="${pl-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="v315-wealth-ytick">${short(v)}</text>`).join('');
   const xl=series.map((r,i)=>`<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" class="v315-wealth-xtick">${r.label}</text>`).join('');
   const dClass=delta===null?'':delta>=0?'v315-positive':'v315-negative';
-  historyHTML=`<div class="v315-wealth-summary"><div><small>PATRIMONIO NETO · ${last.period}</small><strong class="${last.snapshot.net<0?'v315-warn':''}">${displayMoney(last.snapshot.net)}</strong></div><span class="v315-wealth-delta ${dClass}">${delta===null?'Sin comparación':(delta>0?'+':'')+displayMoney(delta)}${percentage===null?'':' · '+(percentage>0?'+':'')+pctText(percentage)}</span></div>
+  historyHTML=`<div class="v315-wealth-summary"><div><small>PATRIMONIO NETO · ${vPeriodEyebrow(last.period)}</small><strong class="${last.snapshot.net<0?'v315-warn':''}">${displayMoney(last.snapshot.net)}</strong></div><span class="v315-wealth-delta ${dClass}">${delta===null?'Sin comparación':(delta>0?'+':'')+displayMoney(delta)}${percentage===null?'':' · '+(percentage>0?'+':'')+pctText(percentage)}</span></div>
   <div class="v315-wealth-chart" role="img" aria-label="Tendencia patrimonial de enero a diciembre. Último patrimonio ${displayMoney(last.snapshot.net)}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><text x="2" y="9" class="v315-wealth-ytick v315-wealth-unit">RD$</text>${grid}${xl}<g class="v315-wealth-path">${path}</g><g class="v315-wealth-dots">${circles}</g></svg></div>`;
  }
  const wealthSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget" data-v105-widget="patrimonyTrend" aria-label="Tendencia de patrimonio neto"><div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PATRIMONIO · EVOLUCIÓN</span><h2>Tendencia de patrimonio</h2></div><button type="button" class="vive-mobile-view-all" data-act="navigate" data-id="patrimony" aria-label="Abrir detalle del patrimonio">Ver detalle ${icon('arrow')}</button></div>${historyHTML}</section>`;
@@ -18005,7 +18006,7 @@ function v309ExtraCharts(){
  const bTop=budget.categories.filter(c=>c.limit>0).slice(0,3);
  const bRows=bTop.map(c=>`<div class="v316-budget-category"><div><span>${sanitize(c.name)}</span><b class="${c.percent>100?'v316-negative':''}">${pctText(c.percent)}</b></div><div class="v316-budget-track"><i class="${c.percent>100?'is-over':''}" style="width:${fill(c.percent)}%"></i></div></div>`).join('');
  const budgetSection=`<section class="v105-mobile-extra v273-overview-widget v309-graph-widget v315-chart-widget v316-chart-widget v316-budget" data-v105-widget="budgetPulse" aria-label="Cumplimiento del presupuesto y distribución por categoría">
-  <div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PRESUPUESTO · ${sanitize(budget.month)}</span><h2>Tu pulso presupuestario</h2></div><button type="button" class="vive-mobile-view-all" data-v290-budget-open="execution" aria-label="Ver ejecución del presupuesto">Detalles ${icon('arrow')}</button></div>
+  <div class="vive-mobile-card-head"><div><span class="vive-mobile-eyebrow">PRESUPUESTO · ${vPeriodEyebrow(budget.month)}</span><h2>Tu pulso presupuestario</h2></div><button type="button" class="vive-mobile-view-all" data-v290-budget-open="execution" aria-label="Ver ejecución del presupuesto">Detalles ${icon('arrow')}</button></div>
   <div class="v316-budget-display"><div class="v316-budget-orbit ${bTone}" style="--v316-angle:${angle}deg" role="img" aria-label="Presupuesto utilizado: ${pctText(bPct)}"><div><small>UTILIZADO</small><strong>${pctText(bPct)}</strong><span>${budget.state}</span></div></div>
    <div class="v316-budget-money"><div><small>ASIGNADO</small><strong>${displayMoney(budget.allocated)}</strong></div><div><small>EJECUTADO</small><strong>${displayMoney(budget.spent)}</strong></div><div><small>${budget.remaining<0?'EXCESO':'DISPONIBLE'}</small><strong class="${budget.remaining<0?'v316-negative':''}">${displayMoney(Math.abs(budget.remaining))}</strong></div></div></div>
   <div class="v316-budget-pace"><span class="v316-pace-dot ${bTone}" aria-hidden="true"></span><span>${bPace}${budget.pace!==null?' · '+displayMoney(Math.abs(budget.pace))+' de diferencia':''}</span></div>
