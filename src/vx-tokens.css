@@ -96,10 +96,8 @@ body.theme-black,body.theme-dark{
 html body.theme-black #app #page .movement-metric span,html body.theme-dark #app #page .movement-metric span,
 html body.theme-black #app #page .vinc-list span,html body.theme-dark #app #page .vinc-list span,
 html body.theme-black #app #page .vflow-rows span,html body.theme-dark #app #page .vflow-rows span{color:var(--vx-text-2)}
-html body.theme-black #app #page .v154-category-title,html body.theme-dark #app #page .v154-category-title{color:var(--vx-text)}
-html body.theme-black #app #page .v154-category-sub,html body.theme-dark #app #page .v154-category-sub{color:var(--vx-text-2)}
 html body.theme-black #app #page small.v1149-pct,html body.theme-dark #app #page small.v1149-pct{color:var(--vx-accent-text)}
-html body:not(.theme-black):not(.theme-dark) #app #page .v187-comp-number,html body:not(.theme-black):not(.theme-dark) #app #page .ff-bar-label{color:var(--vx-text-3)}
+html body:not(.theme-black):not(.theme-dark) #app #page .ff-bar-label{color:var(--vx-text-3)}
 
 /* ============================================================================
    11 · TIPOGRAFÍA UNIVERSAL (Fase 04)

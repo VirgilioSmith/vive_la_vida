@@ -12,7 +12,7 @@
 .vx-label{font-size:var(--vx-fs-label);font-weight:var(--vx-fw-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--vx-text-3)}
 .vx-muted{color:var(--vx-text-3);font-size:var(--vx-fs-caption)}
 .vx-amount{font-size:var(--vx-fs-kpi);font-weight:var(--vx-fw-bold);line-height:var(--vx-lh-tight);white-space:nowrap}
-.vx-pos{color:var(--vx-positive)}.vx-neg{color:var(--vx-negative)}.vx-warn{color:var(--vx-warning)}
+.vx-pos{color:var(--vx-positive)}.vx-neg{color:var(--vx-negative)}
 .vx-kpi{display:flex;flex-direction:column;gap:6px;min-height:var(--vx-kpi-min);padding:var(--vx-pad)}
 .vx-kpi .vx-amount{display:block}
 .vx-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--vx-h-btn);padding:0 18px;border-radius:var(--vx-r-pill);font-weight:var(--vx-fw-semibold);font-size:var(--vx-fs-body);cursor:pointer;color:var(--vx-text);background:var(--vx-glass-2);border:1px solid var(--vx-edge)}
@@ -31,4 +31,3 @@
 .vx-icon{width:var(--vx-icon);height:var(--vx-icon);stroke:currentColor;stroke-width:var(--vx-icon-stroke);fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .vx-icon.is-sm{width:var(--vx-icon-sm);height:var(--vx-icon-sm)}.vx-icon.is-lg{width:var(--vx-icon-lg);height:var(--vx-icon-lg)}
 .vx-chip-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--vx-r-sm);background:var(--vx-accent-soft);color:var(--vx-accent-text)}
-.vx-grid{display:grid;gap:var(--vx-gap-card)}

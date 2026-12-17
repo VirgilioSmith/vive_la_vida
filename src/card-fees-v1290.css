@@ -17,9 +17,6 @@ html body #app#app #page .v1190 .v1290-ledger>div{display:flex;flex-direction:co
 html body #app#app #page .v1190 .v1290-ledger strong{font-size:14px;font-weight:700;color:var(--v-ink)}
 html body #app#app #page .v1190 .v1290-ledger>div:not(:first-child)>strong{font-size:18px;white-space:nowrap}
 html body #app#app #page .v1190 .v1290-ledger small,html body #app#app #page .v1190 .v1290-ledger span{font-size:12px;color:var(--v-mut)}
-html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-intro{display:flex;flex-direction:column;gap:5px;padding:10px 12px;background:color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 7%,transparent);border-radius:14px}
-html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-intro strong{font-size:16px}
-html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-intro p{margin:0;font-size:12.5px;line-height:1.4}
 html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total{display:flex;flex-direction:column;gap:5px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 18%,transparent);border-radius:15px}
 html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total strong{font-size:23px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total small,html body #modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total span{font-size:12px;line-height:1.5}

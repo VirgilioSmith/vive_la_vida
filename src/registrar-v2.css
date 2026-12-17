@@ -52,7 +52,6 @@ html body #modal-root#modal-root#modal-root#modal-root,html body #modal-root#mod
 }
 
 /* ---------- Anualidad y seguros (móvil y PC) ---------- */
-html body #modal-root#modal-root#modal-root#modal-root .modal[data-v204-form="annualFeeForm"] .v1290-intro{background:var(--rg2-soft)!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
 html body #modal-root#modal-root#modal-root#modal-root .modal[data-v204-form="annualFeeForm"] .v1290-total{background:var(--rg2-surface)!important;background-image:none!important;border:1px solid var(--rg2-line)!important;border-radius:var(--rg2-r)!important;box-shadow:none!important}
 /* Modo informativo: no es un egreso, el botón usa el acento y no el rojo de salida de dinero. */
 html body #modal-root#modal-root#modal-root#modal-root .modal:has(#annualFeeForm[data-mode=info]){--vMov-operation:var(--vx-accent-strong);--v953-accent:var(--vx-accent-strong)}

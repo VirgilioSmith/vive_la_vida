@@ -35,8 +35,6 @@
   #app .vBanksPc-world > .topbar { align-items: center; gap: 16px; margin: 0 0 clamp(14px, 1.5vw, 24px); background: none; box-shadow: none; }
   html body #app#app main.vBanksPc-world .topbar .top-title { color: var(--bank-ink) !important; -webkit-text-fill-color: var(--bank-ink) !important; }
   html body #app#app main.vBanksPc-world .topbar .top-sub { color: var(--bank-muted) !important; -webkit-text-fill-color: var(--bank-muted) !important; margin-top: 5px !important; }
-  #app .vBanksPc-kicker { color: var(--bank-positive); display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em; margin-bottom: 4px; }
-  #app .vBanksPc-world .date-chip { display: none !important; }
 
   #app .vBanksPc { font-variant-numeric: tabular-nums; }
   #app .vBanksPc :where(button,summary) { color: inherit; font: inherit; }
@@ -317,7 +315,6 @@
     --return-positive: var(--bank-positive,#116747);
     --return-negative: var(--bank-negative,#a93245);
   }
-  #app .vWalletPc-grid .vWalletPc-return { margin: 0; padding: clamp(12px,1.05vw,18px); }
   #app .vWalletPc-return .v371-return-heading > div { width: 100%; }
   #app .vWalletPc-return .v266-overline { display: none; }
   #app .vWalletPc-return h2 button { color: var(--return-ink); font: inherit; }
@@ -378,15 +375,6 @@
  #app main.vBanksPc-world .vBanks-certificates dl{gap:8px}
  #app main.vBanksPc-world .vBanks-certificates p{font-size:12px}
  #app main.vBanksPc-world .vBanksPc-workspace{min-height:0;overflow:auto}
- #app main.vBanksPc-world .vBanks-credit-trend{border-top:1px solid var(--wallet-line,var(--bank-line));margin-top:12px;padding-top:11px}
- #app main.vBanksPc-world .vBanks-credit-trend header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px}
- #app main.vBanksPc-world .vBanks-credit-trend header span,#app main.vBanksPc-world .vBanks-credit-trend p{color:var(--wallet-muted,var(--bank-muted));font-size:12px}
- #app main.vBanksPc-world .vBanks-credit-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:8px;height:82px;margin:9px 0 5px}
- #app main.vBanksPc-world .vBanks-credit-month{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;justify-items:center}
- #app main.vBanksPc-world .vBanks-credit-track{display:flex;align-items:end;justify-content:center;min-width:16px;width:52%;height:100%;background:#e9f0ee;border-radius:5px;overflow:hidden}
- #app main.vBanksPc-world .vBanks-credit-track i{display:block;height:var(--bar);width:100%;min-height:2px;background:var(--bank-accent);border-radius:5px}
- #app main.vBanksPc-world .vBanks-credit-track i.negative{background:var(--bank-negative)}
- #app main.vBanksPc-world .vBanks-credit-month small{font-size:12px}
  @media(max-width:1240px){#app main.vBanksPc-world .vBanksPc-grid{grid-template-columns:minmax(170px,.68fr) minmax(270px,1.24fr)}#app main.vBanksPc-world .vBanksPc-insights{grid-column:2}#app main.vBanksPc-world .vBanksPc-bank-list{grid-row:1/span 2}}
 }
 
@@ -520,39 +508,6 @@
  html body #app#app main.vBanksPc-world .vBanksPc-metric strong{font-size:clamp(16px,2vw,22px)}
 }
 /* Wallet comparte el componente de Beneficios de Bancos PC, sin las antiguas píldoras 2×2. */
-@media(min-width:791px){
- html body #app#app main.vWalletPc-world .vWalletPc-return {
-  --return-ink:#10182e;--return-muted:#455670;--return-line:#dce6ea;
-  --return-positive:#116747;--return-negative:#b82f35;
-  background:rgba(255,255,255,.83);border-color:var(--return-line);
-  border-radius:clamp(17px,1.7vw,28px);min-width:0;overflow:hidden;
- }
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-heading h2 {font-size:clamp(17px,1.4vw,23px)}
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-heading h2 button {font-size:inherit;letter-spacing:-.025em}
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-values {
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:0!important;padding-top:9px;margin-top:9px;border-top:1px solid var(--return-line);
- }
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile {
-  min-width:0;display:grid;align-content:start;gap:4px;padding:3px 6px!important;
-  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
- }
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile + .v371-return-tile {border-left:1px solid var(--return-line)!important}
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile small {
-  color:var(--return-muted);font-size:clamp(12px,.83vw,13px);font-weight:600;text-transform:none;letter-spacing:0;line-height:1.2;
- }
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile strong {
-  color:var(--return-ink);font-size:clamp(12px,1.12vw,19px);line-height:1.2;letter-spacing:-.025em;
-  white-space:normal;overflow-wrap:anywhere;
- }
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile.positive strong {color:var(--return-positive)}
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-tile.negative strong {color:var(--return-negative)}
- html body #app#app main.vWalletPc-world .vWalletPc-return .v371-return-note {color:var(--return-muted);font-size:12px;line-height:1.35}
- body.theme-black #app main.vWalletPc-world .vWalletPc-return {
-  --return-ink:#f2f6fa;--return-muted:#b7c6d1;--return-line:#29393e;
-  --return-positive:#82d8b9;--return-negative:#ff9d9a;background:#10191ced;
- }
-}
 
 
 /* Bancos PC · navegación contextual por institución + categoría, fiel al mockup. */

@@ -116,15 +116,12 @@ body:is(.theme-black,.theme-dark) #app#app .vbd-menu>div{background:#141414;bord
 html body #app#app#app .vbd-face :is(.vbd-ring b,.vbd-ring small,.vbd-loan-bal span){color:#fff!important}
 
 /* ===== Beneficios (cabecera) ===== */
-#app#app .advanced-stat{min-width:0;overflow:hidden}
-#app#app .advanced-stat .vx-money{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #app#app .v134-patrimony.v142-wealth-complete{grid-template-columns:minmax(0,1fr);min-width:0}
 #app#app .v230-benefits-page,#app#app .v144-benefit-world.v187-benefits-only,#app#app .vbd-benefits{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
 #app#app .vbd-benefits{gap:12px}
 #app#app .vbd-face-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #app#app .vbd-face-actions .btn,#app#app .vbd-face-actions summary{min-height:40px;border-radius:999px;font-weight:700}
 #app#app .vbd-face-actions .btn.light,#app#app .vbd-face-actions summary{background:#fff;color:var(--vbd-acc);border:0}
-#app#app .vbd-face-actions .btn.outline-light{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5)}
 @media(min-width:900px){#app#app .vbd-benefits .vbd-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* El detalle adopta el ancho de su columna, incluso dentro de Bancos PC. */

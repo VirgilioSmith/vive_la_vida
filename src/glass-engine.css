@@ -104,7 +104,6 @@ body.theme-dark,body.theme-black{
 body.theme-dark :is(.vg-surface,.vg-card,.vg-button,.vg-icon-button,.vg-input,.vg-select,.vg-nav,.vg-modal,.vg-sheet,.vg-tooltip,.vg-popover,.vg-segmented>*,.vg-notification,.vg-kpi,.vg-table,.vg-chart,.vg-strategic),
 body.theme-black :is(.vg-surface,.vg-card,.vg-button,.vg-icon-button,.vg-input,.vg-select,.vg-nav,.vg-modal,.vg-sheet,.vg-tooltip,.vg-popover,.vg-segmented>*,.vg-notification,.vg-kpi,.vg-table,.vg-chart,.vg-strategic){--vg-dark:1}
 /* Un hijo de superficie con blur no vuelve a desenfocar (rendimiento Safari/iOS) */
-.vg-flat,.vg-flat *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* En nivel 01 no hay blur */
 .vg-l1{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
@@ -154,8 +153,6 @@ body.theme-black .vg-segmented>[aria-pressed="true"],body.theme-dark .vg-segment
 :is(.vg-button,.vg-icon-button,.vg-segmented>*,.vg-card.is-interactive,.vg-kpi.is-interactive):active{transform:scale(.97);transition-duration:.08s}
 :is(.vg-button,.vg-icon-button,.vg-segmented>*,.vg-input,.vg-select,.vg-card.is-interactive):focus-visible{outline:0;box-shadow:var(--vg-focus),var(--_sh)}
 /* Entrada/salida de hojas y modales (solo transform + opacity) */
-.vg-enter{animation:vg-in .32s var(--vg-ease) both}
-.vg-exit{animation:vg-out .2s ease-in both}
 @keyframes vg-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes vg-out{to{opacity:0;transform:translateY(8px) scale(.99)}}
 
@@ -174,7 +171,6 @@ html.vg-reduce-transparency body.theme-dark,html.vg-reduce-transparency body.the
 }
 html.vg-reduce-motion :is(*,*::before,*::after){animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 @media (prefers-reduced-motion:reduce){
- .vg-enter,.vg-exit{animation:none}
  :is(.vg-surface,.vg-card,.vg-button,.vg-icon-button,.vg-input,.vg-select,.vg-segmented>*){transition:none}
 }
 @media (forced-colors:active){
@@ -204,13 +200,6 @@ html body :is(#v361-pressure-day-dialog .v361-pressure-sheet,#v705-spent-dialog 
 body:is(.theme-dark,.theme-black) :is(#v361-pressure-day-dialog .v361-pressure-sheet,#v705-spent-dialog .v705-detail-sheet,#modal-root .vab-dialog,#modal-root .v-reconcile-dialog,[role="dialog"][aria-labelledby="v186-deep-title"],[role="dialog"][aria-labelledby="v187DetailTitle"],[role="dialog"][aria-labelledby="v187HistoryTitle"]){--vg-dark:1}
 
 /* Preferencias de Apariencia (usa los propios componentes del motor) */
-.vg-prefs{display:grid;gap:12px}
-.vg-pref{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
-.vg-pref>span{display:grid;gap:2px}.vg-pref small,.vg-check small{font-size:12px;color:var(--vg-ink-3)}
-.vg-pref output{font-weight:700;font-variant-numeric:tabular-nums;color:var(--vg-accent-strong)}
-.vg-pref input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--vg-accent)}
-.vg-check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:1px solid var(--vg-line)}
-.vg-check>span{display:grid;gap:2px}.vg-check input{width:22px;height:22px;margin-top:2px;accent-color:var(--vg-accent)}
 
 /* ============================================================================
    PROTOCOLO DE REFINAMIENTO UNIVERSAL
@@ -265,8 +254,6 @@ html body[data-vive-bg][data-vive-bg]:is(.theme-black,.theme-dark){
 
 /* ---------- R2 · Materiales adaptativos (variantes oficiales) -------------- */
 /* Contenido denso: estabilidad y lectura > transparencia. */
-.vg-dense{--_a:.9;--_b:0px;--_e:var(--vg-e2);--_sh:var(--vg-sh2)}
-body.theme-dark .vg-dense,body.theme-black .vg-dense{--_a:.1}
 /* Campos: luz mínima, sin reflejo superior; el foco es lo que brilla. */
 :is(.vg-input,.vg-select){background-image:linear-gradient(152deg,transparent 55%,color-mix(in srgb,var(--vg-accent) calc(5% * var(--vg-ak)),transparent) 100%)}
 /* Navegación flotante: claramente separada del contenido (borde y sombra de nivel 04). */
@@ -283,7 +270,7 @@ body.theme-dark .vg-dense,body.theme-black .vg-dense{--_a:.1}
 /* Ramas finísimas, orgánicas y asimétricas, ancladas arriba a la derecha (dirección de luz) y
    desvanecidas con máscara radial hacia las zonas de menor intensidad. Es una capa de pintura:
    no recibe eventos, no se anima y se oculta con «Reducir transparencia». */
-.vg-fracture::after,.vg-modal::after,.vg-sheet::after,.vg-strategic::after{
+.vg-modal::after,.vg-sheet::after,.vg-strategic::after{
  content:"";position:absolute;top:0;right:0;width:min(66%,290px);aspect-ratio:3/2;pointer-events:none;z-index:0;border-radius:inherit;
  background:color-mix(in srgb,var(--vg-accent) calc(70% * var(--vg-ak)),#fff);
  opacity:calc(.26 * var(--vg-lk) * var(--vg-ak));
@@ -306,7 +293,7 @@ html body #v361-pressure-day-dialog .v361-pressure-sheet::after,html body #v705-
 /* El contenido queda por encima de la capa decorativa */
 :is(.vg-fracture,.vg-modal,.vg-sheet,.vg-strategic)>*{position:relative;z-index:1}
 /* Degradado de aparición: la rama se disuelve alejándose de la esquina iluminada */
-.vg-fracture::after,.vg-modal::after,.vg-sheet::after,.vg-strategic::after{
+.vg-modal::after,.vg-sheet::after,.vg-strategic::after{
  -webkit-mask-composite:source-in;mask-composite:intersect;
 }
 html.vg-reduce-transparency :is(.vg-fracture,.vg-modal,.vg-sheet,.vg-strategic)::after{display:none}
@@ -320,8 +307,6 @@ html.vg-reduce-transparency :is(.vg-fracture,.vg-modal,.vg-sheet,.vg-strategic):
 @media (prefers-reduced-motion:reduce){[aria-busy="true"].vg-card,[aria-busy="true"].vg-kpi,.vg-button.is-loading{animation:none}}
 /* Cifras financieras protegidas: nunca heredan transparencia ni desenfoque del contenedor */
 :is(.vg-kpi strong,.vg-table td,.vg-money){opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;font-variant-numeric:tabular-nums}
-.vg-money.is-negative{color:var(--vx-negative,#a31d49)}
-.vg-money.is-positive{color:var(--vx-positive,#045f37)}
 
 /* ---------- R5 · Ventanas de «zoom» (desgloses patrimoniales, tarjetas, liquidez, deudas, histórico) ---------- */
 html body :is(.v186-deep-close,.v187-modal-close){width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:22px;line-height:1;
@@ -351,7 +336,7 @@ html body #modal-root#modal-root :is(.v186-deep-close,.v187-modal-close):focus-v
    Tarjetas principales = nivel 02 (un desenfoque por tarjeta, pocas por pantalla).
    Este bloque usa !important solo porque el CSS heredado lo usa; se retira módulo a módulo.
    ========================================================================== */
-html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .v239-product,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v239-segments,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .v239-product-list,html body #app#app .ledger-world,html body #app#app .v256-cards-methodology,html body #app#app .v61-profile-switch{
+html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .ledger-world,html body #app#app .v61-profile-switch{
  --_a:calc(var(--vg-a2) + var(--vg-dense-add,.14));--_b:0px;--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
   radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,calc(.2 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .04 * var(--vg-lk) * var(--vg-dark,0))),transparent 62%),
@@ -361,7 +346,7 @@ html body #app#app .v708-row,html body #app#app .v187-composition-item,html body
  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.5 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .08 * var(--vg-lk) * var(--vg-dark,0))),var(--_sh)!important;
  -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
 }
-body:is(.theme-dark,.theme-black) #app#app .v708-row,body:is(.theme-dark,.theme-black) #app#app .v187-composition-item,body:is(.theme-dark,.theme-black) #app#app .ff-obligation-row,body:is(.theme-dark,.theme-black) #app#app .v242-settings-row,body:is(.theme-dark,.theme-black) #app#app .v239-product,body:is(.theme-dark,.theme-black) #app#app .vinc-act,body:is(.theme-dark,.theme-black) #app#app .vinc-kpi,body:is(.theme-dark,.theme-black) #app#app .v421-mini-card,body:is(.theme-dark,.theme-black) #app#app .ff-bubble,body:is(.theme-dark,.theme-black) #app#app .v89-debt-breakdown,body:is(.theme-dark,.theme-black) #app#app .v317-heat-summary,body:is(.theme-dark,.theme-black) #app#app .v316-budget-pace,body:is(.theme-dark,.theme-black) #app#app .v239-segments,body:is(.theme-dark,.theme-black) #app#app .v36-commitment-items,body:is(.theme-dark,.theme-black) #app#app .vBanks-annual-list,body:is(.theme-dark,.theme-black) #app#app .v144-table-wrap,body:is(.theme-dark,.theme-black) #app#app .v239-product-list,body:is(.theme-dark,.theme-black) #app#app .ledger-world,body:is(.theme-dark,.theme-black) #app#app .v256-cards-methodology,body:is(.theme-dark,.theme-black) #app#app .v61-profile-switch{--vg-dark:1}
+body:is(.theme-dark,.theme-black) #app#app .v708-row,body:is(.theme-dark,.theme-black) #app#app .v187-composition-item,body:is(.theme-dark,.theme-black) #app#app .ff-obligation-row,body:is(.theme-dark,.theme-black) #app#app .v242-settings-row,body:is(.theme-dark,.theme-black) #app#app .vinc-act,body:is(.theme-dark,.theme-black) #app#app .vinc-kpi,body:is(.theme-dark,.theme-black) #app#app .v421-mini-card,body:is(.theme-dark,.theme-black) #app#app .ff-bubble,body:is(.theme-dark,.theme-black) #app#app .v89-debt-breakdown,body:is(.theme-dark,.theme-black) #app#app .v317-heat-summary,body:is(.theme-dark,.theme-black) #app#app .v316-budget-pace,body:is(.theme-dark,.theme-black) #app#app .v36-commitment-items,body:is(.theme-dark,.theme-black) #app#app .vBanks-annual-list,body:is(.theme-dark,.theme-black) #app#app .v144-table-wrap,body:is(.theme-dark,.theme-black) #app#app .ledger-world,body:is(.theme-dark,.theme-black) #app#app .v61-profile-switch{--vg-dark:1}
 html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html body #app#app .v242-settings-home,html body #app#app .v300-appearance-pane,html body #app#app .v230-benefits-header,html body #app#app .v242-settings-intro{
  --_a:var(--vg-a3);--_b:var(--vg-b2);--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
@@ -375,7 +360,7 @@ html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html bo
 body:is(.theme-dark,.theme-black) #app#app .v726-profile-card,body:is(.theme-dark,.theme-black) #app#app .ff-health-card,body:is(.theme-dark,.theme-black) #app#app .v242-settings-home,body:is(.theme-dark,.theme-black) #app#app .v300-appearance-pane,body:is(.theme-dark,.theme-black) #app#app .v230-benefits-header,body:is(.theme-dark,.theme-black) #app#app .v242-settings-intro{--vg-dark:1}
 
 /* R6b · Explorar, Gastos por institución, Búsqueda, Certificados, Beneficios (tablas), Personalizar */
-html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
+html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
  --_a:calc(var(--vg-a2) + var(--vg-dense-add,.14));--_b:0px;--_e:var(--vg-e2);--_sh:var(--vg-sh2);
  background:
   radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,calc(.2 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .04 * var(--vg-lk) * var(--vg-dark,0))),transparent 62%),
@@ -385,18 +370,7 @@ html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#ap
  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.5 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .08 * var(--vg-lk) * var(--vg-dark,0))),var(--_sh)!important;
  -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
 }
-body:is(.theme-dark,.theme-black) #app#app .vexp-inst,body:is(.theme-dark,.theme-black) #app#app .v1170-search,body:is(.theme-dark,.theme-black) #app#app .v239-cert-info,body:is(.theme-dark,.theme-black) #app#app .v242-style-option,body:is(.theme-dark,.theme-black) #app#app table.v12-year-table,body:is(.theme-dark,.theme-black) #app#app table.annual-table{--vg-dark:1}
-html body #app#app .v242-appearance-picker{
- --_a:var(--vg-a3);--_b:var(--vg-b2);--_e:var(--vg-e2);--_sh:var(--vg-sh2);
- background:
-  radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,calc(.2 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .04 * var(--vg-lk) * var(--vg-dark,0))),transparent 62%),
-  linear-gradient(152deg,transparent 52%,color-mix(in srgb,var(--vg-accent) calc(5% * var(--vg-ak)),transparent) 100%),
-  rgba(var(--vg-tint-rgb),calc(var(--_a) * var(--vg-k)))!important;
- border-color:rgba(var(--vg-tint-rgb),calc(var(--_e) * min(1,var(--vg-lk))))!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.5 * var(--vg-lk) * (1 - var(--vg-dark,0)) + .08 * var(--vg-lk) * var(--vg-dark,0))),var(--_sh)!important;
- -webkit-backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;backdrop-filter:blur(var(--_b)) saturate(var(--vg-sat))!important;
-}
-body:is(.theme-dark,.theme-black) #app#app .v242-appearance-picker{--vg-dark:1}
+body:is(.theme-dark,.theme-black) #app#app .vexp-inst,body:is(.theme-dark,.theme-black) #app#app .v1170-search,body:is(.theme-dark,.theme-black) #app#app table.v12-year-table,body:is(.theme-dark,.theme-black) #app#app table.annual-table{--vg-dark:1}
 
 /* ============================================================================
    R7 · Óptica de cristal v2 — que se NOTE que es cristal
@@ -405,7 +379,7 @@ body:is(.theme-dark,.theme-black) #app#app .v242-appearance-picker{--vg-dark:1}
    Transparencia mayor que en R6 y desenfoque en tarjetas principales; las filas conservan relleno firme
    sin desenfoque (muchas por pantalla) pero con las mismas capas ópticas.
    ========================================================================== */
-html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .v239-product,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v239-segments,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .v239-product-list,html body #app#app .ledger-world,html body #app#app .v256-cards-methodology,html body #app#app .v61-profile-switch,html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app .v239-cert-info,html body #app#app .v242-style-option,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
+html body #app#app .v708-row,html body #app#app .v187-composition-item,html body #app#app .ff-obligation-row,html body #app#app .v242-settings-row,html body #app#app .vinc-act,html body #app#app .vinc-kpi,html body #app#app .v421-mini-card,html body #app#app .ff-bubble,html body #app#app .v89-debt-breakdown,html body #app#app .v317-heat-summary,html body #app#app .v316-budget-pace,html body #app#app .v36-commitment-items,html body #app#app .vBanks-annual-list,html body #app#app .v144-table-wrap,html body #app#app .ledger-world,html body #app#app .v61-profile-switch,html body #app#app .vexp-inst,html body #app#app .v1170-search,html body #app#app table.v12-year-table,html body #app#app table.annual-table{
  --_a:calc(var(--vg-a2) + var(--vg-dense-add,.14) - .08);--_b:0px;
  background:
   /* franja especular diagonal: luz que cruza el cristal */
@@ -426,7 +400,7 @@ html body #app#app .v708-row,html body #app#app .v187-composition-item,html body
   0 2px 6px -2px color-mix(in srgb,var(--vg-accent) calc(10% * var(--vg-ak)),transparent)!important;
  -webkit-backdrop-filter:blur(var(--_b)) saturate(1.6) brightness(1.03)!important;backdrop-filter:blur(var(--_b)) saturate(1.6) brightness(1.03)!important;
 }
-html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html body #app#app .v242-settings-home,html body #app#app .v300-appearance-pane,html body #app#app .v230-benefits-header,html body #app#app .v242-settings-intro,html body #app#app .v242-appearance-picker{
+html body #app#app .v726-profile-card,html body #app#app .ff-health-card,html body #app#app .v242-settings-home,html body #app#app .v300-appearance-pane,html body #app#app .v230-benefits-header,html body #app#app .v242-settings-intro{
  --_a:calc(var(--vg-a3) - .06);--_b:calc(var(--vg-b2) + 6px);
  background:
   /* franja especular diagonal: luz que cruza el cristal */
@@ -681,7 +655,6 @@ html body #app#app .v242-settings-home .v242-settings-rows{-webkit-mask-image:-w
  html body #app#app#app#app .main .topbar:not(#vk-x){flex-wrap:nowrap!important}
  html body #app#app#app#app .main .topbar:not(#vk-x)>.topbar-intro{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
  html body #app#app#app#app .main .topbar:not(#vk-x) .top-actions{flex:0 0 auto!important}
- html body #app#app#app#app .main .topbar:not(#vk-x) .top-actions>.date-chip{display:none!important}
  html body #app#app#app#app #page#page :is(.ff-dashboard-tools,.v1170-tools):not(#vk-x){position:static!important;inset:auto!important;display:flex!important;justify-content:flex-end!important;width:auto!important;margin:0 0 12px auto!important}
 }
 /* Pantallas muy anchas (≥ 2200 px): el contenido se centra con un ancho máximo legible en vez de estirar tarjetas y textos hasta 3 700 px.
@@ -700,7 +673,6 @@ html body #app#app#app .vmes>.vmes-txt:not(#vk-x){text-transform:none!important}
 /* El texto del mes nunca queda oculto por reglas antiguas que escondían los <span> del control (Patrimonio PC: «span{display:none}»
    + campo transparente = control invisible). */
 html body #app#app#app #page .vmes>.vmes-txt:not(#vk-x){display:inline-flex!important}
-html body #app#app#app #page .v137-wealth-month-control.vmes:not(#vk-x){border:1px solid var(--vx-hairline,rgba(120,130,160,.25));background:var(--vx-glass-1,rgba(255,255,255,.7));border-radius:12px;padding:0 4px 0 12px;min-width:0;width:auto!important;font-size:13px}
 html body #app#app#app #page .hero-explainer .v134-change:not(#vk-x){-webkit-text-fill-color:currentColor}
 html body #app#app#app .vmes>input[type=month]:not(#vk-x){position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;opacity:0!important;cursor:pointer;font-size:16px;margin:0!important;padding:0!important;border:0!important}
 html body #app .vmes:not(.v732-period,.vwm-month,.vxm-period,.v911-month){display:inline-flex;align-items:center;gap:8px;min-height:40px}
@@ -837,20 +809,12 @@ html body #modal-root#modal-root#modal-root#modal-root#modal-root section.modal.
 .vce-tip em{font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
 .vce-tip em.is-up{color:#ff9aa6}.vce-tip em.is-down{color:#7fe0b4}
 .vce-tip small{opacity:.72}
-.vce-note,.vce-empty{margin:0;font-size:12px;line-height:1.4;color:var(--vx-text-2,#3b4e69)}
+.vce-empty{margin:0;font-size:12px;line-height:1.4;color:var(--vx-text-2,#3b4e69)}
 .vce-empty{display:grid;place-items:center;min-height:120px;padding:12px;text-align:center;border:1px dashed var(--vx-hairline,rgba(30,50,80,.18));border-radius:14px}
 @keyframes vce-draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.vce-line{animation:none;stroke-dashoffset:0}.vce-dot{transition:none}}
 @media (max-width:790px){.vce-plot{height:190px;min-height:170px}.vce-head h2{font-size:17px}.vce-ylab,.vce-xlab{font-size:10.5px}}
 /* Wallet PC: el gráfico ocupa el ancho de «Mis productos» + «Estado del crédito», debajo de ambos; la columna derecha abarca las dos filas */
-@media (min-width:791px){
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid:not(#vk-x){grid-template-rows:auto minmax(240px,1fr)!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid>.vWalletPc-products:not(#vk-x){grid-column:1!important;grid-row:1!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid>.vWalletPc-state:not(#vk-x){grid-column:2!important;grid-row:1!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid>.vce:not(#vk-x){grid-column:1 / 3!important;grid-row:2!important;min-height:0}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vWalletPc-grid>.vWalletPc-right:not(#vk-x){grid-column:3!important;grid-row:1 / 3!important}
- html body #app#app#app main.vWalletPc-world #page#page .vWalletPc-strategic .vce .vce-plot:not(#vk-x){height:auto;min-height:170px}
-}
 /* V1410 · Ingresos anticipados (Bonificación y Doble sueldo) */
 .vxi{display:grid;gap:14px;padding:clamp(14px,1.6vw,22px)}
 .vxi-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}

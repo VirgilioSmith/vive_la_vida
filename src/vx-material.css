@@ -92,7 +92,6 @@ html body #app#app#app#app#app#app#app#app :is(.bank-hero,.v1170-hero,.analytic-
 /* Textos atenuados (Black): jerarquía legible sobre vidrio oscuro */
 html body.theme-black #app#app#app#app#app#app#app#app :is(small,.vBanksPc-var i,.hint,.muted){color:var(--vx-text-2)}
 html body #app#app#app#app#app#app#app#app :is(.module-switch-tab.active,.module-switch-tab[aria-current=page]){background-color:var(--vx-accent-strong)!important;color:#fff!important}
-html body #app#app#app#app#app#app#app#app .v154-category-title{color:var(--vx-text)!important}
 html body.theme-black #app#app#app#app#app#app#app#app :is(.v1170-hero,.bank-hero,.analytic-hero) small{color:rgba(255,255,255,.92)!important}
 
 /* Iconos dentro de botones: nunca se comprimen (el buscador de Wallet PC mostraba su lupa de 10×19 px) */
