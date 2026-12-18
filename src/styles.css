@@ -31097,12 +31097,6 @@ html body.theme-black #modal-root .v85-capacity-modal .v85-capacity-metrics stro
   .v708-detail-lines strong{font-size:12px;line-height:1.35;text-align:right;max-width:63%;overflow-wrap:anywhere}
   .v708-detail-lines svg{width:13px;height:13px;color:var(--v708-muted);flex-shrink:0}
   /* Segundo icono: inmediatamente encima del + existente; no modifica la posición del botón Registrar. */
-  body .v708-movements-fab{position:fixed!important;right:max(18px,calc((100vw - 460px)/2 + 13px))!important;bottom:calc(var(--v340-nav-inset,0px) + var(--v340-nav-height,64px) + 85px)!important;z-index:74!important;width:51px!important;height:51px!important;border-radius:50%!important;display:grid!important;place-items:center!important;border:1px solid rgba(255,255,255,.9)!important;background:rgba(238,247,255,.82)!important;box-shadow:0 8px 22px rgba(51,77,123,.18),inset 0 1px rgba(255,255,255,.95)!important;color:#42658d!important;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);cursor:pointer!important;padding:0!important;transition:transform .2s ease!important}
-  .v708-movements-fab>span:first-child svg{width:23px;height:23px;stroke-width:2}
-  .v708-movements-fab:active{transform:scale(.94)}
-  .v708-fab-tooltip{position:absolute;right:58px;top:50%;transform:translateY(-50%);padding:7px 10px;background:rgba(24,42,72,.88);border-radius:99px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
-  .v708-movements-fab:focus-visible .v708-fab-tooltip,.v708-movements-fab:hover .v708-fab-tooltip{opacity:1}
-  body.v216-modal-open .v708-movements-fab,body:has(#modal-root .modal-layer) .v708-movements-fab,body:has(#modal-root [role="dialog"]) .v708-movements-fab{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
   /* Negro auténtico, sin alterar la selección personal de color de acento. */
   body:is(.theme-black,.theme-dark) .v708-movements{
     --v708-ink:#f1f5ff;--v708-muted:#a6b6ca;--v708-line:rgba(179,200,224,.17);
@@ -31119,27 +31113,11 @@ html body.theme-black #modal-root .v85-capacity-modal .v85-capacity-metrics stro
   body:is(.theme-black,.theme-dark) .v708-summary-tile.incoming{background:#142a25}
   body:is(.theme-black,.theme-dark) .v708-detail-hero{background:linear-gradient(145deg,#212936,#07080a)}
   body:is(.theme-black,.theme-dark) .v708-detail-merchant>strong{color:white}
-  body:is(.theme-black,.theme-dark) .v708-movements-fab{background:rgba(39,48,65,.91)!important;border-color:rgba(198,213,235,.29)!important;color:#dfeafe!important}
 }
-@media(max-width:355px){.v708-filter-grid{grid-template-columns:1fr!important}.v708-row-right b{font-size:12px!important}body .v708-movements-fab{right:15px!important;width:47px!important;height:47px!important}}
-@media(min-width:791px){.v708-movements-fab{display:none!important}}
-@media print{.v708-movements-fab{display:none!important}}
-@media(prefers-reduced-motion:reduce){.v708-movements,.v708-movements-fab{animation:none!important;transition:none!important}}
+@media(max-width:355px){.v708-filter-grid{grid-template-columns:1fr!important}.v708-row-right b{font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){.v708-movements{animation:none!important;transition:none!important}}
 /* V709 · El acceso Movimientos es un icono libre y discreto al lado de Registrar. */
 @media(max-width:790px){
-  html body .v708-movements-fab{min-width:40px!important;min-height:42px!important;outline-offset:2px!important;
-    padding:0!important;display:grid!important;place-items:center!important;
-    transform:none!important;
-  }
-  html body .v708-movements-fab>span:first-child{display:grid;place-items:center;line-height:1;}
-  html body .v708-movements-fab:hover,html body .v708-movements-fab:active{
-    border:0!important;background:transparent!important;box-shadow:none!important;
-  }
-  html body.theme-black .v708-movements-fab,
-  html body.theme-dark .v708-movements-fab{
-    background:transparent!important;border:0!important;box-shadow:none!important;
-    color:var(--f360-accent-readable,#dce8fb)!important;
-  }
   .v708-detail-actions{gap:2px!important;padding-inline:6px!important;}
   .v708-detail-actions button{gap:7px!important;padding:6px 1px!important;font-size:12px!important;}
   .v708-detail-actions button svg{width:18px!important;height:18px!important;}
@@ -31270,40 +31248,7 @@ body.theme-black .world-mobilehub #page :is(.v711-profile-copy strong,.v711-prof
 @media (max-width:790px) {
   /* El botón principal mide 54px en móviles normales, según su regla existente.
      Centrar 43px sobre él => desplazamiento horizontal (54-43)/2 = 5.5px. */
-  html body .v708-movements-fab {
-    width:43px!important;
-    height:43px!important;
-    right:calc(max(13px,calc((100dvw - 460px)/2 + 14px)) + 5.5px)!important;
-    border-radius:50%!important;
-    border:1px solid color-mix(in srgb,var(--f360-accent-readable,var(--accent,#678ce9)) 30%,white 35%)!important;
-    background:color-mix(in srgb,var(--f360-accent-readable,var(--accent,#678ce9)) 18%,#f1f5fc 82%)!important;
-    color:var(--f360-accent-readable,var(--accent,#4269b2))!important;
-    box-shadow:0 6px 16px rgba(23,37,66,.16),inset 0 1px 0 rgba(255,255,255,.58)!important;
-    backdrop-filter:blur(16px) saturate(130%)!important;
-    -webkit-backdrop-filter:blur(16px) saturate(130%)!important;
-    z-index:74!important;
-  }
-  html body .v708-movements-fab>span:first-child svg {width:20px!important;height:20px!important;stroke-width:2.1!important;}
-  html body:is(.theme-black,.theme-dark) .v708-movements-fab {
-    background:color-mix(in srgb,var(--f360-accent-readable,var(--accent,#8ea6ff)) 18%,#151515 82%)!important;
-    border-color:color-mix(in srgb,var(--f360-accent-readable,var(--accent,#8ea6ff)) 28%,#343434 72%)!important;
-    color:var(--f360-accent-readable,#dbe3fa)!important;
-    box-shadow:0 7px 17px rgba(0,0,0,.33),inset 0 1px rgba(255,255,255,.07)!important;
-  }
-  body:is(.v216-modal-open) .v708-movements-fab,
-  body:has(#modal-root .modal-layer) .v708-movements-fab,
-  body:has(#modal-root [role="dialog"]) .v708-movements-fab {
-    visibility:hidden!important;opacity:0!important;pointer-events:none!important;
-  }
 }
-@media(max-width:355px){
-  html body .v708-movements-fab {
-    width:40px!important;height:40px!important;
-    right:16px!important;
-  }
-}
-@media(min-width:791px){html body .v708-movements-fab{display:none!important;}}
-@media(prefers-reduced-motion:reduce){html body .v708-movements-fab{transition:none!important;}}
 /* ==== v728-search-detail-only ==== */
 @media(max-width:790px){
  /* Preserve six illustrated tiles and keep text on the same line without shrinking the rest. */
@@ -31508,16 +31453,6 @@ body:not(.theme-black):not(.theme-dark) #modal-root .v749-sheet-search,body:not(
 /* Únicamente distancia vertical: conserva tamaños, posición horizontal y acciones.
    Registrar se sitúa junto al dock y mide 58px (53px en iPhone compacto):
    Movimientos queda a unos 4–5px sobre Registrar, sin cambiar tamaños. */
-@media(max-width:790px){
- html body .v708-movements-fab{
-   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 55px)!important;
- }
-}
-@media(max-width:355px){
- html body .v708-movements-fab{
-   bottom:calc(var(--v398-dock-bottom,var(--v367-dock-bottom,0px)) + var(--v398-dock-height,var(--v367-dock-height,64px)) + 50px)!important;
- }
-}
 /* ==== v756-advanced-management-visuals ==== */
 /* V756: Sólo presentación de menú / Otras gestiones. Finanzas y persist() intactos. */
 :root{--v756-accent:var(--vive-theme-color,var(--v748-accent,#8270eb))}
@@ -41409,9 +41344,6 @@ html body #modal-root#modal-root .v857-sheet :is(button,select){min-height:var(-
  html body:not(.theme-dark):not(.theme-black) .v249-register-fab{
   background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.5))!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;
   border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(31,50,90,.2),0 2px 6px rgba(31,50,90,.1)!important}
- html body:not(.theme-dark):not(.theme-black) .v708-movements-fab{
-  background:linear-gradient(135deg,rgba(190,188,252,.7),rgba(150,146,245,.5))!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;
-  border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(31,50,90,.2)!important}
 }
 /* ==== v956-category-icons ==== */
 /* V956 · Selección de categoría sin «flashback» y buscador legible. Los iconos de categoría siguen siendo
@@ -41753,8 +41685,6 @@ html body:not(.theme-black):not(.theme-dark) #app#app :is(span,small,div):not([c
 html body:is(.theme-black,.theme-dark) #app#app :is([class*="kicker"]:not([class*="hero"]),[class*="eyebrow"]:not([class*="hero"]),[class*="overline"],.vive-mobile-eyebrow,.v316-mini-eyebrow,.v324-cost-eyebrow,.v328-chart-kicker,.v290-eyebrow,.v266-overline,.v203-kicker,.v239-eyebrow,.module-switch-kicker,.v248-eyebrow,.v45-kicker,.v252-kicker,.eyebrow,.summary-tag,.v242-group-caption,.v410-kicker,.v154-search-eyebrow,.v56-section-label,.v778-overline,.loan-overline,.v26-kicker,.v105-capacity-top>div>small,.v431-kicker):not(:is([class*=hero],.v302-cost-card,.v302-brands-card,.v58-main,.analyst-hero,.v57-product-hero,.v203-hero,.v239-hero,.v248-hero,.v252-hero) *){color:color-mix(in srgb,var(--vx-accent-ink) 62%,#fff)!important;-webkit-text-fill-color:color-mix(in srgb,var(--v424-accent-strong,#7d79ff) 62%,#fff)!important}
 /* Explorar: fichas azul/violeta → acento (verde = ingresos y rosa = egresos se conservan: son semánticos) */
 /* Botón flotante de movimientos */
-html body #app#app .v708-movements-fab{background:linear-gradient(135deg,color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 28%,#fff),color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 44%,#fff))!important;border:1px solid rgba(255,255,255,.7)!important;color:var(--vx-accent-ink)!important;box-shadow:0 12px 22px -10px color-mix(in srgb,var(--v424-accent-strong,#5b57d6) 60%,transparent)!important}
-html body #app#app .v708-movements-fab svg{color:var(--vx-accent-ink)!important;stroke:currentColor!important}
 /* ==== v980-splash-accent ==== */
 /* La marca de apertura mantiene tinta neutra. */
 .f33-gate.v329-splash .v329-wordmark{font-weight:700!important}
@@ -42240,12 +42170,6 @@ body.theme-dark .v1011-dialog,body.theme-black .v1011-dialog{background:#17181d;
   .v708-detail-lines strong{font-size:12px;line-height:1.35;text-align:right;max-width:63%;overflow-wrap:anywhere}
   .v708-detail-lines svg{width:13px;height:13px;color:var(--v708-muted);flex-shrink:0}
   /* Segundo icono: inmediatamente encima del + existente; no modifica la posición del botón Registrar. */
-  body .v708-movements-fab{position:fixed!important;right:max(18px,calc((100vw - 460px)/2 + 13px))!important;bottom:calc(var(--v340-nav-inset,0px) + var(--v340-nav-height,64px) + 85px)!important;z-index:74!important;width:51px!important;height:51px!important;border-radius:50%!important;display:grid!important;place-items:center!important;border:1px solid rgba(255,255,255,.9)!important;background:rgba(238,247,255,.82)!important;box-shadow:0 8px 22px rgba(51,77,123,.18),inset 0 1px rgba(255,255,255,.95)!important;color:#42658d!important;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);cursor:pointer!important;padding:0!important;transition:transform .2s ease!important}
-  .v708-movements-fab>span:first-child svg{width:23px;height:23px;stroke-width:2}
-  .v708-movements-fab:active{transform:scale(.94)}
-  .v708-fab-tooltip{position:absolute;right:58px;top:50%;transform:translateY(-50%);padding:7px 10px;background:rgba(24,42,72,.88);border-radius:99px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
-  .v708-movements-fab:focus-visible .v708-fab-tooltip,.v708-movements-fab:hover .v708-fab-tooltip{opacity:1}
-  body.v216-modal-open .v708-movements-fab,body:has(#modal-root .modal-layer) .v708-movements-fab,body:has(#modal-root [role="dialog"]) .v708-movements-fab{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
   /* Negro auténtico, sin alterar la selección personal de color de acento. */
   body:is(.theme-black,.theme-dark) .v708-movements{
     --v708-ink:#f1f5ff;--v708-muted:#a6b6ca;--v708-line:rgba(179,200,224,.17);
@@ -42262,7 +42186,6 @@ body.theme-dark .v1011-dialog,body.theme-black .v1011-dialog{background:#17181d;
   body:is(.theme-black,.theme-dark) .v708-summary-tile.incoming{background:#142a25}
   body:is(.theme-black,.theme-dark) .v708-detail-hero{background:linear-gradient(145deg,#212936,#07080a)}
   body:is(.theme-black,.theme-dark) .v708-detail-merchant>strong{color:white}
-  body:is(.theme-black,.theme-dark) .v708-movements-fab{background:rgba(39,48,65,.91)!important;border-color:rgba(198,213,235,.29)!important;color:#dfeafe!important}
 #app .v708-movements{max-width:640px;margin:0 auto}
 #app .v708-movements svg:not([width]){max-width:100%}
 }

@@ -1587,7 +1587,7 @@ function v371CardReturnWidget(c,consolidatedCards=null,bankView=false,walletPc=f
 
 /* V6 · Wallet móvil: ficha de transacción solo lectura, edición mediante el editor financiero existente. */
 function v6WalletTransactionDetail(id){
- if(typeof window.v708OpenDetail==='function'&&(db.transactions||[]).some(r=>String(r.id)===String(id))){window.v708OpenDetail(id);return}
+ if(!isMobileViewport()&&typeof window.v708OpenDetail==='function'&&(db.transactions||[]).some(r=>String(r.id)===String(id))){window.v708OpenDetail(id);return}
  const t=(db.transactions||[]).find(row=>String(row.id)===String(id));
  if(!t){toast('Este movimiento ya no está disponible.');return;}
  const c=t.cardId?card(t.cardId):null;
@@ -19613,14 +19613,7 @@ window.__f360RecurringVisualAdapter={
   };
     const oldRegister=pages.register;
   pages.register=function(...args){
-   return (isMobileViewport()||(state.view==='detail'&&state.selected))?v708Movements():oldRegister.apply(this,args);
-  };
-  // Mantener intacta la navegación de cinco pestañas; insertar solo un botón auxiliar encima del +.
-  const oldDock=mobileBottomNavigation;
-  mobileBottomNavigation=function(...args){
-    const html=oldDock.apply(this,args);
-    const small=`<button type="button" class="v708-movements-fab" data-v708="open" data-value="list" title="Ver movimientos" aria-label="Abrir movimientos"><span aria-hidden="true">${icon('movement')}</span><span class="v708-fab-tooltip">Movimientos</span></button>`;
-    return html.replace('<button type="button" class="v249-register-fab"',small+'<button type="button" class="v249-register-fab"');
+   return (state.view==='detail'&&state.selected)?v708Movements():oldRegister.apply(this,args);
   };
   // Global Movimientos is unfiltered by default, both when entering from the
   // navigation and when returning from another module. Bank-specific drilldowns

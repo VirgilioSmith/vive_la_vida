@@ -116,7 +116,6 @@ async function testBanks(browser,width,theme='light'){
    assert.equal(await p.getByRole('navigation',{name:'Navegación móvil'}).getByRole('button',{name:'Bancos'}).getAttribute('aria-current'),'page');
    assert.equal(await p.locator('.vive-mobile-top').isVisible(),false,'Portada sin cabecera duplicada.');
    assert.equal(await p.locator('.v249-register-fab').isVisible(),false,'El registro flotante no tapa el retorno.');
-   assert.equal(await p.locator('.v708-movements-fab').isVisible(),false,'Movimientos flotantes no tapan los productos.');
    assert.ok(await root.locator('.vBanks-mobile-net > div > small').first().evaluate(el=>{const c=getComputedStyle(el).color.match(/\d+/g).map(Number);return c[0]+c[1]+c[2]<520}),'Patrimonio neto: etiqueta con tinta de acento sobre cristal claro (no blanca)');
    await p.evaluate(()=>window.scrollTo(0,0));
   }else{
