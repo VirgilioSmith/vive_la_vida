@@ -22,9 +22,9 @@ const open=require('./harness');
      ];
      t.inv();
     });
-    for(const [route,title,reading] of [['flow','Flujo',/ingresos superaron los egresos/],['income','Ingresos',/Trabajo formal representa/]]){
+    for(const [route,title,reading] of [['flow','Neto',/ingresos superaron los egresos/],['income','Ingresos',/Trabajo formal representa/]]){
      if(route==='flow')await p.evaluate(()=>window.__T.go('flow'));
-     else await p.getByRole('navigation',{name:'Flujo de dinero'}).getByRole('button',{name:'Ingresos'}).click();
+     else await p.getByRole('navigation',{name:'Neto, ingresos y egresos'}).getByRole('button',{name:'Ingresos'}).click();
      const line=p.locator('.vi-strip');
      await line.waitFor({timeout:8000});
      assert.equal(await line.count(),1);

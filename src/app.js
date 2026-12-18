@@ -14891,7 +14891,9 @@ function vHzRaw(ccy){
  obligations.sort((a,b)=>a.effDue.localeCompare(b.effDue)||String(a.cut||a.due).localeCompare(String(b.cut||b.due))||a.key.localeCompare(b.key));
  let ii=0;
  for(const o of obligations){
-  while(ii<inc.length&&inc[ii].date<o.effDue){lots.push({...inc[ii],remaining:inc[ii].cents});ii++}
+  /* Los cobros del mismo mes (incluida la quincena de fin de mes) cubren los pagos de ese mes, también los ya vencidos que se pagan al cobrar. */
+  const monthEnd=v99End(ym(o.effDue));
+  while(ii<inc.length&&inc[ii].date<=monthEnd){lots.push({...inc[ii],remaining:inc[ii].cents});ii++}
   o.alloc=[];let need=o.cents;
   for(const l of lots){if(need<=0)break;const take=Math.min(l.remaining,need);if(take>0){l.remaining-=take;need-=take;o.alloc.push({lot:l,cents:take})}}
   o.missing=need;o.covered=o.cents-need;o.deadline=o.effDue>now?addDays(o.effDue,-1):now;
@@ -20054,10 +20056,9 @@ const snapshot=s=>{
  const projectedOutflow=monthly+increasedOutflow;
  const after=baseIncome>0&&projectedIncome>0?projectedOutflow/projectedIncome*100:null;
  const deficit=baseIncome>0?Math.max(0,projectedOutflow-projectedIncome):null;
- return {before,after,deficit};
+ return {before,after,deficit,beforeAmt:baseIncome>0?monthly:null,afterAmt:baseIncome>0?projectedOutflow:null};
 };
-const percent=x=>x===null||!Number.isFinite(x)?'—':new Intl.NumberFormat('es-DO',{maximumFractionDigits:1,minimumFractionDigits:1}).format(x)+'%';
-const impact=s=>{const x=snapshot(s),ratio=Math.min(100,Math.max(0,x.after??0));return `<section class="v749-impact" aria-label="Impacto proyectado en el perfil financiero"><div class="v749-impact-head"><span>◈ Impacto en tu perfil financiero</span><span>ⓘ</span></div><div class="v749-impact-grid"><span><small>ANTES</small><strong>${percent(x.before)}</strong></span><b class="v749-mid">→</b><span><small>DESPUÉS</small><strong>${percent(x.after)}</strong></span><span class="v749-deficit"><small>DÉFICIT</small><strong>${x.deficit===null?'—':ccy(x.deficit)}</strong></span></div><div class="v749-impact-track"><i style="width:${ratio}%"></i></div></section>`};
+const impact=s=>{const x=snapshot(s),ratio=Math.min(100,Math.max(0,x.after??0));return `<section class="v749-impact" aria-label="Impacto proyectado en el perfil financiero"><div class="v749-impact-head"><span>◈ Impacto en tu perfil financiero</span><span>ⓘ</span></div><div class="v749-impact-grid"><span><small>ANTES</small><strong>${x.beforeAmt===null?'—':ccy(x.beforeAmt)}</strong></span><b class="v749-mid">→</b><span><small>DESPUÉS</small><strong>${x.afterAmt===null?'—':ccy(x.afterAmt)}</strong></span><span class="v749-deficit"><small>DÉFICIT</small><strong>${x.deficit===null?'—':ccy(x.deficit)}</strong></span></div><div class="v749-impact-track"><i style="width:${ratio}%"></i></div></section>`};
 const refreshImpact=()=>{const el=document.querySelector('#modal-root [data-v749-stage="entry"] .v749-impact');if(el){const next=document.createElement('div');next.innerHTML=impact(state());el.replaceWith(next.firstElementChild)}};
 const v771ModeIcon=mode=>{
  const paths={spend:'<rect x="6" y="10" width="20" height="17" rx="3"/><path d="M11 10V7a5 5 0 0 1 10 0v3"/>',income:'<path d="M5 24 13 16l5 5 10-12"/><path d="M20 9h8v8"/>',transfer:'<path d="M5 11h22m-6-6 6 6-6 6M27 22H5m6-6-6 6 6 6"/>'};

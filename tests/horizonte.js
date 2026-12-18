@@ -30,20 +30,20 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  const by=k=>d.obl.find(o=>o.key===k);
  // 1) corte vencido (15 feb, vence 5 mar) se atiende hoy con liquidez
  assert.deepStrictEqual([by('card:c1:2026-02-15').effDue,by('card:c1:2026-02-15').covered,by('card:c1:2026-02-15').missing],['2026-03-10',300000,0],'corte vencido cubierto hoy');
- // 2) tarjeta dos vence 25 mar: la nómina del 25 NO está disponible → faltan RD$1,000.00
- assert.deepStrictEqual([by('card:c2:2026-03-15').covered,by('card:c2:2026-03-15').missing,by('card:c2:2026-03-15').deadline],[100000,100000,'2026-03-24'],'ingreso del mismo día no disponible');
+ // 2) tarjeta dos vence 25 mar: la liquidez no alcanza, pero los cobros del mismo mes (nómina 25 y 30 mar) la cubren: no falta nada
+ assert.deepStrictEqual([by('card:c2:2026-03-15').covered,by('card:c2:2026-03-15').missing,by('card:c2:2026-03-15').deadline],[200000,0,'2026-03-24'],'los cobros del mes cubren el resto del pago');
  // 3) tarjeta uno (15 mar, vence 5 abr) usa nómina 25 mar + ingreso 30 mar
  assert.strictEqual(by('card:c1:2026-03-15').missing,0,'corte de marzo cubierto con ingresos previos');
- assert.deepStrictEqual(by('card:c1:2026-03-15').alloc,[['income:s1:2026-03-25',600000],['tx:t6',200000]],'desglose por fuente sin reutilizar ingresos');
+ assert.deepStrictEqual(by('card:c1:2026-03-15').alloc,[['income:s1:2026-03-25',500000],['tx:t6',300000]],'desglose por fuente sin reutilizar ingresos (la nómina ya aportó 1,000 a la tarjeta dos)');
  assert.strictEqual(by('card:c1:2026-04-15').cents,150000,'cargo fechado a futuro en su ciclo');
  // Cada estado aparece en su vencimiento real aunque sus cortes caigan el mismo día.
- assert.deepStrictEqual(d.cells['2026-03-25'],{billed:0,projected:200000,missing:100000,n:1});
+ assert.deepStrictEqual(d.cells['2026-03-25'],{billed:0,projected:200000,missing:0,n:1});
  assert.deepStrictEqual(d.cells['2026-04-05'],{billed:0,projected:800000,missing:0,n:1});
  assert.deepStrictEqual(d.cells['2026-03-05'],{billed:300000,projected:0,missing:0,n:1});
- assert.deepStrictEqual(d.totals['2026-03'],{billed:300000,projected:200000,missing:100000},'total por fecha límite');
+ assert.deepStrictEqual(d.totals['2026-03'],{billed:300000,projected:200000,missing:0},'total por fecha límite');
  assert.ok(!d.cells['2026-03-15'],'un corte sin pago programado ese día no aparece como vencimiento');
  // KPI por mes: lo que vence, los ingresos que entran y el faltante de lo que vence
- assert.deepStrictEqual(d.byMonth,{'2026-03':{pay:500000,income:1100000,missing:100000,open:400000,close:1100000},'2026-04':{pay:800000,income:600000,missing:0,open:1100000,close:900000},'2026-05':{pay:150000,income:600000,missing:0,open:900000,close:1350000}},'KPI mensuales (apertura = liquidez + cobros anteriores − lo cubierto; cierre baja con los pagos y pasa al mes siguiente)');
+ assert.deepStrictEqual(d.byMonth,{'2026-03':{pay:500000,income:1100000,missing:0,open:400000,close:1000000},'2026-04':{pay:800000,income:600000,missing:0,open:1000000,close:800000},'2026-05':{pay:150000,income:600000,missing:0,open:800000,close:1250000}},'KPI mensuales (apertura = liquidez + cobros anteriores − lo cubierto; cierre baja con los pagos y pasa al mes siguiente)');
  // conciliación: cada obligación = cubierto + faltante; ningún lote entrega más de lo que tiene
  for(const cur of ['DOP','USD']){const h=r[cur];
   for(const o of h.obl)assert.strictEqual(o.covered+o.missing,o.cents,cur+': cubierto + faltante = monto ('+o.key+')');
@@ -66,14 +66,14 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  assert.deepStrictEqual(await p.locator('[data-hz-ccy]').allInnerTexts(),['Todo','DOP','USD']);
  assert.strictEqual(await p.locator('[data-hz-ccy="all"]').getAttribute('aria-pressed'),'true');
  assert.strictEqual(await p.locator('.hz-col h4').count(),3,'una matriz compartida por ambas monedas');
- assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$30,500.00','RD$1,000.00']);
+ assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$30,500.00','RD$0.00']);
  const april=p.locator('[data-hz-cell="2026-04-05"]');
  assert.deepStrictEqual(await april.locator('[data-hz-money]').allInnerTexts(),['26,000.00']);
  await april.click();
  assert.match(await p.locator('.hz-side').innerText(),/Monto a pagar\s+RD\$26,000\.00/);
  await p.keyboard.press('Escape');
  await p.locator('[data-hz-ccy="DOP"]').click();
- assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$12,500.00','RD$1,000.00'],'facturado y estimado por separado');
+ assert.deepStrictEqual(await p.locator('.hz-kpis [data-hz-money]').allInnerTexts(),['RD$12,500.00','RD$0.00'],'facturado y estimado por separado');
  assert.ok(!/Tarjeta uno|Tarjeta dos/.test(await p.locator('.hz-cols').innerText()),'sin nombres de tarjetas en la matriz');
  assert.strictEqual(await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth<=1),true,'sin desbordamiento horizontal');
  await p.locator('[data-hz-cell="2026-04-05"]').click();
