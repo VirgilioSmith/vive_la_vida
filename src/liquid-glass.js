@@ -34,7 +34,7 @@
  /* ---- Qué superficies llevan el material ----
     Una sola lista por tipo. JS marca con data-vlg solo los elementos cuyo ::before y ::after están libres (si un componente ya los usa,
     se respeta y no se toca). El CSS solo conoce [data-vlg]. */
- const FLOAT='.vive-mobile-dock,.v249-register-fab,.sidebar.rail-sidebar';
+ const FLOAT='.vive-mobile-dock,.v708-movements-fab,.v249-register-fab,.sidebar.rail-sidebar';
  const CTRL='.v990-month,.vxm-period,.v911-month,.v36-notifications>summary,.v402-sync';
  const SHEET='.modal.vsheet';
  const TILES='.vBanks-mobile-tiles>button,.vBanksPc-overview-tile';
