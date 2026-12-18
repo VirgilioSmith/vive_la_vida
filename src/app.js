@@ -18887,7 +18887,7 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
  const makeShell=(title,step,amount,inner,footer)=>{
   const dark=document.body.classList.contains('theme-black')||document.body.classList.contains('theme-dark');
   const mobile=matchMedia('(max-width:790px)').matches;
-  const modalStyle='background:'+ (dark?'#000000':'#f6f8fc')+'!important;padding:0!important;'+(mobile?'height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;width:100vw!important;':'');
+  const modalStyle='background:'+ (dark?'#000000':'#f6f8fc')+'!important;padding:0!important;'+(mobile?'height:auto!important;max-height:100dvh!important;min-height:0!important;width:100vw!important;':'');
   root().innerHTML='<div class="modal-layer v354-layer" data-backdrop="true"><section class="modal v354-dialog" style="'+modalStyle+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><header class="v354-top"><div><span class="v354-eyebrow">viver · MOVIMIENTO RÁPIDO</span><h2>'+esc(title)+'</h2></div><button type="button" class="v354-close" data-v354-act="close" aria-label="Cerrar">×</button></header><div class="v354-scroll">'+(step?'<div class="v354-progress"><small>'+esc(step)+'</small><strong>'+esc(amount)+'</strong></div>':'')+inner+'</div><footer class="v354-foot">'+footer+'</footer></section></div>';
  };
  const close=()=>{draft=null;pickerData=null;pendingContact=null;processing=false;closeModal()};
@@ -19195,9 +19195,15 @@ const quickOriginChoiceKey=(id,currency)=>id+':'+currency;
       card({id:'categories',name:'Categorías',ic:'grid',val:cats.size+' categorías',desc:'Gasto por categoría'}),
       card({id:'recurring',name:'Suscripciones',ic:'calendar',val:subs.length+' activas',desc:short(v80RecurringMonthly())+' / mes'}),
       card({id:'personal',name:'Entre personas',ic:'users',val:pending<=.005?'RD$0':short(pending),desc:'Pendiente'}),
-      card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución'}),
       (()=>{const h=vHzDisplayModel(),t=h?[...h.totals.values()]:[],pay=t.reduce((n,x)=>n+x.cents,0),miss=t.reduce((n,x)=>n+x.missing,0);
        return card({id:'horizon',name:'Horizonte',ic:'calendar',val:h?money(pay/100,h.ccy,2):'—',desc:!h?'Configura la tasa':miss>0?'Faltan '+money(miss/100,h.ccy,2):'Todo cubierto'})})(),
+      (()=>{const all=(snap.position?.series||[]).map(x=>x.net).filter(Number.isFinite).slice(-12);
+       const spark=(()=>{if(all.length<2)return '';const lo=Math.min(...all),hi=Math.max(...all),rng=hi-lo||1,W=200,H=56,P=4;
+        const pts=all.map((v,k)=>[P+k*(W-2*P)/(all.length-1),H-P-(v-lo)/rng*(H-2*P)]);
+        const line=pts.map(([x,y],k)=>(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('');
+        const [lx]=pts[pts.length-1];
+        return `<svg class="vx2-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${lx.toFixed(1)} ${H}L${P} ${H}Z" class="vx2-spark-area"/><path d="${line}" class="vx2-spark-line"/></svg>`})();
+       return card({id:'patrimony',name:'Patrimonio',ic:'landmark',val:all.length?fmt(all[all.length-1]):'Valor neto',chipHtml:chip(netChange,true),desc:'Tu evolución',viz:spark})})(),
     ];
     v154PrepareMobileIndex();
     return `<div class="v154-search-hub v711-search-shell v721-search-shell v410-explore v431-explore vx-explore" aria-label="Explorar módulos financieros">

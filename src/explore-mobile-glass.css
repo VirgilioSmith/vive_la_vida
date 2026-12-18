@@ -38,3 +38,10 @@ html body #app#app main.world-mobilehub #page#page .vx-head h1{line-height:36px!
  html body #app#app main.world-mobilehub #page#page .vx2-horizon .vx2-ic{background:rgba(47,95,208,.15);color:#2f5fd0}
  html body:is(.theme-dark,.theme-black) #app#app main.world-mobilehub #page#page .vx2-card .vx2-ic{filter:brightness(1.35) saturate(1.1)}
 }
+
+/* Explorar: Patrimonio ocupa todo el ancho con su evolución dibujada; Horizonte sube junto a las demás tarjetas */
+html body #app#app main.world-mobilehub #page#page .vx2-grid>.vx2-patrimony:not(#x){grid-column:1/-1;position:relative;overflow:hidden;min-height:150px}
+html body #app#app main.world-mobilehub #page#page .vx2-patrimony .vx2-spark:not(#x){position:absolute;right:0;bottom:0;width:62%;height:78%;pointer-events:none;color:var(--vx-accent-strong,#4b46b5)}
+html body #app#app main.world-mobilehub #page#page .vx2-spark-area:not(#x){fill:currentColor;opacity:.14}
+html body #app#app main.world-mobilehub #page#page .vx2-spark-line:not(#x){fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+html body #app#app main.world-mobilehub #page#page .vx2-spark-dot:not(#x){fill:currentColor}

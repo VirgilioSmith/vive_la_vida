@@ -143,3 +143,10 @@ html body #modal-root .v749-layer .v749-speed-note{display:block;margin:-4px 14p
  html body #modal-root .v749-layer .v749-impact-grid strong:not(#x){font-size:clamp(12px,3.9vw,15px);white-space:nowrap;min-width:0}
  html body #modal-root .v749-layer .v749-impact-grid .v749-deficit:not(#x){grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;padding-top:4px;border-top:1px solid rgba(128,128,150,.2)}
 }
+
+/* Movimiento rápido (móvil): la hoja se ajusta a su contenido, anclada abajo, sin hueco entre los campos y los botones */
+@media(max-width:790px){
+ html body #modal-root .modal-layer:has(.vQuick-mobile):not(#x){align-items:flex-end!important;justify-content:center}
+ html body #modal-root .vQuick-mobile.modal:not(#x){height:auto!important;max-height:100dvh!important;min-height:0!important;border-radius:26px 26px 0 0!important}
+ html body #modal-root .vQuick-mobile .v354-scroll:not(#x){flex:0 1 auto!important;min-height:0!important}
+}

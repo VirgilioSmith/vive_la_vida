@@ -47146,3 +47146,8 @@ html body:is(.theme-dark,.theme-black) #app#app #page .vbm-card:not(#a) dt{opaci
  html body #app#app #page .vflow-period .vexp-scope:not(#vk-x){white-space:nowrap;font-size:12.5px}
  html body #app#app #page .vflow-period .vexp-seg button:not(#vk-x){padding-inline:10px}
 }
+/* Registrar · Otros (móvil): el último gesto, cuando queda solo en su fila, ocupa todo el ancho en vez de dejar un hueco */
+@media(max-width:790px){
+ html body #modal-root .vr-operation.v29-other-action:last-child:nth-child(odd):not(#x){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;min-height:96px;text-align:left}
+ html body #modal-root .vr-operation.v29-other-action:last-child:nth-child(odd):not(#x) .vr-operation-icon{flex:none}
+}
