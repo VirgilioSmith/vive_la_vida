@@ -17,20 +17,17 @@ const {chromium}=require('playwright');const open=require('./harness');
    const after=F.vExpMonth(month);return {before,costo:(after.by['Deudas e intereses']||0),ledger:JSON.stringify(d.transactions)}});
   // contabilidad: solo intereses + seguro + comisión (1,650) son gasto; el capital no se duplica
   assert.equal(Math.round(base.costo-base.before),1650,'intereses+seguros+comisiones = 1,650 como gasto (capital fuera)');
-  /* La búsqueda de Movimientos existe solo en PC (en móvil el movimiento es el botón de registrar). */
-  if(w>800){
-  await p.evaluate(()=>window.__T.go('register'));await p.waitForSelector('#searchTx');
-  const SEL='#searchTx';const find=async q=>{await p.fill(SEL,q);await p.waitForTimeout(400);return p.evaluate(()=>document.querySelector('#page').innerText)};
+  await p.evaluate(()=>window.__T.go('register'));await p.waitForSelector('#searchTx,#v708-search-input');
+  const SEL=w>800?'#searchTx':'#v708-search-input';const find=async q=>{await p.fill(SEL,q);await p.waitForTimeout(400);return p.evaluate(()=>document.querySelector('#page').innerText)};
   const hit=async(q,txt)=>{const t=await find(q);return new RegExp(txt,'i').test(t)};
   for(const q of ['Costo de préstamos','Costos de préstamos','Préstamo','Interés','Intereses','Comisión','Comisiones','Seguro de préstamo','seguros'])assert.ok(await hit(q,'11,650|Cuota mensual'),`[${w}] «${q}» encuentra la cuota con costos`);
   // sin coincidencia real no se inventan resultados; la cuota sin desglose no es un «interés»
-  await p.fill('#searchTx','interés');await p.waitForTimeout(350);
+  await p.fill(w>800?'#searchTx':'#v708-search-input','interés');await p.waitForTimeout(350);
   const txt=await p.evaluate(()=>document.querySelector('#page').innerText||'');
   assert.ok(!/Supermercado|Abono a capital|5,000\.00|3,000\.00/i.test(txt),`[${w}] «interés» no devuelve operaciones sin ese costo`);
-  await p.fill('#searchTx','zzzzqq');await p.waitForTimeout(300);
+  await p.fill(w>800?'#searchTx':'#v708-search-input','zzzzqq');await p.waitForTimeout(300);
   assert.ok(!/11,650|Cuota mensual|Supermercado/.test(await p.evaluate(()=>document.querySelector('#page').innerText||'')),`[${w}] sin coincidencias → vacío`);
   assert.equal(await p.evaluate(()=>JSON.stringify(window.__T.dbg().transactions)),base.ledger,'la búsqueda no modifica el libro');
-  }
   assert.deepEqual(errs,[],'consola');
   await ctx.close();
  }
