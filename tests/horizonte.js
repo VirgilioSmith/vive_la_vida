@@ -43,7 +43,7 @@ const open=require('./harness');const engine=process.env.ENGINE||'chromium';
  assert.deepStrictEqual(d.totals['2026-03'],{billed:300000,projected:200000,missing:100000},'total por fecha límite');
  assert.ok(!d.cells['2026-03-15'],'un corte sin pago programado ese día no aparece como vencimiento');
  // KPI por mes: lo que vence, los ingresos que entran y el faltante de lo que vence
- assert.deepStrictEqual(d.byMonth,{'2026-03':{pay:500000,income:1100000,missing:100000},'2026-04':{pay:800000,income:600000,missing:0},'2026-05':{pay:150000,income:600000,missing:0}},'KPI mensuales');
+ assert.deepStrictEqual(d.byMonth,{'2026-03':{pay:500000,income:1100000,missing:100000,open:400000,close:1100000},'2026-04':{pay:800000,income:600000,missing:0,open:1100000,close:900000},'2026-05':{pay:150000,income:600000,missing:0,open:900000,close:1350000}},'KPI mensuales (apertura = liquidez + cobros anteriores − lo cubierto; cierre baja con los pagos y pasa al mes siguiente)');
  // conciliación: cada obligación = cubierto + faltante; ningún lote entrega más de lo que tiene
  for(const cur of ['DOP','USD']){const h=r[cur];
   for(const o of h.obl)assert.strictEqual(o.covered+o.missing,o.cents,cur+': cubierto + faltante = monto ('+o.key+')');

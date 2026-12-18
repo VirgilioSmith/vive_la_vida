@@ -13,17 +13,17 @@
   ['overview','Inicio'],['register','Movimientos'],['vsRegister','Registrar'],['banks','Bancos'],['accounts','Cuentas'],['cards','Tarjetas'],
   ['credit','Evolución crediticia'],['patrimony','Patrimonio'],['pressure','Compromisos'],['budget','Presupuestos'],['income','Ingresos'],
   ['expenses','Gastos'],['categories','Categorías'],['recurring','Suscripciones'],['personal','Entre personas'],['advanced','Analítica avanzada'],
-  ['analytics','Analítica temporal'],['flow','Neto'],['benefits','Beneficios'],['antExpenses','Gastos hormiga'],
+  ['analytics','Analítica temporal'],['flow','Neto'],['benefits','Beneficios'],
   ['loans','Préstamos'],['certificates','Certificados'],['settings','Configuración']
  ];
  /* Grupos e iconos del selector (mismos iconos de la app). */
  const GROUPS=[
   ['Día a día',['overview','register','vsRegister','banks','accounts','cards']],
   ['Compromisos y planificación',['pressure','recurring','budget','loans','personal','certificates','benefits']],
-  ['Análisis',['income','expenses','categories','advanced','analytics','flow','antExpenses','patrimony','credit']],
+  ['Análisis',['income','expenses','categories','advanced','analytics','flow','patrimony','credit']],
   ['Ajustes',['settings']]
  ];
- const ICON={overview:'home',register:'list',vsRegister:'plus',banks:'landmark',accounts:'wallet',cards:'card',pressure:'clock',recurring:'cycle',budget:'chart',loans:'receipt',personal:'users',certificates:'layers',benefits:'star',income:'up',expenses:'down',categories:'grid',advanced:'analytics',analytics:'history',flow:'map',antExpenses:'coffee',patrimony:'briefcase',credit:'shield',settings:'settings'};
+ const ICON={overview:'home',register:'list',vsRegister:'plus',banks:'landmark',accounts:'wallet',cards:'card',pressure:'clock',recurring:'cycle',budget:'chart',loans:'receipt',personal:'users',certificates:'layers',benefits:'star',income:'up',expenses:'down',categories:'grid',advanced:'analytics',analytics:'history',flow:'map',patrimony:'briefcase',credit:'shield',settings:'settings'};
  const PRESETS=[
   ['Registro rápido','register','vsRegister'],['Conciliación bancaria','banks','register'],['Control de liquidez','accounts','pressure'],
   ['Gestión crediticia','cards','credit'],['Planificación financiera','budget','expenses'],['Inteligencia financiera','advanced','analytics'],

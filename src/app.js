@@ -1970,7 +1970,7 @@ function main(){
  }
  if(isMobileViewport()&&ui.page==='kpis')ui.page='overview';
  if(ui.page==='personalize' && !isMobileViewport()){ui.page='settings';v242SettingsPane='home';}
- const heads={horizon:['Horizonte financiero','Cortes, capacidad de pago y faltante'],inbox:['Bandeja de entrada','Anota gastos al instante y clasifícalos después'],credit:['Evolución crediticia','Cómo has construido tu capacidad crediticia'],flow:['Neto','Ingresos, egresos y resultado neto'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],antExpenses:['Gastos hormiga','Hábitos, recurrencias y proyecciones'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
+ const heads={horizon:['Horizonte financiero','Cortes, capacidad de pago y faltante'],inbox:['Bandeja de entrada','Anota gastos al instante y clasifícalos después'],credit:['Evolución crediticia','Cómo has construido tu capacidad crediticia'],flow:['Neto','Ingresos, egresos y resultado neto'],pressure:['Presión financiera','El mismo calendario de Inicio, ampliado'],wallet:['Wallet','Tus tarjetas, sin distracciones'],mobilehub:['Explorar','Tus módulos financieros'],projection:['Proyección','Escenarios orientativos del patrimonio'],patrimony:['Patrimonio','Activos, obligaciones y posición neta'],register:['Movimientos','Registro, historial y conciliación de operaciones'],income:['Ingresos','Trabajo, emprendimiento, joseo y beneficios'],expenses:['Egresos','Categorías, Pareto, tendencias y gastos reales'],personal:['Entre personas','Préstamos y devoluciones de capital'],benefits:['Beneficios y cashback','Beneficios realmente registrados por tarjeta'],certificates:['Certificados','Capital, vencimientos y rendimientos'],advanced:['Analítica avanzada','Matriz anual, categorías y análisis'],banks:['Instituciones','Productos y balances por entidad'],categories:['Categorías','Organización de tus registros'],overview:['Resumen','Tu vida financiera, en claro'],accounts:['Cuentas bancarias','Saldo y disponibilidad'],cards:['Tarjetas','Crédito, cortes y beneficios registrados'],loans:['Préstamos bancarios','Contratos, pagos y amortizaciones'],transactions:['Actividad','Libro de operaciones'],recurring:['Suscripciones','Servicios y pagos recurrentes'],budget:['Presupuestos','Control de cumplimiento'],annual:['Resumen anual','Ingresos, egresos, neto y saldo'],kpis:['Indicadores avanzados','Métricas detalladas'],analytics:['Resumen detallado','Visión financiera completa'],settings:['Configuración','Privacidad y reglas'],personalize:['Personalización','Tu Resumen y Liquid Glass móvil']};
  let h=heads[ui.page]||heads.overview;
  // V363: marca unificada en la segunda línea del encabezado de cada sección.
  h=desktopBanks?['Bancos','']:[h[0],'viver'];   /* PC: el título es solo el nombre de la sección; debajo va la línea de viver Intelligence */
@@ -14911,6 +14911,13 @@ function vHzRaw(ccy){
  // cobrar (devolución de capital) ni duplicar movimientos futuros ya registrados.
  const monthlyIncomes=[...receivedIncomes,...inc.filter(x=>x.kind!=='receivable'&&x.kind!=='income')];
  for(const x of monthlyIncomes){const m=byMonth.get(ym(x.date));if(m)m.income+=x.cents}
+ /* Arrastre: lo que llega de meses anteriores (liquidez de hoy + cobros posteriores − lo ya cubierto) y lo que queda al cerrar cada mes; incluye la quincena de fin de mes. */
+ let carry=liquidity;
+ for(const p of months){
+  const end=v99End(p),m=byMonth.get(p);
+  const inflow=liquidity+inc.filter(x=>x.date<=end).reduce((n,x)=>n+x.cents,0),used=obligations.filter(o=>o.effDue<=end).reduce((n,o)=>n+o.covered,0);
+  m.open=carry;m.close=Math.max(0,inflow-used);carry=m.close;
+ }
  return {ccy,today:now,months,cells,totals,byMonth,obligations,incomes:inc,monthlyIncomes,lots,liquidity};
 }
 /* Horizonte financiero · agenda por vencimiento con el corte de origen en el detalle. */
@@ -14922,13 +14929,14 @@ function vHzDisplayModel(selection=vHzCurrency){
  if(selection==='all'&&!(Number.isFinite(rate)&&rate>0))return null;
  const models=selection==='all'?[vHz('DOP'),vHz('USD')]:[vHz(ccy)];
  const months=models[0].months,now=models[0].today,first=months[0]+'-01';
- const cells=new Map(),totals=new Map(months.map(p=>[p,{cents:0,missing:0}])),byMonth=new Map(months.map(p=>[p,{pay:0,income:0,missing:0}]));
+ const cells=new Map(),totals=new Map(months.map(p=>[p,{cents:0,missing:0}])),byMonth=new Map(months.map(p=>[p,{pay:0,income:0,missing:0,open:0,close:0}]));
  const obligations=[],incomes=[];let liquidity=0;
  for(const h of models){
   const factor=selection==='all'&&h.ccy==='USD'?rate:1,convert=n=>Math.round(n*factor);
   liquidity+=convert(h.liquidity);
   for(const source of h.incomes)incomes.push({...source,cents:convert(source.cents)});
   for(const source of h.monthlyIncomes){const m=byMonth.get(source.date.slice(0,7));if(m)m.income+=convert(source.cents)}
+  for(const [p,src] of h.byMonth){const m=byMonth.get(p);if(m){m.open+=convert(src.open);m.close+=convert(src.close)}}
   for(const source of h.obligations){
    const cents=convert(source.cents),covered=convert(source.covered),missing=cents-covered;
    let allocated=0,origin=0;
@@ -14969,7 +14977,7 @@ function vHorizonPage(){
    return `<tr><th scope="row">${day}</th><td class="hz-amt">${paymentButton(cell,`<span data-hz-money="${h.ccy}">${n(cell.cents)}</span>`)}</td><td class="hz-miss ${short(cell.missing)}">${n(cell.missing)}</td></tr>`}).join('');
   return `<section class="hz-col" aria-label="${sanitize(vHzMonth(p))}">
    <header><h4>${vHzMonth(p)}</h4><span>${cover}% cubierto</span></header>
-   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(t.cents)}</dd></div><div><dt title="Ingresos registrados del mes más cobros programados pendientes, sin duplicarlos">Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(t.missing)}">${fmt(t.missing)}</dd></div></dl>
+   <dl class="hz-col-kpi"><div><dt>A pagar</dt><dd>${fmt(t.cents)}</dd></div><div><dt title="Ingresos registrados del mes más cobros programados pendientes, sin duplicarlos">Ingresos</dt><dd>${fmt(m.income)}</dd></div><div class="hz-col-gap"><dt>Dinero faltante</dt><dd class="${short(t.missing)}">${fmt(t.missing)}</dd></div><div><dt title="Dinero con el que entras al mes: liquidez y cobros de meses anteriores, ya descontados los pagos">Llega del mes anterior</dt><dd>${fmt(m.open)}</dd></div><div><dt title="Lo que queda al terminar el mes, incluida la quincena de fin de mes; baja a medida que pagas y pasa al mes siguiente">Queda al cierre</dt><dd>${fmt(m.close)}</dd></div></dl>
    <i class="hz-bar" aria-hidden="true"><b style="width:${cover}%"></b></i>
    <table class="hz-grid"><thead><tr><th scope="col">Día</th><th scope="col">Pago</th><th scope="col">Faltante</th></tr></thead>
     <tbody>${body||`<tr><td class="hz-empty" colspan="3">Sin pagos</td></tr>`}</tbody>
@@ -17423,7 +17431,7 @@ document.addEventListener('click',function(event){
   };
 
   const oldMain=main;
-  main=function(){if(ui.page==='balance'||mobile()&&(ui.page==='advanced'||ui.page==='annual'||ui.page==='register'||ui.page==='transactions'))ui.page='overview';return oldMain();};
+  main=function(){if(ui.page==='balance'||ui.page==='antExpenses'||mobile()&&(ui.page==='advanced'||ui.page==='annual'||ui.page==='register'||ui.page==='transactions'))ui.page='overview';return oldMain();};
   // Los resultados del buscador móvil tampoco deben anunciar un destino oculto.
   const previousMobileIndex=v154PrepareMobileIndex;
   v154PrepareMobileIndex=function(){previousMobileIndex();if(mobile())v154MobileSearchIndex=v154MobileSearchIndex.filter(x=>!['advanced','register','transactions'].includes(x.page));};
@@ -18814,221 +18822,6 @@ render=function(){v245PreviousRender();v245PolishOnRender();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate,{once:true});
   else decorate();
 })();
-
-
-/* V254 · GASTOS HORMIGA — vista analítica, no transaccional.
-   No crea categorías ni vuelve a registrar gastos. */
-const ANT_PREFS_KEY='vive_el_hoy_ant_preferences_v254';
-const ANT_DEFAULTS={maxUnitDop:1500,minRepetitions:3,excluded:[],forced:[]};
-const antUi={tab:'habits',sort:'frequency',selected:null,search:'',showRules:false};
-function antPrefs(){
- if(!db.settings.antExpenses){
-  let local=null;
-  try{local=JSON.parse(localStorage.getItem(ANT_PREFS_KEY)||'null')}catch(_e){}
-  db.settings.antExpenses={...ANT_DEFAULTS,...(local&&typeof local==='object'?local:{})};
- }
- const p=db.settings.antExpenses;
- p.excluded=Array.isArray(p.excluded)?p.excluded:[];
- p.forced=Array.isArray(p.forced)?p.forced:[];
- return p;
-}
-function antRemember(){
- const p=antPrefs();
- // Preserve preferences on this device when cloud session is temporarily missing.
- try{localStorage.setItem(ANT_PREFS_KEY,JSON.stringify(p));}catch(_e){}
- const ok=persist();
- if(!ok)toast('Preferencia guardada en este dispositivo; pendiente de sincronización con tu cuenta.');
-}
-function antNormalize(v){
- return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .toLocaleLowerCase('es').replace(/[^\p{L}\p{N}\s]/gu,' ')
-  .replace(/\b(\d{1,4}|rd|usd|dop|compra|pago|consumo|tarjeta|credito|debito|en|de|del|a|el|la|un|una|con|por|ref)\b/gu,' ')
-  .replace(/\s+/g,' ').trim().slice(0,90);
-}
-function antIdentity(t){
- const merchant=String(t.merchant||'').trim();
- const note=String(t.note||t.description||'').trim();
- const sub=String(t.subcategory||'').trim();
- const generic=/^(otro(s)?( gastos?)?|sin (categoria|concepto)|comercio|compra|gasto|pago|consumo|pos|terminal|tarjeta|visa|mastercard|otros alimentos?)$/i;
- if(merchant && !generic.test(merchant) && antNormalize(merchant).length>=3){
-  return {key:'m:'+antNormalize(merchant),label:merchant,origin:'Comercio'};
- }
- if(note && !generic.test(note) && antNormalize(note).length>=3){
-  return {key:'n:'+antNormalize(note),label:note,origin:'Concepto'};
- }
- // Specific subcategories can signal an identifiable habit; never group
- // everything into the general default category.
- if(sub && /caf[eé]|meriendas|uber|taxi|delivery|snack|parqueo|pasajes|bebidas/i.test(sub)){
-  return {key:'s:'+antNormalize(sub),label:sub,origin:'Subcategoría'};
- }
- return null;
-}
-function antFx(t){
- const rate=num(t.fxRateSnapshot)||num(db.settings.fx)||0;
- return num(t.amount)*(t.currency==='USD'?rate:1);
-}
-function antAnalyzedPeriod(){
- const key=/^\d{4}-(0[1-9]|1[0-2])$/.test(String(ui.month))?ui.month:today().slice(0,7);
- const [y,m]=key.split('-').map(Number);
- const start=periodStart(y,m),end=periodEnd(y,m),cutoff=end>today()?today():end;
- const daysInMonth=dateObj(end).getDate();
- return {key,y,m,start,end,cutoff,daysInMonth};
-}
-function antModel(){
- const p=antPrefs(),period=antAnalyzedPeriod();
- const firstDay=addDays(period.cutoff,-89),cutoff=period.cutoff;
- const byKey=new Map();
- const max=Math.max(1,Math.min(100000,Number(p.maxUnitDop)||1500));
- for(const t of db.transactions||[]){
-  if(!['expense','card_charge','card_refund'].includes(t.type))continue;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||'')))continue;
-  if(t.date<firstDay||t.date>cutoff)continue;
-  const identity=antIdentity(t);if(!identity)continue;
-  const raw=antFx(t);
-  if(!Number.isFinite(raw)||raw<=0||raw>max)continue;
-  let entry=byKey.get(identity.key);
-  if(!entry){entry={...identity,items:[],refunds:[]};byKey.set(identity.key,entry)}
-  if(t.type==='card_refund')entry.refunds.push({...t,amountDop:raw});
-  else entry.items.push({...t,amountDop:raw});
- }
- const minCount=Math.max(2,Math.min(30,Math.trunc(num(p.minRepetitions)||3)));
- const groups=[];
- for(const g of byKey.values()){
-  const dates=[...new Set(g.items.map(t=>t.date))].sort();
-  if(!g.items.length)continue;
-  const forced=p.forced.includes(g.key);
-  if(!forced && (g.items.length<minCount || dates.length<2 || dates[dates.length-1]<addDays(cutoff,-30)))continue;
-  const daysObserved=Math.max(14,diffDays(cutoff,dates[0])+1);
-  const count=g.items.length;
-  const sumAll=g.items.reduce((s,t)=>s+t.amountDop,0)-g.refunds.reduce((s,t)=>s+t.amountDop,0);
-  const monthItems=g.items.filter(t=>t.date>=period.start&&t.date<=cutoff);
-  const monthRefunds=g.refunds.filter(t=>t.date>=period.start&&t.date<=cutoff);
-  const real=Math.max(0,rnd(monthItems.reduce((s,t)=>s+t.amountDop,0)-monthRefunds.reduce((s,t)=>s+t.amountDop,0)));
-  const gaps=dates.slice(1).map((d,i)=>diffDays(d,dates[i])).filter(x=>x>0).sort((a,b)=>a-b);
-  const gap=gaps.length?(gaps.length%2?gaps[(gaps.length-1)/2]:(gaps[gaps.length/2-1]+gaps[gaps.length/2])/2):null;
-  const pastCutoff=period.end<=today();
-  const expected=rnd(Math.max(0,sumAll)/daysObserved*period.daysInMonth);
-  const projected=pastCutoff?real:Math.max(real,expected);
-  const annual=rnd(projected*12);
-  const confidence=daysObserved>=45&&count>=6?'Alta':daysObserved>=21&&count>=4?'Media':'Inicial';
-  groups.push({...g,number:count,uniqueDays:dates.length,frequency:gap,real,projected,annual,confidence,firstDate:dates[0],lastDate:dates[dates.length-1],
-   monthItems,monthRefunds,allNet:Math.max(0,sumAll),average:count?Math.max(0,sumAll)/count:0,
-   ignored:p.excluded.includes(g.key),forced});
- }
- const expense=Math.max(0,monthlyTotals(period.y,period.m).expense);
- for(const g of groups)g.share=expense>0?100*g.real/expense:null;
- const active=groups.filter(g=>!g.ignored),ignored=groups.filter(g=>g.ignored);
- const actual=active.reduce((s,g)=>s+g.real,0),projected=active.reduce((s,g)=>s+g.projected,0);
- const annual=projected*12;
- return {...period,expense,groups,active,ignored,actual,projected,annual,
-  participation:expense>0?100*actual/expense:null,empty:groups.length===0};
-}
-const antPct=v=>v===null?'Sin base':v.toLocaleString('es-DO',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
-const antFreq=g=>g.frequency===null?'Aún sin ritmo':g.frequency<=1?'Cada día':`Cada ${g.frequency.toLocaleString('es-DO',{maximumFractionDigits:1})} días`;
-function antHighlights(model){
- const active=model.active;
- if(!active.length)return '<p class="ant-muted">Aún no hay hábitos confirmados en este período. Aparecerán tras varias compras identificables; puedes revisar el umbral en Reglas.</p>';
- const byCount=active.slice().sort((a,b)=>b.number-a.number)[0];
- const bySpend=active.slice().sort((a,b)=>b.real-a.real)[0];
- const extras=[];
- if(byCount)extras.push(`<strong>${sanitize(byCount.label)}</strong> es tu hábito más frecuente, con ${byCount.number} compras observadas (${antFreq(byCount).toLowerCase()}).`);
- if(bySpend&&bySpend.key!==byCount?.key)extras.push(`<strong>${sanitize(bySpend.label)}</strong> concentra el mayor gasto reconocido del mes: ${money(bySpend.real,'DOP',2)}.`);
- return extras.map(s=>`<p>${s}</p>`).join('');
-}
-function antWeeklyChart(m){
- const bars=Array.from({length:8},(_,i)=>{
-  const end=addDays(m.cutoff,-7*(7-i)),start=addDays(end,-6);
-  const val=m.active.reduce((sum,g)=>{
-   const bought=g.items.filter(t=>t.date>=start&&t.date<=end).reduce((a,t)=>a+t.amountDop,0);
-   const refunded=g.refunds.filter(t=>t.date>=start&&t.date<=end).reduce((a,t)=>a+t.amountDop,0);
-   return sum+Math.max(0,bought-refunded);
-  },0);
-  return {start,end,val:rnd(val)};
- });
- const max=Math.max(1,...bars.map(b=>b.val));
- return `<section class="ant-panel ant-weekly"><div class="ant-section-heading"><div><span class="ant-eyebrow">EVOLUCIÓN REAL</span><h3>Las últimas ocho semanas</h3><p>Importes reconocidos de los hábitos detectados, sin incluir pagos ni transferencias.</p></div><span class="ant-weekly-total">${money(bars.reduce((s,b)=>s+b.val,0))}</span></div><div class="ant-weekly-chart" role="img" aria-label="Gráfico de gasto hormiga real por semana">${bars.map(b=>`<div class="ant-week" title="${prettyDate(b.start)} a ${prettyDate(b.end)} · ${money(b.val,'DOP',2)}"><span class="ant-week-value">${b.val?money(b.val):'—'}</span><span class="ant-week-track"><i style="height:${b.val?Math.max(5,100*b.val/max):0}%"></i></span><small>${dateObj(b.end).toLocaleDateString('es-DO',{day:'2-digit',month:'short'})}</small></div>`).join('')}</div></section>`;
-}
-function antTableRows(groups,model){
- const maxActual=Math.max(1,...groups.map(g=>g.real));
- return groups.map((g,i)=>`<tr data-ant-search="${sanitize((g.label+' '+g.origin).toLocaleLowerCase('es'))}"><td class="ant-rank">${i+1}</td><td><strong>${sanitize(g.label)}</strong><small>${sanitize(g.origin)} · ${g.confidence==='Inicial'?'Pocos datos':'Ritmo '+g.confidence.toLowerCase()}</small></td><td class="ant-num">${g.number}</td><td>${antFreq(g)}</td><td class="ant-num">${money(g.real,'DOP',2)}<span class="ant-bar"><i style="width:${(100*g.real/maxActual).toFixed(1)}%"></i></span></td><td class="ant-num">${antPct(g.share)}</td><td class="ant-num">${money(g.projected)}</td><td class="ant-num">${money(g.annual)}</td><td><div class="ant-row-actions"><button type="button" data-ant="detail" data-key="${sanitize(g.key)}">Ver compras</button><button type="button" data-ant="${g.ignored?'restore':'ignore'}" data-key="${sanitize(g.key)}">${g.ignored?'Restaurar':'No es hormiga'}</button></div></td></tr>`).join('');
-}
-function antDetail(g,model){
- const all=[...g.items.map(t=>({...t,_refund:false})),...g.refunds.map(t=>({...t,_refund:true}))]
-  .sort((a,b)=>b.date.localeCompare(a.date)||String(b.id||'').localeCompare(String(a.id||'')));
- return `<section class="ant-panel ant-detail" id="ant-detail" aria-label="Detalle de ${sanitize(g.label)}"><div class="ant-section-heading"><div><span class="ant-eyebrow">DETALLE DEL HÁBITO</span><h3>${sanitize(g.label)}</h3><p>${g.number} compras en los últimos 90 días · ${antFreq(g).toLowerCase()} · ${g.confidence==='Inicial'?'Estimación con pocos datos':'Confianza '+g.confidence.toLowerCase()}</p></div><button type="button" class="ant-icon-close" data-ant="close" aria-label="Cerrar detalle">×</button></div><div class="ant-detail-metrics"><div><small>COMPRA PROMEDIO</small><b>${money(g.average,'DOP',2)}</b></div><div><small>ÚLTIMA COMPRA</small><b>${prettyDate(g.lastDate)}</b></div><div><small>REAL DEL MES</small><b>${money(g.real,'DOP',2)}</b></div></div><div class="ant-table-scroll"><table class="ant-table ant-activity"><thead><tr><th>Fecha</th><th>Comercio o concepto</th><th>Categoría original</th><th>Tipo</th><th class="ant-num">Importe RD$</th></tr></thead><tbody>${all.map(t=>`<tr><td>${prettyDate(t.date)}</td><td>${sanitize(t.merchant||t.note||t.description||g.label)}</td><td>${v255TransactionCategoryCell(t)}</td><td>${t._refund?'Devolución':'Compra'}</td><td class="ant-num">${t._refund?'−':''}${money(t.amountDop,'DOP',2)} <small>${sanitize(t.currency||'DOP')}</small></td></tr>`).join('')}</tbody></table></div><div class="ant-detail-footer"><button type="button" data-ant="${g.ignored?'restore':'ignore'}" data-key="${sanitize(g.key)}">${g.ignored?'Volver a mostrar este hábito':'No es un gasto hormiga'}</button><button type="button" data-act="navigate" data-id="register">Abrir Movimientos ${icon('arrow')}</button></div></section>`;
-}
-function antPage(){
- const m=antModel();
- const list=(antUi.tab==='ignored'?m.ignored:m.active).slice();
- const compare=antUi.sort||'frequency';
- list.sort((a,b)=>compare==='cost'?b.real-a.real:compare==='projection'?b.projected-a.projected:compare==='share'?num(b.share)-num(a.share):b.number-a.number);
- const selected=m.groups.find(g=>g.key===antUi.selected);
- const count=list.length;
- const p=antPrefs();
- const stats=[['RITMO MENSUAL',money(m.projected),'Según compras detectadas'],['EQUIVALENTE ANUAL',money(m.annual),'Si mantienes el mismo patrón'],['PESO EN EGRESOS',antPct(m.participation),'Sobre los gastos del período']];
- return `<div class="ant-module ${window.matchMedia('(max-width:790px)').matches?'ant-mobile':''}" aria-label="Gastos hormiga">
- <header class="ant-heading"><div><span class="ant-eyebrow">TU INTELIGENCIA FINANCIERA</span><h1>Gastos hormiga</h1><p>Descubre las compras que repites, cuánto representan realmente y su posible impacto futuro.</p></div><label class="ant-month-label">PERÍODO <input id="ant-month" type="month" value="${m.key}" max="${today().slice(0,7)}" aria-label="Mes de análisis"></label></header>
- <section class="ant-hero"><div class="ant-hero-primary"><span class="ant-eyebrow">GASTO HORMIGA REAL · ${sanitize(dateObj(m.start).toLocaleDateString('es-DO',{month:'long',year:'numeric'}).toUpperCase())}</span><strong>${money(m.actual)}</strong><p>${m.active.length} hábitos detectados · ${m.active.reduce((s,g)=>s+g.monthItems.length,0)} compras este mes</p><button type="button" data-ant="rules">${icon('settings')} Ajustar detección</button></div><div class="ant-hero-stats">${stats.map(([label,value,desc])=>`<div><small>${label}</small><strong>${value}</strong><span>${desc}</span></div>`).join('')}</div></section>
- <section class="ant-insight-panel"><div><span class="ant-eyebrow">LO QUE ESTÁS REPITIENDO</span><h2>Hábitos bajo la lupa</h2>${antHighlights(m)}</div><div class="ant-insight-side"><strong>${antPct(m.participation)}</strong><small>de tus egresos reconocidos este mes</small><span class="ant-total-progress"><i style="width:${Math.max(0,Math.min(100,m.participation||0))}%"></i></span></div></section>
- ${antWeeklyChart(m)}
- ${antUi.showRules?`<section class="ant-panel ant-rulepanel"><div class="ant-section-heading"><div><span class="ant-eyebrow">CONTROL DE DETECCIÓN</span><h3>Reglas de análisis</h3></div><button type="button" data-ant="rules">Cerrar</button></div><div class="ant-rulegrid"><label>Importe máximo por compra (RD$)<input type="number" id="ant-amount" min="1" max="100000" step="50" value="${p.maxUnitDop}"></label><label>Compras mínimas en 90 días<input type="number" id="ant-repeat" min="2" max="30" step="1" value="${p.minRepetitions}"></label></div><p>Estas reglas solo afectan la detección. No modifican categorías, presupuestos, saldos ni movimientos registrados.</p><button type="button" class="ant-primary-button" data-ant="save-rules">Aplicar reglas</button></section>`:''}
- <section class="ant-panel ant-directory"><div class="ant-section-heading"><div><span class="ant-eyebrow">RECURRENCIAS</span><h3>Ranking de hábitos</h3><p>Compara frecuencia, gasto mensual real y proyección. Abre una fila para revisar todas las compras.</p></div><div class="ant-list-toolbar"><div class="ant-tabs" role="group" aria-label="Mostrar hábitos"><button type="button" data-ant="tab" data-value="habits" class="${antUi.tab==='habits'?'active':''}">Detectados <b>${m.active.length}</b></button><button type="button" data-ant="tab" data-value="ignored" class="${antUi.tab==='ignored'?'active':''}">Ignorados <b>${m.ignored.length}</b></button></div><button type="button" class="ant-export" data-ant="export">${icon('down')} CSV</button><label class="ant-sort-label">Ordenar por <select id="ant-sort"><option value="frequency" ${compare==='frequency'?'selected':''}>Frecuencia</option><option value="cost" ${compare==='cost'?'selected':''}>Gasto real</option><option value="projection" ${compare==='projection'?'selected':''}>Proyección</option><option value="share" ${compare==='share'?'selected':''}>Participación</option></select></label></div></div>
- <label class="ant-search-label">${icon('search')}<input type="search" id="ant-search" value="${sanitize(antUi.search)}" placeholder="Buscar comercio o hábito" aria-label="Buscar hábitos"></label>
- ${!count?`<div class="ant-empty"><span>${icon('chart')}</span><h4>${antUi.tab==='ignored'?'No has ignorado ningún hábito':'Todavía no se detectan hábitos recurrentes'}</h4><p>${antUi.tab==='ignored'?'Los hábitos excluidos aparecerán aquí y podrás restaurarlos.':'Registra varias compras identificables en diferentes días o revisa las reglas de detección. No se inventarán datos.'}</p></div>`:`<div class="ant-table-scroll ant-main-table"><table class="ant-table"><thead><tr><th>#</th><th>Hábito</th><th>Compras 90d</th><th>Frecuencia</th><th class="ant-num">Real del mes</th><th class="ant-num">Participación</th><th class="ant-num">Ritmo mensual</th><th class="ant-num">Anual estimado</th><th>Opciones</th></tr></thead><tbody>${antTableRows(list,m)}</tbody></table></div><div class="ant-mobile-list">${list.map((g,i)=>`<article class="ant-habit-card" data-ant-search="${sanitize((g.label+' '+g.origin).toLocaleLowerCase('es'))}"><div class="ant-habit-top"><span class="ant-habit-mark">${icon('chart')}</span><div><strong>${sanitize(g.label)}</strong><small>${g.number} compras · ${antFreq(g)}</small></div><span class="ant-habit-share">${antPct(g.share)}</span></div><div class="ant-habit-values"><div><small>REAL ESTE MES</small><b>${money(g.real)}</b></div><div><small>RITMO MENSUAL</small><b>${money(g.projected)}</b></div><div><small>ANUAL ESTIMADO</small><b>${money(g.annual)}</b></div></div><div class="ant-habit-actions"><button type="button" data-ant="detail" data-key="${sanitize(g.key)}">Ver compras</button><button type="button" data-ant="${g.ignored?'restore':'ignore'}" data-key="${sanitize(g.key)}">${g.ignored?'Restaurar':'No es hormiga'}</button></div></article>`).join('')}</div>`}
- <p class="ant-table-note">Real = egresos contabilizados en el mes, netos de devoluciones identificables. El ritmo se estima con hasta 90 días de compras observadas y puede variar. El anual no es un cargo futuro ni una deuda.</p></section>
- ${selected?antDetail(selected,m):''}
- <section class="ant-footer-info"><span>${icon('shield')}</span><p>Solo se analizan compras y consumos con tarjeta. Los pagos de tarjeta, préstamos, transferencias y entradas de dinero no se suman nuevamente. Excluir un hábito nunca borra sus movimientos.</p></section>
- </div>`;
-}
-pages.antExpenses=antPage;
-// Incorporate the new module without creating a new primary navigation tab.
-/* V343: Gastos hormiga fuera del menú; cálculo histórico preservado. */
-/* V343: acceso retirado. */
-/* V343: acceso retirado de Buscar. */
-const antOrigSearchEntries=v71SearchEntries;
-v71SearchEntries=function(){return antOrigSearchEntries().filter(entry=>entry.page!=='antExpenses');};
-// Enable mobile Explore contextual return route.
-const antOrigExploreReturn=v243ExploreReturn;
-v243ExploreReturn=function(){return ui.page==='antExpenses'&&v243ExploreDestination==='antExpenses'?`<nav class="v243-explore-return"><button type="button" data-v243-explore-back="1">${icon('arrow')} Explorar</button><span>/</span><strong>Gastos hormiga</strong></nav>`:antOrigExploreReturn();};
-// User actions are delegated to a small scope and do not modify transaction logic.
-document.addEventListener('click',function(event){
- const button=event.target.closest('[data-ant]');if(!button)return;
- event.preventDefault();event.stopImmediatePropagation();
- const action=button.dataset.ant,key=button.dataset.key;
- if(action==='rules'){antUi.showRules=!antUi.showRules;render();return;}
- if(action==='tab'){antUi.tab=button.dataset.value==='ignored'?'ignored':'habits';antUi.selected=null;render();return;}
- if(action==='detail'){antUi.selected=antUi.selected===key?null:key;render();document.getElementById('ant-detail')?.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
- if(action==='close'){antUi.selected=null;render();return;}
- if(action==='export'){
-  const model=antModel();const groups=(antUi.tab==='ignored'?model.ignored:model.active).filter(g=>(g.label+' '+g.origin).toLocaleLowerCase('es').includes(antUi.search.toLocaleLowerCase('es')));
-  const fields=['Hábito','Origen','Compras en 90 días','Frecuencia en días','Real del mes RD$','Participación %','Ritmo mensual RD$','Estimación anual RD$','Fiabilidad','Estado'];
-  const rows=[fields,...groups.map(g=>[g.label,g.origin,g.number,g.frequency===null?'':g.frequency,g.real,g.share===null?'':g.share,g.projected,g.annual,g.confidence,g.ignored?'Ignorado':'Detectado'])];
-  const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
-  download('\ufeff'+rows.map(row=>row.map(quote).join(',')).join('\r\n'),`gastos-hormiga-${model.key}.csv`,'text/csv;charset=utf-8');return;
- }
- if(action==='save-rules'){
-  const p=antPrefs(),maxUnitDop=Number(document.getElementById('ant-amount')?.value),minRepetitions=Number(document.getElementById('ant-repeat')?.value);
-  if(!Number.isFinite(maxUnitDop)||maxUnitDop<1||maxUnitDop>100000||!Number.isInteger(minRepetitions)||minRepetitions<2||minRepetitions>30){toast('Introduce valores válidos: importe 1–100,000 y repeticiones 2–30.');return;}
-  p.maxUnitDop=maxUnitDop;p.minRepetitions=minRepetitions;antRemember();render();return;
- }
- if(action==='ignore'||action==='restore'){
-  if(!key)return;
-  const p=antPrefs();p.excluded=action==='ignore'?[...new Set([...p.excluded,key])]:p.excluded.filter(x=>x!==key);
-  antUi.selected=null;antRemember();render();return;
- }
-},true);
-document.addEventListener('change',function(event){
- if(event.target?.id==='ant-month'){
-  const value=String(event.target.value||'');if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)||value>today().slice(0,7))return;
-  ui.month=value;ui.year=Number(value.slice(0,4));antUi.selected=null;render();
- }
- if(event.target?.id==='ant-sort'){antUi.sort=event.target.value;render();}
-});
-document.addEventListener('input',function(event){
- if(event.target?.id!=='ant-search')return;
- const query=String(event.target.value||'').trim().toLocaleLowerCase('es');antUi.search=event.target.value||'';
- document.querySelectorAll('.ant-directory [data-ant-search]').forEach(el=>{el.hidden=!el.dataset.antSearch?.includes(query);});
-});
 
 
 /* V264 · La UI de Suscripciones debe compartir el ámbito de db/render */
