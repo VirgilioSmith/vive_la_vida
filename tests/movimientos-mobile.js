@@ -79,14 +79,14 @@ async function scenario(p,s,i,srv){
   await shot(p,'01-nuevo-movimiento');const before=await state(p);await p.locator('[data-v749=continue]').click();await p.locator('[data-v749=confirm]').waitFor();check('Sin bloque duplicado de instrumentos',await p.locator('.v749-review-overlay .v1295-confirm-products').count(),0);await shot(p,'02-confirma-movimiento');await p.locator('[data-v749=confirm]').click();await until(async()=>!(await p.locator('[data-v749=confirm]').count()),'ingreso confirmado');await flush(p);check('Ingreso real guardado',cents((await state(p)).receiver-before.receiver),250000);
   await p.locator('#v156-feedback-layer').waitFor({state:'detached'});
   // Confirm expense and own-account transfer through the same actual native save path.
-  async function regular(mode,source,destination,amount){
+  async function regular(mode,source,destination,amount,channel){
    await p.evaluate(mode=>{const b=document.createElement('button');b.dataset.act='newTransaction';b.dataset.type=mode;document.body.append(b);b.click();b.remove()},mode);
    await p.locator('[data-v749=mode][data-value="'+(mode==='expense'?'spend':mode)+'"]').click();await p.locator('[data-v749=source]').click();await chooseProduct(p,source);
    if(destination){await p.locator('[data-v749=destination]').click();await chooseProduct(p,destination)}
-   await p.locator('#v749Amount').fill(String(amount));await p.locator('[data-v749=continue]').click();await p.locator('[data-v749=confirm]').click();await until(async()=>!(await p.locator('[data-v749=confirm]').count()),mode+' confirmado');await flush(p);await p.locator('#v156-feedback-layer').waitFor({state:'detached'});
+   await p.locator('#v749Amount').fill(String(amount));await p.locator('[data-v749=continue]').click();await p.locator('[data-v749=confirm]').waitFor();if(channel){await p.locator('[data-v749-ch="'+channel+'"]').click()}await p.locator('[data-v749=confirm]').click();await until(async()=>!(await p.locator('[data-v749=confirm]').count()),mode+' confirmado');await flush(p);await p.locator('#v156-feedback-layer').waitFor({state:'detached'});
   }
   let baseline=await state(p);await regular('expense','audit-card',null,125.75);check('Gasto real en tarjeta',cents((await state(p)).debt-baseline.debt),12575);
-  baseline=await state(p);await regular('expense','audit-source',null,78.42);const purchase = await p.evaluate(()=>window.__T.dbg().transactions.find(t=>t.type==='expense' && t.accountId==='audit-source' && Number(t.amount)===78.42));
+  baseline=await state(p);await regular('expense','audit-source',null,78.42,'internet_banking');const purchase = await p.evaluate(()=>window.__T.dbg().transactions.find(t=>t.type==='expense' && t.accountId==='audit-source' && Number(t.amount)===78.42));
   check('Principal de la compra desde cuenta',cents(purchase.amount),7842);
   check('Cargo bancario contabilizado',cents(Number(purchase.paymentTax||0)+Number(purchase.paymentFee||0)),16);
   check('Gasto real desde cuenta incluido el cargo',cents(baseline.source-(await state(p)).source),7858);

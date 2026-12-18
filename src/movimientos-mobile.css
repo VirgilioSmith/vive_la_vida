@@ -150,3 +150,18 @@ html body #modal-root .v749-layer .v749-speed-note{display:block;margin:-4px 14p
  html body #modal-root .vQuick-mobile.modal:not(#x){height:auto!important;max-height:100dvh!important;min-height:0!important;border-radius:26px 26px 0 0!important}
  html body #modal-root .vQuick-mobile .v354-scroll:not(#x){flex:0 1 auto!important;min-height:0!important}
 }
+
+/* Confirmación del movimiento: selector Presencial / Internet banking al final */
+@media(max-width:790px){
+ html body #modal-root .v749-layer .v749-seg:not(#x){display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:rgba(128,128,150,.14)}
+ html body #modal-root .v749-layer .v749-seg button:not(#x){min-height:34px;padding:0 10px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:inherit;white-space:nowrap}
+ html body #modal-root .v749-layer .v749-seg button[aria-pressed="true"]:not(#x){background:var(--vx-accent-strong,#4b46b5);color:#fff}
+ html body #modal-root .v749-layer .v749-seg button:disabled:not(#x){opacity:.4}
+}
+
+@media(max-width:790px){html body #modal-root .v749-layer .v749-channel-row .v749-seg:not(#x){max-width:100%;min-width:0;flex-shrink:1}html body #modal-root .v749-layer .v749-channel-row>span:first-child:not(#x){flex:none;margin-right:8px}}
+@media(max-width:790px){
+ html body #modal-root .v749-layer .v749-confirm-row.v749-channel-row:not(#x){grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ html body #modal-root .v749-layer .v749-channel-row .v749-seg:not(#x){display:flex;width:100%}
+ html body #modal-root .v749-layer .v749-channel-row .v749-seg button:not(#x){flex:1 1 0;min-width:0}
+}
